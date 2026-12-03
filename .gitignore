@@ -1,0 +1,14 @@
+# Maven'ın derleme çıktıları
+target/
+
+# IntelliJ IDEA'nın kişisel ayar dosyaları
+.idea/
+*.iml
+out/
+
+# Uygulamanın çalışırken ürettiği veri dosyaları (her bilgisayarda ayrı oluşur)
+veri/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db

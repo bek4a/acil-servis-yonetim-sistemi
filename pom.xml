@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  DOSYA  : pom.xml
+  GÖREVİ : Maven'a projenin nasıl derleneceğini ve hangi kütüphanelere ihtiyaç duyduğunu söyler.
+           Labda IntelliJ'in "JavaFX" proje şablonu da aynı dosyayı üretir (NYP_JavaFx s.3, s.14).
+  NEDEN  : JavaFX, JDK 11'den beri JDK'nın içinde gelmiyor (NYP_JavaFx s.2 notu, s.4).
+           Labda kütüphaneler elle eklenmişti; burada Maven onları kendisi indirir,
+           böylece proje üç bilgisayarda da aynı şekilde açılır.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.acilservis</groupId>
+    <artifactId>acil-servis</artifactId>
+    <version>0.1.0</version>
+    <packaging>jar</packaging>
+    <name>Hastane Acil Servis Yonetim Sistemi</name>
+
+    <properties>
+        <!-- Kaynak dosyalar Türkçe karakter içerdiği için kodlama açıkça UTF-8 -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Java 17 hedefi: JDK 17 ve sonraki bütün sürümlerde derlenir ve çalışır -->
+        <maven.compiler.release>17</maven.compiler.release>
+        <!-- JavaFX 21: uzun süre desteklenen sürüm, JDK 17 ve üstüyle çalışır -->
+        <javafx.version>21.0.13.1</javafx.version>
+        <!-- Macbook (Apple Silicon) için mac-aarch64, Intel Mac için mac yazılır -->
+        <javafx.mac.siniflandirici>mac-aarch64</javafx.mac.siniflandirici>
+    </properties>
+
+    <dependencies>
+        <!-- Düğme, etiket, tablo gibi kontroller -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-controls</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+        <!-- FXML dosyalarını yükleyen FXMLLoader -->
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
+            <version>${javafx.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+            </plugin>
+            <!-- Geliştirme sırasında çalıştırmak için:  mvn javafx:run -->
+            <plugin>
+                <groupId>org.openjfx</groupId>
+                <artifactId>javafx-maven-plugin</artifactId>
+                <version>0.0.8</version>
+                <configuration>
+                    <mainClass>com.acilservis/com.acilservis.AcilServisUygulamasi</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <!--
+          TEK DOSYALIK SÜRÜM:  mvn -Ptekdosya package
+          target/acil-servis-0.1.0-tek.jar dosyasını üretir. Bu dosya JavaFX'in Windows,
+          Linux ve macOS kitaplıklarını içinde taşır; Java kurulu her bilgisayarda
+          çift tıklamayla ya da  java -jar acil-servis-0.1.0-tek.jar  komutuyla açılır.
+        -->
+        <profile>
+            <id>tekdosya</id>
+            <dependencies>
+                <dependency>
+                    <groupId>org.openjfx</groupId>
+                    <artifactId>javafx-graphics</artifactId>
+                    <version>${javafx.version}</version>
+                    <classifier>win</classifier>
+                </dependency>
+                <dependency>
+                    <groupId>org.openjfx</groupId>
+                    <artifactId>javafx-graphics</artifactId>
+                    <version>${javafx.version}</version>
+                    <classifier>linux</classifier>
+                </dependency>
+                <dependency>
+                    <groupId>org.openjfx</groupId>
+                    <artifactId>javafx-graphics</artifactId>
+                    <version>${javafx.version}</version>
+                    <classifier>${javafx.mac.siniflandirici}</classifier>
+                </dependency>
+            </dependencies>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-shade-plugin</artifactId>
+                        <version>3.6.0</version>
+                        <executions>
+                            <execution>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>shade</goal>
+                                </goals>
+                                <configuration>
+                                    <shadedArtifactAttached>true</shadedArtifactAttached>
+                                    <shadedClassifierName>tek</shadedClassifierName>
+                                    <createDependencyReducedPom>false</createDependencyReducedPom>
+                                    <transformers>
+                                        <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                            <!-- Application'dan türemeyen başlatıcı sınıf; nedeni Baslatici.java içinde -->
+                                            <mainClass>com.acilservis.Baslatici</mainClass>
+                                        </transformer>
+                                    </transformers>
+                                    <filters>
+                                        <filter>
+                                            <artifact>*:*</artifact>
+                                            <excludes>
+                                                <exclude>module-info.class</exclude>
+                                                <exclude>META-INF/*.SF</exclude>
+                                                <exclude>META-INF/*.DSA</exclude>
+                                                <exclude>META-INF/*.RSA</exclude>
+                                            </excludes>
+                                        </filter>
+                                    </filters>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>

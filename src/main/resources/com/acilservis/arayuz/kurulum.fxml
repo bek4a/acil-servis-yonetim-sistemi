@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : kurulum.fxml
+  GÖREVİ : "Kurulum denetimi" ekranının görünümü (MVC'deki View). Scene Builder ile açılabilir.
+  İLİŞKİ : fx:controller ile KurulumDenetleyici sınıfına, stylesheets ile stil.css dosyasına bağlıdır.
+           fx:id verilen her öğe, denetleyicide aynı adlı @FXML alanına karşılık gelir.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane id="kok" prefHeight="800.0" prefWidth="1280.0" stylesheets="@stil.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.acilservis.arayuz.KurulumDenetleyici">
+    <left>
+        <VBox prefWidth="280.0" spacing="8.0" styleClass="yan-menu">
+            <padding>
+                <Insets bottom="32.0" left="28.0" right="28.0" top="36.0"/>
+            </padding>
+            <Label styleClass="marka-ust" text="ACİL SERVİS"/>
+            <Label styleClass="marka-alt" text="Yönetim Sistemi"/>
+            <Label styleClass="surum" text="Sürüm 0.1.0"/>
+        </VBox>
+    </left>
+    <center>
+        <VBox spacing="20.0" styleClass="icerik">
+            <padding>
+                <Insets bottom="40.0" left="48.0" right="48.0" top="40.0"/>
+            </padding>
+            <Label styleClass="baslik" text="Kurulum denetimi"/>
+            <Label styleClass="aciklama" wrapText="true"
+                   text="Bu ekran projenin bu bilgisayarda doğru açıldığını gösterir. Aşağıdaki düğmeye basın; veri klasörüne bir deneme dosyası yazılıp geri okunacak."/>
+            <GridPane hgap="24.0" styleClass="kart" vgap="14.0">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="180.0"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+                <padding>
+                    <Insets bottom="24.0" left="28.0" right="28.0" top="24.0"/>
+                </padding>
+                <Label styleClass="alan-adi" text="Java sürümü"/>
+                <Label fx:id="javaSurumu" styleClass="sayi" GridPane.columnIndex="1"/>
+                <Label styleClass="alan-adi" text="JavaFX sürümü" GridPane.rowIndex="1"/>
+                <Label fx:id="javafxSurumu" styleClass="sayi" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                <Label styleClass="alan-adi" text="İşletim sistemi" GridPane.rowIndex="2"/>
+                <Label fx:id="isletimSistemi" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                <Label styleClass="alan-adi" text="Yazı tipi" GridPane.rowIndex="3"/>
+                <Label fx:id="yaziTipi" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                <Label styleClass="alan-adi" text="Veri klasörü" GridPane.rowIndex="4"/>
+                <Label fx:id="veriKlasoru" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+            </GridPane>
+            <Button mnemonicParsing="false" onAction="#onDenetleClick" styleClass="birincil-dugme"
+                    text="Denetimi çalıştır"/>
+            <Label fx:id="sonuc" styleClass="sonuc" wrapText="true"/>
+        </VBox>
+    </center>
+</BorderPane>

@@ -1,0 +1,103 @@
+/*
+  DOSYA  : stil.css
+  GÖREVİ : Bütün ekranların renklerini ve yazı boyutlarını tek yerde tanımlar.
+           FXML dosyalarında satır içi stil kullanılmaz; görünümü değiştirmek için
+           yalnızca bu dosya düzenlenir (NYP_JavaFx s.19-23'teki dış CSS yöntemi).
+
+  PALET  : lacivert    #1B365D  yan menü, başlıklar, ana metin
+           mavi        #005A9C  ana düğmeler, seçili öğe
+           açık mavi   #60C1E5  vurgu (yalnızca zemin ya da çizgi; üzerine lacivert yazılır)
+           buz mavisi  #A0E0EF  kart zemini (üzerine lacivert yazılır)
+  KURAL  : Açık mavi ve buz mavisi üzerine beyaz yazı yazılmaz; kontrast yetersiz kalır.
+
+  Yazı tipi ailesi burada verilmez: FontSecici sınıfı çalışma anında kök öğeye yazar.
+*/
+
+#kok {
+    -fx-background-color: #F5F9FC;
+    -fx-font-size: 15px;
+}
+
+/* ---------- Sol menü ---------- */
+.yan-menu {
+    -fx-background-color: #1B365D;
+}
+
+.marka-ust {
+    -fx-text-fill: #A0E0EF;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+.marka-alt {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+}
+
+.surum {
+    -fx-text-fill: #60C1E5;
+    -fx-font-family: "Overpass Mono";
+    -fx-font-size: 12px;
+    -fx-padding: 12 0 0 0;
+}
+
+/* ---------- İçerik alanı ---------- */
+.baslik {
+    -fx-text-fill: #1B365D;
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.aciklama {
+    -fx-text-fill: #1B365D;
+}
+
+.kart {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #A0E0EF;
+    -fx-border-radius: 12;
+    -fx-border-width: 1.5;
+}
+
+.alan-adi {
+    -fx-text-fill: #005A9C;
+    -fx-font-weight: bold;
+}
+
+.kart .label {
+    -fx-text-fill: #1B365D;
+}
+
+.kart .alan-adi {
+    -fx-text-fill: #005A9C;
+}
+
+/* Sayılar ve kodlar: rakamları eş genişlikli olduğu için alt alta hizalanır */
+.sayi {
+    -fx-font-family: "Overpass Mono";
+}
+
+/* ---------- Düğmeler ---------- */
+.birincil-dugme {
+    -fx-background-color: #005A9C;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-padding: 10 24 10 24;
+    -fx-cursor: hand;
+}
+
+.birincil-dugme:hover {
+    -fx-background-color: #1B365D;
+}
+
+/* ---------- Sonuç mesajı ---------- */
+.sonuc {
+    -fx-text-fill: #005A9C;
+    -fx-font-weight: bold;
+}
+
+.sonuc.hata {
+    -fx-text-fill: #C62828;
+}
