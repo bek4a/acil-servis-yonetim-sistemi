@@ -1,0 +1,39 @@
+# Bir sürüm etiketi (ör. v0.1.0) gönderildiğinde tek dosyalık çalışır JAR'ı üretir
+# ve deponun Releases sayfasına indirilebilir dosya olarak ekler.
+name: Sürüm yayınla
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Kodu al
+        uses: actions/checkout@v4
+
+      - name: Java 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Testleri çalıştır ve tek dosyalık JAR'ı üret
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -Ptekdosya package
+          java -cp target/classes com.acilservis.test.TestCalistirici
+
+      - name: Releases sayfasına ekle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" target/*-tek.jar \
+            --title "Sürüm ${GITHUB_REF_NAME#v}" \
+            --notes "Çalıştırmak için JAR dosyasını indirip çift tıklayın. Açılmazsa dosyanın bulunduğu klasörde komut satırına \`java -jar\` ve dosya adını yazın. Java 17 ya da daha yeni bir sürüm gerekir."
