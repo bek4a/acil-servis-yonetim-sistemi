@@ -39,11 +39,13 @@ public class BasvuruDeposu extends DosyaDeposu {
         super(veriKlasoru);
     }
 
+    /** @return bu deponun dosya adı: "basvurular.txt" */
     @Override
     public String dosyaAdi() {
         return "basvurular.txt";
     }
 
+    /** @return alanların sırasını anlatan, "#" ile başlayan başlık satırı */
     @Override
     public String baslikSatiri() {
         return "# protokolNo;hastaTcNo;gelisZamani;sikayet;gelisSekli;triyajKodu;durum;"
@@ -110,10 +112,16 @@ public class BasvuruDeposu extends DosyaDeposu {
      * AKIŞ:
      *   1) satır on iki alana ayrılır, sayılar ve tarihler çevrilir,
      *   2) hasta T.C. numarasıyla, doktor sicil numarasıyla bulunur,
-     *   3) başvuru, protokol numarası ve geliş zamanı verilen yapıcıyla oluşturulur,
-     *   4) triyaj, durum, doktor, yatak gibi kayıtlı değerler kayitliDurumuYukle ile yüklenir.
+     *   3) alanların birbiriyle tutarlı olduğu denetlenir (kayitliDurumuYukle denetlemez),
+     *   4) başvuru, protokol numarası ve geliş zamanı verilen yapıcıyla oluşturulur,
+     *   5) triyaj, durum, doktor, yatak gibi kayıtlı değerler kayitliDurumuYukle ile yüklenir.
      *
-     * @throws GecersizVeriHatasi alan sayısı ya da bir değer yanlışsa, hasta veya doktor bulunamazsa
+     * @param satir           dosyadan okunan satır
+     * @param hastalar        önceden okunmuş hastalar
+     * @param personelListesi önceden okunmuş personel
+     * @return satırdaki başvuru
+     * @throws GecersizVeriHatasi alan sayısı ya da bir değer yanlışsa, alanlar birbiriyle
+     *                            çelişiyorsa, hasta veya doktor bulunamazsa
      */
     private Basvuru satirdanBasvuru(String satir, ArrayList<Hasta> hastalar,
                                     ArrayList<Personel> personelListesi) throws GecersizVeriHatasi {
@@ -143,6 +151,7 @@ public class BasvuruDeposu extends DosyaDeposu {
         if (yatakNo < 0) {
             throw new GecersizVeriHatasi("Yatak no", alan[8], "negatif olamaz");
         }
+        tutarlilikDenetle(durum, triyajKodu, gelisSekli, doktor, yatakNo, cikisZamani);
 
         // Yapıcı geliş şeklini, geliş zamanını ve şikâyeti denetler.
         Basvuru basvuru = new Basvuru(protokolNo, hasta, gelisZamani, sikayet, gelisSekli);
@@ -151,8 +160,61 @@ public class BasvuruDeposu extends DosyaDeposu {
     }
 
     /**
+     * Satırdaki değerlerin, başvurunun geçiş kurallarıyla elde edilebilecek bir durumu
+     * gösterip göstermediğine bakar. Elle düzeltilmiş ya da yarım kalmış bir satır, yalnızca
+     * kurallara uyan metotlarla (triyajUygula, muayeneyeAl ...) ulaşılamayacak bir durum
+     * yazabilir; ör. triyajsız ama muayene bekleyen başvuru, triyaj kodu 0 olduğu için
+     * Kırmızı 1'den önce çağrılırdı.
+     *
+     * @param durum       satırdaki durum kodu
+     * @param triyajKodu  satırdaki triyaj kodu
+     * @param gelisSekli  satırdaki geliş şekli
+     * @param doktor      satırdaki sicil numarasıyla bulunan doktor; yoksa null
+     * @param yatakNo     satırdaki yatak numarası
+     * @param cikisZamani satırdaki çıkış zamanı; yoksa null
+     * @throws GecersizVeriHatasi değerler birbiriyle çelişiyorsa
+     */
+    private static void tutarlilikDenetle(int durum, int triyajKodu, int gelisSekli, Doktor doktor,
+                                          int yatakNo, Date cikisZamani) throws GecersizVeriHatasi {
+        String durumAdi = Durum.adiniVer(durum);
+        // Triyaj bekleyenin kodu 0'dır; triyajı geçmiş başvurunun kodu beş düzeyden biridir.
+        if (durum == Durum.TRIYAJ_BEKLIYOR && triyajKodu != Triyaj.YAPILMADI) {
+            throw new GecersizVeriHatasi("Triyaj kodu", String.valueOf(triyajKodu), durumAdi + " başvuruda 0 olmalı");
+        }
+        if (durum != Durum.TRIYAJ_BEKLIYOR && !Triyaj.gecerliMi(triyajKodu)) {
+            throw new GecersizVeriHatasi("Triyaj kodu", String.valueOf(triyajKodu), durumAdi + " başvuruda 1 ile 5 arasında olmalı");
+        }
+        // Tebliğ madde 8/5: ambulansla gelen hasta yeşil alana alınmaz.
+        if (gelisSekli == Basvuru.AMBULANS && triyajKodu == Triyaj.YESIL) {
+            throw new GecersizVeriHatasi("Triyaj kodu", String.valueOf(triyajKodu), "ambulansla gelen hasta yeşil olamaz");
+        }
+        // Muayeneye alınmış (muayenede, gözlemde ya da kapanmış) başvurunun doktoru vardır.
+        boolean muayeneEdildi = durum == Durum.MUAYENEDE || durum == Durum.GOZLEMDE || Durum.kapaliMi(durum);
+        if (muayeneEdildi && doktor == null) {
+            throw new GecersizVeriHatasi("Doktor sicil no", "", durumAdi + " başvuruda boş olamaz");
+        }
+        // Yalnızca gözlemdeki başvurunun yatağı vardır (0 "yatak yok" demektir).
+        if (durum == Durum.GOZLEMDE && yatakNo < 1) {
+            throw new GecersizVeriHatasi("Yatak no", String.valueOf(yatakNo), "gözlemdeki başvuruda 1 ya da büyük olmalı");
+        }
+        if (durum != Durum.GOZLEMDE && yatakNo != 0) {
+            throw new GecersizVeriHatasi("Yatak no", String.valueOf(yatakNo), durumAdi + " başvuruda 0 olmalı");
+        }
+        // Çıkış zamanı yalnızca kapanmış başvuruda vardır.
+        if (Durum.kapaliMi(durum) && cikisZamani == null) {
+            throw new GecersizVeriHatasi("Çıkış zamanı", "", "kapanmış başvuruda boş olamaz");
+        }
+        if (!Durum.kapaliMi(durum) && cikisZamani != null) {
+            throw new GecersizVeriHatasi("Çıkış zamanı", String.valueOf(cikisZamani.getTime()), "açık başvuruda boş olmalı");
+        }
+    }
+
+    /**
      * Listede verilen T.C. numaralı hastayı arar.
      *
+     * @param tcNo     dosyadaki hasta T.C. numarası
+     * @param hastalar önceden okunmuş hastalar
+     * @return bulunan hasta
      * @throws GecersizVeriHatasi hasta dosyasında böyle bir hasta yoksa
      */
     private static Hasta hastaBul(String tcNo, ArrayList<Hasta> hastalar) throws GecersizVeriHatasi {
@@ -167,7 +229,8 @@ public class BasvuruDeposu extends DosyaDeposu {
     /**
      * Listede verilen sicil numaralı doktoru arar.
      *
-     * @param sicilNo boşsa başvuruya henüz doktor atanmamış demektir
+     * @param sicilNo         boşsa başvuruya henüz doktor atanmamış demektir
+     * @param personelListesi önceden okunmuş personel
      * @return bulunan doktor; sicil numarası boşsa null
      * @throws GecersizVeriHatasi böyle bir doktor yoksa
      */

@@ -28,11 +28,13 @@ public class HastaDeposu extends DosyaDeposu {
         super(veriKlasoru);
     }
 
+    /** @return bu deponun dosya adı: "hastalar.txt" */
     @Override
     public String dosyaAdi() {
         return "hastalar.txt";
     }
 
+    /** @return alanların sırasını anlatan, "#" ile başlayan başlık satırı */
     @Override
     public String baslikSatiri() {
         return "# tcNo;ad;soyad;dogumTarihi;kanGrubu;alerjiNotu";
@@ -85,6 +87,8 @@ public class HastaDeposu extends DosyaDeposu {
      * Tek satırdan hasta nesnesi üretir. Değerler yapıcıdan geçtiği için kimlik numarası
      * ve ad denetimleri dosyadan okurken de uygulanır.
      *
+     * @param satir dosyadan okunan satır
+     * @return satırdaki hasta
      * @throws GecersizVeriHatasi alan sayısı yanlışsa ya da bir değer kurala uymuyorsa
      */
     private Hasta satirdanHasta(String satir) throws GecersizVeriHatasi {

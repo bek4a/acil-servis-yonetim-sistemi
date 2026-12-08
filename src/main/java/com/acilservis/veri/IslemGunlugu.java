@@ -41,11 +41,13 @@ public class IslemGunlugu extends DosyaDeposu {
         super(veriKlasoru);
     }
 
+    /** @return bu deponun dosya adı: "islem-gunlugu.txt" */
     @Override
     public String dosyaAdi() {
         return "islem-gunlugu.txt";
     }
 
+    /** @return alanların sırasını anlatan, "#" ile başlayan başlık satırı */
     @Override
     public String baslikSatiri() {
         return "# zaman;kullanici;mesaj";

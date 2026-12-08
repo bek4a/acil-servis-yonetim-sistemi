@@ -82,15 +82,28 @@ public abstract class Personel extends Kisi implements Raporlanabilir {
 
     public void setKullaniciAdi(String kullaniciAdi) throws GecersizVeriHatasi {
         String temiz = bosOlamaz("Kullanıcı adı", kullaniciAdi);
-        if (temiz.contains(" ")) {
-            throw new GecersizVeriHatasi("Kullanıcı adı", kullaniciAdi, "boşluk içeremez");
+        // temizle() ";" işaretini değiştirir, baştaki ve sondaki boşlukları atar. Değer
+        // değiştiyse sessizce kaydedilmez, reddedilir: kişi yazdığı adla oturum açabilmeli.
+        if (temiz.contains(" ") || !temiz.equals(kullaniciAdi)) {
+            throw new GecersizVeriHatasi("Kullanıcı adı", kullaniciAdi, "boşluk ve ';' işareti içeremez");
         }
         this.kullaniciAdi = temiz;
     }
 
-    /** Şifre için getter bilerek yok: şifre dışarıya verilmez, yalnızca sifreDogruMu ile sınanır. */
+    /**
+     * Şifre için getter bilerek yok: şifre dışarıya verilmez, yalnızca sifreDogruMu ile sınanır.
+     *
+     * @param sifre yeni şifre
+     * @throws GecersizVeriHatasi şifre boşsa, dört karakterden kısaysa, ';' işareti ya da
+     *                            baştaki/sondaki boşluk içeriyorsa
+     */
     public void setSifre(String sifre) throws GecersizVeriHatasi {
         String temiz = bosOlamaz("Şifre", sifre);
+        // sifreDogruMu girilen şifreyi olduğu gibi karşılaştırır; temizle() şifreyi
+        // değiştirdiyse personel o şifreyle hiç giremezdi. Bu yüzden değişecek şifre reddedilir.
+        if (!temiz.equals(sifre)) {
+            throw new GecersizVeriHatasi("Şifre", "****", "';' işareti ve baştaki/sondaki boşluk içeremez");
+        }
         if (temiz.length() < 4) {
             throw new GecersizVeriHatasi("Şifre", "****", "en az dört karakter olmalı");
         }

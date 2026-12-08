@@ -3,9 +3,11 @@ package com.acilservis.istisna;
 /*
  * DOSYA  : VeriDosyasiHatasi.java
  * GÖREVİ : Bir veri dosyası açılamadığında, yazılamadığında ya da okunamadığında atılır.
- * KAVRAM : İstisnayı yeniden atma ve zincirleme -> dosya katmanı Java'nın attığı
- *          istisnayı (ör. FileNotFoundException) yakalar, anlaşılır bir Türkçe mesajla
- *          bu sınıfa sarar ve yeniden atar; asıl neden getCause() ile durur   Slide03 s.23
+ * KAVRAM : Java'nın istisnasını yakalayıp yerine kendi özel istisnamızı atma -> dosya
+ *          katmanı Java'nın attığı istisnayı (ör. FileNotFoundException) yakalar ve yerine
+ *          anlaşılır Türkçe mesajlı bu istisnayı atar                 throw Slide03 s.16-17,
+ *          özel istisna sınıfı s.40-41. Asıl istisna "neden" olarak saklanır ve getCause()
+ *          ile okunur (zincirleme istisna slaytta yok).
  * İLİŞKİ : AcilServisHatasi (üst sınıf); dosya deposu sınıfları atar.
  */
 public class VeriDosyasiHatasi extends AcilServisHatasi {

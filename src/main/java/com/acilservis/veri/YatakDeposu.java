@@ -19,6 +19,11 @@ import java.util.ArrayList;
  *          nesnesi konur                                                    Slide01 s.70-73
  * KAVRAM : Dizi mi ArrayList mi -> yatak sayısı sabit olduğu için dizi     Slide01 s.85, s.89
  * İLİŞKİ : DosyaDeposu (üst sınıf); Yatak, Basvuru
+ * NEDEN  : Hangi hastanın hangi yatakta olduğu iki dosyada yazar: başvurunun kendi satırında
+ *          (durum "gözlemde", yatak no) ve yataklar.txt'de. veriyiKaydet dört dosyayı sırayla
+ *          yazar; program arada kapanırsa yataklar.txt eksik kalabilir. Bu yüzden asıl kaynak
+ *          başvurunun kendi kaydıdır: yataklar.txt'de görünmeyen gözlemdeki başvuru da
+ *          kendi yatağına yerleştirilir.
  */
 public class YatakDeposu extends DosyaDeposu {
 
@@ -32,11 +37,13 @@ public class YatakDeposu extends DosyaDeposu {
         super(veriKlasoru);
     }
 
+    /** @return bu deponun dosya adı: "yataklar.txt" */
     @Override
     public String dosyaAdi() {
         return "yataklar.txt";
     }
 
+    /** @return alanların sırasını anlatan, "#" ile başlayan başlık satırı */
     @Override
     public String baslikSatiri() {
         return "# yatakNo;protokolNo (yatak boşsa 0)";
@@ -59,6 +66,11 @@ public class YatakDeposu extends DosyaDeposu {
     /**
      * Verilen sayıda boş yatak oluşturur, sonra dosyada dolu görünen yataklara ilgili
      * başvuruyu yerleştirir. Okunamayan ya da tutarsız satır atlanır ve sayılır.
+     * AKIŞ:
+     *   1) boş yatak dizisi kurulur,
+     *   2) yataklar.txt'deki her satır yerleştirilir; bozuk satır atlanıp sayılır,
+     *   3) gözlemde olup hiçbir yatağa yerleşmemiş başvurular kendi kayıtlarındaki yatağa
+     *      konur (bkz. gozlemdekileriTamamla).
      *
      * @param yatakSayisi oluşturulacak yatak sayısı
      * @param basvurular  önceden okunmuş başvurular (protokol numarasıyla aranır)
@@ -82,7 +94,64 @@ public class YatakDeposu extends DosyaDeposu {
                 satirAtla(satir, ex.getMessage());
             }
         }
+        gozlemdekileriTamamla(yataklar, basvurular);
         return yataklar;
+    }
+
+    /**
+     * Gözlemde görünen ama yataklar.txt'den hiçbir yatağa yerleşmemiş başvuruları bulur.
+     * Kendi kaydındaki yatak boşsa başvuru oraya konur (veri kaybı yoktur, yalnızca konsola
+     * yazılır). Yatak numarası sınır dışındaysa ya da yatak başka bir başvuruyla doluysa
+     * kayıt tutarsızdır: sayılır ve hasta muayeneye döndürülür; böylece "gözlemde" görünüp
+     * hiçbir yatakta olmayan, yataktan da çıkarılamayan bir başvuru kalmaz.
+     *
+     * @param yataklar   yataklar.txt'den doldurulmuş yatak dizisi
+     * @param basvurular önceden okunmuş başvurular
+     */
+    private void gozlemdekileriTamamla(Yatak[] yataklar, ArrayList<Basvuru> basvurular) {
+        for (int i = 0; i < basvurular.size(); i++) {
+            Basvuru basvuru = basvurular.get(i);
+            if (basvuru.getDurum() == Durum.GOZLEMDE && !yataktaMi(basvuru, yataklar)) {
+                int yatakNo = basvuru.getYatakNo();
+                if (yatakNo >= 1 && yatakNo <= yataklar.length && !yataklar[yatakNo - 1].isDolu()) {
+                    try {
+                        yataklar[yatakNo - 1].ata(basvuru);
+                        System.out.println(dosyaAdi() + ": " + yatakNo + " numaralı yatak, başvuru dosyasındaki "
+                                + "kayda göre dolduruldu (protokol " + basvuru.getProtokolNo() + ")");
+                    }
+                    catch (YatakDoluHatasi ex) {
+                        // Yatağın boş olduğu if içinde denetlendi; buraya gelinmez.
+                    }
+                }
+                else {
+                    try {
+                        basvuru.gozlemdenCikar();
+                    }
+                    catch (GecersizVeriHatasi ex) {
+                        // Durum if içinde GOZLEMDE diye denetlendi; buraya gelinmez.
+                    }
+                    satirAtla(basvuru.dosyaSatirinaCevir(), yatakNo + " numaralı yatak geçersiz ya da başka "
+                            + "başvuruyla dolu; hasta muayeneye döndürüldü");
+                }
+            }
+        }
+    }
+
+    /**
+     * Başvuru dizideki yataklardan birinde mi bakar.
+     *
+     * @param basvuru  aranan başvuru
+     * @param yataklar yatak dizisi
+     * @return bir yatak bu başvurunun kendisini tutuyorsa true
+     */
+    private static boolean yataktaMi(Basvuru basvuru, Yatak[] yataklar) {
+        for (int i = 0; i < yataklar.length; i++) {
+            // "==": aynı NESNE mi diye bakılır.
+            if (yataklar[i].getBasvuru() == basvuru) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -93,6 +162,9 @@ public class YatakDeposu extends DosyaDeposu {
      *   3) başvuru bulunur; gözlemde olmalı ve kendi kaydında da bu yatak yazmalı,
      *   4) başvuru yatağa yerleştirilir; yatak başka bir satırla doldurulmuşsa satır bozuktur.
      *
+     * @param satir      dosyadan okunan satır
+     * @param yataklar   doldurulan yatak dizisi
+     * @param basvurular önceden okunmuş başvurular
      * @throws GecersizVeriHatasi satır bozuksa ya da başvuru dosyasıyla çelişiyorsa
      */
     private void satiriYerlestir(String satir, Yatak[] yataklar, ArrayList<Basvuru> basvurular)

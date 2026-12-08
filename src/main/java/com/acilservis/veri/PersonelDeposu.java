@@ -35,11 +35,13 @@ public class PersonelDeposu extends DosyaDeposu {
         super(veriKlasoru);
     }
 
+    /** @return bu deponun dosya adı: "personel.txt" */
     @Override
     public String dosyaAdi() {
         return "personel.txt";
     }
 
+    /** @return alanların sırasını anlatan, "#" ile başlayan başlık satırı */
     @Override
     public String baslikSatiri() {
         return "# tur;tcNo;ad;soyad;dogumTarihi;sicilNo;kullaniciAdi;sifre;ozelAlan;yonetici";
@@ -113,6 +115,7 @@ public class PersonelDeposu extends DosyaDeposu {
      *   2) ilk alandaki tür koduna göre Doktor, Hemsire ya da KayitGorevlisi oluşturulur,
      *   3) her türde ortak olan doğum tarihi ve yönetici bilgisi sonradan verilir.
      *
+     * @param satir dosyadan okunan satır
      * @return Personel türünden değişkende tutulan alt sınıf nesnesi
      * @throws GecersizVeriHatasi tür kodu tanınmıyorsa ya da bir değer kurala uymuyorsa
      */

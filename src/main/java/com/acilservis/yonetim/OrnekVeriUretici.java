@@ -25,6 +25,8 @@ import java.util.Random;
  * İLİŞKİ : AcilServisYonetimi (üretilen başvurular ornekBasvuruEkle ve yatakAta ile eklenir),
  *          Kisi.tcNoGecerliMi ile aynı denetim hanesi kuralı
  * NEDEN  : Ad ve soyadlar yaygın Türkçe adlardan rastgele birleştirilir; gerçek bir kişiye ait değildir.
+ *          T.C. numaraları rastgeledir; denetim haneleri doğru olduğu için gerçek bir numaraya
+ *          denk gelebilir, ama hiçbir kişiyle eşleştirilmez, yalnızca gösterim içindir.
  */
 public class OrnekVeriUretici {
 
@@ -73,7 +75,7 @@ public class OrnekVeriUretici {
      *
      * @param ilkDokuzHane ilk hanesi 0 olmayan, dokuz rakamdan oluşan metin
      * @return 11 haneli, denetim haneleri doğru numara
-     * @throws IllegalArgumentException metin dokuz rakam değilse (program hatası)
+     * @throws IllegalArgumentException metin dokuz rakam değilse ya da ilk hane 0 ise (program hatası)
      */
     public static String tcNoTamamla(String ilkDokuzHane) {
         if (ilkDokuzHane == null || ilkDokuzHane.length() != 9) {
@@ -86,6 +88,10 @@ public class OrnekVeriUretici {
                 throw new IllegalArgumentException("Yalnızca rakam olmalı: " + ilkDokuzHane);
             }
             hane[i] = c - '0';
+        }
+        // Kisi.tcNoGecerliMi 0 ile başlayan numarayı reddeder; böyle numara üretilmesin.
+        if (hane[0] == 0) {
+            throw new IllegalArgumentException("İlk hane 0 olamaz: " + ilkDokuzHane);
         }
         int tekler = hane[0] + hane[2] + hane[4] + hane[6] + hane[8];
         int ciftler = hane[1] + hane[3] + hane[5] + hane[7];

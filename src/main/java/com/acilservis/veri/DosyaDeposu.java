@@ -24,7 +24,12 @@ import java.util.Scanner;
  *          sınıftansa onun metodudur                                         Slide02 s.30-33
  * KAVRAM : File sınıfı, PrintWriter ile yazma, Scanner ile okuma           Slide03 s.43-50
  * KAVRAM : try-with-resources -> dosya, iş bitince kendiliğinden kapanır    Slide03 s.49
- * KAVRAM : Yakala ve yeniden at -> Java'nın dosya istisnası VeriDosyasiHatasi'na sarılır  Slide03 s.23
+ * KAVRAM : Java'nın istisnasını yakalayıp yerine kendi özel istisnamızı atma -> throw
+ *          Slide03 s.16-17, özel istisna sınıfı s.40-41 (asıl istisnanın "neden" olarak
+ *          saklanması, yani zincirleme istisna, slaytta yok)
+ * KAVRAM : protected -> ortak yazma/okuma metotlarını (satirlariYaz, satirlariOku, satirAtla,
+ *          alanlaraAyir, klasoruHazirla) yalnızca alt sınıflar çağırır, arayüz çağıramaz
+ *                                                                           Slide02 s.49-53
  * İLİŞKİ : Alt sınıflar: HastaDeposu, PersonelDeposu, BasvuruDeposu, YatakDeposu, IslemGunlugu.
  *          VeriYedekleyici, getDosya() ile her deponun dosyasını bulur.
  * NEDEN  : Dört dosyanın da yazma ve okuma adımları aynıdır; yalnızca dosya adı, başlık ve
@@ -35,6 +40,9 @@ public abstract class DosyaDeposu {
 
     /** Başlık satırının başındaki işaret; bu işaretle başlayan satırlar veri sayılmaz. */
     public static final String BASLIK_ISARETI = "#";
+
+    /** Bazı düzenleyicilerin UTF-8 dosyanın en başına koyduğu görünmez işaret (BOM). */
+    public static final String BOM = "\uFEFF";
 
     /** Bütün veri dosyalarının bulunduğu klasör. */
     private File veriKlasoru;
@@ -113,7 +121,8 @@ public abstract class DosyaDeposu {
     protected void satirlariYaz(ArrayList<String> satirlar) throws VeriDosyasiHatasi {
         klasoruHazirla();
         File dosya = getDosya();
-        // Kodlama açıkça "UTF-8" verilir; yoksa Windows'ta Türkçe harfler bozulabilir.
+        // SLAYT DIŞI: kodlama parametreli yapıcı. Slayttaki PrintWriter(dosya) bilgisayarın
+        // varsayılan kodlamasını kullanır; Windows'ta Türkçe harfler bozulabilir.
         try (PrintWriter yazici = new PrintWriter(dosya, "UTF-8")) {
             yazici.println(baslikSatiri());
             for (int i = 0; i < satirlar.size(); i++) {
@@ -126,7 +135,7 @@ public abstract class DosyaDeposu {
             }
         }
         catch (FileNotFoundException ex) {
-            // Java'nın istisnası yakalanır, Türkçe mesajla bizim istisnamıza sarılıp yeniden atılır.
+            // Java'nın istisnası yakalanır; yerine Türkçe mesajlı VeriDosyasiHatasi atılır.
             throw new VeriDosyasiHatasi(dosyaAdi(), "dosya yazmak için açılamadı", ex);
         }
         catch (UnsupportedEncodingException ex) {
@@ -137,9 +146,15 @@ public abstract class DosyaDeposu {
     /**
      * Dosyadaki kayıt satırlarını okur. Boş satırlar ve "#" ile başlayan satırlar atlanır.
      * Bozuk satır sayacı her okumanın başında sıfırlanır.
+     * AKIŞ:
+     *   1) dosya yoksa boş liste döner,
+     *   2) dosya UTF-8 olarak satır satır okunur; ilk satırın başındaki BOM işareti silinir,
+     *   3) okuma bitince Scanner'ın gizlediği bir okuma hatası olup olmadığına bakılır;
+     *      varsa dosya YARIM okunmuştur ve istisna atılır.
      *
      * @return kayıt satırları; dosya yoksa boş liste (ilk açılışta dosya olmaması hata değildir)
-     * @throws VeriDosyasiHatasi dosya var ama okunamıyorsa
+     * @throws VeriDosyasiHatasi dosya var ama açılamıyorsa ya da UTF-8 olarak okunamıyorsa
+     *                           (ör. Not Defteri'nde ANSI olarak kaydedilmişse)
      */
     protected ArrayList<String> satirlariOku() throws VeriDosyasiHatasi {
         atlananSatirSayisi = 0;
@@ -149,12 +164,27 @@ public abstract class DosyaDeposu {
         if (!dosya.exists()) {
             return satirlar;
         }
+        // SLAYT DIŞI: kodlama parametreli yapıcı; slayttaki Scanner(dosya) varsayılan kodlamayı kullanır.
         try (Scanner okuyucu = new Scanner(dosya, "UTF-8")) {
+            boolean ilkSatir = true;
             while (okuyucu.hasNextLine()) {
                 String satir = okuyucu.nextLine();
+                // Bazı düzenleyiciler UTF-8 dosyanın başına görünmez bir BOM işareti (U+FEFF)
+                // koyar; silinmezse başlık "#" ile başlamıyor görünür.
+                if (ilkSatir && satir.startsWith(BOM)) {
+                    satir = satir.substring(1);
+                }
+                ilkSatir = false;
                 if (!satir.trim().isEmpty() && !satir.startsWith(BASLIK_ISARETI)) {
                     satirlar.add(satir);
                 }
+            }
+            // SLAYT DIŞI: ioException(). Scanner, UTF-8 olmayan bir baytta istisna atmaz;
+            // okumayı sessizce bitirir ve hatayı yalnızca bu metotla bildirir. Denetlenmezse
+            // dosya yarım okunur, sonraki kayıt da eksik listeyi yazıp kayıtları silerdi.
+            if (okuyucu.ioException() != null) {
+                throw new VeriDosyasiHatasi(dosyaAdi(), "dosya UTF-8 olarak okunamadı (kodlaması bozuk ya da "
+                        + "başka bir kodlamayla kaydedilmiş olabilir)", okuyucu.ioException());
             }
         }
         catch (FileNotFoundException ex) {
@@ -164,7 +194,8 @@ public abstract class DosyaDeposu {
     }
 
     /**
-     * Okunamayan bir satırı sayar ve konsola yazar. Satır atlanır, okuma devam eder.
+     * Okunamayan ya da öbür dosyalarla çelişen bir kaydı sayar ve konsola yazar.
+     * Satır atlanır, okuma devam eder.
      *
      * @param satir atlanan satır
      * @param neden satırın neden okunamadığı
@@ -183,7 +214,8 @@ public abstract class DosyaDeposu {
      * @throws GecersizVeriHatasi alan sayısı beklenenden farklıysa
      */
     protected String[] alanlaraAyir(String satir, int alanSayisi) throws GecersizVeriHatasi {
-        // İkinci parametre -1: sondaki boş alanlar da diziye girsin ("...;;" gibi).
+        // SLAYT DIŞI: String.split. Slayttaki Scanner.useDelimiter (Slide03 s.50) sondaki
+        // boş alanları vermez; ikinci parametre -1 onları da diziye alır ("...;;" gibi).
         String[] alanlar = satir.split(Kaydedilebilir.AYRAC, -1);
         if (alanlar.length != alanSayisi) {
             throw new GecersizVeriHatasi("Satır", satir,
@@ -202,11 +234,11 @@ public abstract class DosyaDeposu {
      */
     protected static int tamSayiOku(String alanAdi, String metin) throws GecersizVeriHatasi {
         try {
-            // Sarmalayıcı sınıfın parseInt metodu (Slide04 s.23-26)
+            // Metni sayıya çeviren Integer.parseInt; çevrilemezse NumberFormatException atar (NYP_4 s.7-8).
             return Integer.parseInt(metin);
         }
         catch (NumberFormatException ex) {
-            // Sayı biçimi hatası (NYP_4 s.7-8) satırın bozuk olduğunu gösterir.
+            // Sayı biçimi hatası satırın bozuk olduğunu gösterir.
             throw new GecersizVeriHatasi(alanAdi, metin, "sayı olmalı");
         }
     }

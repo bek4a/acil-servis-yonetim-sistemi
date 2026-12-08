@@ -25,6 +25,8 @@ import java.util.Scanner;
  *          getDosya() her birinde kendi dosyasını verir                      Slide02 s.29-33
  * İLİŞKİ : DosyaDeposu (dosyaları verir), AcilServisYonetimi.yedekAl() çağırır.
  * NEDEN  : Klasör adında ":" kullanılmadı; Windows dosya adlarında ":" işaretine izin vermez.
+ *          Aynı saniyede ikinci yedek alınırsa ada "-2", "-3" eklenir; yoksa ikinci yedek
+ *          birincinin üzerine yazılırdı.
  */
 public class VeriYedekleyici {
 
@@ -46,7 +48,8 @@ public class VeriYedekleyici {
     /**
      * Verilen depoların dosyalarını yeni bir yedek klasörüne kopyalar.
      * AKIŞ:
-     *   1) klasör adı şimdiki zamandan üretilir ve klasör oluşturulur,
+     *   1) klasör adı şimdiki zamandan üretilir; o adda klasör varsa sonuna sıra numarası
+     *      eklenir, sonra klasör oluşturulur,
      *   2) her deponun dosyası varsa satır satır kopyalanır; henüz oluşmamış dosya atlanır,
      *   3) kopyalanan dosya sayısı döndürülür.
      *
@@ -55,8 +58,16 @@ public class VeriYedekleyici {
      * @throws VeriDosyasiHatasi yedek klasörü oluşturulamazsa ya da bir dosya kopyalanamazsa
      */
     public int yedekle(DosyaDeposu[] depolar) throws VeriDosyasiHatasi {
-        File yedekKlasoru = new File(new File(veriKlasoru, YEDEK_KLASORU_ADI), klasorAdiUret(new Date()));
-        if (!yedekKlasoru.exists() && !yedekKlasoru.mkdirs()) {
+        File yedeklerKlasoru = new File(veriKlasoru, YEDEK_KLASORU_ADI);
+        String ad = klasorAdiUret(new Date());
+        File yedekKlasoru = new File(yedeklerKlasoru, ad);
+        // Aynı adda klasör varsa (aynı saniyede ikinci yedek) boş bir ad bulunana kadar denenir.
+        int sira = 2;
+        while (yedekKlasoru.exists()) {
+            yedekKlasoru = new File(yedeklerKlasoru, ad + "-" + sira);
+            sira++;
+        }
+        if (!yedekKlasoru.mkdirs()) {
             throw new VeriDosyasiHatasi(yedekKlasoru.getName(), "yedek klasörü oluşturulamadı", null);
         }
         int kopyalanan = 0;
@@ -82,13 +93,25 @@ public class VeriYedekleyici {
      *
      * @param kaynak okunacak dosya
      * @param hedef  yazılacak dosya (varsa üzerine yazılır)
-     * @throws VeriDosyasiHatasi dosyalardan biri açılamazsa
+     * @throws VeriDosyasiHatasi dosyalardan biri açılamazsa, kaynak UTF-8 olarak okunamazsa
+     *                           ya da hedefe yazılamazsa (yarım yedek "kopyalandı" sayılmasın)
      */
     private void dosyaKopyala(File kaynak, File hedef) throws VeriDosyasiHatasi {
+        // SLAYT DIŞI: kodlama parametreli yapıcılar (bkz. DosyaDeposu.satirlariYaz).
         try (Scanner okuyucu = new Scanner(kaynak, "UTF-8");
              PrintWriter yazici = new PrintWriter(hedef, "UTF-8")) {
             while (okuyucu.hasNextLine()) {
                 yazici.println(okuyucu.nextLine());
+            }
+            // SLAYT DIŞI: ioException(); Scanner okuma hatasını istisna olarak atmaz, yalnızca
+            // bu metotla bildirir. Denetlenmezse yarım kalan kopya tam yedek sanılırdı.
+            if (okuyucu.ioException() != null) {
+                throw new VeriDosyasiHatasi(kaynak.getName(), "yedeklenirken UTF-8 olarak okunamadı",
+                        okuyucu.ioException());
+            }
+            // SLAYT DIŞI: checkError(); PrintWriter yazma hatasını yalnızca böyle bildirir (disk dolu gibi).
+            if (yazici.checkError()) {
+                throw new VeriDosyasiHatasi(kaynak.getName(), "yedeğe yazılırken hata oluştu", null);
             }
         }
         catch (FileNotFoundException ex) {
