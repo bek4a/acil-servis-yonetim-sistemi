@@ -2,6 +2,7 @@ package com.acilservis.arayuz;
 
 import com.acilservis.model.Islem;
 import com.acilservis.model.Personel;
+import com.acilservis.yonetim.DegisiklikDinleyicisi;
 import javafx.animation.Animation;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
@@ -34,11 +35,15 @@ import java.util.Date;
  *          görevlisi kendi yapabilirMi metoduyla "evet/hayır" der. Bu sınıfta hiçbir yerde
  *          "doktor ise şu menü" diye if yazılmaz                           Slide02 s.29-33
  * KAVRAM : Anonim iç sınıf dinleyici -> menü düğmeleri ve saat         Slide05 s.23-24
+ * KAVRAM : İsimli iç sınıf dinleyici -> DegisiklikGostergesi, çekirdeğin DegisiklikDinleyicisi
+ *          arayüzünü uygular: düğmeye ActionListener eklemekle aynı model; kaynak bu kez
+ *          AcilServisYonetimi'dir, olay "kaydedilmiş bir değişiklik"tir     Slide05 s.11-13, s.18-22
  * KAVRAM : instanceof ve tür dönüşümü (casting)                         Slide02 s.34-37
  * KAVRAM : ArrayList -> menü düğmeleri ve ekran dosyaları              Slide01 s.81-88
  * KAVRAM : FXMLLoader ile ekran yükleme                                NYP_JavaFx s.3, s.16
  * İLİŞKİ : ana-pencere.fxml (görünüm), Oturum (yönetim nesnesi), EkranDenetleyici (içerik
- *          ekranlarının üst sınıfı), GirisDenetleyici (çıkışta geri dönülen ekran)
+ *          ekranlarının üst sınıfı), GirisDenetleyici (çıkışta geri dönülen ekran),
+ *          yonetim.DegisiklikDinleyicisi (üst çubuktaki "Son işlem" ve açık ekranın yenilenmesi)
  * SLAYT DIŞI: ScrollPane ve VBox (içerik alanı ve menü kutusu; nedeni ana-pencere.fxml'de),
  *          Timeline (saat; nedeni saatiBaslat'ta).
  * SLAYT DIŞI: initialize(). Labdaki denetleyicide yalnızca @FXML alanları ve olay metodu
@@ -94,6 +99,10 @@ public class AnaPencereDenetleyici {
     @FXML
     private Label saat;
 
+    /** Üst çubukta kaydedilen son işlemi gösteren etiket. */
+    @FXML
+    private Label sonIslem;
+
     @FXML
     private ScrollPane icerikAlani;
 
@@ -109,13 +118,19 @@ public class AnaPencereDenetleyici {
     /** Üst çubuktaki saati her saniye güncelleyen zamanlayıcı. */
     private Timeline saatZamanlayicisi;
 
+    /** İçerik alanında açık olan ekranın denetleyicisi; veri değişince yenilenir. */
+    private EkranDenetleyici acikEkran;
+
+    /** Yönetim nesnesine eklenen değişiklik dinleyicisi; oturum kapanırken çıkarılır. */
+    private DegisiklikGostergesi degisiklikGostergesi = new DegisiklikGostergesi();
+
     /**
      * FXML yüklendikten sonra JavaFX tarafından kendiliğinden çağrılır.
      * AKIŞ:
      *   1) oturum açmış personel Oturum -> AcilServisYonetimi.getAktifPersonel'den alınır,
      *   2) üst çubuğa adı ve rolü yazılır,
      *   3) ekranlariKaydet() menüyü rol yetkisine göre kurar,
-     *   4) saat başlatılır,
+     *   4) saat başlatılır, değişiklik dinleyicisi yönetim nesnesine eklenir,
      *   5) menüdeki ilk ekran (Özet) açılır.
      */
     @FXML
@@ -135,6 +150,8 @@ public class AnaPencereDenetleyici {
 
         ekranlariKaydet();
         saatiBaslat();
+        // Kaynağa dinleyici ekleme: düğmedeki addActionListener'ın karşılığı (Slide05 s.11-13).
+        Oturum.getYonetim().dinleyiciEkle(degisiklikGostergesi);
 
         if (!ekranDosyalari.isEmpty()) {
             ekranAc(ekranDosyalari.get(0));
@@ -231,12 +248,13 @@ public class AnaPencereDenetleyici {
             seciliDugmeyiIsaretle(sira);
 
             Object denetleyici = yukleyici.getController();
+            acikEkran = null;
             // instanceof: denetleyici gerçekten EkranDenetleyici'den mi türüyor? Öyleyse
             // dönüşüm güvenlidir (Slide02 s.37); değilse dönüşüm ClassCastException atardı.
             if (denetleyici instanceof EkranDenetleyici) {
-                return (EkranDenetleyici) denetleyici;
+                acikEkran = (EkranDenetleyici) denetleyici;
             }
-            return null;
+            return acikEkran;
         }
         catch (IOException ex) {
             // FXMLLoader, FXML'deki ya da initialize() içindeki hatayı IOException türünden
@@ -248,7 +266,8 @@ public class AnaPencereDenetleyici {
 
     /**
      * AKIŞ: "Oturumu kapat" düğmesine basılınca
-     *   1) saat zamanlayıcısı durdurulur,
+     *   1) saat zamanlayıcısı durdurulur, değişiklik dinleyicisi yönetim nesnesinden çıkarılır
+     *      (kapanan pencere haber almaya devam etmesin),
      *   2) AcilServisYonetimi.cikisYap oturumu kapatır (günlüğe satır yazar),
      *   3) GirisDenetleyici.sahneyeYerlestir oturum açma ekranını aynı pencereye koyar.
      * FXML'deki onAction="#onOturumuKapatClick" bu metoda bağlıdır.
@@ -258,6 +277,7 @@ public class AnaPencereDenetleyici {
         if (saatZamanlayicisi != null) {
             saatZamanlayicisi.stop();
         }
+        Oturum.getYonetim().dinleyiciCikar(degisiklikGostergesi);
         Oturum.getYonetim().cikisYap();
         try {
             GirisDenetleyici.sahneyeYerlestir(saat.getScene());
@@ -344,5 +364,29 @@ public class AnaPencereDenetleyici {
         VBox kutu = new VBox(etiket);
         kutu.getStyleClass().add("ekran");
         icerikAlani.setContent(kutu);
+    }
+
+    /*
+     * İÇ SINIF (isimli): Çekirdekteki her kaydedilmiş değişiklikte AcilServisYonetimi bu nesnenin
+     * veriDegisti metodunu çağırır. İç sınıf olduğu için dış sınıfın alanlarına (sonIslem,
+     * acikEkran) doğrudan ulaşır (Slide05 s.18-22). Değişiklik, ekrandaki bir düğmenin olay
+     * metodundan başladığı için bu çağrı JavaFX'in kendi iş parçacığındadır; etiket burada
+     * güvenle değiştirilebilir.
+     */
+    private class DegisiklikGostergesi implements DegisiklikDinleyicisi {
+
+        /**
+         * AKIŞ: üst çubuğa "Son işlem: saat açıklama" yazılır; açık ekran liste gösteriyorsa
+         * (Özet, Bekleme listesi) yeni veriyle yeniden doldurulur.
+         *
+         * @param aciklama çekirdeğin günlüğe yazdığı değişiklik cümlesi
+         */
+        @Override
+        public void veriDegisti(String aciklama) {
+            sonIslem.setText("Son işlem " + Bicim.saatMetni(new Date()) + ": " + aciklama);
+            if (acikEkran != null) {
+                acikEkran.yenile();
+            }
+        }
     }
 }

@@ -21,7 +21,7 @@ import java.util.Date;
  *          (throw ex)                                              Slide03 s.20-21, s.23
  * KAVRAM : ArrayList ve nesne dizisi                               Slide01 s.81-88, s.70-73
  * İLİŞKİ : DosyaDeposu (yeniDosyayaYaz, getDosya, getYeniDosya, getEskiDosya);
- *          AcilServisYonetimi.veriyiKaydet altı depoyu birlikte, DosyaDeposu.satirlariYaz
+ *          yonetim.VeriDosyalari.kaydet altı depoyu birlikte, DosyaDeposu.satirlariYaz
  *          tek depoyu bununla kaydeder; veriyiYukle açılışta yarimKalaniTamamla'yı çağırır.
  *
  * AKIŞ (tamamla):

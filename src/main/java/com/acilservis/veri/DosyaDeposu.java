@@ -130,7 +130,7 @@ public abstract class DosyaDeposu {
      * Verilen satırları, başlık satırından sonra deponun dosyasına yazar; dosyada önceden ne
      * varsa yerini yeni içerik alır. Yazma iki aşamalıdır (bkz. IkiAsamaliKayit): yarıda
      * kalırsa asıl dosya eski haliyle kalır. Birden çok dosyanın birlikte kaydedilmesi
-     * gerekiyorsa (AcilServisYonetimi.veriyiKaydet) IkiAsamaliKayit doğrudan kullanılır.
+     * gerekiyorsa (yonetim.VeriDosyalari.kaydet) IkiAsamaliKayit doğrudan kullanılır.
      *
      * @param satirlar dosyaya yazılacak kayıt satırları
      * @throws VeriDosyasiHatasi dosya yazılamaz ya da yerine konamazsa
@@ -179,9 +179,9 @@ public abstract class DosyaDeposu {
     }
 
     /**
-     * Dosyadaki kayıt satırlarını okur. Boş satırlar ve "#" ile başlayan satırlar atlanır.
-     * Bozuk satır sayacı her okumanın başında sıfırlanır.
-     * AKIŞ:
+     * Deponun dosyasındaki kayıt satırlarını okur: bozuk satır sayacını sıfırlar ve işi dosya
+     * parametreli metoda devreder. Boş satırlar ve "#" ile başlayan satırlar atlanır.
+     * AKIŞ (dosya parametreli metotta):
      *   1) dosya yoksa boş liste döner,
      *   2) dosya UTF-8 olarak satır satır okunur; ilk satırın başındaki BOM işareti silinir,
      *   3) okuma bitince Scanner'ın gizlediği bir okuma hatası olup olmadığına bakılır;
@@ -193,8 +193,20 @@ public abstract class DosyaDeposu {
      */
     protected ArrayList<String> satirlariOku() throws VeriDosyasiHatasi {
         atlananSatirSayisi = 0;
+        return satirlariOku(getDosya());
+    }
+
+    /**
+     * Verilen dosyadaki kayıt satırlarını okur (aşırı yükleme). Kuralları bir önceki metotla
+     * aynıdır; bozuk satır sayacına dokunmaz. VeriYedekleyici, bir yedek klasöründeki dosyayı
+     * geri yüklerken bunu kullanır: yedek dosyası da aynı biçimdedir.
+     *
+     * @param dosya okunacak dosya (bu deponun ya da bir yedeğin dosyası)
+     * @return kayıt satırları; dosya yoksa boş liste
+     * @throws VeriDosyasiHatasi dosya var ama açılamıyorsa ya da UTF-8 olarak okunamıyorsa
+     */
+    protected ArrayList<String> satirlariOku(File dosya) throws VeriDosyasiHatasi {
         ArrayList<String> satirlar = new ArrayList<String>();
-        File dosya = getDosya();
         // Beklenen bir durum olduğu için istisna yerine if ile denetlenir (Slide03 s.38-39).
         if (!dosya.exists()) {
             return satirlar;

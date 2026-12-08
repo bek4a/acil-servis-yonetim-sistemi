@@ -8,6 +8,7 @@
            rolüne göre eklenir (menuKutusu boş başlar).
   İLİŞKİ : fx:controller ile AnaPencereDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
            İçerik alanına ozet.fxml, kayit.fxml, triyaj.fxml ... gibi ekran dosyaları yüklenir.
+           Üst çubuktaki "sonIslem" etiketi, kaydedilen son değişikliği gösterir.
   SLAYT DIŞI: BorderPane, HBox, Region, ScrollPane. Sol menü, üst çubuk ve içerik alanı
            pencere büyüyüp küçüldükçe yerinde kalmalı; slayttaki AnchorPane'in sabit
            koordinatları bunu sağlamaz. ScrollPane, uzun bir ekran küçük pencereye
@@ -55,6 +56,8 @@
         <VBox>
             <HBox alignment="CENTER_LEFT" styleClass="ust-cubuk">
                 <Label fx:id="tarih" styleClass="ust-tarih"/>
+                <!-- Son işlem: AnaPencereDenetleyici'nin değişiklik dinleyicisi yazar -->
+                <Label fx:id="sonIslem" styleClass="son-islem" maxWidth="460.0"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <VBox alignment="CENTER_RIGHT">
                     <Label fx:id="kullaniciAdi" styleClass="kullanici-adi"/>

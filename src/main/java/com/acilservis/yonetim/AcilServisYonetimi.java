@@ -1,5 +1,6 @@
 package com.acilservis.yonetim;
 
+import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
@@ -19,7 +20,6 @@ import com.acilservis.model.Kisi;
 import com.acilservis.model.KimligiBilinmeyenHasta;
 import com.acilservis.model.Oran;
 import com.acilservis.model.Personel;
-import com.acilservis.model.Raporlanabilir;
 import com.acilservis.model.Triyaj;
 import com.acilservis.model.TriyajKaydi;
 import com.acilservis.model.VitalBulgu;
@@ -27,22 +27,11 @@ import com.acilservis.model.Yatak;
 import com.acilservis.triyaj.TriyajDegerlendirici;
 import com.acilservis.triyaj.TriyajKurali;
 import com.acilservis.triyaj.TriyajOnerisi;
-import com.acilservis.veri.AyarDeposu;
-import com.acilservis.veri.BasvuruDeposu;
-import com.acilservis.veri.DosyaDeposu;
-import com.acilservis.veri.HastaDeposu;
-import com.acilservis.veri.IkiAsamaliKayit;
 import com.acilservis.veri.IslemGunlugu;
-import com.acilservis.veri.PersonelDeposu;
-import com.acilservis.veri.TriyajGecmisiDeposu;
-import com.acilservis.veri.VeriKilidi;
 import com.acilservis.veri.VeriYedekleyici;
-import com.acilservis.veri.YatakDeposu;
+import com.acilservis.veri.YedekBilgisi;
 
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.PrintWriter;
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -52,46 +41,65 @@ import java.util.Locale;
 
 /*
  * DOSYA  : AcilServisYonetimi.java
- * GÖREVİ : Arayüzün çağırdığı TEK giriş noktasıdır. Hasta, başvuru ve personel listelerini,
- *          gözlem yataklarını, dosya depolarını ve işlem günlüğünü tutar. Her işlemde önce
- *          oturum açmış personelin yetkisine bakar, işlemi model sınıflarına yaptırır, sonra
- *          verileri dosyaya kaydeder ve günlüğe bir satır yazar.
+ * GÖREVİ : Arayüzlerin (JavaFX uygulaması, konsol menüsü, panonun tanıtım kipi) çağırdığı TEK
+ *          giriş noktasıdır: bir cephe (facade). Hasta, başvuru ve personel listelerini, gözlem
+ *          yataklarını ve yerel ayarları tutar. Her işlemde yetkiye baktırır, değişikliği model
+ *          sınıflarına yaptırır, kaydeder, günlüğe yazar ve dinleyicilere haber verir. İşin
+ *          ayrıntısını aşağıdaki haritadaki sınıflara devreder.
+ * HARİTA : Bu sınıfın işi devrettiği sınıflar (paket yazılmayanlar yonetim paketindedir):
+ *            YetkiDenetcisi            oturumdaki personel; "bu rol bu işlemi yapabilir mi"
+ *            IslemOncesi               işlemden önceki hal; kayıt başarısız olursa geri sarma
+ *            GeriAlmaGecmisi           "geri al" kayıtları (iç sınıf DegisiklikKaydi)
+ *            DegisiklikDinleyicisi     kaydedilmiş her değişiklikten haber alan arayüz
+ *            IstatistikHesaplayici     bir zaman aralığının sayıları (SureIstatistigi ile)
+ *            RaporHazirlayici          günlük ve nöbet devir raporunun içeriği (Rapor,
+ *                                      RaporBolumu, RaporSatiri)
+ *            RaporYazici               raporu dosyaya yazan soyut sınıf: MetinRaporYazici,
+ *                                      CsvRaporYazici, HtmlRaporYazici
+ *            SunumVerisi               boş klasöre her seferinde aynı görünen gösterim verisi
+ *            VeriDosyalari             bütün disk işleri: dosyaları doğru sırayla okuma, altı
+ *                                      dosyanın "ya hepsi ya hiçbiri" kaydı (veri.IkiAsamaliKayit),
+ *                                      kilit (veri.VeriKilidi), günlük otomatik yedek, yedek
+ *                                      listeleme ve geri yükleme (veri.VeriYedekleyici)
+ *            triyaj.TriyajDegerlendirici  triyaj ÖNERİSİ (kararı personel verir)
+ *            veri.IslemGunlugu         her işlemin satırı (VeriDosyalari'ndan alınır)
  * KAVRAM : Kapsülleme -> listeler private; dışarıya listenin kendisi değil kopyası verilir  Slide01 s.51-54
  *          (kopya SIĞDIR: listedeki nesneler ortaktır, bkz. getYataklar)
  * KAVRAM : Aşırı yüklü yapıcılar ve this(...)                             Slide01 s.62-66
  * KAVRAM : Aşırı yükleme -> hastaKaydet, hastaAra, hastaGecmisi, yatakAta, listele, triyajYap,
- *          veriyiYukle, yetkiDenetle                                       Slide02 s.24-26, NYP_Hafta3.1 s.2-5
- * KAVRAM : Çok biçimlilik -> aktifPersonel.yapabilirMi(...) çağrısı, nesne doktor mu
- *          hemşire mi ise onun sınıfındaki gövdeyi çalıştırır              Slide02 s.29-33
+ *          veriyiYukle, gunlukRaporYaz, nobetDevirRaporuYaz               Slide02 s.24-26, NYP_Hafta3.1 s.2-5
+ * KAVRAM : Sınıf tasarımı, sorumlulukları ayırmak -> çok sorumluluğu olan sınıf birkaç sınıfa
+ *          ayrıldı; bu sınıf işini alan olarak tuttuğu yardımcı nesnelere yaptırır (yetki,
+ *          geriAlmaGecmisi, dosyalar ...)                                Slide04 s.39-40
  * KAVRAM : instanceof ve casting                                          Slide02 s.34-37
  * KAVRAM : Comparable ile muayene sırası; slayttaki Arrays.sort'un ArrayList için olanı
  *          Collections.sort kullanılır                                      Slide04 s.23-28
  *          (triyaj sırası ve hasta geçmişi için ikinci bir sıra: GelisZamaniKarsilastirici)
- * KAVRAM : Cloneable -> "geri al" için değişiklikten önce kopya alınır    Slide04 s.29-33
- * KAVRAM : Arayüz türünden parametre -> rapor satırı yazan metot Raporlanabilir alır  Slide04 s.17-22
+ * KAVRAM : Olay, kaynak, dinleyici -> bu sınıf kaynaktır; dinleyicileri bir listede tutar,
+ *          kaydedilmiş her değişiklikten sonra hepsini çağırır             Slide05 s.11-13
  * KAVRAM : Nesne dizisi -> Yatak[]                                         Slide01 s.70-73
- * KAVRAM : İç sınıf -> DegisiklikKaydi ve IslemOncesi yalnızca bu sınıfın içinde kullanılır
- *                                                                          Slide05 s.18-22
  * KAVRAM : throws ile bildirme, throw ile atma, özel istisna sınıfları    Slide03 s.15-17, s.40-41
  * KAVRAM : Yakalayıp geri sardıktan sonra aynı istisnayı yeniden atma (throw ex)  Slide03 s.23
  * KAVRAM : finally -> yükleme yarıda kalırsa veri kilidi bırakılır         Slide03 s.24
  * KAVRAM : File sınıfının length() ve lastModified() metotları            Slide03 s.43-46
  * İLİŞKİ : model paketi (Hasta, KimligiBilinmeyenHasta, Basvuru, TriyajKaydi, Ayarlar ...), veri
- *          paketi (depolar, günlük, yedek, IkiAsamaliKayit, VeriKilidi), triyaj paketi (öneri
- *          kuralları), istisna paketi. Arayüz yalnızca bu sınıfı tanır.
+ *          paketi, triyaj paketi, istisna paketi ve yukarıdaki haritadaki yardımcı sınıflar.
+ *          Arayüz yalnızca bu sınıfı tanır; yardımcıların çoğu paket görünürlüğündedir.
  * NEDEN  : Yetki denetimi, kaydetme ve günlüğe yazma her işlemde tekrarlanır. Bu adımlar
  *          ekran denetleyicilerine dağılsaydı birinde unutulabilirdi; burada tek yerdedir.
  *          AKIŞ (veriyi değiştiren her işlemde aynı sıra):
- *            1) yetkiDenetle: oturum açan rol bu işlemi yapabilir mi,
- *            2) islemOncesiniAl: değişebilecek her şeyin o anki hali saklanır (başvurunun
- *               clone() kopyası, yatakların içeriği, liste boyları, geri alma listesi, sayaç),
+ *            1) yetki.yetkiDenetle: oturum açan rol bu işlemi yapabilir mi,
+ *            2) islemOncesiniAl: değişebilecek her şeyin o anki hali bir IslemOncesi nesnesinde
+ *               saklanır (başvurunun clone() kopyası, yatakların içeriği, liste boyları, geri
+ *               alma listesi, ayarlar, sayaçlar),
  *            3) model metodu (triyajUygula, muayeneyeAl, kapat ...) değişikliği yapar;
  *               kural dışıysa istisna atar ve hiçbir şey değişmez,
- *            4) degisiklikSakla: başvurunun kopyası geri alma listesine eklenir,
+ *            4) geriAlmaGecmisi.ekle: başvurunun kopyası geri alma listesine eklenir,
  *            5) kaydetVeGunlugeYaz: altı dosya "ya hepsi ya hiçbiri" kuralıyla yazılır
- *               (IkiAsamaliKayit), günlüğe satır düşer. Kayıt başarısız olursa geriSar,
- *               2. adımda saklananı geri yükler ve istisna çağırana ulaşır: başarısız bir
- *               işlemden sonra bellek de disk de işlemden önceki halindedir.
+ *               (IkiAsamaliKayit; günün ilk kaydından önce otomatik yedek alınır), günlüğe
+ *               satır düşer, dinleyiciler çağrılır. Kayıt başarısız olursa IslemOncesi.geriSar
+ *               2. adımda saklananı geri yükler, dinleyici çağrılmaz ve istisna çağırana ulaşır:
+ *               başarısız bir işlemden sonra bellek de disk de işlemden önceki halindedir.
  *          Arayüz, durum değiştiren model metotlarını (Yatak.ata, Basvuru.kapat ...) kendisi
  *          ÇAĞIRMAMALI; yalnızca bu sınıfın metotlarını kullanmalıdır. Yoksa yukarıdaki
  *          adımların hepsi atlanır.
@@ -105,7 +113,8 @@ import java.util.Locale;
  *          kilide hiç dokunmaz.
  * NEDEN  : Sistem triyaj düzeyine hiçbir zaman kendisi karar vermez: öneri verir, düzeyi
  *          eğitimli personel seçer (Tebliğ madde 8/2). Süre hedefleri yalnızca Ek-4'te yazanlardır
- *          (Triyaj.hedefDakika); "uzun bekleme" eşiği gibi öbür sayılar yerel ayardır (Ayarlar).
+ *          (Triyaj.hedefDakika); "uzun bekleme" eşiği, saklanan yedek sayısı ve nöbet süresi gibi
+ *          öbür sayılar proje varsayımıdır / yerel ayardır (Ayarlar).
  * NEDEN  : Hiçbir başvuru silinmez. Yanlış açılan başvuru "hatalı kayıt" olarak nedeniyle
  *          kapanır; kimliği sonradan bağlanan geçici hasta kaydı hasta listesinden çıkar ama bütün
  *          bilgileri işlem günlüğüne yazılır ve geçici numarası başvuruda kalır.
@@ -128,6 +137,18 @@ public class AcilServisYonetimi {
     public static final int GEREKCE_EN_AZ_UZUNLUK = 10;
 
     /**
+     * Nöbet devir raporunda varsayılan nöbet süresi, saat. PROJE VARSAYIMI: Tebliğ'de yoktur;
+     * sekiz saatlik vardiya seçildi, rapor yazılırken başka bir süre verilebilir.
+     */
+    public static final int VARSAYILAN_NOBET_SAATI = 8;
+    /** Nöbet süresinin alabileceği en büyük değer, saat (proje kararı: iki gün). */
+    public static final int EN_UZUN_NOBET_SAATI = 48;
+    /** sonSaatlerinIstatistigi'nin alabileceği en uzun aralık, saat (proje kararı: 30 gün). */
+    public static final int EN_UZUN_ISTATISTIK_SAATI = 720;
+    /** Raporların yazıldığı, veri klasörünün içindeki alt klasörün adı. */
+    public static final String RAPOR_KLASORU_ADI = "raporlar";
+
+    /**
      * Triyaj önerisi üreten kurallar (bkz. triyaj paketi). static ve final: bütün yönetim
      * nesneleri aynı kural listesini paylaşır; liste dışarı yalnızca kopya olarak verilir.
      */
@@ -140,16 +161,10 @@ public class AcilServisYonetimi {
     private ArrayList<Personel> personelListesi = new ArrayList<Personel>();
     private Yatak[] yataklar;
 
-    private HastaDeposu hastaDeposu;
-    private PersonelDeposu personelDeposu;
-    private BasvuruDeposu basvuruDeposu;
-    private YatakDeposu yatakDeposu;
-    private TriyajGecmisiDeposu triyajGecmisiDeposu;
-    private AyarDeposu ayarDeposu;
+    /** Veri klasöründeki dosyaların disk işleri: okuma, kayıt, kilit, yedek (bkz. VeriDosyalari). */
+    private VeriDosyalari dosyalar;
+    /** İşlem günlüğü; dosyalar nesnesinin günlüğüdür, her işlem buraya bir satır yazar. */
     private IslemGunlugu islemGunlugu;
-    private VeriYedekleyici veriYedekleyici;
-    /** Bu nesne veri yazmak için açıkken klasörde tuttuğu kilit. */
-    private VeriKilidi veriKilidi;
 
     /** Yerel ayarlar (uzun bekleme eşiği ...); veriyiYukle ayarlar.txt'den okur. */
     private Ayarlar ayarlar = new Ayarlar();
@@ -160,11 +175,17 @@ public class AcilServisYonetimi {
     /** Son yüklemede kullanıcıya gösterilmesi gereken uyarılar (kurtarma, dönüştürme, devralma). */
     private ArrayList<String> yuklemeUyarilari = new ArrayList<String>();
 
-    /** Oturum açmış personel; kimse oturum açmadıysa null. */
-    private Personel aktifPersonel;
+    /** Oturumdaki personel ve yetki denetimi. */
+    private YetkiDenetcisi yetki = new YetkiDenetcisi();
 
-    /** Geri alma kayıtları; en son yapılan değişiklik listenin sonundadır. */
-    private ArrayList<DegisiklikKaydi> degisiklikler = new ArrayList<DegisiklikKaydi>();
+    /** "Geri al" kayıtları. */
+    private GeriAlmaGecmisi geriAlmaGecmisi = new GeriAlmaGecmisi();
+
+    /**
+     * Kaydedilmiş her değişiklikten sonra çağrılacak dinleyiciler; düğmenin ActionListener
+     * listesinin karşılığıdır (bkz. DegisiklikDinleyicisi).
+     */
+    private ArrayList<DegisiklikDinleyicisi> dinleyiciler = new ArrayList<DegisiklikDinleyicisi>();
 
     /**
      * Varsayılan "veri" klasörüyle çalışan yönetim nesnesi.
@@ -182,15 +203,8 @@ public class AcilServisYonetimi {
      */
     public AcilServisYonetimi(File veriKlasoru) {
         this.veriKlasoru = veriKlasoru;
-        hastaDeposu = new HastaDeposu(veriKlasoru);
-        personelDeposu = new PersonelDeposu(veriKlasoru);
-        basvuruDeposu = new BasvuruDeposu(veriKlasoru);
-        yatakDeposu = new YatakDeposu(veriKlasoru);
-        triyajGecmisiDeposu = new TriyajGecmisiDeposu(veriKlasoru);
-        ayarDeposu = new AyarDeposu(veriKlasoru);
-        islemGunlugu = new IslemGunlugu(veriKlasoru);
-        veriYedekleyici = new VeriYedekleyici(veriKlasoru);
-        veriKilidi = new VeriKilidi(veriKlasoru);
+        dosyalar = new VeriDosyalari(veriKlasoru);
+        islemGunlugu = dosyalar.getIslemGunlugu();
         yataklar = bosYataklarOlustur();
     }
 
@@ -228,13 +242,13 @@ public class AcilServisYonetimi {
      */
     public void veriyiYukle(boolean eskiKilidiDevral) throws VeriDosyasiHatasi, GecersizVeriHatasi {
         yuklemeUyarilari.clear();
-        String devralma = veriKilidi.al(eskiKilidiDevral);
+        String devralma = dosyalar.kilidiAl(eskiKilidiDevral);
         boolean basarili = false;
         try {
             if (devralma != null) {
                 uyariEkle(devralma);
             }
-            String kurtarma = IkiAsamaliKayit.yarimKalaniTamamla(veriKlasoru, depolariVer());
+            String kurtarma = dosyalar.yarimKaydiTamamla();
             if (kurtarma != null) {
                 uyariEkle(kurtarma);
             }
@@ -245,65 +259,37 @@ public class AcilServisYonetimi {
             // finally: istisna atılsa da çalışır; okunamayan veriyle açılan nesne yazmasın diye
             // kilit bırakılır (Slide03 s.24).
             if (!basarili) {
-                veriKilidi.birak();
+                dosyalar.kilidiBirak();
             }
         }
     }
 
     /**
-     * Bütün veri dosyalarını okur ve alanlara atar. Personel dosyası hiç yoksa (ilk açılış)
-     * üç varsayılan personel oluşturur ve kaydeder.
+     * Bütün veri dosyalarını okutur (VeriDosyalari.oku: doğru sıra, bozuk satırda yedek) ve
+     * alanlara atar. Personel dosyası hiç yoksa (ilk açılış) üç varsayılan personel oluşturur.
      * AKIŞ:
-     *   1) sıra önemlidir: önce personel ve hastalar, sonra onlara bağlanan başvurular,
-     *      sonra başvurulara bağlanan triyaj geçmişi ve yataklar, en son yerel ayarlar okunur,
-     *   2) personel dosyası var ama içinden kimse okunamadıysa durulur (dosyaya dokunulmaz),
-     *   3) bozuk satır atlandıysa ya da personel dosyası eski biçimdeyse (düz şifre) dosyalar,
-     *      üzerlerine yazılmadan önce yedeklenir,
-     *   4) okunanlar alanlara atanır; açık oturum ve geri alma kayıtları silinir,
-     *   5) personel dosyası yoksa varsayılan personel oluşturulur; eski biçimliyse yeni
+     *   1) dosyalar okunur; okuma yarıda kalırsa istisna atılır ve alanlar değişmez,
+     *   2) okunanlar alanlara atanır; açık oturum ve geri alma kayıtları silinir,
+     *   3) personel dosyası yoksa varsayılan personel oluşturulur; eski biçimliyse yeni
      *      biçimle yeniden yazılır (bkz. ilkKayitlariYap),
-     *   6) günlüğe bir satır yazılır.
+     *   4) günlüğe bir satır yazılır.
      *
      * @throws VeriDosyasiHatasi dosyalardan biri okunamazsa, personel okunamadıysa ya da yedek alınamazsa
      * @throws GecersizVeriHatasi varsayılan personel oluşturulamazsa (program hatası)
      */
     private void dosyalariOkuVeAta() throws VeriDosyasiHatasi, GecersizVeriHatasi {
-        ArrayList<Personel> okunanPersonel = personelDeposu.yukle();
-        // Dosya var ama kimse okunamadı (ör. yanlış kodlama, elle bozulmuş satırlar): varsayılan
-        // personel OLUŞTURULMAZ. Oluşturulsaydı gerçek personel kaydının üzerine yazılır ve
-        // herkesin bildiği şifreyle yönetici hesabı yeniden açılırdı.
-        if (okunanPersonel.isEmpty() && personelDeposu.getDosya().exists()) {
-            throw new VeriDosyasiHatasi(personelDeposu.dosyaAdi(),
-                    "dosya var ama içinden hiç personel okunamadı; dosya elle düzeltilmeli", null);
-        }
-        ArrayList<Hasta> okunanHastalar = hastaDeposu.yukle();
-        ArrayList<Basvuru> okunanBasvurular = basvuruDeposu.yukle(okunanHastalar, okunanPersonel);
-        triyajGecmisiDeposu.yukle(okunanBasvurular);
-        Yatak[] okunanYataklar = yatakDeposu.yukle(YATAK_SAYISI, okunanBasvurular);
-        Ayarlar okunanAyarlar = ayarDeposu.yukle();
-        int eskiBicim = personelDeposu.getEskiBicimSatirSayisi();
-
-        // Atlanan satırlar bir sonraki kayıtta dosyadan silinir; elle düzeltilebilsinler diye
-        // dosyalar şimdi, henüz hiçbirinin üzerine yazılmamışken yedeklenir. Eski biçimli
-        // personel dosyası da yeni biçime çevrilmeden önce aynı yolla saklanır.
-        if (getAtlananSatirSayisi() > 0 || eskiBicim > 0) {
-            int kopyalanan = veriYedekleyici.yedekle(depolariVer());
-            islemGunlugu.yaz(getAtlananSatirSayisi() + " bozuk satır, " + eskiBicim + " eski biçimli personel "
-                    + "satırı; dosyaların yedeği alındı: " + veriYedekleyici.getSonYedekKlasoru().getName()
-                    + " (" + kopyalanan + " dosya)");
-        }
-
+        VeriDosyalari.OkunanVeri okunan = dosyalar.oku(YATAK_SAYISI);
         // Hepsi sorunsuz okunduktan sonra atanır; okuma yarıda kalırsa eski veriler bozulmaz.
-        personelListesi = okunanPersonel;
-        hastaListesi = okunanHastalar;
-        basvuruListesi = okunanBasvurular;
-        yataklar = okunanYataklar;
-        ayarlar = okunanAyarlar;
+        personelListesi = okunan.getPersonel();
+        hastaListesi = okunan.getHastalar();
+        basvuruListesi = okunan.getBasvurular();
+        yataklar = okunan.getYataklar();
+        ayarlar = okunan.getAyarlar();
         // Eski nesnelere ait oturum ve geri alma kayıtları artık geçersizdir.
-        aktifPersonel = null;
-        degisiklikler.clear();
+        yetki.setAktifPersonel(null);
+        geriAlmaGecmisi.temizle();
 
-        ilkKayitlariYap(eskiBicim);
+        ilkKayitlariYap(okunan.getEskiBicimSatirSayisi());
         islemGunlugu.yaz("Veriler yüklendi: " + hastaListesi.size() + " hasta, " + basvuruListesi.size()
                 + " başvuru, " + personelListesi.size() + " personel, "
                 + getAtlananSatirSayisi() + " bozuk satır atlandı");
@@ -327,34 +313,22 @@ public class AcilServisYonetimi {
             veriyiKaydet();
             uyariEkle("personel.txt eski biçimdeydi: " + eskiBicim + " satırdaki düz metin şifre, tuzlu "
                     + "SHA-256 özetine çevrildi. Eski dosyanın kopyası "
-                    + veriYedekleyici.getSonYedekKlasoru().getAbsolutePath()
+                    + dosyalar.getSonYedekKlasoru().getAbsolutePath()
                     + " klasöründedir ve düz metin şifre içerir; denetlendikten sonra silinmesi önerilir");
         }
     }
 
     /**
-     * Altı veri dosyasını "ya hepsi ya hiçbiri" kuralıyla yazar (IkiAsamaliKayit): hastalar,
-     * personel, başvurular, triyaj geçmişi, yataklar ve yerel ayarlar.
-     * AKIŞ:
-     *   1) veri kilidinin hâlâ bu nesnede olduğu denetlenir (başka bir program devraldıysa
-     *      ya da nesne kapatıldıysa kayıt yapılmaz),
-     *   2) altı deponun satırları hazırlanır, iki aşamalı kayıt yapılır,
-     *   3) kilidin zamanı yenilenir (kilit, sahibi kayıt yaptıkça eskimez).
+     * Altı veri dosyasını "ya hepsi ya hiçbiri" kuralıyla yazar: hastalar, personel, başvurular,
+     * triyaj geçmişi, yataklar ve yerel ayarlar. Ayrıntı VeriDosyalari.kaydet'tedir: kilit
+     * denetlenir, günün ilk kaydından önce otomatik yedek alınır, iki aşamalı kayıt yapılır,
+     * kilidin zamanı yenilenir.
      *
      * @throws VeriDosyasiHatasi kilit bu nesnede değilse (VeriKilitliHatasi) ya da dosyalardan
      *                           biri yazılamazsa; bu durumda diskteki dosyalar değişmemiştir
      */
     public void veriyiKaydet() throws VeriDosyasiHatasi {
-        veriKilidi.denetle();
-        IkiAsamaliKayit kayit = new IkiAsamaliKayit(veriKlasoru);
-        kayit.ekle(hastaDeposu, hastaDeposu.satirlaraCevir(hastaListesi));
-        kayit.ekle(personelDeposu, personelDeposu.satirlaraCevir(personelListesi));
-        kayit.ekle(basvuruDeposu, basvuruDeposu.satirlaraCevir(basvuruListesi));
-        kayit.ekle(triyajGecmisiDeposu, triyajGecmisiDeposu.satirlaraCevir(basvuruListesi));
-        kayit.ekle(yatakDeposu, yatakDeposu.satirlaraCevir(yataklar));
-        kayit.ekle(ayarDeposu, ayarDeposu.satirlaraCevir(ayarlar));
-        kayit.tamamla();
-        veriKilidi.yenile();
+        dosyalar.kaydet(hastaListesi, personelListesi, basvuruListesi, yataklar, ayarlar);
     }
 
     /**
@@ -366,20 +340,20 @@ public class AcilServisYonetimi {
      */
     public void kapat() {
         cikisYap();
-        if (veriKilidi.isBende()) {
+        if (dosyalar.isKilitBende()) {
             islemGunlugu.yaz("Program kapatıldı; veri kilidi bırakıldı");
         }
-        veriKilidi.birak();
+        dosyalar.kilidiBirak();
     }
 
     /** @return bu nesne veri yazmak için açıksa (kilit bizdeyse) true */
     public boolean isYazmayaAcik() {
-        return veriKilidi.isBende();
+        return dosyalar.isKilitBende();
     }
 
     /** @return veri klasöründeki kilit dosyası (ekranda "kilit nerede" göstermek için) */
     public File getKilitDosyasi() {
-        return veriKilidi.getDosya();
+        return dosyalar.getKilitDosyasi();
     }
 
     /**
@@ -409,9 +383,7 @@ public class AcilServisYonetimi {
 
     /** @return son yüklemede altı veri dosyasında toplam atlanan bozuk satır sayısı */
     public int getAtlananSatirSayisi() {
-        return hastaDeposu.getAtlananSatirSayisi() + personelDeposu.getAtlananSatirSayisi()
-                + basvuruDeposu.getAtlananSatirSayisi() + yatakDeposu.getAtlananSatirSayisi()
-                + triyajGecmisiDeposu.getAtlananSatirSayisi() + ayarDeposu.getAtlananSatirSayisi();
+        return dosyalar.getAtlananSatirSayisi();
     }
 
     /** @return veri dosyalarının bulunduğu klasör */
@@ -432,11 +404,11 @@ public class AcilServisYonetimi {
     public Personel girisYap(String kullaniciAdi, String sifre) throws KayitBulunamadiHatasi {
         // Yeni bir deneme, açık kalmış önceki oturumu kapatır; başarısız denemeden sonra
         // önceki kullanıcının yetkisiyle işlem yapılamasın.
-        aktifPersonel = null;
+        yetki.setAktifPersonel(null);
         for (int i = 0; i < personelListesi.size(); i++) {
             Personel personel = personelListesi.get(i);
             if (personel.getKullaniciAdi().equals(kullaniciAdi) && personel.sifreDogruMu(sifre)) {
-                aktifPersonel = personel;
+                yetki.setAktifPersonel(personel);
                 islemGunlugu.yaz("Oturum açıldı (" + personel.rolAdi() + ")", personel);
                 return personel;
             }
@@ -448,15 +420,73 @@ public class AcilServisYonetimi {
 
     /** Oturumu kapatır; bundan sonra işlem yapmak için yeniden oturum açmak gerekir. */
     public void cikisYap() {
-        if (aktifPersonel != null) {
-            islemGunlugu.yaz("Oturum kapatıldı", aktifPersonel);
+        if (yetki.getAktifPersonel() != null) {
+            islemGunlugu.yaz("Oturum kapatıldı", yetki.getAktifPersonel());
         }
-        aktifPersonel = null;
+        yetki.setAktifPersonel(null);
     }
 
     /** @return oturum açmış personel; kimse oturum açmadıysa null */
     public Personel getAktifPersonel() {
-        return aktifPersonel;
+        return yetki.getAktifPersonel();
+    }
+
+    // ================================================================== değişiklik dinleyicileri
+
+    /**
+     * Kaydedilmiş her değişiklikten sonra haber alacak bir dinleyici ekler (düğmenin
+     * addActionListener metodunun karşılığı, Slide05 s.11-13). Aynı dinleyici iki kez eklenmez.
+     *
+     * @param dinleyici eklenecek dinleyici; null ise bir şey yapılmaz
+     */
+    public void dinleyiciEkle(DegisiklikDinleyicisi dinleyici) {
+        if (dinleyici != null && !dinleyiciler.contains(dinleyici)) {
+            dinleyiciler.add(dinleyici);
+        }
+    }
+
+    /**
+     * Dinleyiciyi listeden çıkarır; bundan sonra haber almaz. Ekran kapanırken çağrılmalıdır,
+     * yoksa kapanmış ekran haber almaya devam eder.
+     *
+     * @param dinleyici çıkarılacak dinleyici; listede yoksa bir şey yapılmaz
+     */
+    public void dinleyiciCikar(DegisiklikDinleyicisi dinleyici) {
+        dinleyiciler.remove(dinleyici);
+    }
+
+    /** @return kayıtlı dinleyici sayısı */
+    public int getDinleyiciSayisi() {
+        return dinleyiciler.size();
+    }
+
+    /**
+     * Kaynak (bu sınıf) olay olunca listedeki her dinleyiciyi bir kez çağırır. Yalnızca kayıt
+     * başarıyla yapıldıktan ve günlüğe yazıldıktan sonra çağrılır.
+     * AKIŞ:
+     *   1) listenin kopyası alınır: bir dinleyici çağrılırken kendini listeden çıkarırsa (ör. ekran
+     *      kapanırken) döngü bozulmasın,
+     *   2) her dinleyicinin veriDegisti metodu sırayla çağrılır,
+     *   3) bir dinleyici istisna atarsa günlüğe yazılır ve sıradakine geçilir: değişiklik zaten
+     *      kaydedilmiştir, geri alınmaz; öbür dinleyiciler de haber almalıdır.
+     *
+     * @param aciklama değişikliği anlatan cümle (günlüğe yazılanla aynı)
+     */
+    private void dinleyicileriCagir(String aciklama) {
+        ArrayList<DegisiklikDinleyicisi> kopya = new ArrayList<DegisiklikDinleyicisi>();
+        for (int i = 0; i < dinleyiciler.size(); i++) {
+            kopya.add(dinleyiciler.get(i));
+        }
+        for (int i = 0; i < kopya.size(); i++) {
+            try {
+                kopya.get(i).veriDegisti(aciklama);
+            }
+            catch (RuntimeException ex) {
+                // Kontrolsüz istisna da yakalanabilir (Slide03 s.11-13); dinleyicinin hatası işlemi bozmaz.
+                islemGunlugu.yaz("Değişiklik dinleyicisi hata verdi (işlem kaydedildi, sıradaki dinleyiciye "
+                        + "geçildi): " + ex);
+            }
+        }
     }
 
     // ================================================================== hasta kaydı ve arama
@@ -538,7 +568,7 @@ public class AcilServisYonetimi {
     public Basvuru hastaKaydet(String tcNo, String ad, String soyad, Date dogumTarihi, String kanGrubu,
                                int alerjiDurumu, String alerjiNotu, String sikayet, int gelisSekli)
             throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.HASTA_KAYDI);
+        yetki.yetkiDenetle(Islem.HASTA_KAYDI);
         Hasta.alerjiDenetle(alerjiDurumu, alerjiNotu);
         sonKayitUyarisi = null;
         Hasta hasta = kimlikIleHastaBul(tcNo);
@@ -618,7 +648,7 @@ public class AcilServisYonetimi {
      * @throws KayitBulunamadiHatasi bu numarayla kayıtlı hasta yoksa
      */
     public Hasta hastaAra(String tcNo) throws YetkisizIslemHatasi, KayitBulunamadiHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         Hasta hasta = kimlikIleHastaBul(tcNo);
         if (hasta == null && KimligiBilinmeyenHasta.numaraSirasi(tcNo) > 0) {
             for (int i = 0; i < basvuruListesi.size(); i++) {
@@ -644,7 +674,7 @@ public class AcilServisYonetimi {
      * @throws GecersizVeriHatasi  ad da soyad da boşsa
      */
     public ArrayList<Hasta> hastaAra(String ad, String soyad) throws YetkisizIslemHatasi, GecersizVeriHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         String arananAd = kucukHarfe(ad);
         String arananSoyad = kucukHarfe(soyad);
         if (arananAd.isEmpty() && arananSoyad.isEmpty()) {
@@ -666,7 +696,7 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum açılmamışsa
      */
     public ArrayList<Hasta> getHastaListesi() throws YetkisizIslemHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         // Yeni liste: dışarıdaki kod listeye ekleme ya da silme yaparsa asıl liste etkilenmez.
         ArrayList<Hasta> kopya = new ArrayList<Hasta>();
         for (int i = 0; i < hastaListesi.size(); i++) {
@@ -724,7 +754,7 @@ public class AcilServisYonetimi {
      */
     public void triyajYap(int protokolNo, int kod, VitalBulgu vital, String gerekce)
             throws YetkisizIslemHatasi, KayitBulunamadiHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.TRIYAJ);
+        yetki.yetkiDenetle(Islem.TRIYAJ);
         Basvuru basvuru = basvuruBul(protokolNo);
         if (basvuru.getDurum() == Durum.MUAYENE_BEKLIYOR) {
             throw new GecersizVeriHatasi("Durum", Durum.adiniVer(basvuru.getDurum()),
@@ -734,7 +764,7 @@ public class AcilServisYonetimi {
         String temizGerekce = gerekceDenetle(oneri, kod, gerekce);
         IslemOncesi oncesi = islemOncesiniAl(basvuru);
         basvuru.triyajUygula(triyajKaydiKur(basvuru, kod, vital, oneri, temizGerekce));
-        degisiklikSakla(oncesi.getOncekiHali(), Islem.TRIYAJ);
+        geriAlmaGecmisi.ekle(oncesi.getOncekiHali(), Islem.TRIYAJ);
         String mesaj = "Triyaj yapıldı: protokol " + protokolNo + ", " + Triyaj.adiniVer(kod);
         if (oneri.oneriVarMi()) {
             mesaj = mesaj + " (öneri: " + Triyaj.adiniVer(oneri.getOnerilenDuzey()) + ")";
@@ -769,7 +799,7 @@ public class AcilServisYonetimi {
      */
     public void yenidenTriyajYap(int protokolNo, int kod, VitalBulgu vital, String degisiklikNedeni)
             throws YetkisizIslemHatasi, KayitBulunamadiHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.TRIYAJ);
+        yetki.yetkiDenetle(Islem.TRIYAJ);
         Basvuru basvuru = basvuruBul(protokolNo);
         if (basvuru.getDurum() != Durum.MUAYENE_BEKLIYOR) {
             throw new GecersizVeriHatasi("Durum", Durum.adiniVer(basvuru.getDurum()),
@@ -781,7 +811,7 @@ public class AcilServisYonetimi {
         IslemOncesi oncesi = islemOncesiniAl(basvuru);
         TriyajKaydi kayit = triyajKaydiKur(basvuru, kod, vital, oneri, neden);
         basvuru.triyajUygula(kayit);
-        degisiklikSakla(oncesi.getOncekiHali(), Islem.TRIYAJ);
+        geriAlmaGecmisi.ekle(oncesi.getOncekiHali(), Islem.TRIYAJ);
         String mesaj = "Yeniden triyaj: protokol " + protokolNo + ", " + Triyaj.adiniVer(eskiKod) + " -> "
                 + Triyaj.adiniVer(kod);
         if (oneri.oneriVarMi()) {
@@ -807,7 +837,7 @@ public class AcilServisYonetimi {
     private TriyajKaydi triyajKaydiKur(Basvuru basvuru, int kod, VitalBulgu vital, TriyajOnerisi oneri,
                                        String gerekce) throws GecersizVeriHatasi {
         return new TriyajKaydi(basvuru.getProtokolNo(), basvuru.islemZamani(), kod, oneri.getOnerilenDuzey(),
-                vital, aktifPersonel.getSicilNo(), aktifPersonel.getAdSoyad(), gerekce);
+                vital, yetki.getAktifPersonel().getSicilNo(), yetki.getAktifPersonel().getAdSoyad(), gerekce);
     }
 
     /**
@@ -900,12 +930,13 @@ public class AcilServisYonetimi {
      */
     public Basvuru siradakiHastayiCagir()
             throws YetkisizIslemHatasi, KayitBulunamadiHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.MUAYENE);
+        yetki.yetkiDenetle(Islem.MUAYENE);
         // Muayene yetkisi yalnızca doktordadır; dönüşüm güvenli olsun diye tür yine de sınanır.
-        if (!(aktifPersonel instanceof Doktor)) {
+        Personel aktif = yetki.getAktifPersonel();
+        if (!(aktif instanceof Doktor)) {
             throw new YetkisizIslemHatasi("Hastayı muayeneye yalnızca doktor çağırabilir");
         }
-        Doktor doktor = (Doktor) aktifPersonel;
+        Doktor doktor = (Doktor) aktif;
         ArrayList<Basvuru> sira = muayeneSirasi();
         if (sira.isEmpty()) {
             throw new KayitBulunamadiHatasi("Muayene bekleyen hasta yok");
@@ -914,7 +945,7 @@ public class AcilServisYonetimi {
         Basvuru siradaki = sira.get(0);
         IslemOncesi oncesi = islemOncesiniAl(siradaki);
         siradaki.muayeneyeAl(doktor);
-        degisiklikSakla(oncesi.getOncekiHali(), Islem.MUAYENE);
+        geriAlmaGecmisi.ekle(oncesi.getOncekiHali(), Islem.MUAYENE);
         kaydetVeGunlugeYaz("Muayeneye alındı: protokol " + siradaki.getProtokolNo(), oncesi);
         return siradaki;
     }
@@ -932,13 +963,13 @@ public class AcilServisYonetimi {
      */
     public void basvuruKapat(int protokolNo, int cikisDurumu, String taniNotu)
             throws YetkisizIslemHatasi, KayitBulunamadiHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.MUAYENE);
+        yetki.yetkiDenetle(Islem.MUAYENE);
         Basvuru basvuru = basvuruBul(protokolNo);
         IslemOncesi oncesi = islemOncesiniAl(basvuru);
         basvuru.kapat(cikisDurumu, taniNotu);
         // kapat() başarılı olduysa yatak boşaltılır; başarısız olsaydı yatak dolu kalırdı.
         int bosalanYatak = yataktanCikar(basvuru);
-        degisiklikSakla(oncesi.getOncekiHali(), Islem.MUAYENE);
+        geriAlmaGecmisi.ekle(oncesi.getOncekiHali(), Islem.MUAYENE);
         String yatakBilgisi = "";
         if (bosalanYatak != 0) {
             yatakBilgisi = ", " + bosalanYatak + " numaralı yatak boşaldı";
@@ -977,7 +1008,7 @@ public class AcilServisYonetimi {
      */
     public void tedaviReddiKaydet(int protokolNo, String aciklama)
             throws YetkisizIslemHatasi, KayitBulunamadiHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.MUAYENE);
+        yetki.yetkiDenetle(Islem.MUAYENE);
         ozelKapanis(protokolNo, Islem.MUAYENE, Durum.TEDAVI_RET, zorunluMetinDenetle("Açıklama", aciklama));
     }
 
@@ -995,7 +1026,7 @@ public class AcilServisYonetimi {
      */
     public void hataliKayitKapat(int protokolNo, String neden)
             throws YetkisizIslemHatasi, KayitBulunamadiHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.HATALI_KAYIT);
+        yetki.yetkiDenetle(Islem.HATALI_KAYIT);
         ozelKapanis(protokolNo, Islem.HATALI_KAYIT, Durum.HATALI_KAYIT, zorunluMetinDenetle("Neden", neden));
     }
 
@@ -1018,7 +1049,7 @@ public class AcilServisYonetimi {
      */
     private void ozelKapanis(int protokolNo, int islem, int kapanisDurumu, String not)
             throws YetkisizIslemHatasi, KayitBulunamadiHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(islem);
+        yetki.yetkiDenetle(islem);
         Basvuru basvuru = basvuruBul(protokolNo);
         IslemOncesi oncesi = islemOncesiniAl(basvuru);
         if (kapanisDurumu == Durum.AYRILDI) {
@@ -1031,7 +1062,7 @@ public class AcilServisYonetimi {
             basvuru.hataliKayitOlarakKapat(not);
         }
         int bosalanYatak = yataktanCikar(basvuru);
-        degisiklikSakla(oncesi.getOncekiHali(), islem);
+        geriAlmaGecmisi.ekle(oncesi.getOncekiHali(), islem);
         String mesaj = Durum.adiniVer(kapanisDurumu) + ": protokol " + protokolNo;
         if (!not.isEmpty()) {
             mesaj = mesaj + ", açıklama: " + not;
@@ -1062,7 +1093,7 @@ public class AcilServisYonetimi {
      */
     public void yatakAta(int protokolNo, int yatakNo) throws YetkisizIslemHatasi, GecersizVeriHatasi,
             KayitBulunamadiHatasi, YatakDoluHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.YATAK_YONETIMI);
+        yetki.yetkiDenetle(Islem.YATAK_YONETIMI);
         yatakNoDenetle(yatakNo);
         Basvuru basvuru = basvuruBul(protokolNo);
         Yatak yatak = yataklar[yatakNo - 1];
@@ -1073,7 +1104,7 @@ public class AcilServisYonetimi {
         basvuru.gozlemeAl(yatakNo);
         // Yatağın boş olduğu yukarıda denetlendi; ata() burada hata atmaz.
         yatak.ata(basvuru);
-        degisiklikSakla(oncesi.getOncekiHali(), Islem.YATAK_YONETIMI);
+        geriAlmaGecmisi.ekle(oncesi.getOncekiHali(), Islem.YATAK_YONETIMI);
         kaydetVeGunlugeYaz("Gözleme alındı: protokol " + protokolNo + ", yatak " + yatakNo, oncesi);
     }
 
@@ -1090,7 +1121,7 @@ public class AcilServisYonetimi {
      */
     public int yatakAta(int protokolNo) throws YetkisizIslemHatasi, GecersizVeriHatasi,
             KayitBulunamadiHatasi, YatakDoluHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.YATAK_YONETIMI);
+        yetki.yetkiDenetle(Islem.YATAK_YONETIMI);
         for (int i = 0; i < yataklar.length; i++) {
             if (!yataklar[i].isDolu()) {
                 // Dizi indisi 0'dan, yatak numarası 1'den başlar.
@@ -1112,7 +1143,7 @@ public class AcilServisYonetimi {
      * @throws VeriDosyasiHatasi   dosyaya yazılamazsa
      */
     public Basvuru yatakBosalt(int yatakNo) throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.YATAK_YONETIMI);
+        yetki.yetkiDenetle(Islem.YATAK_YONETIMI);
         yatakNoDenetle(yatakNo);
         Yatak yatak = yataklar[yatakNo - 1];
         if (!yatak.isDolu()) {
@@ -1122,7 +1153,7 @@ public class AcilServisYonetimi {
         IslemOncesi oncesi = islemOncesiniAl(basvuru);
         basvuru.gozlemdenCikar();
         yatak.bosalt();
-        degisiklikSakla(oncesi.getOncekiHali(), Islem.YATAK_YONETIMI);
+        geriAlmaGecmisi.ekle(oncesi.getOncekiHali(), Islem.YATAK_YONETIMI);
         kaydetVeGunlugeYaz("Yatak boşaltıldı: yatak " + yatakNo + ", protokol " + basvuru.getProtokolNo(), oncesi);
         return basvuru;
     }
@@ -1137,7 +1168,7 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum açılmamışsa
      */
     public Yatak[] getYataklar() throws YetkisizIslemHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         // Dizi kopyalanır ama Yatak nesneleri ortaktır (sığ kopya, Slide04 s.29-33): dışarıdaki
         // kod bir göze başka nesne koyamaz, ama gözdeki yatağın kendisini değiştirebilir.
         Yatak[] kopya = new Yatak[yataklar.length];
@@ -1159,7 +1190,7 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum açılmamışsa
      */
     public ArrayList<Basvuru> listele() throws YetkisizIslemHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         ArrayList<Basvuru> liste = new ArrayList<Basvuru>();
         for (int i = 0; i < basvuruListesi.size(); i++) {
             if (basvuruListesi.get(i).acikMi()) {
@@ -1180,7 +1211,7 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum açılmamışsa
      */
     public ArrayList<Basvuru> listele(int durum) throws YetkisizIslemHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         ArrayList<Basvuru> liste = new ArrayList<Basvuru>();
         for (int i = 0; i < basvuruListesi.size(); i++) {
             if (basvuruListesi.get(i).getDurum() == durum) {
@@ -1201,7 +1232,7 @@ public class AcilServisYonetimi {
      */
     public ArrayList<Basvuru> renkleListele(String renk) throws YetkisizIslemHatasi, GecersizVeriHatasi {
         // Öbür metotlardaki gibi önce oturum, sonra girilen değer denetlenir.
-        oturumDenetle();
+        yetki.oturumDenetle();
         if (!"Kırmızı".equals(renk) && !"Sarı".equals(renk) && !"Yeşil".equals(renk)) {
             throw new GecersizVeriHatasi("Renk", renk, "Kırmızı, Sarı ya da Yeşil olmalı");
         }
@@ -1227,7 +1258,7 @@ public class AcilServisYonetimi {
      * @throws KayitBulunamadiHatasi bu numarayla başvuru yoksa
      */
     public Basvuru basvuruBul(int protokolNo) throws YetkisizIslemHatasi, KayitBulunamadiHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         for (int i = 0; i < basvuruListesi.size(); i++) {
             if (basvuruListesi.get(i).getProtokolNo() == protokolNo) {
                 return basvuruListesi.get(i);
@@ -1292,7 +1323,7 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum açılmamışsa
      */
     public ArrayList<Basvuru> uzunBekleyenler() throws YetkisizIslemHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         int esik = ayarlar.getUzunBeklemeEsigiDakika();
         ArrayList<Basvuru> liste = new ArrayList<Basvuru>();
         for (int i = 0; i < basvuruListesi.size(); i++) {
@@ -1322,11 +1353,34 @@ public class AcilServisYonetimi {
      */
     public void uzunBeklemeEsiginiDegistir(int dakika)
             throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
         int eski = ayarlar.getUzunBeklemeEsigiDakika();
         IslemOncesi oncesi = islemOncesiniAl(null);
         ayarlar.setUzunBeklemeEsigiDakika(dakika);
         kaydetVeGunlugeYaz("Yerel ayar değişti: uzun bekleme eşiği " + eski + " -> " + dakika + " dk", oncesi);
+    }
+
+    /** @return saklanan en çok yedek sayısı (yerel ayar, proje varsayımı; varsayılanı 10) */
+    public int getSaklananYedekSayisi() {
+        return ayarlar.getSaklananYedekSayisi();
+    }
+
+    /**
+     * Saklanacak en çok yedek sayısını değiştirir ve ayarlar.txt'ye kaydeder (yalnızca yönetici).
+     * Yeni sayı, bir sonraki yedekte uygulanır (fazla yedekler o zaman silinir).
+     *
+     * @param sayi yeni sayı (Ayarlar.YEDEK_SAYISI_EN_AZ ile YEDEK_SAYISI_EN_COK arası)
+     * @throws YetkisizIslemHatasi oturum yoksa ya da aktif kullanıcı yönetici değilse
+     * @throws GecersizVeriHatasi  değer sınır dışındaysa (alan adı "Saklanan yedek sayısı")
+     * @throws VeriDosyasiHatasi   dosyaya yazılamazsa (eski sayı geri gelir)
+     */
+    public void saklananYedekSayisiniDegistir(int sayi)
+            throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        int eski = ayarlar.getSaklananYedekSayisi();
+        IslemOncesi oncesi = islemOncesiniAl(null);
+        ayarlar.setSaklananYedekSayisi(sayi);
+        kaydetVeGunlugeYaz("Yerel ayar değişti: saklanan yedek sayısı " + eski + " -> " + sayi, oncesi);
     }
 
     // ================================================================== hasta geçmişi ve alerji
@@ -1354,7 +1408,7 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum açılmamışsa
      */
     public ArrayList<Basvuru> hastaGecmisi(Hasta hasta) throws YetkisizIslemHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         ArrayList<Basvuru> gecmis = new ArrayList<Basvuru>();
         for (int i = 0; i < basvuruListesi.size(); i++) {
             // equals: kimliği bilinen hastada T.C. numarasına, bilinmeyende geçici numaraya bakar.
@@ -1429,7 +1483,7 @@ public class AcilServisYonetimi {
     public Basvuru kimligiBilinmeyenKaydet(int yaklasikYas, String cinsiyetNotu, String ayirtEdiciNot,
                                            String sikayet, int gelisSekli)
             throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.HASTA_KAYDI, Islem.TRIYAJ);
+        yetki.yetkiDenetle(Islem.HASTA_KAYDI, Islem.TRIYAJ);
         IslemOncesi oncesi = islemOncesiniAl(null);
         KimligiBilinmeyenHasta hasta = new KimligiBilinmeyenHasta(yaklasikYas, cinsiyetNotu, ayirtEdiciNot);
         Basvuru basvuru;
@@ -1478,7 +1532,7 @@ public class AcilServisYonetimi {
     public Hasta kimlikBagla(int protokolNo, String tcNo, String ad, String soyad, Date dogumTarihi,
                              String kanGrubu)
             throws YetkisizIslemHatasi, KayitBulunamadiHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.HASTA_KAYDI);
+        yetki.yetkiDenetle(Islem.HASTA_KAYDI);
         Basvuru basvuru = basvuruBul(protokolNo);
         if (!(basvuru.getHasta() instanceof KimligiBilinmeyenHasta)) {
             throw new GecersizVeriHatasi("Protokol no", String.valueOf(protokolNo),
@@ -1488,7 +1542,7 @@ public class AcilServisYonetimi {
         Hasta hedef = kimlikHedefiniBul(basvuru, gecici, tcNo, ad, soyad, dogumTarihi, kanGrubu);
         boolean yeniHasta = !hastaListesi.contains(hedef);
         IslemOncesi oncesi = islemOncesiniAl(basvuru);
-        oncesi.hastaListesiniSakla(hastaListesi);
+        oncesi.hastaListesiniSakla();
         String alerji = null;
         if (!yeniHasta) {
             oncesi.alerjiyiSakla(hedef);
@@ -1561,7 +1615,7 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum açılmamışsa
      */
     public int[] bekleyenSayilari() throws YetkisizIslemHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         int[] sayilar = new int[Triyaj.YESIL + 1];
         for (int i = 0; i < basvuruListesi.size(); i++) {
             Basvuru basvuru = basvuruListesi.get(i);
@@ -1577,7 +1631,7 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum açılmamışsa
      */
     public Oran yatakDolulugu() throws YetkisizIslemHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         int dolu = 0;
         for (int i = 0; i < yataklar.length; i++) {
             if (yataklar[i].isDolu()) {
@@ -1593,7 +1647,7 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum açılmamışsa
      */
     public long ortalamaBeklemeDakikasi() throws YetkisizIslemHatasi {
-        oturumDenetle();
+        yetki.oturumDenetle();
         long toplam = 0;
         int adet = 0;
         for (int i = 0; i < basvuruListesi.size(); i++) {
@@ -1609,6 +1663,66 @@ public class AcilServisYonetimi {
         return toplam / adet;
     }
 
+    // ================================================================== istatistik
+
+    /**
+     * Verilen zaman aralığında gelen başvuruların sayılarını hesaplayan nesneyi verir (saatlik
+     * gelişler, düzeye ve sonuca göre sayılar, süreler, Kırmızı 2 hedef oranı, doluluk).
+     *
+     * @param baslangic aralığın başı (dahil)
+     * @param bitis     aralığın sonu (hariç)
+     * @return hesaplayıcı; sayıları ekran ya da rapor ondan ister
+     * @throws YetkisizIslemHatasi oturum açılmamışsa
+     * @throws GecersizVeriHatasi  tarihlerden biri boşsa ya da bitiş başlangıçtan önceyse
+     */
+    public IstatistikHesaplayici istatistik(Date baslangic, Date bitis) throws YetkisizIslemHatasi, GecersizVeriHatasi {
+        yetki.oturumDenetle();
+        return new IstatistikHesaplayici(basvuruListesi, yataklar, baslangic, bitis);
+    }
+
+    /**
+     * Son "saat" saatin istatistiği (ör. özet ekranında "son 24 saat").
+     *
+     * @param saat geriye doğru kaç saat (1 ile EN_UZUN_ISTATISTIK_SAATI arası)
+     * @return hesaplayıcı
+     * @throws YetkisizIslemHatasi oturum açılmamışsa
+     * @throws GecersizVeriHatasi  saat sınır dışındaysa (alan adı "Saat")
+     */
+    public IstatistikHesaplayici sonSaatlerinIstatistigi(int saat) throws YetkisizIslemHatasi, GecersizVeriHatasi {
+        yetki.oturumDenetle();
+        if (saat < 1 || saat > EN_UZUN_ISTATISTIK_SAATI) {
+            throw new GecersizVeriHatasi("Saat", String.valueOf(saat), "1 ile " + EN_UZUN_ISTATISTIK_SAATI + " arasında olmalı");
+        }
+        Date simdi = new Date();
+        // Bitiş bir dakika sonrası: tam bu anda gelen başvuru da aralığa girsin.
+        return istatistik(new Date(simdi.getTime() - saat * 3600000L), new Date(simdi.getTime() + 60000L));
+    }
+
+    /**
+     * Verilen aralıkta gelen bütün başvurular (açık ve kapalı), en eski geliş önce.
+     *
+     * @param baslangic aralığın başı (dahil)
+     * @param bitis     aralığın sonu (hariç)
+     * @return aralıkta gelen başvurular; hiç yoksa boş liste
+     * @throws YetkisizIslemHatasi oturum açılmamışsa
+     * @throws GecersizVeriHatasi  tarihlerden biri boşsa ya da bitiş başlangıçtan önceyse
+     */
+    public ArrayList<Basvuru> gelenBasvurular(Date baslangic, Date bitis) throws YetkisizIslemHatasi, GecersizVeriHatasi {
+        yetki.oturumDenetle();
+        if (baslangic == null || bitis == null || bitis.before(baslangic)) {
+            throw new GecersizVeriHatasi("Zaman aralığı", null, "başlangıç ve bitiş dolu olmalı, bitiş başlangıçtan önce olamaz");
+        }
+        ArrayList<Basvuru> liste = new ArrayList<Basvuru>();
+        for (int i = 0; i < basvuruListesi.size(); i++) {
+            Date gelis = basvuruListesi.get(i).getGelisZamani();
+            if (!gelis.before(baslangic) && gelis.before(bitis)) {
+                liste.add(basvuruListesi.get(i));
+            }
+        }
+        Collections.sort(liste, new GelisZamaniKarsilastirici(false));
+        return liste;
+    }
+
     // ================================================================== personel
 
     /**
@@ -1622,7 +1736,7 @@ public class AcilServisYonetimi {
      * @throws VeriDosyasiHatasi   dosyaya yazılamazsa (personel listeden geri çıkarılır)
      */
     public void personelEkle(Personel yeni) throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
         // Parametresiz yapıcıyla oluşturulmuş, alanları doldurulmamış nesne kabul edilmez.
         if (yeni == null || yeni.getTcNo() == null || yeni.getSicilNo() == null || yeni.getKullaniciAdi() == null
                 || yeni.getSifreOzeti() == null) {
@@ -1651,7 +1765,7 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum yoksa ya da aktif kullanıcı yönetici değilse
      */
     public ArrayList<Personel> getPersonelListesi() throws YetkisizIslemHatasi {
-        yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
         // Yeni liste: dışarıdaki kod listeye ekleme ya da silme yaparsa asıl liste etkilenmez.
         ArrayList<Personel> kopya = new ArrayList<Personel>();
         for (int i = 0; i < personelListesi.size(); i++) {
@@ -1677,17 +1791,18 @@ public class AcilServisYonetimi {
      */
     public void sifreDegistir(String eskiSifre, String yeniSifre)
             throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        oturumDenetle();
-        if (!aktifPersonel.sifreDogruMu(eskiSifre)) {
-            islemGunlugu.yaz("Başarısız şifre değiştirme denemesi (eski şifre yanlış)", aktifPersonel);
+        yetki.oturumDenetle();
+        Personel aktif = yetki.getAktifPersonel();
+        if (!aktif.sifreDogruMu(eskiSifre)) {
+            islemGunlugu.yaz("Başarısız şifre değiştirme denemesi (eski şifre yanlış)", aktif);
             throw new GecersizVeriHatasi("Eski şifre", "****", "yanlış");
         }
-        if (aktifPersonel.sifreDogruMu(yeniSifre)) {
+        if (aktif.sifreDogruMu(yeniSifre)) {
             throw new GecersizVeriHatasi("Yeni şifre", "****", "eski şifreyle aynı olamaz");
         }
         IslemOncesi oncesi = islemOncesiniAl(null);
-        oncesi.sifreyiSakla(aktifPersonel);
-        aktifPersonel.setSifre(yeniSifre);
+        oncesi.sifreyiSakla(aktif);
+        aktif.setSifre(yeniSifre);
         kaydetVeGunlugeYaz("Şifre değiştirildi", oncesi);
     }
 
@@ -1698,7 +1813,7 @@ public class AcilServisYonetimi {
      * önceki değişikliğe döner. Geri alma kayıtları yalnızca bellekte tutulur; program
      * kapanınca silinir.
      * AKIŞ:
-     *   1) bu başvurunun en son kaydı listenin sonundan başa doğru aranır,
+     *   1) bu başvurunun en son kaydı geri alma geçmişinde sondan başa doğru aranır,
      *   2) değişikliği yapan işlemin yetkisi denetlenir,
      *   3) kapanmış başvuru yeniden açılacaksa hastanın başka açık başvurusu olmamalı,
      *   4) eski halde hasta bir yataktaysa ve o yatağa bu arada başka hasta yattıysa durulur,
@@ -1714,21 +1829,14 @@ public class AcilServisYonetimi {
      */
     public void geriAl(int protokolNo) throws YetkisizIslemHatasi, KayitBulunamadiHatasi,
             GecersizVeriHatasi, YatakDoluHatasi, VeriDosyasiHatasi {
-        oturumDenetle();
-        int indis = -1;
-        // Sondan başa: en son yapılan değişiklik önce bulunur.
-        for (int i = degisiklikler.size() - 1; i >= 0 && indis == -1; i--) {
-            if (degisiklikler.get(i).getOncekiHali().getProtokolNo() == protokolNo) {
-                indis = i;
-            }
-        }
-        if (indis == -1) {
+        yetki.oturumDenetle();
+        int yer = geriAlmaGecmisi.sonKayitYeri(protokolNo);
+        if (yer == -1) {
             throw new KayitBulunamadiHatasi(protokolNo + " protokol numaralı başvuruda geri alınacak değişiklik yok");
         }
-        DegisiklikKaydi kayit = degisiklikler.get(indis);
-        yetkiDenetle(kayit.getIslem());
+        yetki.yetkiDenetle(geriAlmaGecmisi.islem(yer));
         Basvuru basvuru = basvuruBul(protokolNo);
-        Basvuru oncekiHali = kayit.getOncekiHali();
+        Basvuru oncekiHali = geriAlmaGecmisi.oncekiHali(yer);
 
         // Kapanmış başvuruyu yeniden açmak, bu arada açılmış yeni başvuruyla birlikte aynı
         // hastanın iki açık başvurusu demektir; hastaKaydet'teki "tek açık başvuru" kuralı
@@ -1753,7 +1861,7 @@ public class AcilServisYonetimi {
         if (eskiYatakNo != 0) {
             yataklar[eskiYatakNo - 1].ata(basvuru);
         }
-        degisiklikler.remove(indis);
+        geriAlmaGecmisi.sil(yer);
         kaydetVeGunlugeYaz("Geri alındı: protokol " + protokolNo + ", şimdiki durum "
                 + Durum.adiniVer(basvuru.getDurum()), oncesi);
     }
@@ -1761,8 +1869,8 @@ public class AcilServisYonetimi {
     // ================================================================== rapor, dosya bilgisi, yedek
 
     /**
-     * Günlük raporu verilen dosyaya yazar: özet sayılar, bütün personel, bugün gelen ve hâlâ
-     * açık olan başvurular. Her kayıt tek bir yardımcı metotla yazılır.
+     * Günlük raporu verilen dosyaya düz metin olarak yazar: bütün personel, bugün gelen ve hâlâ
+     * açık olan başvurular, özet sayılar. İçeriği RaporHazirlayici hazırlar, MetinRaporYazici yazar.
      *
      * @param hedef raporun yazılacağı dosya
      * @return rapora yazılan kayıt (personel ve başvuru) sayısı
@@ -1770,62 +1878,122 @@ public class AcilServisYonetimi {
      * @throws VeriDosyasiHatasi   dosya yazılamazsa
      */
     public int gunlukRaporYaz(File hedef) throws YetkisizIslemHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.PERSONEL_YONETIMI);
-        int yazilan = 0;
-        // SLAYT DIŞI: kodlama parametreli yapıcı (bkz. DosyaDeposu.satirlariYaz).
-        try (PrintWriter yazici = new PrintWriter(hedef, "UTF-8")) {
-            raporOzetiYaz(yazici);
-
-            yazici.println();
-            yazici.println("PERSONEL");
-            for (int i = 0; i < personelListesi.size(); i++) {
-                // Personel, Raporlanabilir'i uygular; metot onu arayüz türünden alır.
-                raporSatiriYaz(yazici, personelListesi.get(i));
-                yazilan++;
-            }
-
-            yazici.println();
-            yazici.println("BAŞVURULAR (bugün gelenler ve hâlâ açık olanlar)");
-            for (int i = 0; i < basvuruListesi.size(); i++) {
-                Basvuru basvuru = basvuruListesi.get(i);
-                if (bugunMu(basvuru.getGelisZamani()) || basvuru.acikMi()) {
-                    raporSatiriYaz(yazici, basvuru);
-                    yazilan++;
-                }
-            }
-            // SLAYT DIŞI: checkError(); PrintWriter yazma hatasını yalnızca böyle bildirir.
-            if (yazici.checkError()) {
-                throw new VeriDosyasiHatasi(hedef.getName(), "rapor yazılırken hata oluştu", null);
-            }
-        }
-        catch (FileNotFoundException ex) {
-            throw new VeriDosyasiHatasi(hedef.getName(), "rapor dosyası açılamadı", ex);
-        }
-        catch (UnsupportedEncodingException ex) {
-            throw new VeriDosyasiHatasi(hedef.getName(), "UTF-8 kodlaması desteklenmiyor", ex);
-        }
-        islemGunlugu.yaz("Günlük rapor yazıldı: " + hedef.getName() + " (" + yazilan + " kayıt)", aktifPersonel);
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        Rapor rapor = new RaporHazirlayici(this).gunlukRapor(bugunGelenVeAciklar());
+        int yazilan = new MetinRaporYazici().yaz(rapor, hedef);
+        islemGunlugu.yaz("Günlük rapor yazıldı: " + hedef.getName() + " (" + yazilan + " kayıt)", yetki.getAktifPersonel());
         return yazilan;
     }
 
     /**
-     * Raporun başlığını ve özet sayılarını yazar: yatak doluluğu, ortalama bekleme, düzeye göre
-     * bekleyenler, Ek-4 süre hedefi aşılmış bekleyenler ve yerel ayara göre uzun bekleyenler.
+     * Günlük raporu raporlar klasörüne, tarihli adla ve istenen biçimde yazar
+     * (ör. veri/raporlar/gunluk-rapor-2026-12-08_14-05-09.html).
      *
-     * @param yazici açık rapor dosyası
-     * @throws YetkisizIslemHatasi oturum yoksa
+     * @param bicim RaporYazici.METIN, RaporYazici.CSV ya da RaporYazici.HTML
+     * @return yazılan dosya
+     * @throws YetkisizIslemHatasi oturum yoksa ya da aktif kullanıcı yönetici değilse
+     * @throws GecersizVeriHatasi  biçim geçersizse
+     * @throws VeriDosyasiHatasi   klasör oluşturulamaz ya da dosya yazılamazsa
      */
-    private void raporOzetiYaz(PrintWriter yazici) throws YetkisizIslemHatasi {
-        yazici.println("ACİL SERVİS GÜNLÜK RAPORU - " + IslemGunlugu.zamanMetni(new Date()));
-        yazici.println("Yatak doluluğu: " + yatakDolulugu());
-        yazici.println("Açık başvuruların ortalama bekleme süresi: " + ortalamaBeklemeDakikasi() + " dk");
-        int[] bekleyen = bekleyenSayilari();
-        for (int kod = 0; kod < bekleyen.length; kod++) {
-            yazici.println("Sırada bekleyen, " + Triyaj.adiniVer(kod) + ": " + bekleyen[kod]);
+    public File gunlukRaporYaz(int bicim) throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        RaporYazici yazici = RaporYazici.olustur(bicim);
+        Rapor rapor = new RaporHazirlayici(this).gunlukRapor(bugunGelenVeAciklar());
+        return raporuKlasoreYaz(rapor, yazici, "gunluk-rapor");
+    }
+
+    /**
+     * Nöbet devir raporunu varsayılan nöbet süresiyle (VARSAYILAN_NOBET_SAATI, proje varsayımı)
+     * yazar. İşi iki parametreli metoda devreder.
+     *
+     * @param bicim RaporYazici.METIN, RaporYazici.CSV ya da RaporYazici.HTML
+     * @return yazılan dosya
+     * @throws YetkisizIslemHatasi oturum açılmamışsa
+     * @throws GecersizVeriHatasi  biçim geçersizse
+     * @throws VeriDosyasiHatasi   klasör oluşturulamaz ya da dosya yazılamazsa
+     */
+    public File nobetDevirRaporuYaz(int bicim) throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
+        return nobetDevirRaporuYaz(bicim, VARSAYILAN_NOBET_SAATI);
+    }
+
+    /**
+     * Nöbet devir raporunu raporlar klasörüne, tarihli adla yazar: açık başvurular alan alan ve
+     * düzeye göre bekleme süreleriyle, Ek-4 süre hedefi aşılanlar, dolu yataklar, alerji uyarısı
+     * olanlar, kimliği bilinmeyenler ve nöbetin sayıları (bkz. RaporHazirlayici). Oturum açmış her
+     * personel yazabilir: nöbeti devreden doktor da hemşire de olabilir ve rapor, ekranlarda zaten
+     * görülen bilgilerden oluşur.
+     *
+     * @param bicim      RaporYazici.METIN, RaporYazici.CSV ya da RaporYazici.HTML
+     * @param nobetSaati nöbetin süresi, saat (1 ile EN_UZUN_NOBET_SAATI arası); özet sayılar bu süreyi kapsar
+     * @return yazılan dosya
+     * @throws YetkisizIslemHatasi oturum açılmamışsa
+     * @throws GecersizVeriHatasi  biçim ya da nöbet süresi geçersizse (alan adı "Nöbet süresi")
+     * @throws VeriDosyasiHatasi   klasör oluşturulamaz ya da dosya yazılamazsa
+     */
+    public File nobetDevirRaporuYaz(int bicim, int nobetSaati)
+            throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
+        yetki.oturumDenetle();
+        if (nobetSaati < 1 || nobetSaati > EN_UZUN_NOBET_SAATI) {
+            throw new GecersizVeriHatasi("Nöbet süresi", String.valueOf(nobetSaati),
+                    "1 ile " + EN_UZUN_NOBET_SAATI + " saat arasında olmalı");
         }
-        yazici.println("Ek-4 süre hedefi aşılmış bekleyen: " + hedefiAsanBekleyenler().size());
-        yazici.println("Uzun bekleyen (yerel ayar / proje varsayımı, " + getUzunBeklemeEsigiDakika() + " dk üstü): "
-                + uzunBekleyenler().size());
+        RaporYazici yazici = RaporYazici.olustur(bicim);
+        Rapor rapor = new RaporHazirlayici(this).nobetDevirRaporu(nobetSaati);
+        return raporuKlasoreYaz(rapor, yazici, "nobet-devir");
+    }
+
+    /** @return raporların yazıldığı klasör: veri klasörünün içindeki "raporlar" */
+    public File getRaporKlasoru() {
+        return new File(veriKlasoru, RAPOR_KLASORU_ADI);
+    }
+
+    /**
+     * Raporu raporlar klasörüne tarihli bir adla yazar ve günlüğe satır ekler.
+     * AKIŞ:
+     *   1) klasör yoksa oluşturulur,
+     *   2) ad, önek ve raporun zamanından üretilir; o adda dosya varsa (aynı saniye) sonuna
+     *      "-2", "-3" eklenir,
+     *   3) yazıcı raporu yazar (dinamik bağlama: metin, CSV ya da HTML), günlüğe yazılır.
+     *
+     * @param rapor  yazılacak rapor
+     * @param yazici raporu yazacak yazıcı
+     * @param onEk   dosya adının başı, ör. "nobet-devir"
+     * @return yazılan dosya
+     * @throws VeriDosyasiHatasi klasör oluşturulamaz ya da dosya yazılamazsa
+     */
+    private File raporuKlasoreYaz(Rapor rapor, RaporYazici yazici, String onEk) throws VeriDosyasiHatasi {
+        File klasor = getRaporKlasoru();
+        if (!klasor.exists() && !klasor.mkdirs()) {
+            throw new VeriDosyasiHatasi(RAPOR_KLASORU_ADI, "rapor klasörü oluşturulamadı", null);
+        }
+        String ad = onEk + "-" + VeriYedekleyici.zamanEtiketi(rapor.getZaman());
+        File dosya = new File(klasor, ad + "." + yazici.dosyaUzantisi());
+        int sira = 2;
+        while (dosya.exists()) {
+            dosya = new File(klasor, ad + "-" + sira + "." + yazici.dosyaUzantisi());
+            sira++;
+        }
+        int yazilan = yazici.yaz(rapor, dosya);
+        islemGunlugu.yaz(rapor.getBaslik() + " yazıldı: " + dosya.getName() + " (" + yazilan + " kayıt)",
+                yetki.getAktifPersonel());
+        return dosya;
+    }
+
+    /**
+     * Günlük rapora girecek başvuruları seçer: bugün gelenler ve hâlâ açık olanlar.
+     *
+     * @return seçilen başvurular, en eski geliş önce
+     */
+    private ArrayList<Basvuru> bugunGelenVeAciklar() {
+        ArrayList<Basvuru> liste = new ArrayList<Basvuru>();
+        for (int i = 0; i < basvuruListesi.size(); i++) {
+            Basvuru basvuru = basvuruListesi.get(i);
+            if (bugunMu(basvuru.getGelisZamani()) || basvuru.acikMi()) {
+                liste.add(basvuru);
+            }
+        }
+        Collections.sort(liste, new GelisZamaniKarsilastirici(false));
+        return liste;
     }
 
     /**
@@ -1836,41 +2004,95 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi oturum yoksa ya da aktif kullanıcı yönetici değilse
      */
     public ArrayList<String> dosyaBilgileri() throws YetkisizIslemHatasi {
-        yetkiDenetle(Islem.PERSONEL_YONETIMI);
-        ArrayList<String> bilgiler = new ArrayList<String>();
-        DosyaDeposu[] depolar = depolariVer();
-        for (int i = 0; i < depolar.length; i++) {
-            File dosya = depolar[i].getDosya();
-            if (dosya.exists()) {
-                // length(): bayt cinsinden boyut; lastModified(): 1970'ten bu yana milisaniye.
-                bilgiler.add(dosya.getName() + ": " + dosya.length() + " bayt, son değişiklik "
-                        + IslemGunlugu.zamanMetni(new Date(dosya.lastModified())));
-            }
-            else {
-                bilgiler.add(dosya.getName() + ": dosya henüz oluşmadı");
-            }
-        }
-        return bilgiler;
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        return dosyalar.dosyaBilgileri();
     }
 
     /**
-     * Bütün veri dosyalarını tarihli bir yedek klasörüne kopyalar.
+     * Bütün veri dosyalarını tarihli bir yedek klasörüne kopyalar; sonra ayardaki sayıdan
+     * (getSaklananYedekSayisi) eski yedekleri siler.
      *
      * @return kopyalanan dosya sayısı
      * @throws YetkisizIslemHatasi oturum yoksa ya da aktif kullanıcı yönetici değilse
      * @throws VeriDosyasiHatasi   yedek alınamazsa
      */
     public int yedekAl() throws YetkisizIslemHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.PERSONEL_YONETIMI);
-        int kopyalanan = veriYedekleyici.yedekle(depolariVer());
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        int kopyalanan = dosyalar.yedekAl(ayarlar.getSaklananYedekSayisi());
         islemGunlugu.yaz("Yedek alındı: " + kopyalanan + " dosya, "
-                + veriYedekleyici.getSonYedekKlasoru().getName(), aktifPersonel);
+                + dosyalar.getSonYedekKlasoru().getName(), yetki.getAktifPersonel());
         return kopyalanan;
     }
 
     /** @return en son alınan yedeğin klasörü; bu oturumda yedek alınmadıysa null */
     public File getSonYedekKlasoru() {
-        return veriYedekleyici.getSonYedekKlasoru();
+        return dosyalar.getSonYedekKlasoru();
+    }
+
+    /**
+     * Var olan yedekleri en yeniden en eskiye verir (yönetici ekranındaki yedek listesi için).
+     *
+     * @return yedekler; hiç yedek yoksa boş liste
+     * @throws YetkisizIslemHatasi oturum yoksa ya da aktif kullanıcı yönetici değilse
+     */
+    public ArrayList<YedekBilgisi> yedekleriListele() throws YetkisizIslemHatasi {
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        return dosyalar.yedekleriListele();
+    }
+
+    /**
+     * Seçilen yedeği geri yükler ve verileri dosyalardan yeniden okur.
+     * AKIŞ:
+     *   1) yetki (yönetici) denetlenir,
+     *   2) VeriDosyalari.yedektenGeriYukle: kilit denetlenir, yedek bir deneme okumasından geçer
+     *      (okunamıyorsa ya da personel içermiyorsa hiçbir dosyaya dokunulmaz), şimdiki dosyaların
+     *      güvenlik yedeği alınır, altı veri dosyası "ya hepsi ya hiçbiri" kuralıyla değiştirilir
+     *      (işlem günlüğü değiştirilmez),
+     *   3) veriler yeniden okunur (geriYuklenenVeriyiOku); OTURUM KAPANIR: personel listesi
+     *      değişmiş olabilir, arayüz oturum açma ekranına dönmelidir,
+     *   4) günlüğe yazılır, eski yedekler silinir, dinleyiciler çağrılır.
+     *
+     * @param yedek yedekleriListele'nin verdiği yedeklerden biri
+     * @throws YetkisizIslemHatasi oturum yoksa ya da aktif kullanıcı yönetici değilse
+     * @throws GecersizVeriHatasi  yedek seçilmemişse
+     * @throws VeriDosyasiHatasi   kilit bizde değilse, yedek okunamıyorsa ya da personel içermiyorsa,
+     *                             güvenlik yedeği alınamazsa ya da dosyalar yerine konamazsa
+     */
+    public void yedektenGeriYukle(YedekBilgisi yedek)
+            throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        if (yedek == null) {
+            throw new GecersizVeriHatasi("Yedek", null, "geri yüklenecek yedek seçilmeli");
+        }
+        Personel yapan = yetki.getAktifPersonel();
+        File guvenlikYedegi = dosyalar.yedektenGeriYukle(yedek, YATAK_SAYISI);
+        geriYuklenenVeriyiOku(guvenlikYedegi);
+        String mesaj = "Yedek geri yüklendi: " + yedek.getAd() + "; önceki hal güvenlik yedeğinde: "
+                + guvenlikYedegi.getName();
+        islemGunlugu.yaz(mesaj, yapan);
+        dosyalar.eskiYedekleriSil(ayarlar.getSaklananYedekSayisi());
+        dinleyicileriCagir(mesaj);
+    }
+
+    /**
+     * Geri yüklenen dosyaları belleğe okur. Deneme okuması geçtiği için okumanın başarısız olması
+     * beklenmez; olursa disk ile bellek ayrı kalmasın diye güvenlik yedeği aynı yolla geri konur
+     * ve istisna çağırana gider (bellekteki veri zaten değişmemiştir).
+     *
+     * @param guvenlikYedegi geri yüklemeden hemen önce alınan yedeğin klasörü
+     * @throws VeriDosyasiHatasi dosyalar okunamazsa (güvenlik yedeği geri konduktan sonra)
+     * @throws GecersizVeriHatasi varsayılan personel oluşturulamazsa (program hatası; deneme okuması
+     *                            personel bulunduğunu gösterdiği için beklenmez)
+     */
+    private void geriYuklenenVeriyiOku(File guvenlikYedegi) throws VeriDosyasiHatasi, GecersizVeriHatasi {
+        yuklemeUyarilari.clear();
+        try {
+            dosyalariOkuVeAta();
+        }
+        catch (VeriDosyasiHatasi ex) {
+            dosyalar.guvenlikYedeginiGeriKoy(guvenlikYedegi);
+            throw ex;
+        }
     }
 
     /**
@@ -1879,7 +2101,7 @@ public class AcilServisYonetimi {
      * @throws VeriDosyasiHatasi   günlük dosyası okunamazsa
      */
     public ArrayList<String> islemGunluguOku() throws YetkisizIslemHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
         return islemGunlugu.kayitlariOku();
     }
 
@@ -1887,22 +2109,30 @@ public class AcilServisYonetimi {
 
     /**
      * Örnek veri üreticisinin hazırladığı başvuruyu, hastasıyla birlikte sisteme ekler.
-     * Yalnızca uygulamayı gerçek veri olmadan göstermek için kullanılır.
+     * Yalnızca uygulamayı gerçek veri olmadan göstermek için kullanılır. Hasta, sistemde kayıtlı
+     * hasta nesnesinin KENDİSİYSE (geri dönen hasta) yeniden eklenmez, yalnızca başvuru eklenir.
      *
      * @param basvuru OrnekVeriUretici'nin oluşturduğu başvuru
      * @throws YetkisizIslemHatasi oturum yoksa ya da aktif kullanıcı yönetici değilse
-     * @throws GecersizVeriHatasi  hasta zaten kayıtlıysa, başvuru gözlemdeyse ya da doktoru
-     *                             personel listesinde yoksa
+     * @throws GecersizVeriHatasi  aynı numarayla başka bir hasta nesnesi kayıtlıysa, geri dönen
+     *                             hastanın açık başvurusu varken yeni açık başvuru eklenirse,
+     *                             başvuru gözlemdeyse ya da doktoru personel listesinde yoksa
      * @throws VeriDosyasiHatasi   dosyaya yazılamazsa
      */
     public void ornekBasvuruEkle(Basvuru basvuru) throws YetkisizIslemHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
-        yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
         if (basvuru == null) {
             throw new GecersizVeriHatasi("Başvuru", null, "boş olamaz");
         }
         String kimlik = basvuru.getHasta().kimlikAnahtari();
-        if (kimlikIleHastaBul(kimlik) != null) {
+        Hasta kayitli = kimlikIleHastaBul(kimlik);
+        // "==": kayıtlı hastanın KENDİSİ mi (geri dönen hasta)? Aynı numaralı başka bir nesne reddedilir.
+        boolean geriDonen = kayitli != null && kayitli == basvuru.getHasta();
+        if (kayitli != null && !geriDonen) {
             throw new GecersizVeriHatasi("T.C. kimlik no", kimlik, "bu numarayla kayıtlı hasta var");
+        }
+        if (geriDonen && basvuru.acikMi() && acikBasvuruBul(kayitli) != null) {
+            throw new GecersizVeriHatasi("T.C. kimlik no", kimlik, "bu hastanın kapanmamış bir başvurusu var");
         }
         if (basvuruListesi.contains(basvuru)) {
             throw new GecersizVeriHatasi("Protokol no", String.valueOf(basvuru.getProtokolNo()), "zaten kullanılıyor");
@@ -1915,57 +2145,29 @@ public class AcilServisYonetimi {
             throw new GecersizVeriHatasi("Doktor", basvuru.getDoktor().getAdSoyad(), "personel listesinde yok");
         }
         IslemOncesi oncesi = islemOncesiniAl(null);
-        hastaListesi.add(basvuru.getHasta());
+        if (!geriDonen) {
+            hastaListesi.add(basvuru.getHasta());
+        }
         basvuruListesi.add(basvuru);
         kaydetVeGunlugeYaz("Örnek başvuru eklendi: protokol " + basvuru.getProtokolNo(), oncesi);
     }
 
+    // ================================================================== sunum verisi
+
+    /**
+     * BOŞ bir veri klasörünü, her seferinde aynı görünen bir gösterim nöbetiyle doldurur (bkz.
+     * SunumVerisi): uygulama "sunum kipinde" geçici bir klasörle açıldığında hep aynı tablo görünür.
+     * static: bir yönetim nesnesine bağlı değildir; klasör için kendi nesnesini kurar ve kapatır.
+     *
+     * @param bosKlasor var olmayan ya da içi boş klasör
+     * @return eklenen başvuru sayısı
+     * @throws AcilServisHatasi klasör boş değilse (GecersizVeriHatasi) ya da veri yazılamazsa
+     */
+    public static int sunumVerisiOlustur(File bosKlasor) throws AcilServisHatasi {
+        return SunumVerisi.olustur(bosKlasor);
+    }
+
     // ================================================================== yardımcı metotlar
-
-    /**
-     * Oturum açılmış mı bakar. Yalnızca okuma yapan işlemler (arama, listeleme) bunu kullanır.
-     *
-     * @throws YetkisizIslemHatasi kimse oturum açmamışsa
-     */
-    private void oturumDenetle() throws YetkisizIslemHatasi {
-        if (aktifPersonel == null) {
-            throw new YetkisizIslemHatasi("Bu işlem için önce oturum açılmalı");
-        }
-    }
-
-    /**
-     * Oturum açmış personelin verilen işlemi yapıp yapamayacağına bakar.
-     * yapabilirMi soyut bir metottur; hangi gövdenin çalışacağını nesnenin gerçek sınıfı
-     * belirler (dinamik bağlama).
-     *
-     * @param islem Islem sınıfındaki kodlardan biri
-     * @throws YetkisizIslemHatasi oturum yoksa ya da rol bu işlemi yapamıyorsa
-     */
-    private void yetkiDenetle(int islem) throws YetkisizIslemHatasi {
-        if (aktifPersonel == null) {
-            throw new YetkisizIslemHatasi(Islem.adiniVer(islem) + " için önce oturum açılmalı");
-        }
-        if (!aktifPersonel.yapabilirMi(islem)) {
-            throw new YetkisizIslemHatasi(aktifPersonel.rolAdi() + " rolü " + Islem.adiniVer(islem)
-                    + " işlemini yapamaz");
-        }
-    }
-
-    /**
-     * Oturum açmış personelin verilen iki işlemden en az birini yapıp yapamayacağına bakar
-     * (aşırı yükleme). Kimliği bilinmeyen hastanın kaydı gibi, iki farklı rolün yapabildiği
-     * işlemler için.
-     *
-     * @param islem      Islem sınıfındaki kodlardan biri
-     * @param digerIslem yeterli sayılan ikinci işlem kodu
-     * @throws YetkisizIslemHatasi oturum yoksa ya da rol iki işlemden hiçbirini yapamıyorsa
-     */
-    private void yetkiDenetle(int islem, int digerIslem) throws YetkisizIslemHatasi {
-        if (aktifPersonel != null && aktifPersonel.yapabilirMi(digerIslem)) {
-            return;
-        }
-        yetkiDenetle(islem);
-    }
 
     /**
      * Yatak numarasının dizinin sınırları içinde olduğunu denetler.
@@ -1982,18 +2184,9 @@ public class AcilServisYonetimi {
     }
 
     /**
-     * Değişiklik başarıyla yapıldıktan sonra önceki hali geri alma listesine ekler.
-     *
-     * @param oncekiHali değişiklikten önce clone() ile alınan kopya
-     * @param islem      değişikliği yapan işlemin kodu (geri alırken aynı yetki aranır)
-     */
-    private void degisiklikSakla(Basvuru oncekiHali, int islem) {
-        degisiklikler.add(new DegisiklikKaydi(oncekiHali, islem));
-    }
-
-    /**
-     * Her başarılı değişiklikten sonra çağrılır: dosyaları yazar, günlüğe satır ekler.
-     * Dosyalar yazılamazsa bellekteki değişiklik geriSar ile işlem öncesine döndürülür ve
+     * Her başarılı değişiklikten sonra çağrılır: dosyaları yazar, günlüğe satır ekler ve
+     * kayıt başarılıysa dinleyicileri çağırır.
+     * Dosyalar yazılamazsa bellekteki değişiklik IslemOncesi.geriSar ile işlem öncesine döndürülür ve
      * istisna çağırana yeniden atılır. Diskteki dosyalar zaten değişmemiştir (IkiAsamaliKayit).
      * Günlüğe başarısız deneme de yazılır: veri dosyaları eski halindedir, günlük ise denemenin
      * izini bilerek tutar.
@@ -2007,117 +2200,26 @@ public class AcilServisYonetimi {
             veriyiKaydet();
         }
         catch (VeriDosyasiHatasi ex) {
-            geriSar(oncesi);
-            islemGunlugu.yaz("Kaydedilemedi, işlem geri sarıldı (" + mesaj + "): " + ex.getMessage(), aktifPersonel);
+            oncesi.geriSar();
+            islemGunlugu.yaz("Kaydedilemedi, işlem geri sarıldı (" + mesaj + "): " + ex.getMessage(), yetki.getAktifPersonel());
             // Yeniden atma: istisna, geri sarma yapıldıktan sonra aynen çağırana gider (Slide03 s.23).
+            // Dinleyiciler çağrılmaz: değişiklik olmadı.
             throw ex;
         }
-        islemGunlugu.yaz(mesaj, aktifPersonel);
+        islemGunlugu.yaz(mesaj, yetki.getAktifPersonel());
+        dinleyicileriCagir(mesaj);
     }
 
     /**
-     * Bir işlemin değiştirebileceği her şeyin o anki halini saklar. Değişiklikten ÖNCE çağrılır.
+     * Bir işlemin değiştirebileceği her şeyin o anki halini saklar (bkz. IslemOncesi).
+     * Değişiklikten ÖNCE çağrılır.
      *
      * @param basvuru işlemin değiştireceği başvuru; başvuru değişmeyecekse null
      * @return saklanan hal
      */
     private IslemOncesi islemOncesiniAl(Basvuru basvuru) {
-        Basvuru oncekiHali = null;
-        if (basvuru != null) {
-            oncekiHali = basvuru.clone();
-        }
-        Basvuru[] yatakIcerikleri = new Basvuru[yataklar.length];
-        for (int i = 0; i < yataklar.length; i++) {
-            yatakIcerikleri[i] = yataklar[i].getBasvuru();
-        }
-        ArrayList<DegisiklikKaydi> degisiklikKopyasi = new ArrayList<DegisiklikKaydi>();
-        for (int i = 0; i < degisiklikler.size(); i++) {
-            degisiklikKopyasi.add(degisiklikler.get(i));
-        }
-        IslemOncesi oncesi = new IslemOncesi(basvuru, oncekiHali, yatakIcerikleri, hastaListesi.size(),
-                basvuruListesi.size(), personelListesi.size(), degisiklikKopyasi, Basvuru.getSonrakiProtokolNo());
-        // Ayarların kopyası ve geçici numara sayacı da her işlemde saklanır (ikisi de ucuzdur).
-        oncesi.sayacVeAyarlariSakla(KimligiBilinmeyenHasta.getSonrakiNo(), ayarlar.clone());
-        return oncesi;
-    }
-
-    /**
-     * Kaydı yapılamayan işlemin bellekteki bütün izlerini siler: TEK geri sarma yeri budur.
-     * AKIŞ:
-     *   1) listelere işlem sırasında eklenenler çıkarılır (eklemeler hep listenin sonuna yapılır);
-     *      hasta listesinin tam kopyası saklandıysa (kimlik bağlama) liste o kopyaya döner,
-     *   2) başvuru, işlemden önce alınan kopyadan geri yüklenir (hastası ve geçici numarası dahil),
-     *   3) yatakların içeriği işlem öncesindeki haline getirilir,
-     *   4) geri alma listesi işlem öncesindeki haline döner (eklenen kayıt silinir, geriAl'ın
-     *      sildiği kayıt geri gelir),
-     *   5) şifresi değişen personelin eski tuzu ve özeti, alerjisi değişen hastanın eski
-     *      alerji bilgisi geri yüklenir,
-     *   6) yerel ayarlar, protokol sayacı ve geçici numara sayacı işlem öncesine döner.
-     *
-     * @param oncesi islemOncesiniAl ile saklanan hal
-     */
-    private void geriSar(IslemOncesi oncesi) {
-        listeleriGeriSar(oncesi);
-        if (oncesi.getBasvuru() != null) {
-            oncesi.getBasvuru().geriYukle(oncesi.getOncekiHali());
-            oncesi.getBasvuru().kimligiGeriYukle(oncesi.getOncekiHali());
-        }
-        Basvuru[] icerik = oncesi.getYatakIcerikleri();
-        for (int i = 0; i < yataklar.length; i++) {
-            yataklar[i].bosalt();
-            if (icerik[i] != null) {
-                try {
-                    yataklar[i].ata(icerik[i]);
-                }
-                catch (YatakDoluHatasi ex) {
-                    // Yatak bir satır önce boşaltıldı; buraya gelinmez.
-                }
-            }
-        }
-        degisiklikler = oncesi.getDegisiklikler();
-        kisiBilgileriniGeriSar(oncesi);
-        ayarlar = oncesi.getAyarlar();
-        Basvuru.sayaciGeriAl(oncesi.getSonrakiProtokolNo());
-        KimligiBilinmeyenHasta.sayaciGeriAl(oncesi.getSonrakiGeciciNo());
-    }
-
-    /**
-     * geriSar'ın 1. adımı: hasta, başvuru ve personel listelerini işlem öncesine döndürür.
-     *
-     * @param oncesi islemOncesiniAl ile saklanan hal
-     */
-    private void listeleriGeriSar(IslemOncesi oncesi) {
-        if (oncesi.getHastaListesi() != null) {
-            hastaListesi = oncesi.getHastaListesi();
-        }
-        while (hastaListesi.size() > oncesi.getHastaSayisi()) {
-            hastaListesi.remove(hastaListesi.size() - 1);
-        }
-        while (basvuruListesi.size() > oncesi.getBasvuruSayisi()) {
-            basvuruListesi.remove(basvuruListesi.size() - 1);
-        }
-        while (personelListesi.size() > oncesi.getPersonelSayisi()) {
-            personelListesi.remove(personelListesi.size() - 1);
-        }
-    }
-
-    /**
-     * geriSar'ın 5. adımı: personelin şifresini ve hastanın alerji bilgisini geri yükler.
-     *
-     * @param oncesi islemOncesiniAl ile saklanan hal
-     */
-    private void kisiBilgileriniGeriSar(IslemOncesi oncesi) {
-        try {
-            if (oncesi.getSifresiDegisen() != null) {
-                oncesi.getSifresiDegisen().kayitliSifreyiYukle(oncesi.getEskiTuz(), oncesi.getEskiOzet());
-            }
-            if (oncesi.getAlerjisiDegisen() != null) {
-                oncesi.getAlerjisiDegisen().setAlerji(oncesi.getEskiAlerjiDurumu(), oncesi.getEskiAlerjiNotu());
-            }
-        }
-        catch (GecersizVeriHatasi ex) {
-            // Değerler aynı nesnelerden okundu, kurala uyarlar; buraya gelinmez.
-        }
+        return new IslemOncesi(basvuru, hastaListesi, basvuruListesi, personelListesi, yataklar, geriAlmaGecmisi,
+                ayarlar);
     }
 
     /**
@@ -2199,27 +2301,6 @@ public class AcilServisYonetimi {
                 && verilen.get(Calendar.DAY_OF_YEAR) == bugun.get(Calendar.DAY_OF_YEAR);
     }
 
-    /**
-     * Rapora tek bir kaydın satırını yazar. Parametre arayüz türündendir: başvuru da
-     * personel de gelebilir; çağrılan raporSatiri() gelen nesnenin kendi sınıfınınkidir.
-     *
-     * @param yazici açık rapor dosyası
-     * @param kayit  Raporlanabilir'i uygulayan herhangi bir nesne
-     */
-    private static void raporSatiriYaz(PrintWriter yazici, Raporlanabilir kayit) {
-        yazici.println("- " + kayit.raporSatiri());
-    }
-
-    /**
-     * @return yedi depo (altı veri dosyası ve işlem günlüğü); dosya bilgisi, yedek ve yarım kayıt
-     *         kurtarma için (dizideki her eleman farklı bir alt sınıftır)
-     */
-    private DosyaDeposu[] depolariVer() {
-        DosyaDeposu[] depolar = {hastaDeposu, personelDeposu, basvuruDeposu, triyajGecmisiDeposu, yatakDeposu,
-                ayarDeposu, islemGunlugu};
-        return depolar;
-    }
-
     /** @return YATAK_SAYISI kadar boş yatak */
     private static Yatak[] bosYataklarOlustur() {
         Yatak[] yeniYataklar = new Yatak[YATAK_SAYISI];
@@ -2245,221 +2326,5 @@ public class AcilServisYonetimi {
         personelListesi.add(gorevli);
     }
 
-    // ================================================================== iç sınıf
 
-    /*
-     * İÇ SINIF: Geri alma listesindeki tek bir kayıt. Başvurunun değişiklikten önceki
-     * kopyasını ve değişikliği yapan işlemin kodunu birlikte tutar; işlem kodu, geri almayı
-     * isteyenin o işlemi yapmaya yetkisi olup olmadığına bakmak için gerekir (ör. kayıt
-     * görevlisi doktorun taburcu kararını geri alamasın).
-     * static: dış sınıfın alanlarını kullanmaz. private: yalnızca bu sınıf kullanır.
-     */
-    private static class DegisiklikKaydi {
-
-        private Basvuru oncekiHali;
-        private int islem;
-
-        /**
-         * @param oncekiHali değişiklikten önce alınan kopya
-         * @param islem      değişikliği yapan işlemin kodu (Islem sınıfından)
-         */
-        DegisiklikKaydi(Basvuru oncekiHali, int islem) {
-            this.oncekiHali = oncekiHali;
-            this.islem = islem;
-        }
-
-        /** @return değişiklikten önce alınan kopya */
-        public Basvuru getOncekiHali() {
-            return oncekiHali;
-        }
-
-        /** @return değişikliği yapan işlemin kodu */
-        public int getIslem() {
-            return islem;
-        }
-    }
-
-    /*
-     * İÇ SINIF: Bir işlem başlamadan önce, o işlemin değiştirebileceği her şeyin saklanan hali.
-     * Kayıt başarısız olursa geriSar bu nesneden okuyarak belleği eski haline döndürür.
-     * Listelerin kendisi değil BOYLARI saklanır: işlemler listeye yalnızca sona ekleme yapar,
-     * fazlası silinince liste eski haline döner. Yataklar için yalnızca hangi başvurunun
-     * hangi yatakta olduğu saklanır (12 referans). static: dış sınıfın alanlarını kullanmaz.
-     */
-    private static class IslemOncesi {
-
-        private Basvuru basvuru;
-        private Basvuru oncekiHali;
-        private Basvuru[] yatakIcerikleri;
-        private int hastaSayisi;
-        private int basvuruSayisi;
-        private int personelSayisi;
-        private ArrayList<DegisiklikKaydi> degisiklikler;
-        private int sonrakiProtokolNo;
-        /** Şifresi değişecek personel; şifre değişmeyecekse null. */
-        private Personel sifresiDegisen;
-        private String eskiTuz;
-        private String eskiOzet;
-        /** Alerji bilgisi değişecek hasta; değişmeyecekse null. */
-        private Hasta alerjisiDegisen;
-        private int eskiAlerjiDurumu;
-        private String eskiAlerjiNotu;
-        /** Hasta listesinin tam kopyası; yalnızca listeden çıkarma yapan işlem (kimlik bağlama) saklar. */
-        private ArrayList<Hasta> hastaListesi;
-        private int sonrakiGeciciNo;
-        private Ayarlar ayarlar;
-
-        /**
-         * @param basvuru           değişecek başvuru; yoksa null
-         * @param oncekiHali        başvurunun clone() kopyası; başvuru yoksa null
-         * @param yatakIcerikleri   her yatakta yatan başvuru (boşsa null)
-         * @param hastaSayisi       hasta listesinin boyu
-         * @param basvuruSayisi     başvuru listesinin boyu
-         * @param personelSayisi    personel listesinin boyu
-         * @param degisiklikler     geri alma listesinin kopyası
-         * @param sonrakiProtokolNo protokol sayacının değeri
-         */
-        IslemOncesi(Basvuru basvuru, Basvuru oncekiHali, Basvuru[] yatakIcerikleri, int hastaSayisi,
-                    int basvuruSayisi, int personelSayisi, ArrayList<DegisiklikKaydi> degisiklikler,
-                    int sonrakiProtokolNo) {
-            this.basvuru = basvuru;
-            this.oncekiHali = oncekiHali;
-            this.yatakIcerikleri = yatakIcerikleri;
-            this.hastaSayisi = hastaSayisi;
-            this.basvuruSayisi = basvuruSayisi;
-            this.personelSayisi = personelSayisi;
-            this.degisiklikler = degisiklikler;
-            this.sonrakiProtokolNo = sonrakiProtokolNo;
-        }
-
-        /**
-         * Geçici numara sayacını ve ayarların kopyasını saklar.
-         *
-         * @param sonrakiGeciciNo KimligiBilinmeyenHasta sayacının değeri
-         * @param ayarlarKopyasi  ayarların clone() kopyası
-         */
-        void sayacVeAyarlariSakla(int sonrakiGeciciNo, Ayarlar ayarlarKopyasi) {
-            this.sonrakiGeciciNo = sonrakiGeciciNo;
-            this.ayarlar = ayarlarKopyasi;
-        }
-
-        /**
-         * Alerji bilgisi değişecek hastanın şu anki alerji durumunu ve notunu saklar.
-         *
-         * @param hasta alerji bilgisi değişecek hasta
-         */
-        void alerjiyiSakla(Hasta hasta) {
-            this.alerjisiDegisen = hasta;
-            this.eskiAlerjiDurumu = hasta.getAlerjiDurumu();
-            this.eskiAlerjiNotu = hasta.getAlerjiNotu();
-        }
-
-        /**
-         * Hasta listesinin tam kopyasını saklar (liste değil, içindeki referanslar kopyalanır).
-         *
-         * @param liste şu anki hasta listesi
-         */
-        void hastaListesiniSakla(ArrayList<Hasta> liste) {
-            this.hastaListesi = new ArrayList<Hasta>();
-            for (int i = 0; i < liste.size(); i++) {
-                this.hastaListesi.add(liste.get(i));
-            }
-        }
-
-        /**
-         * Şifresi değişecek personelin şu anki tuzunu ve özetini saklar.
-         *
-         * @param personel şifresi değişecek personel
-         */
-        void sifreyiSakla(Personel personel) {
-            this.sifresiDegisen = personel;
-            this.eskiTuz = personel.getSifreTuzu();
-            this.eskiOzet = personel.getSifreOzeti();
-        }
-
-        /** @return değişecek başvuru; yoksa null */
-        public Basvuru getBasvuru() {
-            return basvuru;
-        }
-
-        /** @return başvurunun işlemden önceki kopyası; başvuru yoksa null */
-        public Basvuru getOncekiHali() {
-            return oncekiHali;
-        }
-
-        /** @return işlemden önce her yatakta yatan başvuru */
-        public Basvuru[] getYatakIcerikleri() {
-            return yatakIcerikleri;
-        }
-
-        /** @return işlemden önceki hasta sayısı */
-        public int getHastaSayisi() {
-            return hastaSayisi;
-        }
-
-        /** @return işlemden önceki başvuru sayısı */
-        public int getBasvuruSayisi() {
-            return basvuruSayisi;
-        }
-
-        /** @return işlemden önceki personel sayısı */
-        public int getPersonelSayisi() {
-            return personelSayisi;
-        }
-
-        /** @return işlemden önceki geri alma listesinin kopyası */
-        public ArrayList<DegisiklikKaydi> getDegisiklikler() {
-            return degisiklikler;
-        }
-
-        /** @return işlemden önceki protokol sayacı */
-        public int getSonrakiProtokolNo() {
-            return sonrakiProtokolNo;
-        }
-
-        /** @return şifresi değişen personel; yoksa null */
-        public Personel getSifresiDegisen() {
-            return sifresiDegisen;
-        }
-
-        /** @return işlemden önceki şifre tuzu */
-        public String getEskiTuz() {
-            return eskiTuz;
-        }
-
-        /** @return işlemden önceki şifre özeti */
-        public String getEskiOzet() {
-            return eskiOzet;
-        }
-
-        /** @return alerji bilgisi değişen hasta; yoksa null */
-        public Hasta getAlerjisiDegisen() {
-            return alerjisiDegisen;
-        }
-
-        /** @return işlemden önceki alerji durumu */
-        public int getEskiAlerjiDurumu() {
-            return eskiAlerjiDurumu;
-        }
-
-        /** @return işlemden önceki alerji notu */
-        public String getEskiAlerjiNotu() {
-            return eskiAlerjiNotu;
-        }
-
-        /** @return hasta listesinin işlem öncesi kopyası; saklanmadıysa null */
-        public ArrayList<Hasta> getHastaListesi() {
-            return hastaListesi;
-        }
-
-        /** @return işlemden önceki geçici numara sayacı */
-        public int getSonrakiGeciciNo() {
-            return sonrakiGeciciNo;
-        }
-
-        /** @return işlemden önceki ayarların kopyası */
-        public Ayarlar getAyarlar() {
-            return ayarlar;
-        }
-    }
 }

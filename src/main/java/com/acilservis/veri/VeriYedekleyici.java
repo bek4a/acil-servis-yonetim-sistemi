@@ -6,32 +6,48 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
 import java.util.Scanner;
 
 /*
  * DOSYA  : VeriYedekleyici.java
- * GÖREVİ : Bütün veri dosyalarını, veri klasörünün içindeki "yedekler" klasöründe o anın
- *          tarihiyle adlandırılmış yeni bir klasöre kopyalar.
+ * GÖREVİ : Veri dosyalarının yedeklerini yönetir: bütün dosyaları veri klasörünün içindeki
+ *          "yedekler" klasöründe o anın tarihiyle adlandırılmış yeni bir klasöre kopyalar,
+ *          var olan yedekleri listeler, en yeni N tanesi dışındakileri siler ve seçilen bir
+ *          yedeği "ya hepsi ya hiçbiri" kuralıyla geri yükler.
  *          Ör. veri/yedekler/yedek-2026-12-08_14-05-09/hastalar.txt
  * KAVRAM : Metin değiştirme problemi (ReplaceText) -> kaynak dosya Scanner ile satır satır
  *          okunur, hedef dosyaya PrintWriter ile yazılır; burada satırlar değiştirilmeden
  *          kopyalanır                                                         Slide03 s.51
- * KAVRAM : File sınıfı -> exists, mkdirs, getName                          Slide03 s.43-46
+ * KAVRAM : File sınıfı -> exists, mkdirs, listFiles, delete, getName       Slide03 s.43-46
  * KAVRAM : try-with-resources içinde iki kaynak                            Slide03 s.49
  * KAVRAM : Çok biçimlilik -> DosyaDeposu[] dizisindeki her eleman farklı bir alt sınıftır;
  *          getDosya() her birinde kendi dosyasını verir                      Slide02 s.29-33
- * İLİŞKİ : DosyaDeposu (dosyaları verir), AcilServisYonetimi.yedekAl() çağırır.
+ * KAVRAM : Comparable ile sıralama -> Collections.sort, YedekBilgisi.compareTo'ya göre
+ *          (en yeni önce) dizer                                             Slide04 s.23-28
+ * İLİŞKİ : DosyaDeposu (dosyaları verir), YedekBilgisi (listelenen yedek), IkiAsamaliKayit
+ *          (geri yükleme), AcilServisYonetimi (yedekAl, günün ilk kaydındaki otomatik yedek,
+ *          yedekleriListele, yedektenGeriYukle).
  * NEDEN  : Klasör adında ":" kullanılmadı; Windows dosya adlarında ":" işaretine izin vermez.
  *          Aynı saniyede ikinci yedek alınırsa ada "-2", "-3" eklenir; yoksa ikinci yedek
- *          birincinin üzerine yazılırdı.
+ *          birincinin üzerine yazılırdı. Ek, o saniyedeki en büyük ekten bir fazladır (yalnızca
+ *          "boş ad" aranmaz): eski yedekler silinince boşalan bir ad yeniden kullanılsaydı yeni
+ *          yedek en eski gibi sıralanır ve hemen silinirdi.
+ * NEDEN  : Geri yükleme dosyaları yedekten tek tek kopyalamaz: yarıda kalırsa bir kısmı eski
+ *          bir kısmı yeni karışık bir klasör kalırdı. Bunun yerine yedekteki satırlar okunur
+ *          ve olağan kayıt gibi IkiAsamaliKayit ile birlikte yerine konur.
  */
 public class VeriYedekleyici {
 
     /** Yedek klasörlerinin toplandığı alt klasörün adı. */
     public static final String YEDEK_KLASORU_ADI = "yedekler";
+
+    /** Her yedek klasörünün adının başı. */
+    public static final String YEDEK_ON_EKI = "yedek-";
 
     private File veriKlasoru;
 
@@ -45,12 +61,18 @@ public class VeriYedekleyici {
         this.veriKlasoru = veriKlasoru;
     }
 
+    /** @return yedek klasörlerinin toplandığı klasör (veri/yedekler) */
+    public File getYedeklerKlasoru() {
+        return new File(veriKlasoru, YEDEK_KLASORU_ADI);
+    }
+
     /**
      * Verilen depoların dosyalarını yeni bir yedek klasörüne kopyalar.
      * AKIŞ:
-     *   1) klasör adı şimdiki zamandan üretilir; o adda klasör varsa sonuna sıra numarası
-     *      eklenir, sonra klasör oluşturulur,
-     *   2) her deponun dosyası varsa satır satır kopyalanır; henüz oluşmamış dosya atlanır,
+     *   1) klasör adı şimdiki zamandan üretilir; bu saniyede alınmış yedek varsa sonuna o
+     *      saniyenin en büyük sıra numarasından bir fazlası eklenir, sonra klasör oluşturulur,
+     *   2) her deponun dosyası varsa satır satır kopyalanır; henüz oluşmamış dosya atlanır;
+     *      bir dosya kopyalanamazsa yarım yedek klasörü silinir (yarım yedek bırakılmaz),
      *   3) kopyalanan dosya sayısı döndürülür.
      *
      * @param depolar dosyaları yedeklenecek depolar
@@ -58,33 +80,174 @@ public class VeriYedekleyici {
      * @throws VeriDosyasiHatasi yedek klasörü oluşturulamazsa ya da bir dosya kopyalanamazsa
      */
     public int yedekle(DosyaDeposu[] depolar) throws VeriDosyasiHatasi {
-        File yedeklerKlasoru = new File(veriKlasoru, YEDEK_KLASORU_ADI);
-        String ad = klasorAdiUret(new Date());
-        File yedekKlasoru = new File(yedeklerKlasoru, ad);
-        // Aynı adda klasör varsa (aynı saniyede ikinci yedek) boş bir ad bulunana kadar denenir.
-        int sira = 2;
-        while (yedekKlasoru.exists()) {
-            yedekKlasoru = new File(yedeklerKlasoru, ad + "-" + sira);
-            sira++;
+        String ad = YEDEK_ON_EKI + zamanEtiketi(new Date());
+        int enBuyukSira = ayniSaniyeninEnBuyukSirasi(ad);
+        if (enBuyukSira > 0) {
+            ad = ad + "-" + (enBuyukSira + 1);
         }
+        File yedekKlasoru = new File(getYedeklerKlasoru(), ad);
         if (!yedekKlasoru.mkdirs()) {
             throw new VeriDosyasiHatasi(yedekKlasoru.getName(), "yedek klasörü oluşturulamadı", null);
         }
         int kopyalanan = 0;
-        for (int i = 0; i < depolar.length; i++) {
-            File kaynak = depolar[i].getDosya();
-            if (kaynak.exists()) {
-                dosyaKopyala(kaynak, new File(yedekKlasoru, kaynak.getName()));
-                kopyalanan++;
+        try {
+            for (int i = 0; i < depolar.length; i++) {
+                File kaynak = depolar[i].getDosya();
+                if (kaynak.exists()) {
+                    dosyaKopyala(kaynak, new File(yedekKlasoru, kaynak.getName()));
+                    kopyalanan++;
+                }
             }
+        }
+        catch (VeriDosyasiHatasi ex) {
+            // Yarım kalan yedek tam yedek sanılmasın diye silinir; istisna aynen çağırana gider.
+            yedekKlasorunuSil(yedekKlasoru);
+            throw ex;
         }
         sonYedekKlasoru = yedekKlasoru;
         return kopyalanan;
     }
 
+    /**
+     * Aynı saniyenin yedeklerine bakar (ör. "yedek-2026-12-08_14-05-09" ve "...-09-3").
+     *
+     * @param ad o saniyenin eksiz adı
+     * @return en büyük sıra numarası (eksiz ad 1 sayılır); o saniyede yedek yoksa 0
+     */
+    private int ayniSaniyeninEnBuyukSirasi(String ad) {
+        int enBuyuk = 0;
+        File[] klasorler = getYedeklerKlasoru().listFiles();
+        if (klasorler == null) {
+            return 0;
+        }
+        for (int i = 0; i < klasorler.length; i++) {
+            String digerAd = klasorler[i].getName();
+            if (digerAd.startsWith(ad) && addanSiraOku(digerAd) > enBuyuk) {
+                enBuyuk = addanSiraOku(digerAd);
+            }
+        }
+        return enBuyuk;
+    }
+
     /** @return en son alınan yedeğin klasörü; henüz yedek alınmadıysa null */
     public File getSonYedekKlasoru() {
         return sonYedekKlasoru;
+    }
+
+    /**
+     * Var olan bütün yedekleri en yeniden en eskiye sıralı verir.
+     *
+     * @return yedekler; hiç yedek yoksa boş liste
+     */
+    public ArrayList<YedekBilgisi> yedekleriListele() {
+        ArrayList<YedekBilgisi> liste = new ArrayList<YedekBilgisi>();
+        File[] klasorler = getYedeklerKlasoru().listFiles();
+        // Yedekler klasörü henüz yoksa listFiles null döndürür.
+        if (klasorler == null) {
+            return liste;
+        }
+        for (int i = 0; i < klasorler.length; i++) {
+            if (klasorler[i].isDirectory() && klasorler[i].getName().startsWith(YEDEK_ON_EKI)) {
+                liste.add(new YedekBilgisi(klasorler[i]));
+            }
+        }
+        // compareTo "en yeni önce" yazıldığı için liste en yeniden en eskiye dizilir.
+        Collections.sort(liste);
+        return liste;
+    }
+
+    /**
+     * Bugün alınmış bir yedek var mı? (Günün ilk kaydında otomatik yedek alınıp alınmayacağına
+     * bu bakar.) Yalnızca klasör adlarına bakar; dosyaları saymaz, hızlıdır.
+     *
+     * @return adı bugünün tarihiyle başlayan bir yedek klasörü varsa true
+     */
+    public boolean bugunYedekVarMi() {
+        // Etiketin ilk on karakteri tarihtir: "2026-12-08".
+        String bugun = YEDEK_ON_EKI + zamanEtiketi(new Date()).substring(0, 10);
+        File[] klasorler = getYedeklerKlasoru().listFiles();
+        if (klasorler == null) {
+            return false;
+        }
+        for (int i = 0; i < klasorler.length; i++) {
+            if (klasorler[i].isDirectory() && klasorler[i].getName().startsWith(bugun)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * En yeni "saklanacak" kadar yedeği bırakır, daha eskilerini siler.
+     *
+     * @param saklanacak bırakılacak yedek sayısı (Ayarlar.getSaklananYedekSayisi)
+     * @return silinen yedek sayısı (silinemeyen yedek sayılmaz, yerinde kalır)
+     */
+    public int eskiYedekleriSil(int saklanacak) {
+        ArrayList<YedekBilgisi> yedekler = yedekleriListele();
+        int silinen = 0;
+        // Liste en yeni önce sıralı: "saklanacak" indisinden sonrası fazladır.
+        for (int i = saklanacak; i < yedekler.size(); i++) {
+            if (yedekKlasorunuSil(yedekler.get(i).getKlasor())) {
+                silinen++;
+            }
+        }
+        return silinen;
+    }
+
+    /**
+     * Bir yedek klasörünü içindeki dosyalarla birlikte siler. Güvenlik için yalnızca
+     * "yedekler" klasörünün doğrudan içindeki, adı "yedek-" ile başlayan klasör silinir.
+     *
+     * @param klasor silinecek yedek klasörü
+     * @return klasör silindiyse true; kural dışı klasörse ya da silinemediyse false
+     */
+    public boolean yedekKlasorunuSil(File klasor) {
+        if (klasor == null || !getYedeklerKlasoru().equals(klasor.getParentFile())
+                || !klasor.getName().startsWith(YEDEK_ON_EKI)) {
+            return false;
+        }
+        File[] dosyalar = klasor.listFiles();
+        if (dosyalar != null) {
+            for (int i = 0; i < dosyalar.length; i++) {
+                // delete() boolean döndürür; silinemeyen dosya varsa klasör de silinemez.
+                dosyalar[i].delete();
+            }
+        }
+        boolean silindi = klasor.delete();
+        if (silindi && klasor.equals(sonYedekKlasoru)) {
+            sonYedekKlasoru = null;
+        }
+        return silindi;
+    }
+
+    /**
+     * Seçilen yedeği verilen depoların dosyalarına "ya hepsi ya hiçbiri" kuralıyla geri yükler.
+     * AKIŞ:
+     *   1) yedeğin klasörü hâlâ var mı bakılır,
+     *   2) her depo için yedekteki aynı adlı dosyanın kayıt satırları okunur; yedekte o dosya
+     *      yoksa (eski bir yedek) depo boş yazılır: dosyanın hiç olmamasıyla aynı anlama gelir,
+     *   3) bütün satırlar IkiAsamaliKayit ile birlikte yerine konur.
+     * Hangi depoların geri yükleneceğini çağıran seçer (işlem günlüğü bilerek verilmez: kimin
+     * ne zaman geri yükleme yaptığı dahil bütün iz günlükte kalmalıdır).
+     *
+     * @param yedek   geri yüklenecek yedek
+     * @param depolar dosyaları yedektekilerle değiştirilecek depolar
+     * @throws VeriDosyasiHatasi yedek klasörü yoksa, bir yedek dosyası okunamazsa ya da kayıt
+     *                           yapılamazsa; bu durumda diskteki veri dosyaları değişmemiştir
+     */
+    public void geriYukle(YedekBilgisi yedek, DosyaDeposu[] depolar) throws VeriDosyasiHatasi {
+        File klasor = yedek.getKlasor();
+        if (!klasor.isDirectory()) {
+            throw new VeriDosyasiHatasi(klasor.getName(), "yedek klasörü bulunamadı", null);
+        }
+        IkiAsamaliKayit kayit = new IkiAsamaliKayit(veriKlasoru);
+        for (int i = 0; i < depolar.length; i++) {
+            File yedekDosyasi = new File(klasor, depolar[i].dosyaAdi());
+            // Dosya yedekte yoksa satirlariOku boş liste verir (bkz. DosyaDeposu.satirlariOku).
+            kayit.ekle(depolar[i], depolar[i].satirlariOku(yedekDosyasi));
+        }
+        kayit.tamamla();
     }
 
     /**
@@ -123,19 +286,72 @@ public class VeriYedekleyici {
     }
 
     /**
-     * Yedek klasörünün adını üretir.
+     * Dosya ve klasör adlarında kullanılan zaman etiketini üretir (yedek klasörleri ve raporlar).
      *
-     * @param zaman yedeğin alındığı an
-     * @return ör. "yedek-2026-12-08_14-05-09"
+     * @param zaman etiketlenecek an
+     * @return ör. "2026-12-08_14-05-09"
      */
-    private static String klasorAdiUret(Date zaman) {
+    public static String zamanEtiketi(Date zaman) {
         GregorianCalendar takvim = new GregorianCalendar();
         takvim.setTime(zaman);
-        return "yedek-" + takvim.get(Calendar.YEAR)
+        return takvim.get(Calendar.YEAR)
                 + "-" + IslemGunlugu.ikiHane(takvim.get(Calendar.MONTH) + 1)
                 + "-" + IslemGunlugu.ikiHane(takvim.get(Calendar.DAY_OF_MONTH))
                 + "_" + IslemGunlugu.ikiHane(takvim.get(Calendar.HOUR_OF_DAY))
                 + "-" + IslemGunlugu.ikiHane(takvim.get(Calendar.MINUTE))
                 + "-" + IslemGunlugu.ikiHane(takvim.get(Calendar.SECOND));
+    }
+
+    /**
+     * Aynı saniyede alınmış yedeklerin sıra numarasını okur.
+     *
+     * @param ad klasör adı
+     * @return "yedek-2026-12-08_14-05-09" için 1, "...-09-3" için 3; ad bu biçimde değilse 0
+     */
+    public static int addanSiraOku(String ad) {
+        int etiketSonu = YEDEK_ON_EKI.length() + 19;
+        if (addanZamanOku(ad) == null) {
+            return 0;
+        }
+        if (ad.length() == etiketSonu) {
+            return 1;
+        }
+        try {
+            // Etiketten sonra "-" ve sayı gelir: "-3" -> 3.
+            return Integer.parseInt(ad.substring(etiketSonu + 1));
+        }
+        catch (NumberFormatException ex) {
+            // Ekin yerinde sayı yok: ad elle verilmiş (NYP_4 s.5-8).
+            return 0;
+        }
+    }
+
+    /**
+     * Yedek klasörünün adındaki zamanı okur (zamanEtiketi'nin tersi).
+     * AKIŞ: "yedek-" atılır; kalan metnin ilk 19 karakteri "yıl-ay-gün_saat-dakika-saniye"
+     * olmalıdır; parçalar Integer.parseInt ile sayıya çevrilir ve takvime konur.
+     *
+     * @param ad klasör adı, ör. "yedek-2026-12-08_14-05-09" ya da "yedek-2026-12-08_14-05-09-2"
+     * @return addaki an; ad bu biçimde değilse null
+     */
+    public static Date addanZamanOku(String ad) {
+        if (ad == null || !ad.startsWith(YEDEK_ON_EKI) || ad.length() < YEDEK_ON_EKI.length() + 19) {
+            return null;
+        }
+        String etiket = ad.substring(YEDEK_ON_EKI.length(), YEDEK_ON_EKI.length() + 19);
+        try {
+            int yil = Integer.parseInt(etiket.substring(0, 4));
+            int ay = Integer.parseInt(etiket.substring(5, 7));
+            int gun = Integer.parseInt(etiket.substring(8, 10));
+            int saat = Integer.parseInt(etiket.substring(11, 13));
+            int dakika = Integer.parseInt(etiket.substring(14, 16));
+            int saniye = Integer.parseInt(etiket.substring(17, 19));
+            // GregorianCalendar'da ay 0'dan başlar (Ocak = 0), bu yüzden 1 çıkarılır (Slide04 s.12-16).
+            return new GregorianCalendar(yil, ay - 1, gun, saat, dakika, saniye).getTime();
+        }
+        catch (NumberFormatException ex) {
+            // Sayı olmayan parça: ad elle verilmiş; zaman bilinmiyor (NYP_4 s.5-8).
+            return null;
+        }
     }
 }

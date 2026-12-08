@@ -18,8 +18,8 @@ import java.util.ArrayList;
  *                           şifreÖzeti;özelAlan;yönetici
  *          ESKİ BİÇİM (10 alan, önceki sürüm): ...;kullanıcıAdı;şifre;özelAlan;yönetici
  *          Alan sayısından tanınır; düz şifre okunur, hemen tuz+özete çevrilir. Kaç eski
- *          satır okunduğunu getEskiBicimSatirSayisi() söyler; AcilServisYonetimi o zaman
- *          dosyanın yedeğini alıp yeni biçimle yeniden yazar.
+ *          satır okunduğunu getEskiBicimSatirSayisi() söyler; o zaman yonetim.VeriDosyalari
+ *          dosyanın yedeğini alır, AcilServisYonetimi yeni biçimle yeniden yazar.
  * KAVRAM : Çok biçimlilik -> ArrayList<Personel> içinde üç farklı alt sınıfın nesnesi
  *          durur; dosyaSatirinaCevir() her birinde aynı gövdeyi, turKodu() ise kendi
  *          sınıfınınkini çalıştırır                                         Slide02 s.29-33

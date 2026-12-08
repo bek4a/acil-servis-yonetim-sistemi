@@ -80,6 +80,9 @@ import java.util.Scanner;
  * 30-38. GRUPLAR (GercekHayatSinamalari): zaman damgaları ve Ek-4 süre hedefleri, yeni
  *          kapanışlar, yeniden triyaj ve triyaj geçmişi, hasta geçmişi, alerji durumu, kimliği
  *          bilinmeyen hasta, triyaj ve muayene sırası, örnek veri, eski biçimli dosyalar.
+ * 39-44. GRUPLAR (TasarimSinamalari): çekirdeğin değişiklik dinleyicisi, yönetim sınıfından
+ *          ayrılan sınıflar, üç biçimde rapor ve nöbet devir raporu, istatistik (medyan, Kırmızı 2
+ *          hedef oranı), yedek listesi, günlük otomatik yedek ve geri yükleme, sunum verisi.
  *
  * ÇALIŞTIRMA: IntelliJ'de bu dosyada main'in yanındaki yeşil oka basın.
  */
@@ -158,6 +161,12 @@ public class TestCalistirici {
             grubuCalistir("Triyaj sırası ve muayene sırası", 36);
             grubuCalistir("Örnek veri: zamanlar, aşamalar, aynı tohum", 37);
             grubuCalistir("Eski biçimli dosyaların okunması", 38);
+            grubuCalistir("Değişiklik dinleyicisi (kaynak ve dinleyici)", 39);
+            grubuCalistir("Yönetim sınıfından ayrılan sınıflar", 40);
+            grubuCalistir("Raporlar: metin, CSV, HTML ve nöbet devri", 41);
+            grubuCalistir("İstatistik: saatlik gelişler, medyan, Kırmızı 2 hedef oranı", 42);
+            grubuCalistir("Yedekler: liste, günlük otomatik yedek, saklama sayısı, geri yükleme", 43);
+            grubuCalistir("Sunum verisi (her seferinde aynı tablo)", 44);
         }
         finally {
             // finally: bir grup beklenmedik bir hatayla dursa bile klasör silinir (Slide03 s.24).
@@ -178,7 +187,7 @@ public class TestCalistirici {
      * Verilen numaralı sınama grubunu çalıştırır ve beklenmeyen istisnaları yakalar.
      *
      * @param baslik ekrana yazılacak grup başlığı
-     * @param grupNo çalıştırılacak grubun numarası (1-38)
+     * @param grupNo çalıştırılacak grubun numarası (1-44)
      */
     private static void grubuCalistir(String baslik, int grupNo) {
         System.out.println();
@@ -273,7 +282,12 @@ public class TestCalistirici {
                     DayaniklilikSinamalari.buyukVeriSinamalari();
                     break;
                 default:
-                    gercekHayatGrubu(grupNo);
+                    if (grupNo >= 39) {
+                        tasarimGrubu(grupNo);
+                    }
+                    else {
+                        gercekHayatGrubu(grupNo);
+                    }
             }
         }
         // Üst sınıf yakalanınca beş alt sınıfın hepsi yakalanmış olur (Slide02 s.29).
@@ -327,6 +341,39 @@ public class TestCalistirici {
                 break;
             case 38:
                 GercekHayatSinamalari.eskiBicimSinamalari();
+                break;
+            default:
+                System.out.println("Tanımsız grup: " + grupNo);
+        }
+    }
+
+    /**
+     * 39-44. grupları (TasarimSinamalari) çalıştırır; grubuCalistir'daki switch uzamasın diye
+     * ayrı metottur.
+     *
+     * @param grupNo çalıştırılacak grubun numarası (39-44)
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      sınama dosyası hazırlanamazsa
+     */
+    private static void tasarimGrubu(int grupNo) throws AcilServisHatasi, IOException {
+        switch (grupNo) {
+            case 39:
+                TasarimSinamalari.dinleyiciSinamalari();
+                break;
+            case 40:
+                TasarimSinamalari.ayrilanSiniflarSinamalari();
+                break;
+            case 41:
+                TasarimSinamalari.raporSinamalari();
+                break;
+            case 42:
+                TasarimSinamalari.istatistikSinamalari();
+                break;
+            case 43:
+                TasarimSinamalari.yedekSinamalari();
+                break;
+            case 44:
+                TasarimSinamalari.sunumVerisiSinamalari();
                 break;
             default:
                 System.out.println("Tanımsız grup: " + grupNo);

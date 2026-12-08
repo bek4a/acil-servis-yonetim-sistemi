@@ -253,6 +253,12 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
         tabloyuDoldur();
     }
 
+    /** Veri değişince (ana pencerenin dinleyicisi çağırır) liste seçili süzgeçlerle yeniden doldurulur. */
+    @Override
+    public void yenile() {
+        tabloyuDoldur();
+    }
+
     /**
      * AKIŞ: renk ya da durum süzgecinde seçim değişince
      *   1) tabloyuDoldur() iki süzgece bakıp uygun liste metodunu seçer

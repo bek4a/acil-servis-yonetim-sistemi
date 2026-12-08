@@ -95,6 +95,12 @@ public class OzetDenetleyici extends EkranDenetleyici {
         ozetiDoldur();
     }
 
+    /** Veri değişince (ana pencerenin dinleyicisi çağırır) sayılar ve tablo yeniden doldurulur. */
+    @Override
+    public void yenile() {
+        ozetiDoldur();
+    }
+
     /** Rapor görüntüsü için ek bir şey gerekmez: ekran açılışta zaten dolu gelir. */
     @Override
     public void ekranGoruntusuIcinHazirla() {

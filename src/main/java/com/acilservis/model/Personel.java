@@ -291,6 +291,24 @@ public abstract class Personel extends Kisi implements Raporlanabilir {
         return rolAdi() + " " + getAdSoyad() + " (sicil " + sicilNo + "): " + gorevTanimi();
     }
 
+    /**
+     * Raporlanabilir arayüzünden gelen metot. rolAdi() ve gorevTanimi() soyuttur; çalışan gövde
+     * nesnenin gerçek sınıfınınkidir (dinamik bağlama), bu yüzden metot burada bir kez yazıldı.
+     *
+     * @return rol, ad soyad, sicil no, görev tanımı
+     */
+    @Override
+    public String[] raporAlanlari() {
+        String[] alanlar = {rolAdi(), getAdSoyad(), sicilNo, gorevTanimi()};
+        return alanlar;
+    }
+
+    /** @return raporAlanlari'nın sütun başlıkları, aynı sırayla */
+    public static String[] raporBasliklari() {
+        String[] basliklar = {"Rol", "Ad soyad", "Sicil no", "Görev"};
+        return basliklar;
+    }
+
     private static String bosOlamaz(String alanAdi, String deger) throws GecersizVeriHatasi {
         if (deger == null || deger.trim().isEmpty()) {
             throw new GecersizVeriHatasi(alanAdi, deger, "boş olamaz");

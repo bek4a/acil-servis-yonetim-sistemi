@@ -134,6 +134,12 @@
     -fx-font-weight: bold;
 }
 
+/* Üst çubukta kaydedilen son işlem (AnaPencereDenetleyici yazar); uzunsa "..." ile kısalır */
+.son-islem {
+    -fx-text-fill: #4D6280;
+    -fx-font-size: 13px;
+}
+
 .kullanici-rolu {
     -fx-text-fill: #4D6280;
     -fx-font-size: 13px;

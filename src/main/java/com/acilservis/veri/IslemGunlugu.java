@@ -26,7 +26,8 @@ import java.util.Scanner;
  * KAVRAM : Çok biçimli catch -> IOException yakalanınca alt sınıfları da yakalanır
  *          (FileNotFoundException, UnsupportedEncodingException)            Slide03 s.7-10, s.18-19
  * KAVRAM : GregorianCalendar ile tarihin parçalarını alma                  Slide04 s.12-16
- * İLİŞKİ : DosyaDeposu (üst sınıf); AcilServisYonetimi her başarılı işlemden sonra yaz() çağırır.
+ * İLİŞKİ : DosyaDeposu (üst sınıf); AcilServisYonetimi her başarılı işlemden sonra yaz() çağırır
+ *          (nesneyi yonetim.VeriDosyalari kurar). Yedekten geri yüklemede günlük değiştirilmez.
  * NEDEN  : Günlüğe yazılamaması asıl işlemi durdurmamalı (hasta kaydı açıldıysa açılmıştır).
  *          Bu yüzden yaz() istisna atmaz; sorun olursa konsola yazar ve false döndürür.
  * NEDEN  : Tarayıcıdaki sürümde (CheerpJ, /files/ klasörü) dosya EKLEME kipinde açılınca

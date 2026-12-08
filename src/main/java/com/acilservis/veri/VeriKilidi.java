@@ -23,8 +23,8 @@ import java.util.Scanner;
  * KAVRAM : PrintWriter ile yazma, Scanner ile okuma, try-with-resources  Slide03 s.48-50
  * KAVRAM : Random -> her nesneye kendine özgü bir kimlik            Slide01 s.38-39
  * KAVRAM : Özel istisna -> VeriKilitliHatasi                       Slide03 s.40-41
- * İLİŞKİ : AcilServisYonetimi (veriyiYukle kilidi alır, veriyiKaydet her kayıttan önce
- *          denetler ve sonra yeniler, kapat bırakır); VeriKilitliHatasi.
+ * İLİŞKİ : yonetim.VeriDosyalari (AcilServisYonetimi adına: veriyiYukle kilidi alır, her kayıt
+ *          ve geri yükleme önce denetler sonra yeniler, kapat bırakır); VeriKilitliHatasi.
  *          Bekleme panosunun normal kipi (KlasorKaynagi) kilide hiç bakmaz: yalnızca okur.
  * KURAL  : Kilit, içindeki zaman ESKIME_SAATI saatten eskiyse "eski" sayılır. Sahibi her
  *          başarılı kayıttan sonra zamanı yeniler; program çöktüyse zaman ilerlemez ve kilit

@@ -145,8 +145,9 @@ public class KimligiBilinmeyenHasta extends Hasta {
     }
 
     /**
-     * Sayacı bir işlemden önceki değerine döndürür; yalnızca AcilServisYonetimi, kaydı
-     * yapılamayan bir işlemi geri sararken kullanır (bkz. Basvuru.sayaciGeriAl).
+     * Sayacı bir işlemden önceki değerine döndürür; yalnızca yonetim paketi, kaydı yapılamayan
+     * bir işlemi geri sararken (IslemOncesi) ya da yedek denenirken kullanır (bkz.
+     * Basvuru.sayaciGeriAl).
      *
      * @param oncekiDeger işlemden önce getSonrakiNo() ile okunan değer
      */

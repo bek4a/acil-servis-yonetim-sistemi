@@ -53,6 +53,15 @@ public abstract class EkranDenetleyici {
     public abstract void ekranGoruntusuIcinHazirla();
 
     /**
+     * Veri değiştiğinde ana pencere açık ekranı bununla yeniler (bkz. AnaPencereDenetleyici'nin
+     * değişiklik dinleyicisi). Gövdesi boştur: formu olan ekranlar kendi işleminden sonra zaten
+     * kendini yeniler ve yazılmakta olan formun silinmemesi gerekir. Yalnızca liste gösteren
+     * ekranlar (Özet, Bekleme listesi) bunu override eder.
+     */
+    public void yenile() {
+    }
+
+    /**
      * @return uygulamanın tek yönetim nesnesi (Oturum sınıfından)
      */
     protected AcilServisYonetimi getYonetim() {

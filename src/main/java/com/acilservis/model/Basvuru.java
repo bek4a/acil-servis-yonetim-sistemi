@@ -143,8 +143,9 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
     }
 
     /**
-     * Sayacı bir işlemden önceki değerine döndürür. Yalnızca AcilServisYonetimi kullanır:
-     * kaydı yapılamayan bir işlem geri sarılırken, o işlemde harcanan protokol numarası da
+     * Sayacı bir işlemden önceki değerine döndürür. Yalnızca yonetim paketi kullanır
+     * (IslemOncesi.geriSar; yedek denenirken VeriDosyalari): kaydı yapılamayan bir işlem geri
+     * sarılırken, o işlemde harcanan protokol numarası da
      * geri verilir; böylece başarısız denemeden sonra bellek tamamen eski halindedir.
      *
      * @param oncekiDeger işlemden önce getSonrakiProtokolNo() ile okunan değer
@@ -653,7 +654,7 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
     }
 
     /**
-     * Hastayı ve geçici kimlik numarasını bir kopyadan geri yükler. Yalnızca AcilServisYonetimi,
+     * Hastayı ve geçici kimlik numarasını bir kopyadan geri yükler. Yalnızca yonetim.IslemOncesi,
      * kaydı yapılamayan bir kimlik bağlama işlemini geri sararken çağırır.
      *
      * @param yedek işlemden hemen önce clone() ile alınmış kopya
@@ -726,10 +727,29 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         return String.valueOf(zaman.getTime());
     }
 
+    /** Raporlanabilir arayüzünden gelen metot. */
     @Override
     public String raporSatiri() {
         return "Protokol " + protokolNo + " | " + hasta.getAdSoyad() + " | " + Triyaj.adiniVer(triyajKodu)
                 + " | " + Durum.adiniVer(durum) + " | " + beklemeDakikasi() + " dk";
+    }
+
+    /**
+     * Raporlanabilir arayüzünden gelen metot: raporSatiri'ndaki bilgiler ayrı sütunlar olarak.
+     *
+     * @return protokol, hasta, triyaj düzeyi, durum, bekleme (dk)
+     */
+    @Override
+    public String[] raporAlanlari() {
+        String[] alanlar = {String.valueOf(protokolNo), hasta.getAdSoyad(), Triyaj.adiniVer(triyajKodu),
+                Durum.adiniVer(durum), String.valueOf(beklemeDakikasi())};
+        return alanlar;
+    }
+
+    /** @return raporAlanlari'nın sütun başlıkları, aynı sırayla */
+    public static String[] raporBasliklari() {
+        String[] basliklar = {"Protokol", "Hasta", "Triyaj", "Durum", "Bekleme (dk)"};
+        return basliklar;
     }
 
     @Override
