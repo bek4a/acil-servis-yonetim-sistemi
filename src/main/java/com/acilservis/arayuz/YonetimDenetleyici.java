@@ -32,7 +32,8 @@ import java.util.GregorianCalendar;
  * KAVRAM : GregorianCalendar ile tarihin parçalarını okuma              Slide04 s.12-16
  * KAVRAM : ArrayList'i sondan başa dolaşan for döngüsü (en yeni kayıt üstte)  Slide01 s.81-88
  * KAVRAM : Çoklu catch; özel türler genel türden (AcilServisHatasi) önce   Slide03 s.18-19, NYP_4 s.4
- * SLAYT DIŞI: GridPane ve ListView (nedeni yonetim.fxml'de).
+ * SLAYT DIŞI: GridPane ve ListView (nedeni yonetim.fxml'de), initialize() (nedeni
+ *          EkranDenetleyici'de).
  * İLİŞKİ : yonetim.fxml (görünüm), AcilServisYonetimi (dosyaBilgileri, yedekAl,
  *          getSonYedekKlasoru, gunlukRaporYaz, islemGunluguOku, getVeriKlasoru),
  *          OrnekVeriUretici (sistemiDoldur), SiteDuyurusu ve WebOkuyucu (site paketi)
@@ -40,6 +41,14 @@ import java.util.GregorianCalendar;
  *          Bunun yerine WebOkuyucu bağlanma ve okuma için kısa bir zaman aşımı koyar; site
  *          yanıt vermezse pencere en çok bu süre kadar bekler, sonra sonuç etiketine
  *          duyurunun alınamadığı yazılır.
+ * NEDEN  : "Denetleyici dosya biçimini bilmez" kuralının bilerek bırakılmış iki istisnası var,
+ *          çünkü çekirdekte gösterime hazır bir karşılık yok:
+ *          (1) islemGunluguOku dosyadaki satırları olduğu gibi verir; gunluguYaz ve
+ *          gunlukSatiri, IslemGunlugu'nun satır biçimini ("# " ile başlık, "zaman;kullanıcı;mesaj")
+ *          burada da bilir. Biçim IslemGunlugu'nda değişirse bu iki metot da değişmelidir.
+ *          (2) gunlukRaporYaz(File) raporun nereye yazılacağını çağırana bırakır; dosyanın adı
+ *          (gunluk-rapor-yyyy-aa-gg.txt) ve yeri (veri klasörü) onRaporYazClick'te seçilir.
+ *          Dosyaya yazan yine çekirdektir; ekran yalnızca File nesnesini kurar.
  */
 public class YonetimDenetleyici extends EkranDenetleyici {
 
@@ -242,8 +251,8 @@ public class YonetimDenetleyici extends EkranDenetleyici {
 
     /**
      * Veri dosyalarının bilgisini çekirdekten alıp iki sütunlu tabloya yazar. Çekirdeğin
-     * satırı "hastalar.txt: 412 bayt, son değişiklik ..." biçimindedir; ilk ": " işaretinden
-     * önce dosya adı, sonrası bilgidir.
+     * satırı "hastalar.txt: 412 bayt, son değişiklik ..." biçimindedir (dosyaBilgileri'nin
+     * Javadoc'unda yazılı); ilk ": " işaretinden önce dosya adı, sonrası bilgidir.
      */
     private void dosyaBilgileriniYaz() {
         dosyaTablosu.getChildren().clear();
@@ -276,6 +285,8 @@ public class YonetimDenetleyici extends EkranDenetleyici {
      * liste sondan başa dolaşılarak en yeni kayıt en üste konur.
      */
     private void gunluguYaz() {
+        // NEDEN: IslemGunlugu satır biçimi (# ile başlık, zaman;kullanıcı;mesaj) burada da
+        // biliniyor; biçim değişirse bu metot ve gunlukSatiri da değişmeli (dosya başındaki NEDEN).
         gunlukListesi.getItems().clear();
         try {
             ArrayList<String> satirlar = getYonetim().islemGunluguOku();

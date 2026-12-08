@@ -93,7 +93,8 @@
                     <Label styleClass="ipucu" text="Alerji" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
                     <Label fx:id="alerji" wrapText="true" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
                     <Label styleClass="ipucu" text="Vital" GridPane.rowIndex="2"/>
-                    <Label fx:id="vitalBulgular" wrapText="true" GridPane.columnIndex="1" GridPane.columnSpan="3"
+                    <!-- prefWidth küçük: uzun ölçüm satırı kartı genişletip soldaki listeyi daraltmasın -->
+                    <Label fx:id="vitalBulgular" maxWidth="Infinity" prefWidth="200.0" wrapText="true" GridPane.columnIndex="1" GridPane.columnSpan="3"
                            GridPane.rowIndex="2"/>
                 </GridPane>
 
@@ -112,7 +113,7 @@
                     <Label styleClass="alan-adi" text="Gözlem"/>
                     <HBox fx:id="gozlemSatiri" alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1">
                         <ComboBox fx:id="yatakSecimi" minWidth="150.0" prefWidth="170.0"/>
-                        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onGozlemeAlClick"
+                        <Button fx:id="gozlemeAlDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGozlemeAlClick"
                                 styleClass="ikincil-dugme" text="Gözleme al"/>
                         <Label fx:id="bosYatakBilgisi" styleClass="ipucu"/>
                     </HBox>

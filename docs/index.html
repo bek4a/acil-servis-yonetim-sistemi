@@ -49,6 +49,11 @@
       font-size: .9rem;
       color: var(--lacivert);
     }
+    .ders-etiketi .kisa { display: none; text-decoration: none; }
+    @media (max-width: 480px) {
+      .ders-etiketi .uzun { display: none; }
+      .ders-etiketi .kisa { display: inline; }
+    }
     .ders-etiketi b {
       font-family: var(--sayi); font-weight: 400;
       background: var(--lacivert); color: var(--beyaz);
@@ -67,18 +72,19 @@
       width: 100%;
       border-radius: 12px;
       box-shadow: 0 0 0 1px rgba(27, 54, 93, .12), 0 24px 60px rgba(27, 54, 93, .25);
-      margin-bottom: clamp(28px, 4vw, 48px);
     }
+    /* Açıklama bandın içinde, bandın sol kenarından içeride ve alt kenarından uzakta durur. */
     .vitrin figcaption {
       position: relative;
       font-size: .9rem;
       color: var(--lacivert);
-      margin: -32px 0 0;
-      padding-bottom: 14px;
+      margin: 0;
+      padding: 16px 0 clamp(20px, 3vw, 32px) calc(8% + 20px);
     }
     @media (max-width: 900px) {
       .giris-bolumu .kap { grid-template-columns: minmax(0, 1fr); }
       .vitrin::before { left: -10%; right: -10%; }
+      .vitrin figcaption { padding-left: 0; }
     }
 
     .gercekler { background: var(--lacivert); color: var(--beyaz); }
@@ -326,6 +332,7 @@
     .komut .yorum { opacity: .8; }
     @media (max-width: 900px) { .adimlar { grid-template-columns: minmax(0, 1fr); } }
 
+    .hesap-karti { margin-top: 36px; max-width: 640px; }
     .hesaplar { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .98rem; }
     .hesaplar th, .hesaplar td { text-align: left; padding: 8px 0; border-top: 1px solid var(--cizgi-ince); }
     .hesaplar thead th { border-top: 0; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--mavi); }
@@ -333,10 +340,11 @@
 
     /* ---------------------------------------------------- ekip */
     .ekip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+    /* Kesik çizgi: kart ekip tarafından doldurulacak bir yer tutucudur. */
     .ekip li {
       display: flex; align-items: center; gap: 16px;
-      background: rgba(255, 255, 255, .06);
-      border: 1px dashed rgba(160, 224, 239, .7);
+      background: var(--beyaz);
+      border: 2px dashed var(--acik-mavi);
       border-radius: var(--yaricap);
       padding: 20px;
     }
@@ -348,7 +356,7 @@
     }
     .ekip .simge svg { width: 26px; height: 26px; }
     .ekip strong { display: block; font-size: 1.12rem; }
-    .ekip span { font-size: .92rem; opacity: .92; }
+    .ekip span { font-size: .92rem; color: var(--metin-soluk); }
     @media (max-width: 860px) { .ekip { grid-template-columns: minmax(0, 1fr); } }
 
     .kaynak-serit {
@@ -356,10 +364,10 @@
       gap: 20px;
       margin-top: 48px;
       padding-top: 36px;
-      border-top: 1px solid rgba(160, 224, 239, .35);
+      border-top: 1px solid var(--cizgi);
     }
     .kaynak-serit h3 { font-size: 1.4rem; }
-    .kaynak-serit p { opacity: .92; margin-top: 4px; }
+    .kaynak-serit p { color: var(--metin-soluk); margin-top: 4px; }
   </style>
 </head>
 <body>
@@ -380,9 +388,9 @@
           <li><a href="#konular">Ders konuları</a></li>
           <li><a href="#calistirma">Çalıştırma</a></li>
           <li><a href="#ekip">Ekip</a></li>
-          <li class="vurgu"><a href="pano.html">Canlı pano</a></li>
         </ul>
       </nav>
+      <a class="serit-dugme" href="pano.html">Canlı pano</a>
     </div>
   </header>
 
@@ -392,7 +400,7 @@
     <section class="giris-bolumu" aria-labelledby="ana-baslik">
       <div class="kap">
         <div class="giris-metni">
-          <span class="ders-etiketi"><b>BLM2005</b> Nesne Yönelimli Programlama · dönem projesi</span>
+          <span class="ders-etiketi"><b>BLM2005</b><span><span class="uzun">Nesne Yönelimli Programlama</span><abbr class="kisa" title="Nesne Yönelimli Programlama">NYP</abbr> · dönem projesi</span></span>
           <h1 id="ana-baslik">Acil servise gelen hastayı kapıdan çıkışa kadar izleyen uygulama</h1>
           <p class="ozet">Kayıt görevlisi hastayı kaydeder, hemşire triyaj düzeyini verir, doktor sıradaki
             hastayı muayeneye çağırır; bekleme salonundaki pano sırayı adları gizleyerek gösterir.
@@ -406,7 +414,7 @@
         </div>
         <figure class="vitrin" style="margin:0">
           <img src="gorseller/uygulama-ozet.png" width="1280" height="800"
-               alt="Uygulamanın Özet ekranı: solda lacivert menü, üstte oturum açan doktorun adı ve saat; altı kutuda triyaj düzeyine göre sırada bekleyen sayıları, gözlem yatağı doluluğu (12 yatağın 6'sı dolu), ortalama bekleme ve bekleme sırasının ilk beş hastası.">
+               alt="Uygulamanın Özet ekranı: solda lacivert menü, üstte oturum açan doktorun adı ve saat; altı kutuda triyaj düzeyine göre sırada bekleyen sayıları, gözlem yatağı doluluğu (12 yatağın 6'sı dolu), ortalama bekleme süresi (80 dakika) ve bekleme sırasının ilk beş hastası: triyaj bekleyen iki hasta, ardından Kırmızı kategori 2 düzeyindeki üç hasta, bekleme süreleriyle.">
           <figcaption>Özet ekranı · bütün hasta bilgileri uydurmadır</figcaption>
         </figure>
       </div>
@@ -441,7 +449,7 @@
           <li class="kart">
             <span class="rol">Triyaj</span>
             <h3>Hemşire</h3>
-            <p>Ateş, nabız, tansiyon, solunum ve SpO2 ölçümlerini girer; programın önerisine bakarak triyaj düzeyini kendisi seçer.</p>
+            <p>Ateş, nabız, tansiyon, solunum ve SpO2 ölçümlerini girer; programın önerisine bakarak triyaj düzeyini kendisi seçer. Gözlem yatağı atayıp boşaltabilir.</p>
             <span class="hesap">Deneme hesabı: <code>isil</code></span>
           </li>
           <li class="kart">
@@ -474,7 +482,7 @@
           <!-- Geniş ekran: yatay akış -->
           <svg class="yatay-sema" viewBox="0 0 1200 372" role="img" aria-labelledby="yol-y-baslik yol-y-aciklama">
             <title id="yol-y-baslik">Bir hastanın acil servisteki yolu</title>
-            <desc id="yol-y-aciklama">Altı adım soldan sağa: 1 Kayıt, kayıt görevlisi, durum triyaj bekliyor. 2 Triyaj, hemşire, kırmızı, sarı ya da yeşil düzey verilir, durum muayene bekliyor. 3 Bekleme, sıra önce triyaj düzeyine sonra geliş zamanına göre. 4 Muayene, doktor sıradakini çağırır, durum muayenede. 5 Gözlem, gerekirse, on iki gözlem yatağından birine alınır, durum gözlemde. 6 Çıkış, doktor taburcu, sevk ya da yatış kararıyla başvuruyu kapatır. Gözlem gerekmezse muayeneden doğrudan çıkışa geçilir.</desc>
+            <desc id="yol-y-aciklama">Altı adım soldan sağa: 1 Kayıt, kayıt görevlisi, durum triyaj bekliyor. 2 Triyaj, hemşire, kırmızı, sarı ya da yeşil düzey verilir, durum muayene bekliyor. 3 Bekleme, sıra önce triyaj düzeyine sonra geliş zamanına göre. 4 Muayene, doktor sıradakini çağırır, durum muayenede. 5 Gözlem, gerekirse: doktor ya da hemşire hastayı on iki gözlem yatağından birine alır, durum gözlemde. 6 Çıkış, doktor taburcu, sevk ya da yatış kararıyla başvuruyu kapatır. Gözlem gerekmezse muayeneden doğrudan çıkışa geçilir.</desc>
             <defs>
               <marker id="ok-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                 <path d="M1 1 9 5 1 9z" fill="#005A9C"/>
@@ -557,7 +565,7 @@
               <path d="M12 0h152a12 12 0 0 1 12 12v72H0V12A12 12 0 0 1 12 0z" fill="#A0E0EF"/>
               <text x="16" y="36" font-size="15" class="m">05 · gerekirse</text>
               <text x="16" y="66" font-size="24" class="b">Gözlem</text>
-              <text x="16" y="112" font-size="14" class="b mavi">Doktor</text>
+              <text x="16" y="112" font-size="14" class="b mavi">Doktor, hemşire</text>
               <text x="16" y="138" font-size="14">12 gözlem yatağından</text>
               <text x="16" y="157" font-size="14">birine alınır</text>
               <text x="16" y="194" font-size="12" class="soluk">DURUM</text>
@@ -630,7 +638,7 @@
               <g transform="translate(0 580)">
                 <circle cx="44" cy="24" r="24" fill="#FFFFFF" stroke="#60C1E5" stroke-width="3" stroke-dasharray="6 4"/><text x="44" y="30" text-anchor="middle" font-size="15" class="m">05</text>
                 <text x="86" y="22" font-size="21" class="b">Gözlem <tspan font-size="14" font-weight="400" class="soluk">gerekirse</tspan></text>
-                <text x="86" y="44" class="b mavi">Doktor · 12 yatak</text>
+                <text x="86" y="44" class="b mavi">Doktor, hemşire · 12 yatak</text>
                 <text x="86" y="64">Durum: Gözlemde</text>
                 <text x="86" y="84" font-size="12.5" class="m mavi">yatakAta()</text>
               </g>
@@ -688,8 +696,8 @@
               <li>Triyaj, muayene başlamadan önce değiştirilebilir; muayenedeki hastanın düzeyi değişmez.</li>
             </ul>
             <p class="kaynak">Kaynak: Sağlık Bakanlığı, “Yataklı Sağlık Tesislerinde Acil Servis Hizmetlerinin
-              Uygulama Usul ve Esasları Hakkında Tebliğ”, Resmî Gazete 13.09.2022, sayı 31952, Ek-4
-              “Renk Kodlaması ve Triyaj Uygulaması”.
+              Uygulama Usul ve Esasları Hakkında Tebliğ”, Resmî Gazete 13.09.2022, sayı 31952, madde 8 ve
+              Ek-4 “Renk Kodlaması ve Triyaj Uygulaması”.
               <a href="https://www.resmigazete.gov.tr/eskiler/2022/09/20220913-5.htm" rel="noopener">Resmî Gazete’de oku</a></p>
           </div>
         </div>
@@ -860,8 +868,8 @@
             </g>
             <text x="18" y="576" font-size="12.5" class="soluk">Pano normal kipte bu klasörü yalnızca okur.</text>
           </svg>
-          <figcaption><code>islem-gunlugu.txt</code> kimin hangi işlemi ne zaman yaptığını satır satır tutar.
-            Bütün dosyalar UTF-8 metindir; bozuk bir satır yüklemede atlanır ve ilk kayıttan önce dosyaların yedeği alınır.</figcaption>
+          <figcaption>Masaüstü uygulamasında <code>islem-gunlugu.txt</code> kimin hangi işlemi ne zaman yaptığını satır satır tutar.
+            Bütün dosyalar UTF-8 metindir; bozuk bir satır yüklemede atlanır, böyle bir satır bulunursa dosyalar ilk kayıttan önce yedeklenir.</figcaption>
         </figure>
 
         <div class="yapi-metni">
@@ -893,7 +901,7 @@
                 <rect width="370" height="196" rx="10" fill="#F5F9FC" stroke="#A0E0EF"/>
                 <text x="18" y="30" font-size="12" class="b mavi" letter-spacing="1.2">NASIL OKUNUR</text>
                 <line x1="18" y1="56" x2="78" y2="56" stroke="#1B365D" stroke-width="1.6" marker-end="url(#kalitim)"/>
-                <text x="92" y="61" font-size="14">kalıtım: alt sınıf → üst sınıf</text>
+                <text x="92" y="61" font-size="14">kalıtım: ok alt sınıftan üst sınıfa</text>
                 <line x1="18" y1="86" x2="78" y2="86" stroke="#005A9C" stroke-width="1.6" marker-end="url(#iliski)"/>
                 <text x="92" y="91" font-size="14">alan olarak tutar (ilişki)</text>
                 <text x="18" y="122" font-size="14" class="italik b">Kisi</text>
@@ -1104,7 +1112,7 @@ java -jar acil-servis-0.1.0-tek.jar konsol</pre>
           </li>
         </ol>
 
-        <div class="kart" style="margin-top:36px">
+        <div class="kart hesap-karti">
           <h3 style="font-size:1.15rem">Deneme hesapları</h3>
           <table class="hesaplar">
             <thead><tr><th scope="col">Kullanıcı adı</th><th scope="col">Rol</th><th scope="col">Şifre</th></tr></thead>
@@ -1120,7 +1128,7 @@ java -jar acil-servis-0.1.0-tek.jar konsol</pre>
     </section>
 
     <!-- ================================================= 8. Ekip -->
-    <section class="bolum ters" id="ekip" aria-labelledby="ekip-baslik">
+    <section class="bolum" id="ekip" aria-labelledby="ekip-baslik">
       <div class="kap">
         <div class="bolum-basi">
           <p class="ust-etiket"><span class="no">08</span>Ekip</p>
@@ -1177,7 +1185,7 @@ java -jar acil-servis-0.1.0-tek.jar konsol</pre>
       </div>
       <div class="cizgi">
         <span>Sürüm 0.1.0</span>
-        <span>Bu site çerez kullanmaz, ziyaret saymaz, dışarıdan dosya yüklemez.</span>
+        <span>Bu site çerez kullanmaz, ziyaret saymaz. Yalnızca canlı pano sayfası, Java ortamını CheerpJ’nin sunucusundan indirir.</span>
       </div>
     </div>
   </footer>

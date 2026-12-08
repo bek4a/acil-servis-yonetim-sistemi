@@ -35,7 +35,7 @@ public final class FontSecici {
 
     /**
      * Yapıcı private: bu sınıftan nesne oluşturulmasın, yalnızca static metotları kullanılsın.
-     * (Slide04 s.43'teki sınıf tasarımı önerisi: yalnızca static üyesi olan sınıfın yapıcısı gizlenir.)
+     * (private yapıcı: sınıf dışından new ile nesne oluşturulamaz, Slide01 s.47-54.)
      */
     private FontSecici() {
     }

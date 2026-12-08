@@ -16,7 +16,8 @@ import java.util.Scanner;
  *          Scanner kurulur ve dosyadan okur gibi okunur               Slide03 s.52-53
  * KAVRAM : try-with-resources -> Scanner (ve altındaki akış) iş bitince kapanır  Slide03 s.49
  * KAVRAM : throws -> okuma hatası burada yakalanmaz, çağırana bildirilir  Slide03 s.15
- * KAVRAM : static metot; yalnızca static üyesi olan sınıfın yapıcısı private  Slide01 s.41-43, Slide04 s.43
+ * KAVRAM : static metot -> nesnesiz çağrılır                             Slide01 s.41-43
+ * KAVRAM : private yapıcı (görünürlük) -> sınıf dışından nesne oluşturulamaz  Slide01 s.47-54
  * SLAYT DIŞI: URLConnection ile zaman aşımı. Slayttaki url.openStream() aslında
  *          url.openConnection().getInputStream() demektir, ama zaman aşımı koymaya izin
  *          vermez; site yanıt vermezse program uzun süre beklerdi. Arada bağlantı nesnesi

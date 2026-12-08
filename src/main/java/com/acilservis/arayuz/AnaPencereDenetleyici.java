@@ -41,6 +41,11 @@ import java.util.Date;
  *          ekranlarının üst sınıfı), GirisDenetleyici (çıkışta geri dönülen ekran)
  * SLAYT DIŞI: ScrollPane ve VBox (içerik alanı ve menü kutusu; nedeni ana-pencere.fxml'de),
  *          Timeline (saat; nedeni saatiBaslat'ta).
+ * SLAYT DIŞI: initialize(). Labdaki denetleyicide yalnızca @FXML alanları ve olay metodu
+ *          var. FXMLLoader, FXML'deki öğeleri oluşturup @FXML alanlarına koyduktan SONRA
+ *          "initialize" adlı metodu kendiliğinden çağırır. Yapıcı çalışırken alanlar henüz
+ *          null olduğundan menü ve üst çubuk yapıcıda değil burada kurulur. (Bu sınıf
+ *          EkranDenetleyici'den türemez; öbür ekranlar aynı açıklamayı oradan alır.)
  * NEDEN  : Menü düğmeleri FXML'e tek tek yazılsaydı her yeni ekran için üç yer (FXML'deki
  *          düğme, olay metodu, yetki satırı) değiştirilmek zorunda kalırdı. Burada her ekran
  *          ekranlariKaydet() içinde TEK satırla tanıtılır; düğme ve olayı kodda oluşur.

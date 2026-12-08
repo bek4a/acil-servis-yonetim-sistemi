@@ -54,6 +54,9 @@ public class ListePaneli extends JPanel {
     /** Seçili satırın protokol numarası; seçili satır yoksa -1. */
     private int seciliProtokol = -1;
 
+    /** Veri hiç okunamadıysa true; o zaman "okunuyor" yerine "okunamadı" yazılır. */
+    private boolean okumaHatasi = false;
+
     /** Lacivert zeminli, odaklanabilen (klavye kısayolları için) boş panel. */
     public ListePaneli() {
         setBackground(PanoTemasi.LACIVERT);
@@ -67,7 +70,19 @@ public class ListePaneli extends JPanel {
      */
     public void setVeri(PanoVerisi veri) {
         this.veri = veri;
+        okumaHatasi = false;
         // repaint(): "uygun ilk anda yeniden çiz" isteğidir; Swing paintComponent'i kendisi çağırır.
+        repaint();
+    }
+
+    /**
+     * Verinin okunamadığını bildirir. Daha önce okunmuş bir liste varsa o gösterilmeye devam
+     * eder; hiç okunmadıysa "okunuyor" yerine "okunamadı" yazılır.
+     *
+     * @param hata veri okunamadıysa true
+     */
+    public void setOkumaHatasi(boolean hata) {
+        okumaHatasi = hata;
         repaint();
     }
 
@@ -133,6 +148,10 @@ public class ListePaneli extends JPanel {
 
         basliklariCiz(g2);
 
+        if (veri == null && okumaHatasi) {
+            ortayaYaz(g2, "Veriler okunamadı.", "Nedeni aşağıdaki kırmızı uyarı satırında yazıyor.");
+            return;
+        }
         if (veri == null) {
             ortayaYaz(g2, "Veriler okunuyor…", "");
             return;

@@ -26,9 +26,12 @@
     }
     .geri svg { width: 16px; height: 16px; }
 
+    /* Bu sayfada içerik ızgarası panonun kendi genişliğidir (1280 px); başlık, pano ve
+       kartlar aynı sol kenardan başlar, pano geniş ekranda küçültülmeden gösterilir. */
+    .kap { max-width: calc(1280px + 2 * var(--kenar)); }
+
     /* ---------------------------------------------------- pano sahnesi */
     .sahne-kap { padding-bottom: 12px; }
-    .sahne-kap .kap { max-width: calc(1280px + 2 * var(--kenar)); }
     .sahne {
       position: relative;
       width: 100%;
@@ -73,6 +76,7 @@
     .katman p { font-size: clamp(.92rem, .85rem + .3vw, 1.05rem); }
     .katman .ince { opacity: .92; }
     .katman .dugme-ikinci { border-color: var(--beyaz); }
+    .katman :focus-visible { outline-color: var(--beyaz); }
 
     .ilerleme {
       width: min(320px, 70%);
@@ -186,6 +190,7 @@
     .veri-notu { background: var(--lacivert); color: var(--beyaz); border-color: var(--lacivert); }
     .veri-notu h2 { color: var(--beyaz); }
     .veri-notu p { opacity: .95; }
+    .veri-notu :focus-visible { outline-color: var(--beyaz); }
     .veri-notu code { background: rgba(255, 255, 255, .12); border-color: rgba(160, 224, 239, .5); color: var(--beyaz); }
 
     .emek {
@@ -207,13 +212,14 @@
       </a>
       <nav class="gezinti" aria-label="Site">
         <ul>
-          <li class="her-zaman"><a href="./">Tanıtım</a></li>
+          <li><a href="./">Tanıtım</a></li>
           <li><a href="./#yolculuk">Hastanın yolu</a></li>
+          <li><a href="./#triyaj">Triyaj</a></li>
           <li><a href="./#ekranlar">Ekranlar</a></li>
           <li><a href="./#calistirma">Çalıştırma</a></li>
-          <li class="vurgu"><a href="pano.html" aria-current="page">Canlı pano</a></li>
         </ul>
       </nav>
+      <a class="serit-dugme" href="pano.html" aria-current="page">Canlı pano</a>
     </div>
   </header>
 
@@ -260,7 +266,7 @@
           <div class="katman katman-hata" role="alert">
             <div class="katman-ic">
               <div class="hata-isareti" aria-hidden="true">!</div>
-              <h2>Java ortamı yüklenemedi</h2>
+              <h2>Pano açılamadı</h2>
               <p id="hata-metni">Tarayıcı, Java'yı çalıştıran ortamı (cjrtnc.leaningtech.com) indiremedi.
                 Ağınız bu adresi engelliyor olabilir.</p>
               <p class="ince">Panonun ekran görüntüleri tanıtım sayfasında duruyor.</p>
@@ -286,7 +292,7 @@
           <h2 id="ne-yapabilirsiniz">Ne yapabilirsiniz</h2>
           <ol class="yapilacak">
             <li><strong>Hasta ekleyin.</strong> Alttaki <em>Ad Soyad</em> alanına uydurma bir ad ve soyad
-              yazıp <span class="dugme-adi ana">Hasta ekle</span>’ye basın ya da <kbd>Enter</kbd>’a basın. Hasta kayıt
+              yazıp <span class="dugme-adi ana">Hasta ekle</span> düğmesine ya da <kbd>Enter</kbd> tuşuna basın. Hasta kayıt
               görevlisi hesabıyla kaydedilir, hemşire hesabıyla rastgele bir triyaj düzeyi alır ve sıraya girer.
               Ad ve soyad arasında boşluk olmalı; kurala uymayan ad kırmızı bir uyarıyla geri çevrilir.</li>
             <li><span class="dugme-adi">Örnek hasta ekle</span> uydurma bir hasta ve ölçümler (ateş, nabız,
@@ -296,7 +302,7 @@
             <li>Listede bir satıra tıklayın: sağdaki <em>Seçili hasta</em> kartında protokolü, durumu, sırası,
               geliş saati ve bekleme süresi görünür.</li>
             <li><span class="dugme-adi">Sıfırla</span> tanıtımı ilk haline döndürür; veri dosyaları silinir ve
-              örnek hastalar yeniden eklenir.</li>
+              örnek hastalar yeniden eklenir. Protokol numaraları baştan başlamaz, kaldığı yerden sürer.</li>
           </ol>
           <p style="margin-top:14px;color:var(--metin-soluk)">Pano herkesin gördüğü bir ekran olduğu için adlar
             baş harfleri dışında gizlenir (ör. <span class="mono">A*** Y***</span>); T.C. kimlik numarası ve
@@ -327,7 +333,7 @@
           </div>
 
           <div class="kart emek">
-            <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#A0E0EF"/><path d="M11 12h14M11 18h14M11 24h9" stroke="#1B365D" stroke-width="2.4" stroke-linecap="round"/></svg>
+            <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#A0E0EF"/><path d="M14 7.5c-1.4 1.6 1.4 2.9 0 4.5M19 7.5c-1.4 1.6 1.4 2.9 0 4.5" fill="none" stroke="#1B365D" stroke-width="1.8" stroke-linecap="round"/><path d="M9.5 15h15v6.5a6 6 0 0 1-6 6h-3a6 6 0 0 1-6-6z" fill="#1B365D"/><path d="M24.5 17h1.3a2.7 2.7 0 0 1 0 5.4h-1.8" fill="none" stroke="#1B365D" stroke-width="2"/><path d="M8 29.5h20" stroke="#1B365D" stroke-width="2" stroke-linecap="round"/></svg>
             <p><strong>Built with CheerpJ</strong>
               Pano, Java uygulamalarını tarayıcıda çalıştıran
               <a href="https://cheerpj.com/" rel="noopener">CheerpJ</a> ile açılır (Leaning Technologies,
@@ -360,7 +366,7 @@
       </div>
       <div class="cizgi">
         <span>Pano: Swing · Java 17 · CheerpJ 5.0</span>
-        <span>Bu site çerez kullanmaz, ziyaret saymaz.</span>
+        <span>Bu site çerez kullanmaz, ziyaret saymaz. Bu sayfa Java ortamını CheerpJ’nin sunucusundan indirir; tanıtımın verisi tarayıcınızda kalır.</span>
       </div>
     </div>
   </footer>
@@ -372,7 +378,8 @@
     var CHEERPJ = "https://cjrtnc.leaningtech.com/5.0/loader.js";
     var JAVA_SURUMU = 17;
     var VERI_KLASORU = "/files/acil-veri";
-    var YUKLEME_SINIRI_MS = 30000;
+    var YUKLEME_SINIRI_MS = 30000;   // yükleyici betiğin (loader.js) gelmesi için
+    var ACILIS_SINIRI_MS = 90000;    // başlatmadan panonun ekrana çıkmasına kadar (soğuk açılış ~17-19 sn)
 
     var sahne = document.getElementById("pano");
     var sahneIc = document.getElementById("sahne-ic");
@@ -382,14 +389,22 @@
     var gecenYazisi = document.getElementById("gecen");
     var hataMetni = document.getElementById("hata-metni");
 
-    // Ölçüm için: sayfa açılışından itibaren adımlar (geliştirici konsolunda window.__pano).
-    var olcum = window.__pano = { t0: performance.now(), adimlar: [], boyandi: false };
-    function isaretle(ad) { olcum.adimlar.push({ ad: ad, ms: Math.round(performance.now() - olcum.t0) }); }
+    var boyandi = false;
+
+    // Ziyaretçiye gösterilen hata metinleri Türkçedir. Sayfanın kendi ürettiği hatalar
+    // "turkce" işaretini taşır; tarayıcıdan ya da CheerpJ'den gelen teknik mesajlar ekrana
+    // değil yalnızca konsola yazılır.
+    function turkceHata(metin) {
+      var e = new Error(metin);
+      e.turkce = true;
+      return e;
+    }
+    var GENEL_HATA = "Java ortamı tam indirilemedi. Bağlantı kesilmiş olabilir ya da ağınız " +
+      "cjrtnc.leaningtech.com adresini engelliyor olabilir.";
 
     // CheerpJ'de "/app/" web sunucusunun köküdür (sayfanın klasörü değil). Yol sayfanın
     // adresinden hesaplanır; böylece hem localhost'ta hem /acil-servis-yonetim-sistemi/ altında çalışır.
     var jarYolu = "/app" + new URL("pano/acil-pano.jar", location.href).pathname;
-    olcum.jarYolu = jarYolu;
 
     // 1280 x 800'lük pano, çerçevenin genişliğine sığacak kadar küçültülür (CSS transform).
     var olcek = 1;
@@ -441,11 +456,12 @@
     }
     function sayaciDurdur() { if (sayac) { clearInterval(sayac); sayac = null; } }
 
+    var acilisZamanlayici = null;
     function hata(metin) {
       sayaciDurdur();
-      olcum.hata = metin;
-      isaretle("hata");
-      if (metin) { hataMetni.textContent = metin; }
+      if (acilisZamanlayici) { clearTimeout(acilisZamanlayici); acilisZamanlayici = null; }
+      if (boyandi) { return; }
+      hataMetni.textContent = metin || GENEL_HATA;
       durumYaz("hata", "açılamadı");
     }
 
@@ -464,8 +480,8 @@
             // Pencerenin ilk karesinin çizilmesi için kısa bir pay.
             setTimeout(function () {
               sayaciDurdur();
-              olcum.boyandi = true;
-              isaretle("pano ekranda");
+              if (acilisZamanlayici) { clearTimeout(acilisZamanlayici); acilisZamanlayici = null; }
+              boyandi = true;
               durumYaz("calisiyor", "çalışıyor");
             }, 600);
             return;
@@ -482,17 +498,17 @@
         if (typeof window.cheerpjInit === "function") { coz(); return; }
         var betik = document.createElement("script");
         var zaman = setTimeout(function () {
-          reddet(new Error("Java ortamı " + (YUKLEME_SINIRI_MS / 1000) + " saniyede indirilemedi. Bağlantınız yavaş ya da cjrtnc.leaningtech.com adresi engelli olabilir."));
+          reddet(turkceHata("Java ortamı " + (YUKLEME_SINIRI_MS / 1000) + " saniyede indirilemedi. Bağlantınız yavaş ya da cjrtnc.leaningtech.com adresi engelli olabilir."));
         }, YUKLEME_SINIRI_MS);
         betik.src = CHEERPJ;
         betik.onload = function () {
           clearTimeout(zaman);
           if (typeof window.cheerpjInit === "function") { coz(); }
-          else { reddet(new Error("Java ortamının yükleyicisi beklenen biçimde gelmedi.")); }
+          else { reddet(turkceHata("Java ortamının yükleyicisi beklenen biçimde gelmedi.")); }
         };
         betik.onerror = function () {
           clearTimeout(zaman);
-          reddet(new Error("Tarayıcı, Java'yı çalıştıran ortamı (cjrtnc.leaningtech.com) indiremedi. Ağınız bu adresi engelliyor olabilir."));
+          reddet(turkceHata("Tarayıcı, Java'yı çalıştıran ortamı (cjrtnc.leaningtech.com) indiremedi. Ağınız bu adresi engelliyor olabilir."));
         };
         document.head.appendChild(betik);
       });
@@ -504,15 +520,20 @@
       basladi = true;
       durumYaz("yukleniyor", "açılıyor");
       sayaciBaslat();
-      isaretle("başlatıldı");
+      // Yükleyici geldikten sonra çalışma ortamının dosyaları yanıt vermezse sayfa sonsuza
+      // kadar beklemesin: pano bu süre içinde ekrana çıkmazsa hata ekranı gösterilir.
+      acilisZamanlayici = setTimeout(function () {
+        acilisZamanlayici = null;
+        hata("Pano " + (ACILIS_SINIRI_MS / 1000) + " saniyede açılamadı. Bağlantınız yavaş olabilir " +
+          "ya da ağınız cjrtnc.leaningtech.com adresini engelliyor olabilir.");
+        if (window.console) { console.error("Pano açılış süresini aştı (" + ACILIS_SINIRI_MS + " ms)."); }
+      }, ACILIS_SINIRI_MS);
       yukleyiciyiGetir()
         .then(function () {
-          isaretle("yükleyici geldi");
           adimYazisi.textContent = "Java ortamı hazırlanıyor…";
           return cheerpjInit({ version: JAVA_SURUMU });
         })
         .then(function () {
-          isaretle("cheerpjInit");
           adimYazisi.textContent = "Pano başlatılıyor…";
           cheerpjCreateDisplay(1280, 800, ekran);
           boyamayiBekle();
@@ -520,12 +541,11 @@
           return cheerpjRunJar(jarYolu, "tanitim", VERI_KLASORU);
         })
         .then(function (cikisKodu) {
-          isaretle("Java programı bitti, çıkış kodu " + cikisKodu);
-          if (!olcum.boyandi) { hata("Pano açılamadan kapandı (çıkış kodu " + cikisKodu + ")."); }
+          if (!boyandi) { hata("Pano açılamadan kapandı (çıkış kodu " + cikisKodu + ")."); }
           else { durumYaz("calisiyor", "kapandı; yeniden açmak için sayfayı yenileyin"); }
         })
         .catch(function (e) {
-          hata(e && e.message ? e.message : String(e));
+          hata(e && e.turkce ? e.message : GENEL_HATA);
           if (window.console) { console.error("Pano açılamadı: " + (e && e.stack ? e.stack : e)); }
         });
     }

@@ -4,6 +4,7 @@ import com.acilservis.model.Oran;
 
 import java.awt.BasicStroke;
 import java.awt.Dimension;
+import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -18,7 +19,8 @@ import javax.swing.JPanel;
  * KAVRAM : Kalıtım ve override -> JPanel'den türer, paintComponent yeniden yazılır  Slide02 s.3, s.20-23
  * KAVRAM : İç içe for döngüsü -> kareler satır ve sütun olarak dizilir  NYP-hafta1 s.12
  * KAVRAM : Oran sınıfı -> doluluk oranı pay ve payda olarak okunur (çekirdekteki Oran)
- * SLAYT DIŞI: Graphics2D çizim metotları (bkz. ListePaneli).
+ * KAVRAM : while döngüsü -> sayı karelere değene kadar yazı boyutu küçültülür  NYP-hafta1 s.12
+ * SLAYT DIŞI: Graphics2D çizim metotları ve FontMetrics (bkz. ListePaneli).
  * İLİŞKİ : PanoVerisi (yatakDoluMu, getYatakDolulugu), PanoTemasi, BeklemePanosu.
  */
 public class YatakPaneli extends JPanel {
@@ -28,6 +30,11 @@ public class YatakPaneli extends JPanel {
     private static final int KARE = 16;
     private static final int ARALIK = 5;
     private static final int KENAR = 20;
+    /** Sayı ile kareler arasında en az bırakılacak boşluk. */
+    private static final int SAYI_BOSLUGU = 12;
+    /** Sayının yazı boyutu: en büyük ve en küçük değer. */
+    private static final float SAYI_BOYUTU = 42f;
+    private static final float EN_KUCUK_SAYI_BOYUTU = 24f;
 
     private PanoVerisi veri;
 
@@ -67,14 +74,25 @@ public class YatakPaneli extends JPanel {
             return;
         }
 
-        Oran oran = veri.getYatakDolulugu();
-        g2.setFont(PanoTemasi.sayi(42f));
-        g2.setColor(PanoTemasi.BEYAZ);
-        g2.drawString(oran.getPay() + "/" + oran.getPayda(), KENAR, 82);
-
         // Kareler sağ kenara yaslanır.
         int karelerinGenisligi = SUTUN_SAYISI * (KARE + ARALIK) - ARALIK;
         int sol = getWidth() - KENAR - karelerinGenisligi;
+
+        // Sayı, karelerin soluna sığmalı. En geniş hali ("12/12") ölçülür; sığmazsa yazı boyutu
+        // küçültülür. Böylece pay iki haneli olunca son hane karelerin üstüne binmez.
+        Oran oran = veri.getYatakDolulugu();
+        String enGenisMetin = oran.getPayda() + "/" + oran.getPayda();
+        float boyut = SAYI_BOYUTU;
+        g2.setFont(PanoTemasi.sayi(boyut));
+        FontMetrics olcu = g2.getFontMetrics();
+        while (KENAR + olcu.stringWidth(enGenisMetin) + SAYI_BOSLUGU > sol && boyut > EN_KUCUK_SAYI_BOYUTU) {
+            boyut = boyut - 2f;
+            g2.setFont(PanoTemasi.sayi(boyut));
+            olcu = g2.getFontMetrics();
+        }
+        g2.setColor(PanoTemasi.BEYAZ);
+        g2.drawString(oran.getPay() + "/" + oran.getPayda(), KENAR, 82);
+
         int ust = 46;
         int satirSayisi = (veri.yatakSayisi() + SUTUN_SAYISI - 1) / SUTUN_SAYISI;
         for (int satir = 0; satir < satirSayisi; satir++) {

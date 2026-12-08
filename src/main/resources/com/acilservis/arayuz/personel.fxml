@@ -14,7 +14,9 @@
            için CheckBox; şifre ekranda açıkça görünmesin diye PasswordField; role özgü üç
            denetimi aynı yere üst üste koymak için StackPane. Görev tanımı
            sütununun hücreleri iki satıra kırılır (styleClass="sarmali", satır yüksekliği
-           fixedCellSize ile sabit).
+           fixedCellSize ile sabit). Sütun genişlikleri CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
+           ile tablonun enine yayılır (eski CONSTRAINED_RESIZE_POLICY JavaFX 21'de kullanımdan
+           kaldırıldı).
 -->
 
 <?import javafx.geometry.Insets?>
@@ -61,7 +63,7 @@
                              styleClass="sarmali" text="Görev tanımı"/>
             </columns>
             <columnResizePolicy>
-                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
             </columnResizePolicy>
             <placeholder>
                 <Label styleClass="bos-liste" wrapText="true"

@@ -13,6 +13,8 @@
            GridPane. Sütunlar sıralanamaz (sortable="false"): tablonun sırası bekleme sırasıdır,
            başlığa tıklayınca bozulmamalıdır. Sütunların en küçük genişliği (minWidth) var:
            pencere daralınca yazılar okunamayacak kadar kısalmaz, tablo yana kaydırılır.
+           Sütun genişlikleri CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN ile tablonun enine
+           yayılır (JavaFX 21'de eski adı CONSTRAINED_RESIZE_POLICY kullanımdan kaldırıldı).
 -->
 
 <?import javafx.geometry.Insets?>
@@ -36,7 +38,10 @@
         <Label minWidth="-Infinity" styleClass="baslik" text="Bekleme listesi"/>
         <Label styleClass="aciklama" text="Önce triyaj düzeyi, sonra geliş zamanı"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Label fx:id="sonYenileme" minWidth="-Infinity" styleClass="ipucu"/>
+        <HBox alignment="BASELINE_LEFT" minWidth="-Infinity" spacing="6.0">
+            <Label minWidth="-Infinity" styleClass="ipucu" text="Son yenileme"/>
+            <Label fx:id="sonYenileme" minWidth="-Infinity" styleClass="ipucu, sayi"/>
+        </HBox>
         <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onYenileClick" styleClass="ikincil-dugme"
                 text="Yenile"/>
     </HBox>
@@ -73,7 +78,7 @@
                              styleClass="sayi-sutun" text="Yatak"/>
             </columns>
             <columnResizePolicy>
-                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN"/>
             </columnResizePolicy>
             <placeholder>
                 <Label fx:id="bosTablo" styleClass="bos-liste" wrapText="true"/>

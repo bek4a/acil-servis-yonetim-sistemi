@@ -47,6 +47,9 @@ public class PanoVerisi {
     /** Verinin hazırlandığı an (panodaki "son yenileme" bilgisi). */
     private Date hazirlanmaZamani;
 
+    /** Veri dosyalarında okunamayıp atlanan satır sayısı (normal kipte KlasorKaynagi yazar). */
+    private int atlananSatirSayisi = 0;
+
     /**
      * Başvurulardan ve yataklardan panonun göstereceği veriyi hazırlar.
      * AKIŞ:
@@ -236,5 +239,17 @@ public class PanoVerisi {
     /** @return verinin hazırlandığı anın kopyası */
     public Date getHazirlanmaZamani() {
         return new Date(hazirlanmaZamani.getTime());
+    }
+
+    /** @return veri dosyalarında okunamayıp atlanan satır sayısı; sorun yoksa 0 */
+    public int getAtlananSatirSayisi() {
+        return atlananSatirSayisi;
+    }
+
+    /**
+     * @param sayi veri dosyalarında atlanan satır sayısı (depoların sayılarının toplamı)
+     */
+    public void setAtlananSatirSayisi(int sayi) {
+        atlananSatirSayisi = sayi;
     }
 }

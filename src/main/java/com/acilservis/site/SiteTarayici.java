@@ -46,9 +46,29 @@ public class SiteTarayici {
      * @param enFazlaSayfa    gezilecek en fazla sayfa sayısı (en az 1)
      */
     public SiteTarayici(String baslangicAdresi, int enFazlaSayfa) {
-        this.baslangicAdresi = baslangicAdresi;
-        this.kapsam = baslangicAdresi.substring(0, baslangicAdresi.lastIndexOf('/') + 1);
+        // Kapsam, bağlantılarla aynı biçimde yazılmış adresten kesilmeli (bkz. adresiDuzenle).
+        this.baslangicAdresi = adresiDuzenle(baslangicAdresi);
+        this.kapsam = this.baslangicAdresi.substring(0, this.baslangicAdresi.lastIndexOf('/') + 1);
         this.enFazlaSayfa = enFazlaSayfa;
+    }
+
+    /**
+     * Adresi, sayfadaki bağlantıların çözüldüğü biçimde yazar. Tarayıcıda görünen
+     * "file:///tmp/site/index.html" adresini URL sınıfı "file:/tmp/site/index.html" diye yazar;
+     * bağlantılar da bu biçimde çözüldüğü için başlangıç adresi aynı biçime getirilmezse
+     * startsWith tutmaz ve sitenin bütün sayfaları "site dışı" sayılırdı.
+     *
+     * @param adres kullanıcının verdiği adres
+     * @return URL sınıfının yazdığı biçimde adres; adres çözülemiyorsa olduğu gibi
+     */
+    private static String adresiDuzenle(String adres) {
+        try {
+            return new URL(adres).toString();
+        }
+        catch (MalformedURLException ex) {
+            // Çözülemeyen adres değiştirilmez; tara() onu açamayınca "açılamadı" diye raporlar.
+            return adres;
+        }
     }
 
     /**

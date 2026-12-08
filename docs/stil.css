@@ -88,7 +88,9 @@ a:hover { color: var(--lacivert); text-decoration-thickness: 2px; }
   outline-offset: 3px;
   border-radius: 4px;
 }
+/* Lacivert zeminli her alanda odak çerçevesi beyazdır (mavi çerçeve lacivert üstünde 3:1'i tutmaz). */
 .ters :focus-visible,
+.koyu :focus-visible,
 .ust-serit :focus-visible,
 .alt-bilgi :focus-visible {
   outline-color: var(--beyaz);
@@ -212,22 +214,47 @@ kbd {
 }
 .gezinti a:hover { background: rgba(255, 255, 255, .1); color: var(--beyaz); }
 .gezinti a[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--acik-mavi); border-radius: 0; }
-.gezinti .vurgu a {
-  margin-left: 8px;
+
+.serit-dugme {
+  flex-shrink: 0;
   padding: 8px 14px;
+  border-radius: 8px;
   background: var(--beyaz);
   color: var(--lacivert);
   font-weight: 700;
+  font-size: .95rem;
+  text-decoration: none;
 }
-.gezinti .vurgu a:hover { background: var(--buz-mavisi); color: var(--lacivert); }
+.serit-dugme:hover { background: var(--buz-mavisi); color: var(--lacivert); }
+.serit-dugme[aria-current="page"] { box-shadow: inset 0 -3px 0 var(--acik-mavi); }
 
+/* Dar ekranda bölüm bağlantıları ikinci satırda, yana kaydırılabilen bir şerit olur. */
 @media (max-width: 1060px) {
-  .gezinti li:not(.vurgu):not(.her-zaman) { display: none; }
+  html { scroll-padding-top: 128px; }
+  .ust-serit .kap { flex-wrap: wrap; gap: 0 16px; min-height: 0; }
+  .marka { min-height: 58px; }
+  .serit-dugme { margin-left: auto; }
+  .gezinti {
+    order: 3;
+    flex: 1 0 100%;
+    min-width: 0;
+    margin: 6px calc(-1 * var(--kenar)) 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    border-top: 1px solid rgba(160, 224, 239, .35);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  .gezinti::-webkit-scrollbar { display: none; }
+  .gezinti ul { gap: 0; padding: 0 calc(var(--kenar) + 20px) 0 calc(var(--kenar) - 10px); width: max-content; }
+  .gezinti li { scroll-snap-align: start; }
+  .gezinti a { padding: 10px 10px 9px; white-space: nowrap; }
+  .gezinti a:focus-visible { outline-offset: -3px; }
 }
 @media (max-width: 420px) {
   .marka small { display: none; }
-  .ust-serit .kap { gap: 12px; }
-  .gezinti .vurgu a { margin-left: 0; }
 }
 
 /* ------------------------------------------------------------ düğmeler */
@@ -318,6 +345,7 @@ kbd {
 .alt-bilgi {
   background: var(--lacivert);
   color: var(--beyaz);
+  border-top: 3px solid var(--acik-mavi);
   padding: 48px 0 40px;
   font-size: .95rem;
 }

@@ -71,7 +71,6 @@
 
 .surum {
     -fx-text-fill: #A0E0EF;
-    -fx-font-family: "Overpass Mono";
     -fx-font-size: 12px;
 }
 
@@ -201,8 +200,10 @@
     -fx-font-weight: bold;
 }
 
-/* Sayılar ve kodlar: rakamları eş genişlikli olduğu için alt alta hizalanır */
-.sayi {
+/* Sayılar ve kodlar: rakamları eş genişlikli olduğu için alt alta hizalanır.
+   Yazı ailesi bu dosyada YALNIZCA burada verilir. Tablo sütunlarının hücrelerine sütunun
+   styleClass'ı ("sayi-sutun") geçer; aynı aile onlara da bu tek kuraldan verilir. */
+.sayi, .table-cell.sayi-sutun {
     -fx-font-family: "Overpass Mono";
 }
 
@@ -266,6 +267,21 @@
 
 .combo-box:disabled, .date-picker:disabled > .text-field {
     -fx-background-color: #A0E0EF, #F5F9FC;
+}
+
+/* Kilitli tarih alanının ok düğmesi de öbür kilitli alanlar gibi buz mavisi kenarlı */
+.date-picker:disabled > .arrow-button {
+    -fx-background-color: #A0E0EF, #F5F9FC;
+}
+
+/* Kilitli tarih alanında hazır temanın gri dış kenarı köşelerden taşmasın: dış zemin
+   saydam yapılır, buz mavisi kenarı içteki metin alanı kendisi çizer. */
+.date-picker:disabled {
+    -fx-background-color: transparent;
+}
+
+.date-picker:disabled > .text-field {
+    -fx-background-insets: 0, 1 0 1 1;
 }
 
 /* Hatalı alan: kenarı kırmızı ve kalın */
@@ -651,11 +667,6 @@
 
 .table-row-cell:filled:selected > .table-cell {
     -fx-text-fill: white;
-}
-
-/* Sayı sütunlarının hücreleri (sütunun styleClass'ı hücrelere de geçer) */
-.table-cell.sayi-sutun {
-    -fx-font-family: "Overpass Mono";
 }
 
 /* Uzun metin taşıyan sütun: hücre iki satıra kırılır (satır yüksekliği FXML'de sabit) */

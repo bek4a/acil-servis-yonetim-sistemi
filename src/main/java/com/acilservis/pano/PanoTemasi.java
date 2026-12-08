@@ -14,8 +14,8 @@ import java.io.InputStream;
  *          bütün sınıflar rengi ve yazı tipini buradan alır; tasarım değişince yalnızca
  *          bu dosya değişir (JavaFX tarafındaki stil.css'in Swing karşılığı).
  * KAVRAM : Sabitler -> static final, adı BÜYÜK_HARF                     Slide01 s.41-43
- * KAVRAM : static metot ve static alan; yalnızca static üyesi olan sınıfın yapıcısı
- *          private yapılır                                              Slide01 s.41-43, Slide04 s.43
+ * KAVRAM : static metot ve static alan                                  Slide01 s.41-43
+ * KAVRAM : private yapıcı (görünürlük) -> sınıf dışından nesne oluşturulamaz  Slide01 s.47-54
  * KAVRAM : try-with-resources -> yazı tipi dosyasının akışı iş bitince kapanır  Slide03 s.49
  * KAVRAM : Çoklu catch -> dosya bozuksa FontFormatException, okunamıyorsa IOException  Slide03 s.18-19
  * KAVRAM : switch-case ile triyaj rengini seçme                         NYP-hafta1 s.15-16

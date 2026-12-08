@@ -1,6 +1,5 @@
 package com.acilservis.arayuz;
 
-import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
 import com.acilservis.istisna.YetkisizIslemHatasi;
@@ -46,7 +45,8 @@ import java.util.ArrayList;
  * KAVRAM : İç sınıf -> HucreDegeri                                     Slide05 s.18-22
  * SLAYT DIŞI: TableView, TableColumn, Callback, SimpleStringProperty, ObservableValue (nedeni
  *          BeklemeDenetleyici'de); ComboBox, CheckBox, PasswordField, StackPane (nedeni
- *          personel.fxml'de); Control (alan işaretleme için ortak üst sınıf).
+ *          personel.fxml'de); Control (alan işaretleme için ortak üst sınıf); initialize()
+ *          (nedeni EkranDenetleyici'de).
  * İLİŞKİ : personel.fxml (görünüm), AcilServisYonetimi (getPersonelListesi, personelEkle),
  *          Personel, Doktor, Hemsire, KayitGorevlisi
  */
@@ -200,9 +200,6 @@ public class PersonelDenetleyici extends EkranDenetleyici {
         catch (VeriDosyasiHatasi ex) {
             hataGoster("Personel dosyaya yazılamadı: " + ex.getMessage());
         }
-        catch (AcilServisHatasi ex) {
-            hataGoster(ex.getMessage());
-        }
     }
 
     /**
@@ -270,12 +267,11 @@ public class PersonelDenetleyici extends EkranDenetleyici {
                     triyajEgitimi.isSelected());
         }
         if (rol == ROL_KAYIT) {
-            // Banko no formda en sondadır; öbür alanların hatası önce bildirilsin diye nesne
-            // önce 1 numarayla oluşturulur, asıl numara sonra setter ile verilir.
-            KayitGorevlisi gorevli = new KayitGorevlisi(tc, ad.getText(), soyad.getText(), sicil, kullanici,
-                    sifre.getText(), 1);
-            gorevli.setBankoNo(bankoNoOku());
-            return gorevli;
+            // Java, yapıcıyı çalıştırmadan ÖNCE argümanları soldan sağa hesaplar; bankoNoOku()
+            // da bu sırada çağrılır. Bu yüzden banko no sayı değilse bu hata, öbür alanların
+            // hatalarından önce bildirilir.
+            return new KayitGorevlisi(tc, ad.getText(), soyad.getText(), sicil, kullanici, sifre.getText(),
+                    bankoNoOku());
         }
         return new Doktor(tc, ad.getText(), soyad.getText(), sicil, kullanici, sifre.getText(), uzmanlik.getText());
     }
@@ -372,7 +368,7 @@ public class PersonelDenetleyici extends EkranDenetleyici {
 
     /**
      * Bir personelin verilen sütundaki metnini hazırlar.
-     * static: nesne alanı kullanmaz; static iç sınıf HucreDegeri de çağırabilir.
+     * static: nesne alanı kullanmaz; yalnızca parametrelerine bakar.
      *
      * @param personel satırdaki personel (gerçek sınıfı Doktor, Hemsire ya da KayitGorevlisi)
      * @param sutun    SUTUN_ ile başlayan sabitlerden biri
@@ -435,10 +431,11 @@ public class PersonelDenetleyici extends EkranDenetleyici {
      * İÇ SINIF: Tablonun bir sütunu için hücre değerini verir (BeklemeDenetleyici'deki
      * HucreDegeri'nin personel tablosu için olanı). TableView her satır için call metodunu
      * çağırır ve o satırdaki Personel nesnesini parametre olarak verir.
-     * static: dış sınıfın nesne alanlarını kullanmaz.
+     * Slayttaki iç sınıf gibi (Slide05 s.18-22) static değildir: nesnesi, onu oluşturan
+     * PersonelDenetleyici nesnesine bağlıdır.
      * SLAYT DIŞI: Callback arayüzü ve CellDataFeatures; TableView'in hücre değerini sorma biçimi.
      */
-    private static class HucreDegeri
+    private class HucreDegeri
             implements Callback<TableColumn.CellDataFeatures<Personel, String>, ObservableValue<String>> {
 
         /** Bu nesnenin metnini verdiği sütun (SUTUN_ sabitlerinden biri). */

@@ -333,6 +333,12 @@ public class KonsolMenu {
      * Soruyu yazar ve bir tam sayı okur. Sayı yerine başka bir şey yazılırsa nextInt
      * InputMismatchException atar; yanlış satır nextLine ile atılır ve soru yeniden sorulur.
      * (Slide03 s.6'daki InputMismatchExceptionDemo yöntemi: doğru girilene kadar okur.)
+     * AKIŞ:
+     *   1) soru yazılır, nextInt bir tam sayı okur,
+     *   2) satırın geri kalanı nextLine ile okunur; boş değilse (ör. "2 30000001004") soru
+     *      yeniden sorulur, böylece fazladan yazı sorulmadan bir sonraki soruya cevap olmaz,
+     *   3) sayı yazılmadıysa ya da int sınırını aşıyorsa (InputMismatchException) yanlış satır
+     *      atılır ve soru yeniden sorulur.
      *
      * @param soru ekrana yazılacak soru
      * @return okunan sayı
@@ -345,13 +351,25 @@ public class KonsolMenu {
             cikti.print(soru);
             try {
                 sayi = girdi.nextInt();
-                devamEt = false;
+                // nextInt satır sonunu okumaz; satırın kalanı burada okunur. Girdi sayıdan hemen
+                // sonra bittiyse (satır sonu yoksa) okunacak satır yoktur.
+                String kalan = "";
+                if (girdi.hasNextLine()) {
+                    kalan = girdi.nextLine().trim();
+                }
+                if (kalan.isEmpty()) {
+                    devamEt = false;
+                }
+                else {
+                    cikti.println("Satırda sayıdan sonra fazladan yazı var (\"" + kalan
+                            + "\"); lütfen yalnızca bir tam sayı girin.");
+                }
             }
             catch (InputMismatchException ex) {
                 // Yanlış yazılan kısım hâlâ girdide durur; atılmazsa nextInt onu yeniden okur
-                // ve döngü hiç bitmez.
+                // ve döngü hiç bitmez. int sınırını aşan sayı da (ör. 99999999999) buraya düşer.
                 String yanlis = girdi.nextLine().trim();
-                cikti.println("\"" + yanlis + "\" bir sayı değil; lütfen bir tam sayı girin.");
+                cikti.println("\"" + yanlis + "\" geçerli bir tam sayı değil; lütfen bir tam sayı girin.");
             }
         } while (devamEt);
         return sayi;

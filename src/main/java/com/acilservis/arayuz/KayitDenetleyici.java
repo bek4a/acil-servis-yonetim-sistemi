@@ -381,7 +381,7 @@ public class KayitDenetleyici extends EkranDenetleyici {
         formuDoldur(hasta);
 
         String mesaj = "Bu T.C. kimlik numarasıyla kayıtlı hasta var: " + hasta.getAdSoyad()
-                + ". Kayıtlı bilgileri forma getirildi; kayıtlı hastanın bilgileri bu ekrandan değiştirilemez.";
+                + ". Kayıtlı bilgiler forma getirildi; kayıtlı hastanın bilgileri bu ekrandan değiştirilemez.";
         // equalsIgnoreCase büyük-küçük harf farkını önemsemez ("ali kaya" ile "Ali Kaya" aynıdır).
         if (!yazilanAdSoyad.isEmpty() && !yazilanAdSoyad.equalsIgnoreCase(hasta.getAdSoyad())) {
             mesaj = mesaj + " Yazdığınız ad soyad (" + yazilanAdSoyad + ") kayıttakinden farklı: T.C. numarasını denetleyin.";

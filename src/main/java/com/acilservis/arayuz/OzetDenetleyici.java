@@ -27,7 +27,7 @@ import java.util.Date;
  * KAVRAM : Kalıtım ve soyut metodu yazma (EkranDenetleyici)              Slide02 s.3, Slide04 s.4-10
  * KAVRAM : toString -> Oran nesnesi "7/12 (%58)" biçiminde yazılır       Slide02 s.27-28
  * SLAYT DIŞI: GridPane, HBox ve ProgressBar (nedeni ozet.fxml'de); tablo satırları kodda
- *          eklenir çünkü sayıları her yenilemede değişir.
+ *          eklenir çünkü sayıları her yenilemede değişir. initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : ozet.fxml (görünüm), AcilServisYonetimi (bekleyenSayilari, yatakDolulugu,
  *          ortalamaBeklemeDakikasi, listele), Bicim (renk sınıfı ve saat)
  */
@@ -132,7 +132,7 @@ public class OzetDenetleyici extends EkranDenetleyici {
             ortalamaBekleme.setText(yonetim.ortalamaBeklemeDakikasi() + " dk");
 
             tabloyuDoldur(yonetim.listele());
-            sonYenileme.setText("Son yenileme " + Bicim.saatMetni(new Date()));
+            sonYenileme.setText(Bicim.saatMetni(new Date()));
             mesajTemizle();
         }
         catch (YetkisizIslemHatasi ex) {

@@ -1,6 +1,5 @@
 package com.acilservis.arayuz;
 
-import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
@@ -40,9 +39,11 @@ import java.util.Date;
  * KAVRAM : Soyut sınıftan türeyen sınıf -> Oran, Number'dan türer; doubleValue() çubuğa,
  *          toString() etikete verilir                                   Slide04 s.4-10, Slide02 s.27-28
  * KAVRAM : Aşırı yüklenmiş metot -> yatakAta(protokolNo, yatakNo)       Slide02 s.24-26
- * KAVRAM : Çoklu catch; özel türler genel türden (AcilServisHatasi) önce   Slide03 s.18-19, NYP_4 s.4
+ * KAVRAM : Çoklu catch -> çekirdeğin attığı her istisna türü kendi bloğunda yakalanır
+ *          (genel AcilServisHatasi bloğu neden yok: EkranDenetleyici'deki NEDEN)
+ *                                                                      Slide03 s.18-19, NYP_4 s.4
  * SLAYT DIŞI: TilePane, ComboBox, ProgressBar (nedeni yatak.fxml'de); Region ve Priority
- *          (kart içinde yazıları iki yana yaslamak için).
+ *          (kart içinde yazıları iki yana yaslamak için); initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : yatak.fxml (görünüm), AcilServisYonetimi (getYataklar, yatakDolulugu, listele,
  *          yatakAta, yatakBosalt), Yatak, Basvuru, Oran, Bicim
  * NEDEN  : Kartlar FXML'e tek tek yazılmadı: yatak sayısı çekirdekteki YATAK_SAYISI
@@ -172,9 +173,6 @@ public class YatakDenetleyici extends EkranDenetleyici {
         catch (VeriDosyasiHatasi ex) {
             hataGoster("Yatak bilgisi dosyaya yazılamadı: " + ex.getMessage());
         }
-        catch (AcilServisHatasi ex) {
-            hataGoster(ex.getMessage());
-        }
     }
 
     /**
@@ -208,9 +206,6 @@ public class YatakDenetleyici extends EkranDenetleyici {
         }
         catch (VeriDosyasiHatasi ex) {
             hataGoster("Yatak bilgisi dosyaya yazılamadı: " + ex.getMessage());
-        }
-        catch (AcilServisHatasi ex) {
-            hataGoster(ex.getMessage());
         }
     }
 
@@ -256,7 +251,7 @@ public class YatakDenetleyici extends EkranDenetleyici {
             hataGoster(ex.getMessage() + ".");
         }
         izgarayiKur();
-        sonYenileme.setText("Son yenileme " + Bicim.saatMetni(new Date()));
+        sonYenileme.setText(Bicim.saatMetni(new Date()));
         yatakSec(seciliYatakNo);
     }
 
@@ -277,6 +272,11 @@ public class YatakDenetleyici extends EkranDenetleyici {
     /**
      * Bir yatağın kartını oluşturur. Kart bir düğmedir: fareyle de klavyeyle (Tab, boşluk)
      * de seçilebilir. Düğmenin içine yazılar bir VBox ile konur.
+     * AKIŞ:
+     *   1) üst satır kurulur: solda yatak numarası, sağda Dolu/Boş etiketi,
+     *   2) yatak doluysa doluIcerikEkle, boşsa bosIcerikEkle alt satırları ekler,
+     *   3) kart düğmesi oluşturulur, stil sınıfları verilir,
+     *   4) kartDinleyicisiEkle tıklanınca bu yatağı seçecek dinleyiciyi bağlar.
      *
      * @param yatak kartı oluşturulacak yatak
      * @return yatak kartı
@@ -295,26 +295,10 @@ public class YatakDenetleyici extends EkranDenetleyici {
 
         // Boş yatağın getBasvuru() değeri null'dır; önce isDolu() sorulur.
         if (yatak.isDolu()) {
-            Basvuru basvuru = yatak.getBasvuru();
-            durum.setText("Dolu");
-            durum.getStyleClass().add("yatak-dolu-etiketi");
-            Label hasta = new Label(basvuru.getHasta().getAdSoyad());
-            hasta.getStyleClass().add("yatak-hasta");
-            // Kart dar olduğu için ad iki satıra bölünür: "Kırmızı (kategori 2)" -> "Kırmızı" ve
-            // "kategori 2" (Triyaj ekranındaki düzey düğmeleri de böyle yazılır). "Yeşil" değişmez.
-            String duzeyAdi = Triyaj.adiniVer(basvuru.getTriyajKodu()).replace(" (", "\n").replace(")", "");
-            Label triyaj = new Label(duzeyAdi);
-            triyaj.getStyleClass().addAll("triyaj-etiket", Bicim.triyajSinifi(basvuru.getTriyajKodu()));
-            Label bilgi = new Label("Protokol " + basvuru.getProtokolNo() + " · " + basvuru.beklemeDakikasi() + " dk");
-            bilgi.getStyleClass().add("ipucu");
-            icerik.getChildren().addAll(hasta, triyaj, bilgi);
+            doluIcerikEkle(icerik, durum, yatak.getBasvuru());
         }
         else {
-            durum.setText("Boş");
-            durum.getStyleClass().add("yatak-bos-etiketi");
-            Label bilgi = new Label("Hasta alınabilir");
-            bilgi.getStyleClass().add("ipucu");
-            icerik.getChildren().add(bilgi);
+            bosIcerikEkle(icerik, durum);
         }
 
         Button kart = new Button();
@@ -328,9 +312,54 @@ public class YatakDenetleyici extends EkranDenetleyici {
         else {
             kart.getStyleClass().add("bos");
         }
+        kartDinleyicisiEkle(kart, yatak.getYatakNo());
+        return kart;
+    }
 
-        // Anonim iç sınıfın içinden kullanılan yerel değişken final yazılır.
-        final int yatakNo = yatak.getYatakNo();
+    /**
+     * Dolu yatağın kartına hastanın adını, triyaj düzeyini ve protokol bilgisini ekler.
+     *
+     * @param icerik  kartın yazılarını taşıyan kutu
+     * @param durum   üst satırdaki durum etiketi
+     * @param basvuru yataktaki başvuru
+     */
+    private void doluIcerikEkle(VBox icerik, Label durum, Basvuru basvuru) {
+        durum.setText("Dolu");
+        durum.getStyleClass().add("yatak-dolu-etiketi");
+        Label hasta = new Label(basvuru.getHasta().getAdSoyad());
+        hasta.getStyleClass().add("yatak-hasta");
+        // Kart dar olduğu için düzey adı iki satırdır: "Kırmızı" ve "kategori 2" (Triyaj
+        // ekranındaki düzey düğmeleri de böyle yazılır).
+        Label triyaj = new Label(Bicim.ikiSatirliDuzeyAdi(basvuru.getTriyajKodu()));
+        triyaj.getStyleClass().addAll("triyaj-etiket", Bicim.triyajSinifi(basvuru.getTriyajKodu()));
+        Label bilgi = new Label("Protokol " + basvuru.getProtokolNo() + " · " + basvuru.beklemeDakikasi() + " dk");
+        bilgi.getStyleClass().add("ipucu");
+        icerik.getChildren().addAll(hasta, triyaj, bilgi);
+    }
+
+    /**
+     * Boş yatağın kartına "Hasta alınabilir" satırını ekler.
+     *
+     * @param icerik kartın yazılarını taşıyan kutu
+     * @param durum  üst satırdaki durum etiketi
+     */
+    private void bosIcerikEkle(VBox icerik, Label durum) {
+        durum.setText("Boş");
+        durum.getStyleClass().add("yatak-bos-etiketi");
+        Label bilgi = new Label("Hasta alınabilir");
+        bilgi.getStyleClass().add("ipucu");
+        icerik.getChildren().add(bilgi);
+    }
+
+    /**
+     * Karta, basılınca bu yatağı seçecek dinleyiciyi bağlar.
+     *
+     * @param kart    yatak kartı
+     * @param yatakNo kartın gösterdiği yatağın numarası
+     */
+    private void kartDinleyicisiEkle(Button kart, final int yatakNo) {
+        // Anonim iç sınıfın içinden kullanılan parametre sonradan değişmemelidir; final
+        // yazılarak bu açıkça gösterilir.
         // Anonim iç sınıf dinleyici (Slide05 s.23-24): kartlar kodda oluştuğu için FXML'deki
         // onAction kullanılamaz; her kartın dinleyicisi kendi yatak numarasını bilir.
         kart.setOnAction(new EventHandler<ActionEvent>() {
@@ -346,7 +375,6 @@ public class YatakDenetleyici extends EkranDenetleyici {
                 yatakSec(yatakNo);
             }
         });
-        return kart;
     }
 
     /**

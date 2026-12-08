@@ -32,7 +32,10 @@
         <Label styleClass="aciklama" text="Acil servisin şu anki durumu"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Label fx:id="sonuc" styleClass="sonuc" wrapText="true"/>
-        <Label fx:id="sonYenileme" styleClass="ipucu"/>
+        <HBox alignment="BASELINE_LEFT" minWidth="-Infinity" spacing="6.0">
+            <Label minWidth="-Infinity" styleClass="ipucu" text="Son yenileme"/>
+            <Label fx:id="sonYenileme" minWidth="-Infinity" styleClass="ipucu, sayi"/>
+        </HBox>
         <Button mnemonicParsing="false" onAction="#onYenileClick" styleClass="ikincil-dugme" text="Yenile"/>
     </HBox>
 

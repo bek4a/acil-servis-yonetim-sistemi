@@ -37,6 +37,11 @@ import java.util.Date;
  * NEDEN  : Dosyaların son değiştirilme zamanına bakılır: değişmediyse okuma yapılmaz.
  *          Zaman, okumadan ÖNCE alınır; JavaFX uygulaması o sırada dosya yazıyorsa yazma
  *          bitince zaman yine değişir ve bir sonraki turda dosyalar yeniden okunur.
+ * NEDEN  : Veri sorunları gizlenmez. Klasör yoksa (yanlış yol, yanlış çalışma klasörü) ya da
+ *          personel dosyası var ama içinden kimse okunamıyorsa (o zaman doktora bağlı bütün
+ *          başvurular da atlanır) VeriDosyasiHatasi atılır; AcilServisYonetimi.veriyiYukle de
+ *          ikinci durumda aynı hatayı atar. Atlanan bozuk satırların sayısı PanoVerisi'ne
+ *          yazılır; pano bunu durum satırında kırmızıyla gösterir.
  */
 public class KlasorKaynagi implements VeriKaynagi {
 
@@ -57,6 +62,9 @@ public class KlasorKaynagi implements VeriKaynagi {
     /** Bu nesne oluşturulduğundan beri dosyaların kaç kez okunduğu (sınama ve alt satır için). */
     private int okumaSayisi = 0;
 
+    /** Son okumada dört dosyada atlanan bozuk satırların toplamı. */
+    private int atlananSatirSayisi = 0;
+
     /**
      * @param veriKlasoru JavaFX uygulamasının veri klasörü (varsayılanı "veri")
      */
@@ -75,11 +83,13 @@ public class KlasorKaynagi implements VeriKaynagi {
      *   2) bu zaman son okunandan farklıysa dosyalar okunur (bkz. dosyalariOku),
      *   3) okuma başarılı olduysa zaman saklanır; başarısızsa saklanmaz, bir sonraki
      *      turda yeniden denenir ve eski veri ekranda kalır,
-     *   4) eldeki başvurulardan ve yataklardan PanoVerisi üretilir.
+     *   4) eldeki başvurulardan ve yataklardan PanoVerisi üretilir; atlanan satır sayısı
+     *      da ona yazılır.
      *
      * @param simdi bekleme sürelerinin hesaplanacağı an
      * @return panonun göstereceği veri
-     * @throws VeriDosyasiHatasi dosyalardan biri var ama okunamıyorsa
+     * @throws VeriDosyasiHatasi veri klasörü yoksa, dosyalardan biri var ama okunamıyorsa ya da
+     *                           personel dosyasından hiç personel okunamadıysa
      */
     @Override
     public PanoVerisi panoVerisiVer(Date simdi) throws VeriDosyasiHatasi {
@@ -88,22 +98,35 @@ public class KlasorKaynagi implements VeriKaynagi {
             dosyalariOku();
             sonOkunanZaman = zaman;
         }
-        return new PanoVerisi(basvurular, yataklar, simdi);
+        PanoVerisi veri = new PanoVerisi(basvurular, yataklar, simdi);
+        veri.setAtlananSatirSayisi(atlananSatirSayisi);
+        return veri;
     }
 
     /**
      * Dört dosyayı yalnızca okur. Sıra önemlidir: başvurular hasta ve personel listesine,
      * yataklar başvurulara bağlanır. Okunanlar ancak dördü de okunursa alanlara atanır.
      *
-     * @throws VeriDosyasiHatasi dosyalardan biri var ama okunamıyorsa
+     * @throws VeriDosyasiHatasi veri klasörü yoksa, dosyalardan biri var ama okunamıyorsa ya da
+     *                           personel dosyasından hiç personel okunamadıysa
      */
     private void dosyalariOku() throws VeriDosyasiHatasi {
+        // isDirectory(): yol var ve bir klasörse true (Slide03 s.43-46'daki File metotları).
+        if (!veriKlasoru.isDirectory()) {
+            throw new VeriDosyasiHatasi(veriKlasoru.getAbsolutePath(), "veri klasörü bulunamadı", null);
+        }
         ArrayList<Personel> personel = personelDeposu.yukle();
+        if (personel.isEmpty() && personelDeposu.getDosya().exists()) {
+            throw new VeriDosyasiHatasi(personelDeposu.dosyaAdi(),
+                    "dosya var ama içinden hiç personel okunamadı; dosya elle düzeltilmeli", null);
+        }
         ArrayList<Hasta> hastalar = hastaDeposu.yukle();
         ArrayList<Basvuru> okunanBasvurular = basvuruDeposu.yukle(hastalar, personel);
         Yatak[] okunanYataklar = yatakDeposu.yukle(AcilServisYonetimi.YATAK_SAYISI, okunanBasvurular);
         basvurular = okunanBasvurular;
         yataklar = okunanYataklar;
+        atlananSatirSayisi = personelDeposu.getAtlananSatirSayisi() + hastaDeposu.getAtlananSatirSayisi()
+                + basvuruDeposu.getAtlananSatirSayisi() + yatakDeposu.getAtlananSatirSayisi();
         okumaSayisi++;
     }
 

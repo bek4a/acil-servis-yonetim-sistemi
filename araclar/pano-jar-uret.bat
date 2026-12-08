@@ -19,14 +19,29 @@ REM          klasöründeki javac ve jar kullanılır, değilse PATH'teki. Maven
 REM
 REM KULLANIM: Depo klasöründe komut satırına
 REM             araclar\pano-jar-uret.bat
-REM           İsteğe bağlı ilk argüman: derleme için kullanılacak geçici klasör.
-REM           Verilmezse %TEMP% altında bir klasör açılır ve iş bitince silinir.
+REM           İsteğe bağlı ilk argüman: derleme için kullanılacak çalışma klasörü.
+REM           Bu klasör ya henüz olmamalı ya da boş olmalı; içinde dosya olan bir
+REM           klasör verilirse betik hiçbir şeye dokunmadan hata verip çıkar.
+REM           Verilen klasör iş bitince silinmez (derlenen sınıflar içinde kalır).
+REM           Argüman verilmezse %TEMP% altında bir klasör açılır ve iş bitince,
+REM           hata olsa da, silinir.
 REM
 REM ÇIKTI  : docs\pano\acil-pano.jar
 REM          Denemek için:  java -jar docs\pano\acil-pano.jar tanitim
+REM
+REM NOT    : Konsolun kod sayfası Türkçe harfler için UTF-8'e (65001) alınır ve
+REM          betik bitince eski haline döndürülür.
 REM ============================================================================
+setlocal EnableExtensions DisableDelayedExpansion
+
+set "KOD=1"
+set "SIL=0"
+set "CALISMA="
+set "ESKI_CP="
+for /f "tokens=2 delims=:" %%c in ('chcp') do set "ESKI_CP=%%c"
+if defined ESKI_CP set "ESKI_CP=%ESKI_CP: =%"
+if defined ESKI_CP set "ESKI_CP=%ESKI_CP:.=%"
 chcp 65001 >nul
-setlocal EnableExtensions EnableDelayedExpansion
 
 for %%I in ("%~dp0..") do set "DEPO=%%~fI"
 set "KAYNAK=%DEPO%\src\main\java"
@@ -36,78 +51,111 @@ set "CIKTI_KLASORU=%DEPO%\docs\pano"
 set "CIKTI=%CIKTI_KLASORU%\acil-pano.jar"
 set "ANA_SINIF=com.acilservis.pano.BeklemePanosu"
 
+REM 0) javac ve jar komutları
 set "JAVAC=javac"
 set "JAR=jar"
-if defined JAVA_HOME (
-    if exist "%JAVA_HOME%\bin\javac.exe" (
-        set "JAVAC=%JAVA_HOME%\bin\javac.exe"
-        set "JAR=%JAVA_HOME%\bin\jar.exe"
-    )
-)
+if not defined JAVA_HOME goto komutlari_dene
+if not exist "%JAVA_HOME%\bin\javac.exe" goto komutlari_dene
+set "JAVAC=%JAVA_HOME%\bin\javac.exe"
+set "JAR=%JAVA_HOME%\bin\jar.exe"
+:komutlari_dene
 "%JAVAC%" -version >nul 2>&1
-if errorlevel 1 (
-    echo HATA: javac bulunamadı. JDK 17 ya da daha yenisini kurun ^(yalnızca JRE yetmez^).
-    exit /b 1
-)
+if not errorlevel 1 goto javac_var
+echo HATA: javac bulunamadı. JDK 17 ya da daha yenisini kurun (yalnızca JRE yetmez).
+goto hata
+:javac_var
+"%JAR%" --version >nul 2>&1
+if not errorlevel 1 goto jar_var
+echo HATA: jar komutu bulunamadı. JDK 17 ya da daha yenisini kurun (yalnızca JRE yetmez).
+goto hata
+:jar_var
 
-if "%~1"=="" (
-    set "CALISMA=%TEMP%\acil-pano-derleme-%RANDOM%%RANDOM%"
-    set "SIL=1"
-) else (
-    set "CALISMA=%~f1"
-    set "SIL=0"
-)
-if exist "%CALISMA%" rmdir /s /q "%CALISMA%"
+REM 1) Çalışma klasörü
+if "%~1"=="" goto gecici_klasor
+set "CALISMA=%~f1"
+if not exist "%CALISMA%\" goto klasor_hazir
+dir /b /a "%CALISMA%" 2>nul | findstr "^" >nul
+if errorlevel 1 goto klasor_hazir
+echo HATA: "%CALISMA%" klasörü boş değil. Olmayan ya da boş bir klasör verin;
+echo       betik dolu bir klasörün içini silmez.
+goto hata
+:gecici_klasor
+set "CALISMA=%TEMP%\acil-pano-derleme-%RANDOM%%RANDOM%"
+set "SIL=1"
+:klasor_hazir
 set "SINIFLAR=%CALISMA%\siniflar"
-mkdir "%SINIFLAR%\%FONT_YOLU%" || exit /b 1
+mkdir "%SINIFLAR%\%FONT_YOLU%" || goto hata
 
-REM 1) Kaynak dosyalarının listesi. Yollar src\main\java klasörüne göre ve "/" ile
+REM 2) Kaynak dosyalarının listesi. Yollar src\main\java klasörüne göre ve "/" ile
 REM    yazılır; böylece kullanıcı klasörünün adında Türkçe harf ya da boşluk olsa da
-REM    javac'ın @dosya okuması etkilenmez.
-pushd "%KAYNAK%" || exit /b 1
+REM    javac'ın @dosya okuması etkilenmez. Uzun yol, for /r'nin kullandığı geçerli
+REM    klasörün (%CD%) başından atılarak kısaltılır.
+pushd "%KAYNAK%" || goto hata
+set "ONEK=%CD%\"
 set "LISTE=%CALISMA%\kaynaklar.txt"
 type nul > "%LISTE%"
 set /a SAYI=0
-for %%P in (model istisna veri yonetim pano) do (
-    if not exist "com\acilservis\%%P" (
-        echo HATA: paket klasörü yok: %KAYNAK%\com\acilservis\%%P
-        popd
-        exit /b 1
-    )
-    for /r "com\acilservis\%%P" %%F in (*.java) do (
-        set "DOSYA=%%F"
-        set "DOSYA=!DOSYA:%KAYNAK%\=!"
-        set "DOSYA=!DOSYA:\=/!"
-        echo !DOSYA!>> "%LISTE%"
-        set /a SAYI+=1
-    )
-)
-echo Derlenecek kaynak dosyası: !SAYI!
+set "EKSIK="
+for %%P in (model istisna veri yonetim pano) do call :paket_ekle %%P
+if defined EKSIK goto liste_hatasi
+echo Derlenecek kaynak dosyası: %SAYI%
 
-REM 2) Derleme (Java 17 için)
+REM 3) Derleme (Java 17 için)
 "%JAVAC%" --release 17 -encoding UTF-8 -nowarn -d "%SINIFLAR%" @"%LISTE%"
-if errorlevel 1 (
-    popd
-    echo HATA: derleme başarısız.
-    exit /b 1
-)
+if errorlevel 1 goto derleme_hatasi
 popd
 
-REM 3) Yazı tipleri ve lisans metinleri
-for %%D in (Hind-Regular.ttf Hind-Bold.ttf OverpassMono-Regular.ttf Hind-OFL.txt OverpassMono-OFL.txt) do (
-    copy /y "%KAYNAKLAR%\%FONT_YOLU%\%%D" "%SINIFLAR%\%FONT_YOLU%\" >nul || exit /b 1
-)
+REM 4) Yazı tipleri ve lisans metinleri
+for %%D in (Hind-Regular.ttf Hind-Bold.ttf OverpassMono-Regular.ttf Hind-OFL.txt OverpassMono-OFL.txt) do copy /y "%KAYNAKLAR%\%FONT_YOLU%\%%D" "%SINIFLAR%\%FONT_YOLU%\" >nul || goto hata
 
-REM 4) JAR (ana sınıf: bekleme panosu)
-if not exist "%CIKTI_KLASORU%" mkdir "%CIKTI_KLASORU%"
+REM 5) JAR (ana sınıf: bekleme panosu)
+if not exist "%CIKTI_KLASORU%\" mkdir "%CIKTI_KLASORU%" || goto hata
 if exist "%CIKTI%" del /q "%CIKTI%"
 "%JAR%" --create --file "%CIKTI%" --main-class %ANA_SINIF% -C "%SINIFLAR%" .
-if errorlevel 1 (
-    echo HATA: JAR oluşturulamadı.
-    exit /b 1
-)
+if errorlevel 1 goto jar_hatasi
 
-if "%SIL%"=="1" rmdir /s /q "%CALISMA%"
 for %%A in ("%CIKTI%") do echo Tamam: %CIKTI% (%%~zA bayt)
 echo Masaüstünde denemek için: java -jar "%CIKTI%" tanitim
-endlocal
+set "KOD=0"
+goto bitir
+
+:liste_hatasi
+popd
+goto hata
+
+:derleme_hatasi
+popd
+echo HATA: derleme başarısız.
+goto hata
+
+:jar_hatasi
+echo HATA: JAR oluşturulamadı.
+goto hata
+
+:hata
+set "KOD=1"
+
+:bitir
+if "%SIL%"=="1" if exist "%CALISMA%\" rmdir /s /q "%CALISMA%"
+if defined ESKI_CP chcp %ESKI_CP% >nul
+endlocal & exit /b %KOD%
+
+REM ---------------------------------------------------------------------------
+REM Alt yordamlar (call ile çağrılır)
+
+:paket_ekle
+if exist "com\acilservis\%~1\" goto paket_var
+echo HATA: paket klasörü yok: %KAYNAK%\com\acilservis\%~1
+set "EKSIK=1"
+exit /b 1
+:paket_var
+for /r "com\acilservis\%~1" %%F in (*.java) do call :dosya_ekle "%%F"
+exit /b 0
+
+:dosya_ekle
+set "DOSYA=%~1"
+call set "DOSYA=%%DOSYA:%ONEK%=%%"
+set "DOSYA=%DOSYA:\=/%"
+>>"%LISTE%" echo "%DOSYA%"
+set /a SAYI+=1
+exit /b 0

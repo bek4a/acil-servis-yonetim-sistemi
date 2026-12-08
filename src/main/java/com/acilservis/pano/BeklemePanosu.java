@@ -133,7 +133,8 @@ public class BeklemePanosu extends JFrame implements ActionListener {
      *   1) kaynak saklanır; tanıtım kaynağı ise ayrıca tanitim alanına konur,
      *   2) üst bölüm (başlık, saat, sayaçlar, yatak kutusu), orta bölüm (liste, ayrıntı kartı)
      *      ve alt bölüm (durum satırı; tanıtımda düğmeler) yerleştirilir,
-     *   3) dinleyiciler kaydedilir, iki zamanlayıcı oluşturulur,
+     *   3) dinleyicileriKaydet olay kaynaklarına dinleyicileri bağlar, zamanlayicilariKur
+     *      iki zamanlayıcıyı oluşturur,
      *   4) veri ilk kez okunur, saat ilk kez yazılır.
      *
      * @param kaynak panonun verisini verecek nesne
@@ -160,7 +161,18 @@ public class BeklemePanosu extends JFrame implements ActionListener {
         kok.add(altBolumOlustur(), BorderLayout.SOUTH);
         setContentPane(kok);
 
-        // Yetkilendirme modeli: olay kaynağına dinleyici nesnesi kaydedilir.
+        dinleyicileriKaydet();
+        zamanlayicilariKur();
+        yenile();
+        saatiGuncelle();
+    }
+
+    /**
+     * Olay kaynaklarına dinleyici nesnelerini kaydeder (yetkilendirme modeli, Slide05 s.11-15):
+     * liste paneline fare ve klavye, pencereye klavye ve pencere dinleyicisi; tanıtımda ad
+     * alanına da klavye dinleyicisi.
+     */
+    private void dinleyicileriKaydet() {
         listePaneli.addMouseListener(new SatirTiklamaDinleyicisi());
         KisayolDinleyicisi kisayol = new KisayolDinleyicisi();
         addKeyListener(kisayol);
@@ -169,31 +181,42 @@ public class BeklemePanosu extends JFrame implements ActionListener {
             adAlani.addKeyListener(kisayol);
         }
         addWindowListener(new PencereDinleyicisi());
+    }
 
+    /**
+     * İki zamanlayıcıyı oluşturur: saniyede bir saati yazan ve 5 saniyede bir veriyi yenileyen.
+     * Zamanlayıcılar burada başlatılmaz; goster() pencereyi açınca başlatır.
+     */
+    private void zamanlayicilariKur() {
         // KAVRAM: javax.swing.Timer (Slide05 s.37-38) ve anonim iç sınıf dinleyici (Slide05 s.23-24).
         // Zamanlayıcı her SAAT_ARALIGI_MS milisaniyede bir ActionEvent üretir; dinleyici, burada
         // yerinde tanımlanan adsız bir sınıfın nesnesidir.
         saatZamanlayici = new Timer(SAAT_ARALIGI_MS, new ActionListener() {
+            /**
+             * AKIŞ: 1) zamanlayıcı her saniye bu metodu çağırır, 2) saatiGuncelle saat ve tarih
+             * etiketlerine o anki zamanı yazar.
+             *
+             * @param olay zamanlayıcının ürettiği ActionEvent
+             */
             @Override
             public void actionPerformed(ActionEvent olay) {
-                // AKIŞ: 1) zamanlayıcı her saniye bu metodu çağırır, 2) saatiGuncelle saat ve
-                //       tarih etiketlerine o anki zamanı yazar.
                 saatiGuncelle();
             }
         });
         // KAVRAM: anonim iç sınıf dinleyici (Slide05 s.23-24). Normal kipte dosyalar yeniden
         // okunur; tanıtımda bekleme süreleri güncellenir.
         yenilemeZamanlayici = new Timer(YENILEME_ARALIGI_MS, new ActionListener() {
+            /**
+             * AKIŞ: 1) zamanlayıcı 5 saniyede bir bu metodu çağırır, 2) yenile() veriyi
+             * kaynaktan alıp listeyi, sayaçları ve yatak kutusunu yeniden çizer.
+             *
+             * @param olay zamanlayıcının ürettiği ActionEvent
+             */
             @Override
             public void actionPerformed(ActionEvent olay) {
-                // AKIŞ: 1) zamanlayıcı 5 saniyede bir bu metodu çağırır, 2) yenile() veriyi
-                //       kaynaktan alıp listeyi, sayaçları ve yatak kutusunu yeniden çizer.
                 yenile();
             }
         });
-
-        yenile();
-        saatiGuncelle();
     }
 
     // ================================================================== ekranın kurulması
@@ -411,14 +434,22 @@ public class BeklemePanosu extends JFrame implements ActionListener {
      *      okur, tanıtımda PanoTanitimi kendi sisteminden listeyi alır,
      *   2) liste, sayaç kutuları ve yatak paneli yeni veriyle yeniden çizilir,
      *   3) seçili satır yeni veride aranır; artık sırada değilse seçim kaldırılır,
-     *   4) okuma başarısızsa eski liste ekranda kalır, durum satırı uyarı gösterir.
+     *   4) okuma başarısızsa eski liste ekranda kalır, durum satırı kırmızıyla uyarı gösterir;
+     *      okuma başarılı ama bozuk satırlar atlandıysa durum satırı bunu da kırmızıyla söyler.
      */
     private void yenile() {
         try {
             veri = kaynak.panoVerisiVer(new Date());
         }
         catch (AcilServisHatasi ex) {
-            durumEtiketi.setText("Uyarı: veriler okunamadı, son okunan liste gösteriliyor. " + ex.getMessage());
+            listePaneli.setOkumaHatasi(true);
+            // Daha önce okunmuş bir liste yoksa "son okunan liste" denmez.
+            if (veri == null) {
+                durumEtiketi.setText("Uyarı: veriler okunamadı. " + ex.getMessage());
+            }
+            else {
+                durumEtiketi.setText("Uyarı: veriler okunamadı, son okunan liste gösteriliyor. " + ex.getMessage());
+            }
             durumEtiketi.setForeground(PanoTemasi.BEYAZ);
             durumEtiketi.setOpaque(true);
             durumEtiketi.setBackground(PanoTemasi.HATA);
@@ -437,6 +468,15 @@ public class BeklemePanosu extends JFrame implements ActionListener {
         }
         ayrintiPaneli.setSatir(secili);
 
+        // Bozuk satırlar atlandıysa liste eksik olabilir; bu, olağan durum satırıyla gizlenmez.
+        if (veri.getAtlananSatirSayisi() > 0) {
+            durumEtiketi.setText("Uyarı: veri dosyalarında okunamayan " + veri.getAtlananSatirSayisi()
+                    + " satır atlandı; liste eksik olabilir. Son yenileme " + saatMetni(veri.getHazirlanmaZamani()));
+            durumEtiketi.setForeground(PanoTemasi.BEYAZ);
+            durumEtiketi.setOpaque(true);
+            durumEtiketi.setBackground(PanoTemasi.HATA);
+            return;
+        }
         durumEtiketi.setOpaque(false);
         durumEtiketi.setForeground(PanoTemasi.BUZ_MAVISI);
         durumEtiketi.setText("Son yenileme " + saatMetni(veri.getHazirlanmaZamani())
@@ -569,13 +609,19 @@ public class BeklemePanosu extends JFrame implements ActionListener {
      *
      * @param hedefDosya yazılacak PNG dosyasının yolu
      */
-    private void ekranGoruntusuPlanla(String hedefDosya) {
+    private void ekranGoruntusuPlanla(final String hedefDosya) {
+        // Anonim iç sınıfın içinden kullanılan parametre sonradan değişmemelidir; final
+        // yazılarak bu açıkça gösterilir (YatakDenetleyici.kartDinleyicisiEkle'deki gibi).
         // KAVRAM: anonim iç sınıf dinleyici (Slide05 s.23-24); tek seferlik zamanlayıcı.
         Timer bekleme = new Timer(1500, new ActionListener() {
+            /**
+             * AKIŞ: 1) 1,5 saniye dolunca bu metot bir kez çalışır, 2) ekranGoruntusuAlVeKapat
+             * pencereyi resme çizer, PNG yazar ve programı kapatır.
+             *
+             * @param olay zamanlayıcının ürettiği ActionEvent
+             */
             @Override
             public void actionPerformed(ActionEvent olay) {
-                // AKIŞ: 1) 1,5 saniye dolunca bu metot bir kez çalışır, 2) ekranGoruntusuAlVeKapat
-                //       pencereyi resme çizer, PNG yazar ve programı kapatır.
                 ekranGoruntusuAlVeKapat(hedefDosya);
             }
         });

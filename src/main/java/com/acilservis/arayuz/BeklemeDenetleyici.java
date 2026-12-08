@@ -40,12 +40,15 @@ import java.util.Date;
  * SLAYT DIŞI: TableView, TableColumn, TableCell, Callback, SimpleStringProperty, ObservableValue
  *          ve ChangeListener. TableView her hücre için "bu satırın bu sütununda ne yazsın"
  *          diye bir Callback nesnesine sorar; cevap ObservableValue türünde olmalıdır,
- *          SimpleStringProperty bir String'i bu türe sarar. ComboBox ve GridPane (nedeni bekleme.fxml'de).
+ *          SimpleStringProperty bir String'i bu türe sarar. ComboBox ve GridPane (nedeni bekleme.fxml'de),
+ *          initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : bekleme.fxml (görünüm), AcilServisYonetimi (listele, listele(durum), renkleListele),
  *          Basvuru, Hasta, VitalBulgu, Triyaj, Durum, Bicim (renk sınıfı ve saat)
  * NEDEN  : Hücre değerleri için her sütuna ayrı bir anonim sınıf yazılsaydı dokuz neredeyse
  *          aynı sınıf olurdu. Tek bir adlı iç sınıf, sütun numarasını yapıcısında alır;
  *          metni hucreMetni() içindeki switch seçer.
+ * NEDEN  : Renk ve durum birlikte seçilince renge göre süzme ekranda yapılır: çekirdekte ikisini
+ *          birlikte süzen metot yok, renkleListele yalnızca açık başvurulara bakar.
  */
 public class BeklemeDenetleyici extends EkranDenetleyici {
 
@@ -172,8 +175,7 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
      * FXML yüklendikten sonra JavaFX tarafından çağrılır.
      * AKIŞ:
      *   1) süzgeç seçenekleri doldurulur (durum adları Durum.adiniVer'den),
-     *   2) her sütuna, hücre metnini veren bir HucreDegeri nesnesi verilir; triyaj sütununa
-     *      ayrıca renkli etiket çizen hücre üreticisi verilir,
+     *   2) sutunlariHazirla her sütuna hücre metnini veren nesneyi verir,
      *   3) tabloda seçim değişince haber veren dinleyici eklenir,
      *   4) tablo AcilServisYonetimi'nden doldurulur.
      */
@@ -189,7 +191,33 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
             durumSecimi.getItems().add(Durum.adiniVer(kod));
         }
         durumSecimi.setValue(TUM_ACIKLAR);
+        sutunlariHazirla();
 
+        // Anonim iç sınıf dinleyici. Seçim fareyle de klavyenin ok tuşlarıyla da değişebilir;
+        // ikisini birden yakalamak için seçili sıranın değişmesi dinlenir (TriyajDenetleyici'deki gibi).
+        basvuruTablosu.getSelectionModel().selectedIndexProperty().addListener(new ChangeListener<Number>() {
+            /**
+             * AKIŞ: tabloda seçim değişince çağrılır; ayrintiyiGoster seçilen başvurunun
+             * bütün kaydını alttaki karta yazar (seçim kalktıysa kartı boş gösterir).
+             *
+             * @param deger    değişen özellik (seçili satırın sırası)
+             * @param eskiSira önceki seçili sıra
+             * @param yeniSira yeni seçili sıra; seçim yoksa -1
+             */
+            @Override
+            public void changed(ObservableValue<? extends Number> deger, Number eskiSira, Number yeniSira) {
+                ayrintiyiGoster(yeniSira.intValue());
+            }
+        });
+
+        tabloyuDoldur();
+    }
+
+    /**
+     * Her sütuna hücre metnini veren bir HucreDegeri nesnesi verir; triyaj sütununa ayrıca
+     * düzeyi renkli etiketle çizen hücre üreticisi verilir.
+     */
+    private void sutunlariHazirla() {
         protokolSutunu.setCellValueFactory(new HucreDegeri(SUTUN_PROTOKOL));
         hastaSutunu.setCellValueFactory(new HucreDegeri(SUTUN_HASTA));
         yasSutunu.setCellValueFactory(new HucreDegeri(SUTUN_YAS));
@@ -212,25 +240,6 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
                 return new TriyajHucresi();
             }
         });
-
-        // Anonim iç sınıf dinleyici. Seçim fareyle de klavyenin ok tuşlarıyla da değişebilir;
-        // ikisini birden yakalamak için seçili sıranın değişmesi dinlenir (TriyajDenetleyici'deki gibi).
-        basvuruTablosu.getSelectionModel().selectedIndexProperty().addListener(new ChangeListener<Number>() {
-            /**
-             * AKIŞ: tabloda seçim değişince çağrılır; ayrintiyiGoster seçilen başvurunun
-             * bütün kaydını alttaki karta yazar (seçim kalktıysa kartı boş gösterir).
-             *
-             * @param deger    değişen özellik (seçili satırın sırası)
-             * @param eskiSira önceki seçili sıra
-             * @param yeniSira yeni seçili sıra; seçim yoksa -1
-             */
-            @Override
-            public void changed(ObservableValue<? extends Number> deger, Number eskiSira, Number yeniSira) {
-                ayrintiyiGoster(yeniSira.intValue());
-            }
-        });
-
-        tabloyuDoldur();
     }
 
     /**
@@ -291,22 +300,7 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
 
         ArrayList<Basvuru> liste;
         try {
-            if (!renkVar && !durumVar) {
-                liste = getYonetim().listele();
-            }
-            else if (!durumVar) {
-                liste = getYonetim().renkleListele(renk);
-            }
-            else {
-                ArrayList<Basvuru> durumdakiler = getYonetim().listele(durumKodu);
-                liste = new ArrayList<Basvuru>();
-                for (int i = 0; i < durumdakiler.size(); i++) {
-                    Basvuru basvuru = durumdakiler.get(i);
-                    if (!renkVar || Triyaj.renkAdi(basvuru.getTriyajKodu()).equals(renk)) {
-                        liste.add(basvuru);
-                    }
-                }
-            }
+            liste = listeyiGetir(renk, durumKodu, renkVar, durumVar);
             mesajTemizle();
         }
         catch (GecersizVeriHatasi ex) {
@@ -321,7 +315,7 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
         basvuruTablosu.getItems().setAll(liste);
         kayitSayisi.setText(liste.size() + " başvuru");
         bosTabloMesajiniYaz(renkVar, durumVar);
-        sonYenileme.setText("Son yenileme " + Bicim.saatMetni(new Date()));
+        sonYenileme.setText(Bicim.saatMetni(new Date()));
 
         // Başvuru.equals protokol numarasını karşılaştırır; indexOf bu yüzden aynı başvuruyu bulur.
         int yeniSira = -1;
@@ -338,6 +332,41 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
     }
 
     /**
+     * Süzgeçlere uyan başvuruları çekirdekten alır.
+     *
+     * @param renk      renk süzgecinde seçili renk adı
+     * @param durumKodu durum süzgecinde seçili durum kodu
+     * @param renkVar   renk süzgeci seçili mi
+     * @param durumVar  durum süzgeci seçili mi
+     * @return tabloya konacak başvurular, bekleme sırasıyla
+     * @throws YetkisizIslemHatasi oturum açılmamışsa
+     * @throws GecersizVeriHatasi  renk adı çekirdeğin tanımadığı bir adsa
+     */
+    private ArrayList<Basvuru> listeyiGetir(String renk, int durumKodu, boolean renkVar, boolean durumVar)
+            throws YetkisizIslemHatasi, GecersizVeriHatasi {
+        if (!renkVar && !durumVar) {
+            return getYonetim().listele();
+        }
+        if (!durumVar) {
+            return getYonetim().renkleListele(renk);
+        }
+        ArrayList<Basvuru> durumdakiler = getYonetim().listele(durumKodu);
+        if (!renkVar) {
+            return durumdakiler;
+        }
+        // NEDEN: çekirdekte renk ve durumu birlikte süzen metot yok; renkleListele yalnızca açık
+        // başvurulara bakar. Bu yüzden durumdakiler burada renge göre süzülür.
+        ArrayList<Basvuru> liste = new ArrayList<Basvuru>();
+        for (int i = 0; i < durumdakiler.size(); i++) {
+            Basvuru basvuru = durumdakiler.get(i);
+            if (Triyaj.renkAdi(basvuru.getTriyajKodu()).equals(renk)) {
+                liste.add(basvuru);
+            }
+        }
+        return liste;
+    }
+
+    /**
      * Tablo boşken görünen cümleyi süzgeçlere göre seçer; boş listede ne yapılacağını söyler.
      *
      * @param renkVar  renk süzgeci seçili mi
@@ -345,8 +374,8 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
      */
     private void bosTabloMesajiniYaz(boolean renkVar, boolean durumVar) {
         if (renkVar || durumVar) {
-            bosTablo.setText("Seçilen süzgeçlere uyan başvuru yok. Renk ve durumu \"Tümü\" yaparak bütün "
-                    + "açık başvuruları görebilirsiniz.");
+            bosTablo.setText("Seçilen süzgeçlere uyan başvuru yok. Rengi \"" + RENKLER[0] + "\", durumu \""
+                    + TUM_ACIKLAR + "\" yaparak bütün açık başvuruları görebilirsiniz.");
         }
         else {
             bosTablo.setText("Şu an açık başvuru yok. Yeni gelen hasta Hasta kayıt ekranından kaydedilince "
@@ -380,17 +409,8 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
                 + Bicim.saatDakikaMetni(basvuru.getGelisZamani()) + " (" + basvuru.beklemeDakikasi() + " dk önce)");
 
         tcNo.setText(hasta.getTcNo());
-        String yas = "yaşı bilinmiyor";
-        if (hasta.yasHesapla() >= 0) {
-            yas = hasta.yasHesapla() + " yaş";
-        }
-        yasKan.setText(yas + ", " + hasta.getKanGrubu());
-        if (hasta.getAlerjiNotu().isEmpty()) {
-            alerji.setText("Bilinen alerji yok");
-        }
-        else {
-            alerji.setText(hasta.getAlerjiNotu());
-        }
+        yasKan.setText(Bicim.yasKanMetni(hasta));
+        alerji.setText(Bicim.alerjiMetni(hasta));
         sikayet.setText(basvuru.getSikayet());
 
         durum.setText(Durum.adiniVer(basvuru.getDurum()));
@@ -430,9 +450,8 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
             }
             return;
         }
-        // Ekranda ondalık ayırıcı Türkçedeki gibi virgül olsun.
-        String ates = String.valueOf(vital.getAtes()).replace('.', ',');
-        atesNabiz.setText(ates + " °C · " + vital.getNabiz() + "/dk");
+        // Ekranda ondalık ayırıcı Türkçedeki gibi virgül olsun (Muayene ekranıyla aynı metot).
+        atesNabiz.setText(Bicim.ondalikMetni(vital.getAtes()) + " °C · " + vital.getNabiz() + "/dk");
         tansiyon.setText(vital.getSistolik() + "/" + vital.getDiyastolik() + " mmHg");
         solunumSpo2.setText(vital.getSolunum() + "/dk · %" + vital.getSpo2());
         olcumNotu.setText("Triyajda ölçüldü");
@@ -441,7 +460,7 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
     /**
      * Bir başvurunun verilen sütundaki metnini hazırlar. Tablo ve ayrıntı kartı aynı metni
      * kullanır.
-     * static: bir nesnenin alanını kullanmaz; static iç sınıf HucreDegeri de çağırabilir.
+     * static: bir nesnenin alanını kullanmaz; yalnızca parametrelerine bakar.
      *
      * @param basvuru satırdaki başvuru
      * @param sutun   SUTUN_ ile başlayan sabitlerden biri
@@ -490,10 +509,11 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
      * İÇ SINIF: Tablonun bir sütunu için hücre değerini verir. TableView her satır için
      * call metodunu çağırır ve o satırdaki Basvuru nesnesini parametre olarak verir.
      * Hangi sütunun metninin isteneceği yapıcıda verilen sütun numarasıyla belirlenir.
-     * static: dış sınıfın nesne alanlarını kullanmaz.
+     * Slayttaki iç sınıf gibi (Slide05 s.18-22) static değildir: nesnesi, onu oluşturan
+     * BeklemeDenetleyici nesnesine bağlıdır.
      * SLAYT DIŞI: Callback arayüzü ve CellDataFeatures; TableView'in hücre değerini sorma biçimi.
      */
-    private static class HucreDegeri
+    private class HucreDegeri
             implements Callback<TableColumn.CellDataFeatures<Basvuru, String>, ObservableValue<String>> {
 
         /** Bu nesnenin metnini verdiği sütun (SUTUN_ sabitlerinden biri). */
@@ -523,9 +543,9 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
      * gösterir; renk hiçbir zaman yazısız kullanılmaz.
      * KAVRAM: Kalıtım ve override -> TableCell'den türer, updateItem'ı yeniden yazar;
      *         önce super.updateItem çağrılır (Slide02 s.20-23).
-     * static: dış sınıfın nesne alanlarını kullanmaz.
+     * Slayttaki iç sınıf gibi static değildir (Slide05 s.18-22).
      */
-    private static class TriyajHucresi extends TableCell<Basvuru, String> {
+    private class TriyajHucresi extends TableCell<Basvuru, String> {
 
         /**
          * Tablo, hücreye yeni bir satırın değerini koyduğunda (ya da hücre boşaldığında) çağırır.

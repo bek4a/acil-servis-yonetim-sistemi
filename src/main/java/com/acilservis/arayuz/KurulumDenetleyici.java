@@ -25,6 +25,7 @@ import java.util.Scanner;
  * KAVRAM : try-with-resources ve çoklu catch                             Slide03 s.49, s.18-19
  * KAVRAM : Kalıtım -> mesaj metotları EkranDenetleyici'den gelir         Slide02 s.3
  * SLAYT DIŞI: VBox; dosya satırları sayısı önceden bilinmediği için kodda eklenir.
+ *          initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : kurulum.fxml (fx:id ve onAction adları buradaki adlarla aynı olmak zorunda),
  *          FontSecici (kullanılan yazı tipini söyler), AcilServisYonetimi (veri klasörü,
  *          dosyaBilgileri)
@@ -75,7 +76,8 @@ public class KurulumDenetleyici extends EkranDenetleyici {
             yaziTipi.setText(FontSecici.getSecilenAile() + " (projeye gömülü; Frutiger kurulu değil)");
         }
 
-        // File nesnesi yalnızca yolu temsil eder; klasörün var olup olmadığını exists() söyler.
+        // File nesnesi yalnızca yolu temsil eder; getAbsolutePath tam yolu verir (klasör henüz
+        // oluşmamış olabilir; "Denetimi çalıştır" gerekirse oluşturur).
         veriKlasoru.setText(getYonetim().getVeriKlasoru().getAbsolutePath());
         dosyaBilgileriniYaz();
     }

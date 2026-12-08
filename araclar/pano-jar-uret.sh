@@ -19,8 +19,12 @@
 #
 # KULLANIM (deponun herhangi bir yerinden):
 #            bash araclar/pano-jar-uret.sh
-#          İsteğe bağlı ilk argüman: derleme için kullanılacak geçici klasör.
-#          Verilmezse sistemin geçici klasöründe yeni bir klasör açılır ve iş
+#          İsteğe bağlı ilk argüman: derleme için kullanılacak çalışma klasörü.
+#          Bu klasör ya henüz olmamalı ya da boş olmalı; içinde dosya olan bir
+#          klasör verilirse betik hiçbir şeye dokunmadan hata verip çıkar (yanlışlıkla
+#          verilen bir klasörün içi silinmesin diye). Verilen klasör iş bitince
+#          silinmez; derlenen sınıflar incelemek için içinde kalır.
+#          Argüman verilmezse sistemin geçici klasöründe yeni bir klasör açılır ve iş
 #          bitince silinir.
 #            bash araclar/pano-jar-uret.sh /tmp/pano-derleme
 #
@@ -51,7 +55,15 @@ done
 
 if [ "$#" -ge 1 ]; then
     CALISMA="$1"
-    rm -rf "$CALISMA"
+    if [ -e "$CALISMA" ] && [ ! -d "$CALISMA" ]; then
+        echo "HATA: '$CALISMA' bir klasör değil." >&2
+        exit 1
+    fi
+    if [ -d "$CALISMA" ] && [ -n "$(ls -A "$CALISMA")" ]; then
+        echo "HATA: '$CALISMA' klasörü boş değil. Olmayan ya da boş bir klasör verin;" >&2
+        echo "      betik dolu bir klasörün içini silmez." >&2
+        exit 1
+    fi
     mkdir -p "$CALISMA"
     SIL=0
 else

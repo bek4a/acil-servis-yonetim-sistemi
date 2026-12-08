@@ -1,5 +1,6 @@
 package com.acilservis.test;
 
+import com.acilservis.arayuz.Bicim;
 import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.KayitBulunamadiHatasi;
@@ -68,6 +69,9 @@ import java.util.Scanner;
  *          ve tanıtım kaynağı; betikle sürülen konsol menüsü; file: adresi ve ulaşılamayan
  *          adresle site duyurusu; birbirine bağlı geçici HTML dosyalarıyla site tarayıcı.
  *          Hepsi aynı geçici klasörde çalışır; internete çıkılmaz.
+ * 21. GRUP: JavaFX ekranlarının kullandığı, JavaFX'e bağlı olmayan biçimlendirme sınıfı
+ *          (arayuz.Bicim): ondalığın virgülle yazılması, iki satırlık düzey adı, hasta kartı
+ *          metinleri. Ekranların kendisi pencere gerektirdiği için burada sınanmaz.
  *
  * ÇALIŞTIRMA: IntelliJ'de bu dosyada main'in yanındaki yeşil oka basın.
  */
@@ -128,6 +132,7 @@ public class TestCalistirici {
             grubuCalistir("Konsol menüsü (betikle girdi)", 18);
             grubuCalistir("Site duyurusu (URL ve Scanner)", 19);
             grubuCalistir("Site tarayıcı (web crawler)", 20);
+            grubuCalistir("Arayüz biçimlendirme (Bicim)", 21);
         }
         finally {
             // finally: bir grup beklenmedik bir hatayla dursa bile klasör silinir (Slide03 s.24).
@@ -148,7 +153,7 @@ public class TestCalistirici {
      * Verilen numaralı sınama grubunu çalıştırır ve beklenmeyen istisnaları yakalar.
      *
      * @param baslik ekrana yazılacak grup başlığı
-     * @param grupNo çalıştırılacak grubun numarası (1-20)
+     * @param grupNo çalıştırılacak grubun numarası (1-21)
      */
     private static void grubuCalistir(String baslik, int grupNo) {
         System.out.println();
@@ -214,6 +219,9 @@ public class TestCalistirici {
                     break;
                 case 20:
                     siteTarayiciSinamalari();
+                    break;
+                case 21:
+                    bicimSinamalari();
                     break;
                 default:
                     System.out.println("Tanımsız grup: " + grupNo);
@@ -2105,8 +2113,9 @@ public class TestCalistirici {
      * sırası ve içeriği, sayaçlar, yatak doluluğu; salt okunur klasör kaynağı; tanıtım kaynağı.
      *
      * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      sınama dosyası (bozuk satır) yazılamazsa
      */
-    private static void panoSinamalari() throws AcilServisHatasi {
+    private static void panoSinamalari() throws AcilServisHatasi, IOException {
         denetle("Pano: ad ve soyadın yalnızca baş harfleri görünür (Ç*** Ö***)",
                 PanoVerisi.adiMaskele("Çağrı", "Öztürk").equals("Ç*** Ö***"));
         denetle("Pano: iki sözcüklü ad ve küçük harfler Türkçe kuralıyla büyütülür (İ*** A*** I***)",
@@ -2184,11 +2193,13 @@ public class TestCalistirici {
 
     /**
      * Normal kipteki panonun veri kaynağının dosyalara hiç yazmadığını, dosyalar değişmedikçe
-     * yeniden okumadığını ve JavaFX tarafında kaydedilen hastayı gördüğünü sınar.
+     * yeniden okumadığını ve JavaFX tarafında kaydedilen hastayı gördüğünü sınar. Veri
+     * sorunlarını (klasör yok, bozuk satır, okunamayan personel dosyası) gizlemediğini de sınar.
      *
      * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      sınama dosyası (bozuk satır) yazılamazsa
      */
-    private static void klasorKaynagiSinamalari() throws AcilServisHatasi {
+    private static void klasorKaynagiSinamalari() throws AcilServisHatasi, IOException {
         AcilServisYonetimi yonetim = yeniSistem("pano-klasor");
         File klasor = yonetim.getVeriKlasoru();
         yonetim.girisYap("gokhan", SIFRE);
@@ -2219,9 +2230,34 @@ public class TestCalistirici {
                 kaynak.getOkumaSayisi() == 2 && ucuncu.satirSayisi() == 2);
 
         KlasorKaynagi bosKaynak = new KlasorKaynagi(new File(testKlasoru, "pano-olmayan-klasor"));
-        denetle("Pano (normal kip): klasör yoksa boş liste verir, klasörü oluşturmaz",
-                bosKaynak.panoVerisiVer(new Date()).satirSayisi() == 0
-                        && !new File(testKlasoru, "pano-olmayan-klasor").exists());
+        boolean klasorYokHatasi = false;
+        try {
+            bosKaynak.panoVerisiVer(new Date());
+        }
+        catch (VeriDosyasiHatasi ex) {
+            klasorYokHatasi = ex.getMessage().contains("veri klasörü bulunamadı");
+        }
+        denetle("Pano (normal kip): klasör yoksa \"boş liste\" demez, VeriDosyasiHatasi atar; klasörü oluşturmaz",
+                klasorYokHatasi && !new File(testKlasoru, "pano-olmayan-klasor").exists());
+
+        // Bozuk satır: başvuru dosyasına okunamayan bir satır eklenir; pano sayısını bildirmeli.
+        String[] bozukSatir = {"bu satır bozuk"};
+        satirlarEkle(new File(klasor, "basvurular.txt"), bozukSatir);
+        PanoVerisi bozuklu = new KlasorKaynagi(klasor).panoVerisiVer(new Date());
+        denetle("Pano (normal kip): atlanan bozuk satır sayısı PanoVerisi'nde bildirilir (1)",
+                bozuklu.getAtlananSatirSayisi() == 1 && bozuklu.satirSayisi() == 2);
+
+        // Personel dosyası okunamazsa doktora bağlı başvurular da atlanırdı; pano bunu gizlememeli.
+        String[] copSatir = {"tamamen bozuk"};
+        dosyayaYaz(new File(klasor, "personel.txt"), copSatir);
+        boolean personelHatasi = false;
+        try {
+            new KlasorKaynagi(klasor).panoVerisiVer(new Date());
+        }
+        catch (VeriDosyasiHatasi ex) {
+            personelHatasi = ex.getMessage().contains("personel");
+        }
+        denetle("Pano (normal kip): personel dosyasından kimse okunamazsa VeriDosyasiHatasi atar", personelHatasi);
     }
 
     /**
@@ -2314,7 +2350,7 @@ public class TestCalistirici {
                 acik.size() == 1 && acik.get(0).getHasta().getTcNo().equals(tc)
                         && acik.get(0).getDurum() == Durum.TRIYAJ_BEKLIYOR);
         denetle("Konsol: sayı yerine harf yazılınca InputMismatchException yakalanır, soru yeniden sorulur (2 kez)",
-                kacKez(cikti1, "bir sayı değil") == 2 && cikti1.contains("\"iki\" bir sayı değil"));
+                kacKez(cikti1, "geçerli bir tam sayı değil") == 2 && cikti1.contains("\"iki\" geçerli bir tam sayı değil"));
         if (acik.size() != 1) {
             return;
         }
@@ -2342,6 +2378,14 @@ public class TestCalistirici {
 
         String cikti4 = konsoluCalistir(klasor, "elif\n1234\n4\n", "konsol-4.txt");
         denetle("Konsol: girdi bitince program sonsuz döngüye girmeden kapanır", cikti4.contains("Girdi sona erdi"));
+
+        // Menüde "2 <T.C.>" yazılırsa T.C. numarası sorulmadan alınmamalı; int sınırını aşan
+        // sayı da "sayı değil" yerine "geçerli bir tam sayı değil" diye bildirilmeli.
+        String cikti5 = konsoluCalistir(klasor, "gokhan\n1234\n2 " + tcNo(951) + "\n99999999999\n0\n", "konsol-5.txt");
+        denetle("Konsol: sayıdan sonra fazladan yazı olan satır reddedilir, soru yeniden sorulur",
+                cikti5.contains("fazladan yazı var") && !cikti5.contains("T.C. kimlik no:"));
+        denetle("Konsol: int sınırını aşan sayı \"geçerli bir tam sayı değil\" diye bildirilir",
+                cikti5.contains("\"99999999999\" geçerli bir tam sayı değil"));
     }
 
     /**
@@ -2476,5 +2520,37 @@ public class TestCalistirici {
 
         ArrayList<String> rapor = tarayici.rapor();
         denetle("Tarayıcı: raporun son satırı özettir", rapor.get(rapor.size() - 1).startsWith("Gezilen sayfa: 4, açılamayan: 1"));
+
+        // Tarayıcıda görünen biçim "file:///..." (üç eğik çizgi); toURI().toURL() "file:/..." verir.
+        String ucCizgili = "file://" + baslangic.substring("file:".length());
+        SiteTarayici ucCizgiliTarayici = new SiteTarayici(ucCizgili, 10);
+        ucCizgiliTarayici.tara();
+        denetle("Tarayıcı: \"file:///\" ile başlayan adres de aynı siteyi gezer (4 sayfa)",
+                ucCizgili.startsWith("file:///") && ucCizgiliTarayici.getSayfalar().size() == 4);
+    }
+
+    // ------------------------------------------------------------------ 21
+
+    /**
+     * 21. grup: arayüzün biçimlendirme sınıfı Bicim'i sınar. Ekranlar ondalığı virgülle
+     * yazmalı, düzey adı dar yerlerde iki satır olmalı, hasta kartı metinleri tek yerden gelmeli.
+     *
+     * @throws GecersizVeriHatasi geçerli sanılan bir değer reddedilirse (sınama kalır)
+     */
+    private static void bicimSinamalari() throws GecersizVeriHatasi {
+        VitalBulgu vital = new VitalBulgu(37.4, 108, 120, 80, 18, 97);
+        denetle("Bicim: vital metninde ateş virgülle yazılır (37,4)",
+                Bicim.vitalMetni(vital).startsWith("Ateş 37,4 °C") && !Bicim.vitalMetni(vital).contains("37.4"));
+        denetle("Bicim: ölçüm yoksa (null) vital metni bunu söyler",
+                Bicim.vitalMetni(null).equals("Ölçüm yok (gözlemle triyaj)"));
+        denetle("Bicim: iki satırlık düzey adı (Kırmızı kategori 2, Yeşil)",
+                Bicim.ikiSatirliDuzeyAdi(Triyaj.KIRMIZI_2).equals("Kırmızı\nkategori 2")
+                        && Bicim.ikiSatirliDuzeyAdi(Triyaj.YESIL).equals("Yeşil"));
+        Hasta hasta = new Hasta(TC_1, "Çağrı", "Öztürk");
+        denetle("Bicim: doğum tarihi bilinmeyen hastanın yaş-kan metni ve boş alerji metni",
+                Bicim.yasKanMetni(hasta).startsWith("yaşı bilinmiyor, ")
+                        && Bicim.alerjiMetni(hasta).equals("Bilinen alerji yok"));
+        hasta.setAlerjiNotu("Penisilin");
+        denetle("Bicim: alerji notu varsa olduğu gibi yazılır", Bicim.alerjiMetni(hasta).equals("Penisilin"));
     }
 }

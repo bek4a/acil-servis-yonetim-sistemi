@@ -1,6 +1,5 @@
 package com.acilservis.arayuz;
 
-import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
@@ -38,12 +37,14 @@ import java.util.ArrayList;
  *          yatakNo) seçilen yatağı kullanır                            Slide02 s.24-26, NYP_Hafta3.1 s.2-5
  * KAVRAM : Cloneable ile geri alma -> çekirdek her değişiklikten önce başvurunun clone()
  *          kopyasını saklar; geriAl o kopyayı geri yükler               Slide04 s.29-33
- * KAVRAM : Çoklu catch; özel türler genel türden (AcilServisHatasi) önce   Slide03 s.18-19, NYP_4 s.4
+ * KAVRAM : Çoklu catch -> çekirdeğin attığı her istisna türü kendi bloğunda yakalanır
+ *          (genel AcilServisHatasi bloğu neden yok: EkranDenetleyici'deki NEDEN)
+ *                                                                      Slide03 s.18-19, NYP_4 s.4
  * KAVRAM : equals -> listede aynı başvuruyu bulmak için indexOf, Basvuru.equals'ı kullanır  Slide02 s.41-42
  * KAVRAM : Anonim iç sınıf dinleyici -> listede seçim değişince         Slide05 s.23-24
- * KAVRAM : toString -> VitalBulgu nesnesi kendini tek satırda yazar      Slide02 s.27-28
+ * KAVRAM : static metot çağrısı -> Bicim.vitalMetni, Durum.kapaliMi nesnesiz çağrılır  Slide01 s.41-43
  * SLAYT DIŞI: ListView, ComboBox, TextArea (nedeni muayene.fxml'de), ChangeListener (nedeni
- *          TriyajDenetleyici'de).
+ *          TriyajDenetleyici'de), initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : muayene.fxml (görünüm), AcilServisYonetimi (siradakiHastayiCagir, listele,
  *          yatakAta, basvuruKapat, geriAl, getYataklar), Basvuru, Durum, Triyaj, Bicim
  * NEDEN  : Taburcu edilen hasta "Hastalarım" listesinden çıkar. Kart yine de o hastayı
@@ -108,6 +109,9 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
 
     @FXML
     private ComboBox<String> yatakSecimi;
+
+    @FXML
+    private Button gozlemeAlDugmesi;
 
     @FXML
     private Label bosYatakBilgisi;
@@ -200,11 +204,11 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
         catch (YetkisizIslemHatasi ex) {
             mesajYaz(cagriSonucu, ex.getMessage() + ".", true);
         }
+        catch (GecersizVeriHatasi ex) {
+            mesajYaz(cagriSonucu, ex.getMessage() + ".", true);
+        }
         catch (VeriDosyasiHatasi ex) {
             mesajYaz(cagriSonucu, "Çağrı dosyaya yazılamadı: " + ex.getMessage(), true);
-        }
-        catch (AcilServisHatasi ex) {
-            mesajYaz(cagriSonucu, ex.getMessage(), true);
         }
     }
 
@@ -241,11 +245,7 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             hataGoster("Önce soldaki listeden bir hasta seçin.");
             return;
         }
-        int sira = yatakSecimi.getSelectionModel().getSelectedIndex();
-        int secilenYatak = 0;
-        if (sira > 0 && sira < yatakNumaralari.size()) {
-            secilenYatak = yatakNumaralari.get(sira);
-        }
+        int secilenYatak = secilenYatakNo();
         try {
             int protokol = seciliBasvuru.getProtokolNo();
             int yatakNo;
@@ -262,7 +262,14 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
                     + " numaralı yatak. Gözlem bitince çıkış kararını buradan verin.");
         }
         catch (YatakDoluHatasi ex) {
-            hataGoster(ex.getMessage() + ". Başka bir yatak seçin ya da Yataklar ekranına bakın.");
+            // Seçilen yatak doluysa başka yatak seçilebilir; "İlk boş yatak" bile dolu
+            // diyorsa hiç boş yatak kalmamıştır ve yataklariDoldur seçimi kapatır.
+            if (secilenYatak != 0) {
+                hataGoster(ex.getMessage() + ". Listeden başka bir yatak seçin.");
+            }
+            else {
+                hataGoster(ex.getMessage() + ". Bir yatak boşalınca (çıkış kararı ya da Yataklar ekranı) yeniden deneyin.");
+            }
             yataklariDoldur();
         }
         catch (GecersizVeriHatasi ex) {
@@ -276,9 +283,6 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
         }
         catch (VeriDosyasiHatasi ex) {
             hataGoster("Gözlem dosyaya yazılamadı: " + ex.getMessage());
-        }
-        catch (AcilServisHatasi ex) {
-            hataGoster(ex.getMessage());
         }
     }
 
@@ -302,17 +306,7 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             hataGoster("Önce soldaki listeden bir hasta seçin.");
             return;
         }
-        int cikisDurumu;
-        // "==": aynı düğme NESNESİ mi diye bakılır (Slide02 s.41-42).
-        if (olay.getSource() == taburcuDugmesi) {
-            cikisDurumu = Durum.TABURCU;
-        }
-        else if (olay.getSource() == sevkDugmesi) {
-            cikisDurumu = Durum.SEVK;
-        }
-        else {
-            cikisDurumu = Durum.YATIS;
-        }
+        int cikisDurumu = cikisDurumuSec(olay.getSource());
         Basvuru basvuru = seciliBasvuru;
         int yatakNo = basvuru.getYatakNo();
         try {
@@ -342,9 +336,6 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
         catch (VeriDosyasiHatasi ex) {
             hataGoster("Karar dosyaya yazılamadı: " + ex.getMessage());
         }
-        catch (AcilServisHatasi ex) {
-            hataGoster(ex.getMessage());
-        }
     }
 
     /**
@@ -352,12 +343,17 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
      *   1) kartta hasta yoksa söylenir,
      *   2) AcilServisYonetimi.geriAl(protokolNo) çağrılır. Çekirdek her değişiklikten ÖNCE
      *      başvurunun clone() ile bir kopyasını almıştı (Basvuru, Cloneable arayüzünü uygular;
-     *      clone tarih alanlarını da ayrıca kopyalar, yani derin kopyadır). geriAl bu
+     *      clone Date alanlarını ayrıca kopyalar, bu alanlar için derin kopyadır, Slide04
+     *      s.32-33; Hasta ve Doktor nesneleri ise bilerek paylaşılır, yani kopya tamamen
+     *      derin değildir). geriAl bu
      *      başvurunun en son kopyasını bulur, değişikliği yapan işlemin yetkisini denetler,
      *      hasta yataktaysa çıkarır, kopyadaki değerleri Basvuru.geriYukle ile geri yükler
      *      ve gerekirse hastayı eski yatağına koyar,
      *   3) başarılıysa liste ve kart yeni durumla yenilenir; geri alınacak değişiklik yoksa
-     *      (KayitBulunamadiHatasi) ya da eski yatak doluysa (YatakDoluHatasi) mesaj yazılır.
+     *      (KayitBulunamadiHatasi), eski yatak doluysa (YatakDoluHatasi) ya da son değişikliği
+     *      doktor değil başka bir rol yaptıysa (YetkisizIslemHatasi) mesaj yazılır.
+     * Düğme yalnızca doktorun yaptığı bir değişiklik geri alınabilecekken açıktır
+     * (kararDugmeleriniAyarla).
      * FXML'deki onAction="#onGeriAlClick" bu metoda bağlıdır.
      */
     @FXML
@@ -382,16 +378,14 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             hataGoster(ex.getMessage() + ". Hastanın eski yatağına bu arada başka hasta yatırılmış.");
         }
         catch (YetkisizIslemHatasi ex) {
-            hataGoster(ex.getMessage() + ".");
+            // Örneğin hastanın son değişikliği hemşirenin triyajıysa onu yalnızca hemşire geri alabilir.
+            hataGoster(ex.getMessage() + ". Bu hastadaki son değişikliği yalnızca onu yapan rol geri alabilir.");
         }
         catch (GecersizVeriHatasi ex) {
             hataGoster(ex.getMessage() + ".");
         }
         catch (VeriDosyasiHatasi ex) {
             hataGoster("Geri alma dosyaya yazılamadı: " + ex.getMessage());
-        }
-        catch (AcilServisHatasi ex) {
-            hataGoster(ex.getMessage());
         }
     }
 
@@ -413,6 +407,9 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
      * Muayene sırasında kaç hastanın beklediğini ve en öncelikli olanın düzeyini yazar.
      */
     private void siraBilgisiniYaz() {
+        // Sıra değişince eski çağrı mesajı (ör. "Muayene bekleyen hasta yok") yeni bilgiyle
+        // çelişmesin diye silinir; çağırma metodu kendi mesajını bundan sonra yazar.
+        mesajYaz(cagriSonucu, "", false);
         try {
             // listele(durum) sıralı döndürür; ilk eleman sıradaki hastadır.
             ArrayList<Basvuru> sira = getYonetim().listele(Durum.MUAYENE_BEKLIYOR);
@@ -493,8 +490,12 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * Seçilen başvurunun bilgilerini karta yazar ve hangi kararların verilebileceğine göre
-     * düğmeleri açar ya da kapatır.
+     * Seçilen başvuruyu sağdaki kartta gösterir; başvuru yoksa kartı kapatır.
+     * AKIŞ:
+     *   1) aynı başvuru mu yeniden gösteriliyor diye bakılır (doktorun notu korunsun diye),
+     *   2) kart görünür ya da gizli yapılır,
+     *   3) hastaBilgileriniYaz kartın yazılarını doldurur,
+     *   4) kararDugmeleriniAyarla başvurunun durumuna göre düğmeleri açar ya da kapatır.
      *
      * @param basvuru gösterilecek başvuru; null ise kart kapanır
      */
@@ -504,15 +505,31 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
         boolean ayniBasvuru = basvuru != null && basvuru.equals(seciliBasvuru);
         seciliBasvuru = basvuru;
         alanIsaretle(taniNotu, false);
-        boolean var = basvuru != null;
-        secimYok.setVisible(!var);
-        secimYok.setManaged(!var);
-        hastaKarti.setVisible(var);
-        hastaKarti.setManaged(var);
-        geriAlDugmesi.setDisable(!var);
-        if (!var) {
+        boolean secimVar = basvuru != null;
+        secimYok.setVisible(!secimVar);
+        secimYok.setManaged(!secimVar);
+        hastaKarti.setVisible(secimVar);
+        hastaKarti.setManaged(secimVar);
+        if (!secimVar) {
+            geriAlDugmesi.setDisable(true);
             return;
         }
+        hastaBilgileriniYaz(basvuru);
+        // Kayıtta not varsa o gösterilir. Not yoksa ve aynı hasta yeniden gösteriliyorsa alandaki
+        // yazı korunur: geri alma tanı notunu da eski haline (boş) döndürür, ama doktorun yazdığı
+        // not bir sonraki karar için yeniden gerekir.
+        if (!basvuru.getTaniNotu().isEmpty() || !ayniBasvuru) {
+            taniNotu.setText(basvuru.getTaniNotu());
+        }
+        kararDugmeleriniAyarla(basvuru.getDurum());
+    }
+
+    /**
+     * Başvurunun hasta ve başvuru bilgilerini kartın etiketlerine yazar.
+     *
+     * @param basvuru gösterilecek başvuru (null olamaz)
+     */
+    private void hastaBilgileriniYaz(Basvuru basvuru) {
         Hasta hasta = basvuru.getHasta();
         hastaAdi.setText(hasta.getAdSoyad());
         triyajEtiketi.setText(Triyaj.adiniVer(basvuru.getTriyajKodu()));
@@ -522,35 +539,23 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
         protokolBilgisi.setText("Protokol " + basvuru.getProtokolNo() + " · "
                 + Bicim.gelisSekliAdi(basvuru.getGelisSekli()) + " · geliş "
                 + Bicim.saatDakikaMetni(basvuru.getGelisZamani()));
-
         tcNo.setText(hasta.getTcNo());
-        String yas = "yaşı bilinmiyor";
-        if (hasta.yasHesapla() >= 0) {
-            yas = hasta.yasHesapla() + " yaş";
-        }
-        yasKan.setText(yas + ", " + hasta.getKanGrubu());
+        yasKan.setText(Bicim.yasKanMetni(hasta));
         sikayet.setText(basvuru.getSikayet());
-        if (hasta.getAlerjiNotu().isEmpty()) {
-            alerji.setText("Bilinen alerji yok");
-        }
-        else {
-            alerji.setText(hasta.getAlerjiNotu());
-        }
-        // VitalBulgu.toString() override edilmiştir: "Ateş 38.6 °C, nabız 112, ..." (Slide02 s.27-28)
-        if (basvuru.getVitalBulgu() == null) {
-            vitalBulgular.setText("Ölçüm yok (gözlemle triyaj)");
-        }
-        else {
-            vitalBulgular.setText(basvuru.getVitalBulgu().toString());
-        }
-        // Kayıtta not varsa o gösterilir. Not yoksa ve aynı hasta yeniden gösteriliyorsa alandaki
-        // yazı korunur: geri alma tanı notunu da eski haline (boş) döndürür, ama doktorun yazdığı
-        // not bir sonraki karar için yeniden gerekir.
-        if (!basvuru.getTaniNotu().isEmpty() || !ayniBasvuru) {
-            taniNotu.setText(basvuru.getTaniNotu());
-        }
+        alerji.setText(Bicim.alerjiMetni(hasta));
+        // VitalBulgu.toString() de tek satır verir, ama ondalığı noktayla yazar; ekranlarda
+        // virgül kullanıldığı için metin Bicim.vitalMetni ile kurulur (ölçüm yoksa null).
+        // Satır sözcük ve sayı karışık bir cümle olduğu için "sayi" sınıfı verilmez: eş genişlikli
+        // yazıda "SpO2" sözcüğündeki O harfi sıfıra benzer.
+        vitalBulgular.setText(Bicim.vitalMetni(basvuru.getVitalBulgu()));
+    }
 
-        int durum = basvuru.getDurum();
+    /**
+     * Başvurunun durumuna göre hangi kararların verilebileceğini ayarlar.
+     *
+     * @param durum başvurunun durumu (Durum sınıfındaki kodlardan biri)
+     */
+    private void kararDugmeleriniAyarla(int durum) {
         boolean muayenede = durum == Durum.MUAYENEDE;
         boolean kararVerilebilir = muayenede || durum == Durum.GOZLEMDE;
         // Gözleme yalnızca muayenedeki hasta alınır; çıkış kararı muayenedeki ya da gözlemdeki
@@ -558,6 +563,10 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
         gozlemSatiri.setDisable(!muayenede);
         kararSatiri.setDisable(!kararVerilebilir);
         taniNotu.setEditable(kararVerilebilir);
+        // Doktorun geri alabileceği son değişiklik çağırma, gözlem ya da çıkış kararıdır; bu
+        // yüzden düğme yalnızca bu durumlarda açıktır. Çağırma geri alınınca hasta "Muayene
+        // bekliyor"a döner; ondan önceki değişiklik hemşirenin triyajıdır, doktor onu geri alamaz.
+        geriAlDugmesi.setDisable(!kararVerilebilir && !Durum.kapaliMi(durum));
         yataklariDoldur();
     }
 
@@ -584,12 +593,46 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             hataGoster(ex.getMessage() + ".");
         }
         yatakSecimi.getSelectionModel().select(0);
-        if (bosSayisi == 0) {
-            bosYatakBilgisi.setText("Boş yatak yok");
-        }
-        else {
+        // Boş yatak yoksa seçilecek bir şey de yoktur; seçim ve düğme kapatılır, nedeni yazılır.
+        boolean bosYatakVar = bosSayisi > 0;
+        yatakSecimi.setDisable(!bosYatakVar);
+        gozlemeAlDugmesi.setDisable(!bosYatakVar);
+        if (bosYatakVar) {
             bosYatakBilgisi.setText(bosSayisi + " boş yatak");
         }
+        else {
+            bosYatakBilgisi.setText("Boş yatak yok");
+        }
+    }
+
+    /**
+     * @return yatak seçiminde seçilen yatağın numarası; "İlk boş yatak" seçiliyse 0
+     */
+    private int secilenYatakNo() {
+        int sira = yatakSecimi.getSelectionModel().getSelectedIndex();
+        // 0. seçenek "İlk boş yatak"tır; seçim yoksa getSelectedIndex -1 verir.
+        if (sira > 0 && sira < yatakNumaralari.size()) {
+            return yatakNumaralari.get(sira);
+        }
+        return 0;
+    }
+
+    /**
+     * Basılan karar düğmesine göre çıkış durumunu seçer (tek dinleyiciyle olay kaynağını
+     * saptama, Slide05 s.25).
+     *
+     * @param kaynak olayın kaynağı (olay.getSource()): basılan düğme
+     * @return Durum.TABURCU, Durum.SEVK ya da Durum.YATIS
+     */
+    private int cikisDurumuSec(Object kaynak) {
+        // "==": aynı düğme NESNESİ mi diye bakılır (Slide02 s.41-42).
+        if (kaynak == taburcuDugmesi) {
+            return Durum.TABURCU;
+        }
+        else if (kaynak == sevkDugmesi) {
+            return Durum.SEVK;
+        }
+        return Durum.YATIS;
     }
 
     /**

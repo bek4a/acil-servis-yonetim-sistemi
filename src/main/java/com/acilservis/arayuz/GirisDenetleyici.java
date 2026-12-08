@@ -25,6 +25,7 @@ import java.io.IOException;
  * KAVRAM : try-catch ile çekirdeğin özel istisnasını yakalama    Slide03 s.18-19, s.40-41
  * KAVRAM : static metot -> sahneyeYerlestir nesne olmadan çağrılır   Slide01 s.41-43
  * SLAYT DIŞI: PasswordField; slayttaki TextField şifreyi açıkça gösterir (nedeni giris.fxml'de).
+ *          initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : giris.fxml (görünüm), Oturum (yönetim nesnesi), AnaPencereDenetleyici
  *          (başarılı girişten sonra açılır), AcilServisYonetimi.girisYap
  * NEDEN  : Labda kullanıcı adı ve şifre denetleyicinin içinde sabit metinle karşılaştırılıyordu
@@ -76,15 +77,23 @@ public class GirisDenetleyici extends EkranDenetleyici {
 
     /**
      * AKIŞ: "Giriş yap" düğmesine (ya da Enter tuşuna) basılınca
-     *   1) kullanıcı adı ve şifre alanlardan okunur; boş olan alan adıyla bildirilir,
-     *   2) AcilServisYonetimi.girisYap çağrılır; çekirdek personel listesinde arar,
-     *   3) bulunamazsa KayitBulunamadiHatasi gelir: mesajı kırmızıyla yazılır, şifre silinir,
-     *   4) bulunursa AnaPencereDenetleyici.sahneyeYerlestir ana pencereyi aynı sahneye koyar;
-     *      menü, oturum açan personelin rolüne göre orada kurulur.
+     *   1) veriler açılışta okunamadıysa (Oturum.getYuklemeHatasi) oturum açılmaz; personel
+     *      listesi boş olduğu için her deneme "şifre hatalı" der, bu da yanıltıcı olurdu,
+     *   2) kullanıcı adı ve şifre alanlardan okunur; boş olan alan adıyla bildirilir,
+     *   3) AcilServisYonetimi.girisYap çağrılır; çekirdek personel listesinde arar,
+     *   4) bulunamazsa KayitBulunamadiHatasi gelir: mesajı kırmızıyla yazılır, şifre silinir,
+     *   5) bulunursa AnaPencereDenetleyici.sahneyeYerlestir ana pencereyi aynı sahneye koyar;
+     *      menü, oturum açan personelin rolüne göre orada kurulur. Ana pencere yüklenemezse
+     *      çekirdekte açılan oturum yeniden kapatılır.
      * FXML'deki onAction="#onGirisYapClick" bu metoda bağlıdır.
      */
     @FXML
     protected void onGirisYapClick() {
+        if (Oturum.getYuklemeHatasi() != null) {
+            hataGoster("Veriler okunamadığı için oturum açılamaz. Yukarıda adı geçen dosyayı düzeltip "
+                    + "programı yeniden açın.");
+            return;
+        }
         String ad = kullaniciAdi.getText().trim();
         String girilenSifre = sifre.getText();
         alanIsaretle(kullaniciAdi, false);
@@ -112,6 +121,9 @@ public class GirisDenetleyici extends EkranDenetleyici {
             hataGoster(ex.getMessage() + ".");
         }
         catch (IOException ex) {
+            // Ana pencere açılmadıysa oturum da açık kalmamalı; yoksa sonraki işlemler bu
+            // kişinin adına yapılırdı.
+            getYonetim().cikisYap();
             hataGoster("Ana pencere açılamadı: " + ex.getMessage());
         }
     }

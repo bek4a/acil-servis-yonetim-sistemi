@@ -108,11 +108,11 @@ public class AcilServisUygulamasi extends Application {
         }
         catch (VeriDosyasiHatasi ex) {
             Oturum.setYuklemeHatasi("Veri dosyaları okunamadı, program kayıt yapmadan açıldı. "
-                    + ex.getMessage());
+                    + cumleBitir(ex.getMessage()));
             System.out.println("Veri dosyaları okunamadı: " + ex.getMessage());
         }
         catch (AcilServisHatasi ex) {
-            Oturum.setYuklemeHatasi("Veriler hazırlanamadı: " + ex.getMessage());
+            Oturum.setYuklemeHatasi("Veriler hazırlanamadı: " + cumleBitir(ex.getMessage()));
             System.out.println("Veriler hazırlanamadı: " + ex.getMessage());
         }
     }
@@ -191,6 +191,19 @@ public class AcilServisUygulamasi extends Application {
         super.stop();
     }
 
+    /**
+     * Mesajın sonunda nokta yoksa ekler (istisna mesajları noktasız yazılır).
+     *
+     * @param mesaj istisnanın mesajı
+     * @return noktayla biten cümle
+     */
+    private static String cumleBitir(String mesaj) {
+        if (mesaj == null || mesaj.endsWith(".")) {
+            return mesaj;
+        }
+        return mesaj + ".";
+    }
+
     // ================================================================== ekran görüntüsü kipi
 
     /** @return uygulama -Dekran.goruntusu=... ile başlatıldıysa true */
@@ -264,7 +277,9 @@ public class AcilServisUygulamasi extends Application {
      * @param scene      görüntüsü alınacak sahne
      * @param hedefDosya PNG dosyasının yolu
      */
-    private void ekranGoruntusuAlVeKapat(Scene scene, String hedefDosya) {
+    private void ekranGoruntusuAlVeKapat(final Scene scene, final String hedefDosya) {
+        // Anonim iç sınıfın içinden kullanılan parametreler sonradan değişmemelidir; final
+        // yazılarak bu açıkça gösterilir (AnaPencereDenetleyici.ekranEkle'deki gibi).
         // Pencerenin çizilmesi için kısa bir süre beklenir, sonra görüntü alınır.
         PauseTransition bekleme = new PauseTransition(Duration.millis(900));
         // KAVRAM: Anonim iç sınıf dinleyici (Slide05 s.23-24). Bekleme bitince JavaFX,
