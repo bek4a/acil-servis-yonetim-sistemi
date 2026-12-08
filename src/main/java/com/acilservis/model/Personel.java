@@ -10,7 +10,7 @@ import java.util.Random;
 
 /*
  * DOSYA  : Personel.java
- * GÖREVİ : Acil serviste çalışanların ortak bilgisini (sicil no, kullanıcı adı, şifre,
+ * GÖREVİ : Acil serviste çalışanların ortak bilgisini (sicil no, kullanıcı adı, şifre özeti,
  *          yönetici yetkisi) tutar ve her çalışanın cevaplaması gereken iki soruyu bildirir:
  *          "Görevin ne?" ve "Bu işlemi yapabilir misin?"
  * KAVRAM : Soyut sınıftan türeyen soyut sınıf -> Personel, Kisi'nin rolAdi() metodunu

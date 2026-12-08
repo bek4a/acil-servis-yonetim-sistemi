@@ -52,7 +52,8 @@ import java.util.Locale;
  * KAVRAM : Kapsülleme -> listeler private; dışarıya listenin kendisi değil kopyası verilir  Slide01 s.51-54
  *          (kopya SIĞDIR: listedeki nesneler ortaktır, bkz. getYataklar)
  * KAVRAM : Aşırı yüklü yapıcılar ve this(...)                             Slide01 s.62-66
- * KAVRAM : Aşırı yükleme -> hastaKaydet, hastaAra, yatakAta, listele      Slide02 s.24-26, NYP_Hafta3.1 s.2-5
+ * KAVRAM : Aşırı yükleme -> hastaKaydet, hastaAra, yatakAta, listele, triyajYap, veriyiYukle
+ *                                                                          Slide02 s.24-26, NYP_Hafta3.1 s.2-5
  * KAVRAM : Çok biçimlilik -> aktifPersonel.yapabilirMi(...) çağrısı, nesne doktor mu
  *          hemşire mi ise onun sınıfındaki gövdeyi çalıştırır              Slide02 s.29-33
  * KAVRAM : instanceof ve casting                                          Slide02 s.34-37

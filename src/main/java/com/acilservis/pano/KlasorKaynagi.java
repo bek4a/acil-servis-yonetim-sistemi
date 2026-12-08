@@ -37,6 +37,10 @@ import java.util.Date;
  * NEDEN  : Dosyaların son değiştirilme zamanına bakılır: değişmediyse okuma yapılmaz.
  *          Zaman, okumadan ÖNCE alınır; JavaFX uygulaması o sırada dosya yazıyorsa yazma
  *          bitince zaman yine değişir ve bir sonraki turda dosyalar yeniden okunur.
+ * NEDEN  : Yazıcı programın veri kilidine (veri.kilit) ve yarım kalmış kayıt dosyalarına
+ *          (.yeni, .eski, kayit.onay) hiç bakılmaz; onları yalnızca yazmak için açan program
+ *          çözer. Yazıcı dosyaları yerine koyarken bir dosya çok kısa bir an yoksa o turda eksik
+ *          okunur; dosyanın zamanı değiştiği için bir sonraki turda yeniden okunur.
  * NEDEN  : Veri sorunları gizlenmez. Klasör yoksa (yanlış yol, yanlış çalışma klasörü) ya da
  *          personel dosyası var ama içinden kimse okunamıyorsa (o zaman doktora bağlı bütün
  *          başvurular da atlanır) VeriDosyasiHatasi atılır; AcilServisYonetimi.veriyiYukle de
