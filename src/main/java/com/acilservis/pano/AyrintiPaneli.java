@@ -73,19 +73,19 @@ public class AyrintiPaneli extends JPanel {
             return;
         }
 
-        g2.setFont(PanoTemasi.yazi(true, 32f));
+        g2.setFont(PanoTemasi.yazi(true, 30f));
         g2.setColor(PanoTemasi.BEYAZ);
-        g2.drawString(satir.getMaskeliAd(), KENAR, 86);
+        g2.drawString(satir.getMaskeliAd(), KENAR, 80);
 
         // Şeritte düzeyin tam adı yazar, ör. "Kırmızı (kategori 2)".
         ListePaneli.triyajSeridiCiz(g2, satir.getTriyajKodu(), Triyaj.adiniVer(satir.getTriyajKodu()),
-                KENAR, 104, getWidth() - 2 * KENAR, 40, 20f);
+                KENAR, 96, getWidth() - 2 * KENAR, 38, 19f);
 
         String sira = "Triyaj bekleniyor";
         if (satir.getSiraNo() != PanoSatiri.SIRA_YOK) {
             sira = satir.getSiraNo() + ". sırada";
         }
-        int y = 184;
+        int y = 170;
         y = bilgiYaz(g2, "Protokol", String.valueOf(satir.getProtokolNo()), y);
         y = bilgiYaz(g2, "Durum", satir.durumMetni(), y);
         y = bilgiYaz(g2, "Sıra", sira, y);
@@ -110,9 +110,9 @@ public class AyrintiPaneli extends JPanel {
         g2.setFont(PanoTemasi.yazi(false, 18f));
         g2.setColor(PanoTemasi.BUZ_MAVISI);
         g2.drawString(etiket, KENAR, y);
-        g2.setFont(PanoTemasi.yazi(true, 22f));
+        g2.setFont(PanoTemasi.yazi(true, 20f));
         g2.setColor(PanoTemasi.BEYAZ);
-        g2.drawString(deger, KENAR + 100, y);
-        return y + 36;
+        g2.drawString(deger, KENAR + 90, y);
+        return y + 32;
     }
 }
