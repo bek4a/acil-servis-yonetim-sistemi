@@ -20,6 +20,10 @@ Kurallar:
   adı, T.C. numarası ya da bilgisayardaki klasör yolu (ör. kullanıcı adı içeren yol)
   görünmemeli. Panonun alt satırı veri klasörünün yolunu yazdığı için panonun görüntüsü
   tarayıcıdaki tanıtımdan (`/files/acil-veri`) alındı.
+- Uygulamanın ekran görüntüsü kipi (`-Dekran.goruntusu=...`) örnek hastaları o anda gelmiş
+  gibi üretir; bu yüzden bütün bekleme süreleri "0 dk" görünür. Sitedeki JavaFX görüntüleri,
+  gelişleri son iki buçuk saate yayılmış ve çoğunun triyajı yapılmış aynı örnek veriyle alındı.
+  Yenilerken de bekleme sürelerinin gerçekçi göründüğü bir veri kullanın.
 - Bir görüntünün içeriği değişirse `index.html` içindeki `alt` metnini de güncelleyin; alt
   metin görüntüyü göremeyen ziyaretçiye ne gösterdiğini anlatır.
 - Yeni bir ekran eklemek için hem bu tabloya hem `index.html` başındaki açıklamaya satır ekleyin.
