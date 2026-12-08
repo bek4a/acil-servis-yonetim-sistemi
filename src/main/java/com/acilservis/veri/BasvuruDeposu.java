@@ -6,6 +6,7 @@ import com.acilservis.model.Basvuru;
 import com.acilservis.model.Doktor;
 import com.acilservis.model.Durum;
 import com.acilservis.model.Hasta;
+import com.acilservis.model.KimligiBilinmeyenHasta;
 import com.acilservis.model.Personel;
 import com.acilservis.model.Triyaj;
 import com.acilservis.model.VitalBulgu;
@@ -17,20 +18,30 @@ import java.util.Date;
 /*
  * DOSYA  : BasvuruDeposu.java
  * GÖREVİ : Başvuruları basvurular.txt dosyasına yazar ve dosyadan geri okur.
- *          Satır: protokolNo;hastaTcNo;gelişZamanı;şikâyet;gelişŞekli;triyajKodu;durum;
- *                 doktorSicilNo;yatakNo;tanıNotu;vitalBulgular;çıkışZamanı
+ *          Satır (16 alan): protokolNo;hastaKimlik;gelişZamanı;şikâyet;gelişŞekli;triyajKodu;
+ *                 durum;doktorSicilNo;yatakNo;tanıNotu;vitalBulgular;çıkışZamanı;
+ *                 triyajZamanı;muayeneZamanı;gözlemZamanı;geçiciKimlikNo
+ *          Eski biçim (12 alan): son dört alan yoktur; zamanlar null, geçici numara boş okunur.
+ *          Eski satır alan sayısından tanınır.
  *          Dosyada hastanın ve doktorun kendisi değil kimlik numarası durur; okurken bu
  *          numaralarla, önceden okunmuş hasta ve personel listelerinden doğru nesne bulunur.
+ *          Hasta kimliği, kimliği bilinmeyen hastada geçici numaradır ("KB-0007").
+ *          Triyaj geçmişi bu dosyada değil, TriyajGecmisiDeposu'nun dosyasındadır.
  * KAVRAM : Referans alan -> başvuru, bulunan Hasta nesnesinin referansını tutar; aynı
  *          hastanın iki başvurusu AYNI Hasta nesnesini gösterir           Slide01 s.28-31
  * KAVRAM : instanceof ve casting -> personel listesinden gelen nesne Doktor mu?  Slide02 s.34-37
  * KAVRAM : static metot çağırma -> Basvuru.sayaciAyarla(...)              Slide01 s.41-43
  * İLİŞKİ : DosyaDeposu (üst sınıf); Basvuru, Hasta, Doktor, VitalBulgu
+ * NEDEN  : Eski programın okuyucusu 16 alanlı satırı "bozuk" sayıp atlar (ve yedek alır);
+ *          yeni alanları sessizce yanlış okuyamaz. Yeni durum kodları (7-9) da eski okuyucuda
+ *          "tanımsız durum" diye reddedilir.
  */
 public class BasvuruDeposu extends DosyaDeposu {
 
-    /** Bir başvuru satırındaki alan sayısı. */
-    private static final int ALAN_SAYISI = 12;
+    /** Bir başvuru satırındaki alan sayısı (şimdiki biçim). */
+    private static final int ALAN_SAYISI = 16;
+    /** Zaman damgaları ve geçici numara eklenmeden önceki alan sayısı. */
+    private static final int ESKI_ALAN_SAYISI = 12;
 
     /**
      * @param veriKlasoru veri dosyalarının bulunduğu klasör
@@ -48,8 +59,9 @@ public class BasvuruDeposu extends DosyaDeposu {
     /** @return alanların sırasını anlatan, "#" ile başlayan başlık satırı */
     @Override
     public String baslikSatiri() {
-        return "# protokolNo;hastaTcNo;gelisZamani;sikayet;gelisSekli;triyajKodu;durum;"
-                + "doktorSicilNo;yatakNo;taniNotu;vitalBulgular;cikisZamani";
+        return "# protokolNo;hastaKimlik;gelisZamani;sikayet;gelisSekli;triyajKodu;durum;"
+                + "doktorSicilNo;yatakNo;taniNotu;vitalBulgular;cikisZamani;triyajZamani;muayeneZamani;"
+                + "gozlemZamani;geciciKimlikNo";
     }
 
     /**
@@ -83,7 +95,9 @@ public class BasvuruDeposu extends DosyaDeposu {
      *   1) her satır bir başvuruya çevrilir; bozuk satır atlanıp sayılır,
      *   2) okunan en büyük protokol numarası akılda tutulur,
      *   3) sonunda Basvuru'nun static sayacı bu numaranın bir fazlasına getirilir; böylece
-     *      yeni açılan başvuru eski bir numarayı yeniden almaz.
+     *      yeni açılan başvuru eski bir numarayı yeniden almaz. Kimliği sonradan bağlanmış
+     *      başvurulardaki geçici numaralar da KimligiBilinmeyenHasta sayacına bildirilir
+     *      (geçici kayıt hasta dosyasından silinmiş olsa bile numarası yeniden verilmez).
      *
      * @param hastalar        önceden okunmuş hastalar (T.C. numarasıyla aranır)
      * @param personelListesi önceden okunmuş personel (doktor sicil numarasıyla aranır)
@@ -108,6 +122,7 @@ public class BasvuruDeposu extends DosyaDeposu {
                     if (basvuru.getProtokolNo() > enBuyukProtokolNo) {
                         enBuyukProtokolNo = basvuru.getProtokolNo();
                     }
+                    KimligiBilinmeyenHasta.sayaciAyarla(KimligiBilinmeyenHasta.numaraSirasi(basvuru.getGeciciKimlikNo()));
                 }
             }
             catch (GecersizVeriHatasi ex) {
@@ -121,11 +136,12 @@ public class BasvuruDeposu extends DosyaDeposu {
     /**
      * Tek satırdan başvuru üretir.
      * AKIŞ:
-     *   1) satır on iki alana ayrılır, sayılar ve tarihler çevrilir,
-     *   2) hasta T.C. numarasıyla, doktor sicil numarasıyla bulunur,
+     *   1) satır on iki (eski) ya da on altı alana ayrılır, sayılar ve tarihler çevrilir,
+     *   2) hasta kimlik anahtarıyla, doktor sicil numarasıyla bulunur,
      *   3) alanların birbiriyle tutarlı olduğu denetlenir (kayitliDurumuYukle denetlemez),
      *   4) başvuru, protokol numarası ve geliş zamanı verilen yapıcıyla oluşturulur,
-     *   5) triyaj, durum, doktor, yatak gibi kayıtlı değerler kayitliDurumuYukle ile yüklenir.
+     *   5) triyaj, durum, doktor, yatak gibi kayıtlı değerler kayitliDurumuYukle ile, zaman
+     *      damgaları ve geçici numara (yeni biçimde) ayrıca yüklenir.
      *
      * @param satir           dosyadan okunan satır
      * @param hastalar        önceden okunmuş hastalar
@@ -136,17 +152,15 @@ public class BasvuruDeposu extends DosyaDeposu {
      */
     private Basvuru satirdanBasvuru(String satir, ArrayList<Hasta> hastalar,
                                     ArrayList<Personel> personelListesi) throws GecersizVeriHatasi {
-        String[] alan = alanlaraAyir(satir, ALAN_SAYISI);
+        String[] alan = alanlaraAyir(satir, ESKI_ALAN_SAYISI, ALAN_SAYISI);
         int protokolNo = tamSayiOku("Protokol no", alan[0]);
         Hasta hasta = hastaBul(alan[1], hastalar);
         Date gelisZamani = tarihOku("Geliş zamanı", alan[2]);
-        String sikayet = alan[3];
         int gelisSekli = tamSayiOku("Geliş şekli", alan[4]);
         int triyajKodu = tamSayiOku("Triyaj kodu", alan[5]);
         int durum = tamSayiOku("Durum", alan[6]);
         Doktor doktor = doktorBul(alan[7], personelListesi);
         int yatakNo = tamSayiOku("Yatak no", alan[8]);
-        String taniNotu = alan[9];
         VitalBulgu vital = VitalBulgu.metindenOlustur(alan[10]);
         Date cikisZamani = tarihOku("Çıkış zamanı", alan[11]);
 
@@ -156,7 +170,7 @@ public class BasvuruDeposu extends DosyaDeposu {
         if (triyajKodu != Triyaj.YAPILMADI && !Triyaj.gecerliMi(triyajKodu)) {
             throw new GecersizVeriHatasi("Triyaj kodu", alan[5], "0 ile 5 arasında olmalı");
         }
-        if (durum < Durum.TRIYAJ_BEKLIYOR || durum > Durum.YATIS) {
+        if (!Durum.gecerliMi(durum)) {
             throw new GecersizVeriHatasi("Durum", alan[6], "tanımlı bir durum kodu olmalı");
         }
         if (yatakNo < 0) {
@@ -165,9 +179,38 @@ public class BasvuruDeposu extends DosyaDeposu {
         tutarlilikDenetle(durum, triyajKodu, gelisSekli, doktor, yatakNo, cikisZamani);
 
         // Yapıcı geliş şeklini, geliş zamanını ve şikâyeti denetler.
-        Basvuru basvuru = new Basvuru(protokolNo, hasta, gelisZamani, sikayet, gelisSekli);
-        basvuru.kayitliDurumuYukle(triyajKodu, durum, vital, doktor, yatakNo, taniNotu, cikisZamani);
+        Basvuru basvuru = new Basvuru(protokolNo, hasta, gelisZamani, alan[3], gelisSekli);
+        basvuru.kayitliDurumuYukle(triyajKodu, durum, vital, doktor, yatakNo, alan[9], cikisZamani);
+        if (alan.length == ALAN_SAYISI) {
+            yeniAlanlariYukle(basvuru, alan);
+        }
         return basvuru;
+    }
+
+    /**
+     * Yeni biçimin son dört alanını (üç zaman damgası, geçici numara) okur ve yükler.
+     *
+     * @param basvuru yüklenecek başvuru
+     * @param alan    satırın on altı alanı
+     * @throws GecersizVeriHatasi bir zaman sayı değilse ya da gelişten önceyse, geçici numara
+     *                            biçime uymuyorsa
+     */
+    private static void yeniAlanlariYukle(Basvuru basvuru, String[] alan) throws GecersizVeriHatasi {
+        Date gelis = basvuru.getGelisZamani();
+        Date triyaj = tarihOku("Triyaj zamanı", alan[12]);
+        Date muayene = tarihOku("Muayene zamanı", alan[13]);
+        Date gozlem = tarihOku("Gözlem zamanı", alan[14]);
+        Date[] zamanlar = {triyaj, muayene, gozlem};
+        for (int i = 0; i < zamanlar.length; i++) {
+            if (zamanlar[i] != null && zamanlar[i].before(gelis)) {
+                throw new GecersizVeriHatasi("Zaman", String.valueOf(zamanlar[i].getTime()), "gelişten önce olamaz");
+            }
+        }
+        if (!alan[15].isEmpty() && KimligiBilinmeyenHasta.numaraSirasi(alan[15]) < 1) {
+            throw new GecersizVeriHatasi("Geçici kimlik no", alan[15], "boş ya da KB-0007 biçiminde olmalı");
+        }
+        basvuru.kayitliZamanlariYukle(triyaj, muayene, gozlem);
+        basvuru.kayitliGeciciNoYukle(alan[15]);
     }
 
     /**
@@ -189,20 +232,25 @@ public class BasvuruDeposu extends DosyaDeposu {
                                           int yatakNo, Date cikisZamani) throws GecersizVeriHatasi {
         String durumAdi = Durum.adiniVer(durum);
         // Triyaj bekleyenin kodu 0'dır; triyajı geçmiş başvurunun kodu beş düzeyden biridir.
+        // Ayrılan ve hatalı kayıt olarak kapanan başvuru triyajdan önce de kapanmış olabilir.
+        boolean triyajOncesiKapanabilir = durum == Durum.AYRILDI || durum == Durum.HATALI_KAYIT;
         if (durum == Durum.TRIYAJ_BEKLIYOR && triyajKodu != Triyaj.YAPILMADI) {
             throw new GecersizVeriHatasi("Triyaj kodu", String.valueOf(triyajKodu), durumAdi + " başvuruda 0 olmalı");
         }
-        if (durum != Durum.TRIYAJ_BEKLIYOR && !Triyaj.gecerliMi(triyajKodu)) {
+        if (durum != Durum.TRIYAJ_BEKLIYOR && !triyajOncesiKapanabilir && !Triyaj.gecerliMi(triyajKodu)) {
             throw new GecersizVeriHatasi("Triyaj kodu", String.valueOf(triyajKodu), durumAdi + " başvuruda 1 ile 5 arasında olmalı");
         }
         // Tebliğ madde 8/5: ambulansla gelen hasta yeşil alana alınmaz.
         if (gelisSekli == Basvuru.AMBULANS && triyajKodu == Triyaj.YESIL) {
             throw new GecersizVeriHatasi("Triyaj kodu", String.valueOf(triyajKodu), "ambulansla gelen hasta yeşil olamaz");
         }
-        // Muayeneye alınmış (muayenede, gözlemde ya da kapanmış) başvurunun doktoru vardır.
-        boolean muayeneEdildi = durum == Durum.MUAYENEDE || durum == Durum.GOZLEMDE || Durum.kapaliMi(durum);
-        if (muayeneEdildi && doktor == null) {
+        // Muayeneye alınmış (muayenede, gözlemde, çıkış kararı ya da tedavi reddi) başvurunun
+        // doktoru vardır; muayene olmadan ayrılanın doktoru yoktur; hatalı kayıtta ikisi de olabilir.
+        if (Durum.muayeneEdildiMi(durum) && doktor == null) {
             throw new GecersizVeriHatasi("Doktor sicil no", "", durumAdi + " başvuruda boş olamaz");
+        }
+        if (durum == Durum.AYRILDI && doktor != null) {
+            throw new GecersizVeriHatasi("Doktor sicil no", doktor.getSicilNo(), durumAdi + " başvuruda boş olmalı");
         }
         // Yalnızca gözlemdeki başvurunun yatağı vardır (0 "yatak yok" demektir).
         if (durum == Durum.GOZLEMDE && yatakNo < 1) {
@@ -221,20 +269,21 @@ public class BasvuruDeposu extends DosyaDeposu {
     }
 
     /**
-     * Listede verilen T.C. numaralı hastayı arar.
+     * Listede verilen kimlik anahtarlı hastayı arar (T.C. numarası ya da geçici numara).
      *
-     * @param tcNo     dosyadaki hasta T.C. numarası
+     * @param kimlik   dosyadaki hasta kimliği
      * @param hastalar önceden okunmuş hastalar
      * @return bulunan hasta
      * @throws GecersizVeriHatasi hasta dosyasında böyle bir hasta yoksa
      */
-    private static Hasta hastaBul(String tcNo, ArrayList<Hasta> hastalar) throws GecersizVeriHatasi {
+    private static Hasta hastaBul(String kimlik, ArrayList<Hasta> hastalar) throws GecersizVeriHatasi {
         for (int i = 0; i < hastalar.size(); i++) {
-            if (hastalar.get(i).getTcNo().equals(tcNo)) {
+            // kimlikAnahtari dinamik bağlamayla çalışır: kimliği bilinmeyen hastada geçici numaradır.
+            if (kimlik.equals(hastalar.get(i).kimlikAnahtari())) {
                 return hastalar.get(i);
             }
         }
-        throw new GecersizVeriHatasi("Hasta T.C. no", tcNo, "hasta dosyasında böyle bir hasta yok");
+        throw new GecersizVeriHatasi("Hasta kimliği", kimlik, "hasta dosyasında böyle bir hasta yok");
     }
 
     /**

@@ -132,7 +132,7 @@
         <!-- Sağ: bekleme sırasının başı -->
         <VBox spacing="8.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
             <HBox alignment="BASELINE_LEFT" spacing="12.0">
-                <Label minWidth="-Infinity" styleClass="kart-baslik" text="Bekleme sırası"/>
+                <Label minWidth="-Infinity" styleClass="kart-baslik" text="Muayene sırası"/>
                 <Label fx:id="siraAciklamasi" styleClass="ipucu"/>
             </HBox>
             <GridPane fx:id="siraTablosu">
@@ -146,7 +146,7 @@
             </GridPane>
             <Label fx:id="bosSira" managed="false" maxWidth="Infinity" styleClass="bos-liste" visible="false"
                    wrapText="true"
-                   text="Şu an sırada bekleyen hasta yok. Yeni gelen hasta, Hasta kayıt ekranından kaydedilince burada görünür."/>
+                   text="Şu an muayene sırasında bekleyen hasta yok. Yeni gelen hasta, triyajı yapılınca burada görünür."/>
         </VBox>
     </HBox>
 </VBox>

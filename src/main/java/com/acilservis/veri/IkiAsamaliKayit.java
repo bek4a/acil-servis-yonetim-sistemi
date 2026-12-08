@@ -18,7 +18,7 @@ import java.util.Date;
  *                                                                  Slide03 s.43-46
  * KAVRAM : PrintWriter ve try-with-resources                       Slide03 s.48-49
  * KAVRAM : Yakala ya da bildir; yakalayıp temizledikten sonra aynı istisnayı yeniden atma
- *          (throw ex)                                              Slide03 s.20-23
+ *          (throw ex)                                              Slide03 s.20-21, s.23
  * KAVRAM : ArrayList ve nesne dizisi                               Slide01 s.81-88, s.70-73
  * İLİŞKİ : DosyaDeposu (yeniDosyayaYaz, getDosya, getYeniDosya, getEskiDosya);
  *          AcilServisYonetimi.veriyiKaydet dört depoyu birlikte, DosyaDeposu.satirlariYaz

@@ -33,13 +33,19 @@ public class Doktor extends Personel {
         return "Hastayı muayene eder, tanı koyar; taburcu, gözlem ya da sevk kararını verir.";
     }
 
-    /** Doktor muayene eder ve yatak yönetir; yöneticiyse personel işlemlerini de yapar. */
+    /**
+     * Doktor muayene eder (tedavi reddini de o kaydeder), yatak yönetir, ayrılan hastayı
+     * kaydedebilir; yöneticiyse personel işlemlerini ve hatalı kayıt kapatmayı da yapar.
+     *
+     * @param islem Islem sınıfındaki sabitlerden biri
+     * @return doktor bu işlemi yapabiliyorsa true
+     */
     @Override
     public boolean yapabilirMi(int islem) {
-        if (islem == Islem.MUAYENE || islem == Islem.YATAK_YONETIMI) {
+        if (islem == Islem.MUAYENE || islem == Islem.YATAK_YONETIMI || islem == Islem.AYRILMA_KAYDI) {
             return true;
         }
-        return islem == Islem.PERSONEL_YONETIMI && isYonetici();
+        return (islem == Islem.PERSONEL_YONETIMI || islem == Islem.HATALI_KAYIT) && isYonetici();
     }
 
     @Override

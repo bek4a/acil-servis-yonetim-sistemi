@@ -186,8 +186,8 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
         }
         renkSecimi.setValue(RENKLER[0]);
         durumSecimi.getItems().add(TUM_ACIKLAR);
-        // Durum kodları 0'dan (triyaj bekliyor) 6'ya (servise yatırıldı) kadardır.
-        for (int kod = Durum.TRIYAJ_BEKLIYOR; kod <= Durum.YATIS; kod++) {
+        // Durum kodları 0'dan (triyaj bekliyor) boşluksuz artar; listedeki sıra koddur.
+        for (int kod = Durum.TRIYAJ_BEKLIYOR; kod < Durum.DURUM_SAYISI; kod++) {
             durumSecimi.getItems().add(Durum.adiniVer(kod));
         }
         durumSecimi.setValue(TUM_ACIKLAR);

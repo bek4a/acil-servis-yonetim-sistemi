@@ -34,15 +34,22 @@ public class Hemsire extends Personel {
         return "Triyaj yapar, vital bulguları ölçer, gözlem yataklarını yönetir.";
     }
 
+    /**
+     * Hemşire, triyaj yetkisi varsa triyaj yapar; yatak yönetir ve ayrılan hastayı kaydedebilir;
+     * yöneticiyse personel işlemlerini ve hatalı kayıt kapatmayı da yapar.
+     *
+     * @param islem Islem sınıfındaki sabitlerden biri
+     * @return hemşire bu işlemi yapabiliyorsa true
+     */
     @Override
     public boolean yapabilirMi(int islem) {
         if (islem == Islem.TRIYAJ) {
             return triyajYetkisi;
         }
-        if (islem == Islem.YATAK_YONETIMI) {
+        if (islem == Islem.YATAK_YONETIMI || islem == Islem.AYRILMA_KAYDI) {
             return true;
         }
-        return islem == Islem.PERSONEL_YONETIMI && isYonetici();
+        return (islem == Islem.PERSONEL_YONETIMI || islem == Islem.HATALI_KAYIT) && isYonetici();
     }
 
     @Override

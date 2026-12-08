@@ -349,7 +349,8 @@ public class TestCalistirici {
 
         hasta.setAlerjiNotu("Penisilin; toz");
         denetle("Serbest metindeki ayraç temizlenir", !hasta.getAlerjiNotu().contains(";"));
-        denetle("Dosya satırı altı alan içerir", hasta.dosyaSatirinaCevir().split(";", -1).length == 6);
+        denetle("Dosya satırı on bir alan içerir (tür işaretiyle başlar)",
+                hasta.dosyaSatirinaCevir().split(";", -1).length == 11 && hasta.dosyaSatirinaCevir().startsWith("HASTA;"));
     }
 
     /**
@@ -567,7 +568,7 @@ public class TestCalistirici {
         basvuru.kapat(Durum.TABURCU, "Kas ağrısı; istirahat önerildi");
         denetle("Taburcu edilince başvuru kapanır", !basvuru.acikMi());
         denetle("Kapanınca yatak numarası sıfırlanır", basvuru.getYatakNo() == 0);
-        denetle("Dosya satırı on iki alan içerir", basvuru.dosyaSatirinaCevir().split(";", -1).length == 12);
+        denetle("Dosya satırı on altı alan içerir", basvuru.dosyaSatirinaCevir().split(";", -1).length == 16);
 
         // Tebliğ madde 8/5: ambulansla gelen hasta yeşil alana alınmaz.
         Basvuru ambulansla = new Basvuru(hasta, "Trafik kazası", Basvuru.AMBULANS);
@@ -853,6 +854,20 @@ public class TestCalistirici {
             satir = satir + ";" + alan[i];
         }
         return satir;
+    }
+
+    /**
+     * Tarihin bugüne ait olup olmadığına bakar (rapor sınamasında beklenen sayıyı bulmak için).
+     *
+     * @param tarih bakılacak tarih
+     * @return tarih bugünün tarihiyse true
+     */
+    static boolean bugunMu(Date tarih) {
+        GregorianCalendar verilen = new GregorianCalendar();
+        verilen.setTime(tarih);
+        GregorianCalendar bugun = new GregorianCalendar();
+        return verilen.get(GregorianCalendar.YEAR) == bugun.get(GregorianCalendar.YEAR)
+                && verilen.get(GregorianCalendar.DAY_OF_YEAR) == bugun.get(GregorianCalendar.DAY_OF_YEAR);
     }
 
     /**
@@ -1900,9 +1915,12 @@ public class TestCalistirici {
         int no = b.getProtokolNo();
         yonetim.girisYap("isil", SIFRE);
         yonetim.triyajYap(no, Triyaj.SARI_2, null);
-        yonetim.triyajYap(no, Triyaj.KIRMIZI_2, new VitalBulgu(37.0, 125, 95, 60, 26, 91));
+        // Triyajı yapılmış hastanın düzeyi yalnızca yeniden triyajla, nedeni yazılarak değişir.
+        yonetim.yenidenTriyajYap(no, Triyaj.KIRMIZI_2, new VitalBulgu(37.0, 125, 95, 60, 26, 91),
+                "Bekleme alanında nefes darlığı arttı");
         yonetim.geriAl(no);
-        denetle("Geri al, önceki triyaj düzeyini getirir", b.getTriyajKodu() == Triyaj.SARI_2 && b.getVitalBulgu() == null);
+        denetle("Geri al, önceki triyaj düzeyini ve tek kayıtlık geçmişi getirir",
+                b.getTriyajKodu() == Triyaj.SARI_2 && b.getVitalBulgu() == null && b.getTriyajGecmisi().size() == 1);
         yonetim.geriAl(no);
         denetle("İkinci geri al, triyaj öncesine döner",
                 b.getTriyajKodu() == Triyaj.YAPILMADI && b.getDurum() == Durum.TRIYAJ_BEKLIYOR);
@@ -2085,7 +2103,7 @@ public class TestCalistirici {
         // Her hastanın tek başvurusu var; durum başına bir kez saymak yeterli.
         int toplam = 0;
         int farkliDurum = 0;
-        for (int d = Durum.TRIYAJ_BEKLIYOR; d <= Durum.YATIS; d++) {
+        for (int d = Durum.TRIYAJ_BEKLIYOR; d < Durum.DURUM_SAYISI; d++) {
             int adet = yonetim.listele(d).size();
             toplam = toplam + adet;
             if (adet > 0) {
@@ -2117,6 +2135,18 @@ public class TestCalistirici {
      */
     private static void raporSinamalari(AcilServisYonetimi ikinci, File klasor) throws AcilServisHatasi, IOException {
         File rapor = new File(klasor, "gunluk-rapor.txt");
+        // Örnek başvurular son saatlere yayıldığı için gece yarısından sonra bazıları "dün" gelmiş
+        // olabilir; rapora girmesi gereken sayı (bugün gelen ya da açık) burada sayılır.
+        int beklenen = ikinci.getPersonelListesi().size();
+        ArrayList<Hasta> hastalar = ikinci.getHastaListesi();
+        for (int i = 0; i < hastalar.size(); i++) {
+            ArrayList<Basvuru> gecmis = ikinci.hastaGecmisi(hastalar.get(i));
+            for (int j = 0; j < gecmis.size(); j++) {
+                if (gecmis.get(j).acikMi() || bugunMu(gecmis.get(j).getGelisZamani())) {
+                    beklenen++;
+                }
+            }
+        }
         int kayitSayisi = ikinci.gunlukRaporYaz(rapor);
         int tireliSatir = 0;
         String ilkSatir;
@@ -2128,21 +2158,22 @@ public class TestCalistirici {
                 }
             }
         }
-        denetle("Günlük rapor dosyası yazılır (4 personel + bugünkü 20 başvuru)",
-                ilkSatir.startsWith("ACİL SERVİS GÜNLÜK RAPORU") && kayitSayisi == 24 && tireliSatir == 24);
+        denetle("Günlük rapor dosyası yazılır (4 personel + bugün gelen ya da açık başvurular)",
+                ilkSatir.startsWith("ACİL SERVİS GÜNLÜK RAPORU") && kayitSayisi == beklenen && tireliSatir == beklenen
+                        && beklenen >= 4 + ikinci.listele().size());
 
         ArrayList<String> bilgiler = ikinci.dosyaBilgileri();
-        boolean bilgiTamam = bilgiler.size() == 5;
+        boolean bilgiTamam = bilgiler.size() == 7;
         for (int i = 0; i < bilgiler.size(); i++) {
             if (!bilgiler.get(i).contains(" bayt, son değişiklik ")) {
                 bilgiTamam = false;
             }
         }
-        denetle("Beş veri dosyasının boyutu ve değişiklik zamanı okunur", bilgiTamam);
+        denetle("Yedi dosyanın (altı veri dosyası ve günlük) boyutu ve değişiklik zamanı okunur", bilgiTamam);
     }
 
     /**
-     * Yedeğin beş dosyayı tarihli klasöre aynen kopyaladığını ve aynı saniyede alınan iki
+     * Yedeğin yedi dosyayı tarihli klasöre aynen kopyaladığını ve aynı saniyede alınan iki
      * yedeğin birbirinin üzerine yazmadığını sınar.
      *
      * @param ikinci yönetici oturumu açık sistem
@@ -2154,8 +2185,8 @@ public class TestCalistirici {
         File yedek = ikinci.getSonYedekKlasoru();
         File asilBasvurular = new File(klasor, "basvurular.txt");
         File yedekBasvurular = new File(yedek, "basvurular.txt");
-        denetle("Yedek beş dosyayı tarihli klasöre kopyalar",
-                kopyalanan == 5 && yedek.isDirectory() && yedek.getName().startsWith("yedek-"));
+        denetle("Yedek yedi dosyayı (altı veri dosyası ve günlük) tarihli klasöre kopyalar",
+                kopyalanan == 7 && yedek.isDirectory() && yedek.getName().startsWith("yedek-"));
         denetle("Yedekteki dosya aslıyla aynı boyuttadır",
                 yedekBasvurular.length() == asilBasvurular.length()
                         && new File(yedek, "hastalar.txt").length() == new File(klasor, "hastalar.txt").length());
@@ -2616,9 +2647,12 @@ public class TestCalistirici {
                 Bicim.ikiSatirliDuzeyAdi(Triyaj.KIRMIZI_2).equals("Kırmızı\nkategori 2")
                         && Bicim.ikiSatirliDuzeyAdi(Triyaj.YESIL).equals("Yeşil"));
         Hasta hasta = new Hasta(TC_1, "Çağrı", "Öztürk");
-        denetle("Bicim: doğum tarihi bilinmeyen hastanın yaş-kan metni ve boş alerji metni",
+        denetle("Bicim: doğum tarihi bilinmeyen hastanın yaş-kan metni; alerjisi sorulmamış hasta \"yok\" görünmez",
                 Bicim.yasKanMetni(hasta).startsWith("yaşı bilinmiyor, ")
-                        && Bicim.alerjiMetni(hasta).equals("Bilinen alerji yok"));
+                        && Bicim.alerjiMetni(hasta).equals("Sorulmadı"));
+        hasta.setAlerji(Hasta.ALERJI_YOK, "");
+        denetle("Bicim: soruldu ve alerjisi yoksa \"Bilinen alerji yok\" yazılır",
+                Bicim.alerjiMetni(hasta).equals("Bilinen alerji yok"));
         hasta.setAlerjiNotu("Penisilin");
         denetle("Bicim: alerji notu varsa olduğu gibi yazılır", Bicim.alerjiMetni(hasta).equals("Penisilin"));
     }

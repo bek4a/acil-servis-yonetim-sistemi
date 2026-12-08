@@ -30,10 +30,11 @@ import java.util.Scanner;
  * KAVRAM : protected -> ortak yazma/okuma metotlarını (satirlariYaz, yeniDosyayaYaz,
  *          satirlariOku, satirAtla, alanlaraAyir, klasoruHazirla) yalnızca alt sınıflar ve
  *          aynı paketteki sınıflar (IkiAsamaliKayit) çağırır, arayüz çağıramaz  Slide02 s.49-53
- * İLİŞKİ : Alt sınıflar: HastaDeposu, PersonelDeposu, BasvuruDeposu, YatakDeposu, IslemGunlugu.
+ * İLİŞKİ : Alt sınıflar: HastaDeposu, PersonelDeposu, BasvuruDeposu, TriyajGecmisiDeposu, YatakDeposu,
+ *          AyarDeposu, IslemGunlugu.
  *          VeriYedekleyici, getDosya() ile her deponun dosyasını bulur. IkiAsamaliKayit,
  *          yeniDosyayaYaz() ile "<ad>.yeni" dosyasını yazdırır ve sonra yerine koyar.
- * NEDEN  : Dört dosyanın da yazma ve okuma adımları aynıdır; yalnızca dosya adı, başlık ve
+ * NEDEN  : Bütün dosyaların yazma ve okuma adımları aynıdır; yalnızca dosya adı, başlık ve
  *          satırın nasıl çözüleceği değişir. Ortak kısım burada bir kez yazıldı, farklı
  *          kısımlar alt sınıflara bırakıldı.
  * NEDEN  : Bir dosya hiçbir zaman yerinde, üzerine yazılarak güncellenmez: önce "<ad>.yeni"

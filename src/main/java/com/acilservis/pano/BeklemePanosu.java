@@ -947,6 +947,8 @@ public class BeklemePanosu extends JFrame implements ActionListener {
                 System.out.println("Tanıtım başlatılamadı: " + ex.getMessage());
                 JOptionPane.showMessageDialog(null, ex.getMessage(), "Tanıtım başlatılamadı",
                         JOptionPane.ERROR_MESSAGE);
+                // Yükleme başarılı olup sonraki adım düştüyse kilit alınmıştır; bırakılır.
+                tanitimKaynagi.kapat();
                 return;
             }
             kaynak = tanitimKaynagi;

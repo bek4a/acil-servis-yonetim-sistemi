@@ -158,14 +158,16 @@ public final class Bicim {
     }
 
     /**
+     * Boş not "alerji yok" demek DEĞİLDİR: metin hastanın alerji durumundan gelir.
+     *
      * @param hasta bilgisi yazılacak hasta
-     * @return alerji notu; not boşsa "Bilinen alerji yok"
+     * @return alerjisi varsa notu; yoksa durumun adı ("Bilinen alerji yok", "Sorulmadı", "Öğrenilemedi")
      */
     public static String alerjiMetni(Hasta hasta) {
-        if (hasta.getAlerjiNotu().isEmpty()) {
-            return "Bilinen alerji yok";
+        if (hasta.getAlerjiDurumu() == Hasta.ALERJI_VAR) {
+            return hasta.getAlerjiNotu();
         }
-        return hasta.getAlerjiNotu();
+        return Hasta.alerjiDurumuAdi(hasta.getAlerjiDurumu());
     }
 
     /**

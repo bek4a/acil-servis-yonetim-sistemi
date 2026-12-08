@@ -2,6 +2,7 @@ package com.acilservis.pano;
 
 import com.acilservis.model.Basvuru;
 import com.acilservis.model.Durum;
+import com.acilservis.model.KimligiBilinmeyenHasta;
 import com.acilservis.model.Triyaj;
 import com.acilservis.veri.IslemGunlugu;
 
@@ -48,7 +49,14 @@ public final class PanoSatiri {
     public PanoSatiri(int siraNo, Basvuru basvuru, Date simdi) {
         this.siraNo = siraNo;
         this.protokolNo = basvuru.getProtokolNo();
-        this.maskeliAd = PanoVerisi.adiMaskele(basvuru.getHasta().getAd(), basvuru.getHasta().getSoyad());
+        // Kimliği bilinmeyen hastanın gizlenecek adı yoktur; panoda geçici numarası görünür
+        // ("KB-0007"). instanceof ve casting ile gerçek tür sınanır (Slide02 s.34-37).
+        if (basvuru.getHasta() instanceof KimligiBilinmeyenHasta) {
+            this.maskeliAd = ((KimligiBilinmeyenHasta) basvuru.getHasta()).getGeciciNo();
+        }
+        else {
+            this.maskeliAd = PanoVerisi.adiMaskele(basvuru.getHasta().getAd(), basvuru.getHasta().getSoyad());
+        }
         this.triyajKodu = basvuru.getTriyajKodu();
         this.durum = basvuru.getDurum();
         this.gelisSekli = basvuru.getGelisSekli();

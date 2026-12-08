@@ -381,13 +381,13 @@ public class DayaniklilikSinamalari {
         yonetim.girisYap("isil", TestCalistirici.SIFRE);
         boolean triyajHatasi = false;
         try {
-            yonetim.triyajYap(b1.getProtokolNo(), Triyaj.KIRMIZI_2, null);
+            yonetim.yenidenTriyajYap(b1.getProtokolNo(), Triyaj.KIRMIZI_2, null, "Bekleme alanında kötüleşti");
         }
         catch (VeriDosyasiHatasi ex) {
             triyajHatasi = true;
         }
-        denetle("Geri sarma (1. aşama): triyaj kaydedilemezse eski düzey kalır",
-                triyajHatasi && b1.getTriyajKodu() == Triyaj.SARI_2);
+        denetle("Geri sarma (1. aşama): yeniden triyaj kaydedilemezse eski düzey ve tek kayıtlık geçmiş kalır",
+                triyajHatasi && b1.getTriyajKodu() == Triyaj.SARI_2 && b1.getTriyajGecmisi().size() == 1);
         denetle("Geri sarma (1. aşama): diskteki dosyalar aynen eski halinde, yarım dosya kalmaz",
                 diskOzeti(klasor).equals(oncekiDisk));
         engelKaldir(engel);
@@ -417,7 +417,7 @@ public class DayaniklilikSinamalari {
         yonetim.triyajYap(yonetim.listele(Durum.TRIYAJ_BEKLIYOR).get(0).getProtokolNo(), Triyaj.YESIL, null);
         yonetim.girisYap("elif", TestCalistirici.SIFRE);
         Basvuru c = yonetim.siradakiHastayiCagir();
-        // yataklar.txt dört dosyanın sonuncusudur: öbür üçü yerine konduktan sonra kayıt durur.
+        // yataklar.txt altı dosyanın beşincisidir: öncekiler (dört dosya) yerine konduktan sonra kayıt durur.
         File engel = engelKoy(new File(klasor, "yataklar.txt" + IkiAsamaliKayit.ESKI_EKI));
         String oncekiDisk = diskOzeti(klasor);
         Basvuru bekleyen = yonetim.listele(Durum.MUAYENE_BEKLIYOR).get(0);
@@ -435,7 +435,7 @@ public class DayaniklilikSinamalari {
         denetle("Geri sarma (2. aşama): personel eklenmemiş, eski şifre geçerli",
                 yonetim.getPersonelListesi().size() == 3
                         && yonetim.getAktifPersonel().sifreDogruMu(TestCalistirici.SIFRE));
-        denetle("Geri sarma (2. aşama): yerine konmuş üç dosya geri alınmış, disk aynen eski halinde",
+        denetle("Geri sarma (2. aşama): yerine konmuş dört dosya geri alınmış, disk aynen eski halinde",
                 diskOzeti(klasor).equals(oncekiDisk));
         engelKaldir(engel);
         yonetim.geriAl(c.getProtokolNo());

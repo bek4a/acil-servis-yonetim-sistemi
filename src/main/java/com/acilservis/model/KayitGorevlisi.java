@@ -32,10 +32,16 @@ public class KayitGorevlisi extends Personel {
         return "Başvuran hastanın kimlik bilgilerini alır ve kaydını açar.";
     }
 
-    /** Kayıt görevlisi tıbbi işlem yapamaz; yalnızca kayıt açar. */
+    /**
+     * Kayıt görevlisi tıbbi işlem yapamaz: kayıt açar, ayrılan hastayı kaydeder ve kendi işi
+     * olan kaydın yanlış açıldığını "hatalı kayıt" olarak kapatabilir.
+     *
+     * @param islem Islem sınıfındaki sabitlerden biri
+     * @return kayıt görevlisi bu işlemi yapabiliyorsa true
+     */
     @Override
     public boolean yapabilirMi(int islem) {
-        return islem == Islem.HASTA_KAYDI;
+        return islem == Islem.HASTA_KAYDI || islem == Islem.AYRILMA_KAYDI || islem == Islem.HATALI_KAYIT;
     }
 
     @Override

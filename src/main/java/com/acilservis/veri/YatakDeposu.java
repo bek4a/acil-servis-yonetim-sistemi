@@ -20,7 +20,7 @@ import java.util.ArrayList;
  * KAVRAM : Dizi mi ArrayList mi -> yatak sayısı sabit olduğu için dizi     Slide01 s.85, s.89
  * İLİŞKİ : DosyaDeposu (üst sınıf); Yatak, Basvuru
  * NEDEN  : Hangi hastanın hangi yatakta olduğu iki dosyada yazar: başvurunun kendi satırında
- *          (durum "gözlemde", yatak no) ve yataklar.txt'de. veriyiKaydet dört dosyayı iki
+ *          (durum "gözlemde", yatak no) ve yataklar.txt'de. veriyiKaydet altı dosyayı iki
  *          aşamalı ve birlikte yazar (IkiAsamaliKayit), ama dosya elle düzenlenmiş ya da eski
  *          bir sürümün yarım kaydından kalmış olabilir; yataklar.txt eksik kalabilir. Bu yüzden
  *          asıl kaynak başvurunun kendi kaydıdır: yataklar.txt'de görünmeyen gözlemdeki

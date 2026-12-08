@@ -2,6 +2,7 @@ package com.acilservis.model;
 
 import com.acilservis.istisna.GecersizVeriHatasi;
 
+import java.util.ArrayList;
 import java.util.Date;
 
 /*
@@ -9,13 +10,25 @@ import java.util.Date;
  * GÖREVİ : Bir hastanın acil servise TEK bir gelişini temsil eder: ne zaman geldi, şikâyeti
  *          ne, triyaj düzeyi ne, şu an hangi aşamada. Aynı hasta başka bir gün yeniden
  *          gelirse yeni bir Basvuru oluşur, Hasta nesnesi aynı kalır.
- * KAVRAM : Comparable arayüzü -> compareTo, bekleme sırasını belirler   Slide04 s.23-28
+ *          Her aşamanın ne zaman başladığı da tutulur (triyaj, muayene, gözlem); böylece
+ *          "gelişten muayeneye kaç dakika geçti" ve "Tebliğ'deki süre hedefi aşıldı mı"
+ *          soruları cevaplanır. Yapılan her triyaj, değişmez bir TriyajKaydi olarak başvurunun
+ *          triyaj geçmişinde kalır.
+ * KAVRAM : Comparable arayüzü -> compareTo, muayene sırasını belirler   Slide04 s.23-28
  * KAVRAM : Cloneable arayüzü ve derin kopya                             Slide04 s.29-33
  * KAVRAM : static alan -> protokol numarası sayacı bütün nesnelerce paylaşılır  Slide01 s.41-43
- * KAVRAM : Referans alan ve null -> doktor atanmadan önce "doktor" alanı null'dır  Slide01 s.28-31
+ * KAVRAM : Referans alan ve null -> doktor atanmadan, aşama başlamadan önce ilgili alan
+ *          null'dır                                                    Slide01 s.28-31
+ * KAVRAM : Date -> zaman damgaları, getTime() ile dakika hesabı         Slide01 s.36-37
+ * KAVRAM : Aşırı yükleme -> her geçişin "şimdi" kullanan ve zamanı parametreyle alan iki
+ *          hali var                                                    Slide02 s.24-26
+ * KAVRAM : ArrayList -> triyaj geçmişi                                  Slide01 s.81-88
  * KAVRAM : Birden çok arayüz uygulama                                   JavaInterface s.4-6
- * KAYNAK : Triyaj kuralları için bkz. Triyaj.java (Tebliğ madde 8 ve Ek-4).
- * İLİŞKİ : Hasta (her başvuru bir hasta tutar), Doktor, VitalBulgu, Triyaj, Durum
+ * KAYNAK : Triyaj kuralları ve süre hedefleri için bkz. Triyaj.java (Tebliğ madde 8 ve Ek-4).
+ * İLİŞKİ : Hasta (her başvuru bir hasta tutar), Doktor, VitalBulgu, TriyajKaydi, Triyaj, Durum
+ * NEDEN  : Geçiş metotlarının zamanı parametreyle alan halleri, örnek veri üreticisinin geçmiş
+ *          saatlerde gelmiş başvurular kurabilmesi ve sınamaların sonucu sabit görebilmesi
+ *          içindir. Verilen zaman gelişten önce olamaz.
  */
 public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabilir, Cloneable {
 
@@ -23,6 +36,9 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
     public static final int AYAKTAN = 0;
     /** Hasta 112 ambulansıyla getirildi. */
     public static final int AMBULANS = 1;
+
+    /** Süre hesaplarında "o aşama henüz olmadı (ya da eski kayıtta zaman yok)" değeri. */
+    public static final long SURE_YOK = -1;
 
     /**
      * Bir sonraki başvuruya verilecek protokol numarası.
@@ -43,9 +59,20 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
     private Doktor doktor;
     /** Gözlem yatağı verilmediyse 0. */
     private int yatakNo;
+    /** Taburcu, sevk ve yatışta tanı notu; öbür kapanışlarda açıklama ya da neden. */
     private String taniNotu = "";
     /** Başvuru kapanana kadar null'dır. */
     private Date cikisZamani;
+    /** İlk triyajın yapıldığı an; triyaj yapılmadıysa (ya da eski kayıtta) null. */
+    private Date triyajZamani;
+    /** Muayeneye alındığı an; alınmadıysa (ya da eski kayıtta) null. */
+    private Date muayeneZamani;
+    /** Gözleme ilk alındığı an; alınmadıysa (ya da eski kayıtta) null. */
+    private Date gozlemZamani;
+    /** Yapılan bütün triyajlar, eskiden yeniye; şimdiki düzey sondakidir. */
+    private ArrayList<TriyajKaydi> triyajGecmisi = new ArrayList<TriyajKaydi>();
+    /** Başvuru kimliği bilinmeyen hasta olarak açıldıysa o geçici numara ("KB-0007"); yoksa boş. */
+    private String geciciKimlikNo = "";
 
     /**
      * Yeni gelen hasta için: protokol numarasını sayaçtan alır, geliş zamanını "şimdi" yapar.
@@ -56,13 +83,29 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
      * @throws GecersizVeriHatasi hasta ya da şikâyet boşsa, geliş şekli tanımsızsa
      */
     public Basvuru(Hasta hasta, String sikayet, int gelisSekli) throws GecersizVeriHatasi {
-        // this(...) ile ikinci yapıcı çağrılır; sayaç burada bir artırılır.
-        this(sonrakiProtokolNo, hasta, new Date(), sikayet, gelisSekli);
+        this(hasta, sikayet, gelisSekli, new Date());
+    }
+
+    /**
+     * Protokol numarasını sayaçtan alan, geliş zamanı verilen başvuru (örnek veri geçmiş
+     * saatlerde gelmiş başvurular kurar).
+     *
+     * @param hasta       başvuran hasta
+     * @param sikayet     hastanın şikâyeti
+     * @param gelisSekli  AYAKTAN ya da AMBULANS
+     * @param gelisZamani geliş zamanı
+     * @throws GecersizVeriHatasi hasta, şikâyet ya da zaman boşsa, geliş şekli tanımsızsa
+     */
+    public Basvuru(Hasta hasta, String sikayet, int gelisSekli, Date gelisZamani) throws GecersizVeriHatasi {
+        // this(...) ile asıl yapıcı çağrılır; sayaç ancak o başarılı olursa bir artırılır.
+        this(sonrakiProtokolNo, hasta, gelisZamani, sikayet, gelisSekli);
         sonrakiProtokolNo++;
     }
 
     /**
      * Protokol numarası ve geliş zamanı belli olan başvuru için (dosyadan okurken kullanılır).
+     *
+     * @throws GecersizVeriHatasi hasta, şikâyet ya da zaman boşsa, geliş şekli tanımsızsa
      */
     public Basvuru(int protokolNo, Hasta hasta, Date gelisZamani, String sikayet, int gelisSekli)
             throws GecersizVeriHatasi {
@@ -85,6 +128,8 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
     /**
      * Dosyadan okuma bittikten sonra sayacı, kullanılmış en büyük numaranın bir fazlasına getirir.
      * static metot: bir başvuruya değil sınıfın ortak sayacına aittir.
+     *
+     * @param kullanilanEnBuyukNo dosyada görülen en büyük protokol numarası
      */
     public static void sayaciAyarla(int kullanilanEnBuyukNo) {
         if (kullanilanEnBuyukNo >= sonrakiProtokolNo) {
@@ -111,38 +156,84 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
     // ------------------------------------------------------------------ durum geçişleri
 
     /**
-     * Triyaj sonucunu işler ve başvuruyu muayene sırasına sokar.
+     * Triyaj sonucunu "şimdi" yapılmış, yapanı bilinmeyen bir kayıt olarak işler (sınamalar ve
+     * eski kullanım için). AcilServisYonetimi, yapanı ve öneriyi taşıyan kaydı kendisi kurar.
      *
      * @param kod   Triyaj sınıfındaki beş düzeyden biri
      * @param vital ölçülen değerler; ölçüm yapılmadıysa null (Tebliğ madde 8/4 gözlemle
      *              triyaja izin verir)
-     * @throws GecersizVeriHatasi kod geçersizse, ambulansla gelen hastaya yeşil verilirse
-     *                            ya da başvuru triyaj aşamasını geçmişse
+     * @throws GecersizVeriHatasi başvuru triyaj aşamasını geçmişse, kod geçersizse ya da
+     *                            ambulansla gelen hastaya yeşil verilirse
      */
     public void triyajUygula(int kod, VitalBulgu vital) throws GecersizVeriHatasi {
-        if (durum != Durum.TRIYAJ_BEKLIYOR && durum != Durum.MUAYENE_BEKLIYOR) {
-            throw new GecersizVeriHatasi("Durum", Durum.adiniVer(durum),
-                    "triyaj yalnızca muayene başlamadan önce yapılabilir");
+        // Önce durum: kapanmış başvuruda düzeyin geçerli olup olmadığının önemi yoktur.
+        triyajDurumunuDenetle();
+        triyajUygula(new TriyajKaydi(protokolNo, islemZamani(), kod, Triyaj.YAPILMADI, vital, "", "", ""));
+    }
+
+    /**
+     * Triyaj kaydını başvuruya işler. İlk triyajda başvuru muayene sırasına girer; muayene
+     * bekleyen başvuruya ikinci bir kayıt gelirse bu YENİDEN triyajdır (durumu kötüleşen
+     * hasta): yeni düzey geçerli olur, eski kayıt geçmişte kalır.
+     * AKIŞ:
+     *   1) başvuru muayeneye alınmamış olmalı, kayıt bu başvurunun olmalı, zamanı gelişten
+     *      önce olmamalı,
+     *   2) ambulansla gelen hastaya yeşil verilemez (Tebliğ madde 8/5),
+     *   3) ilk triyajsa zamanı triyajZamani'na yazılır,
+     *   4) kayıt geçmişe eklenir; düzey, ölçüm ve durum kayıttan güncellenir.
+     *
+     * @param kayit yapılan triyajın kaydı
+     * @throws GecersizVeriHatasi yukarıdaki kurallardan biri bozuluyorsa
+     */
+    public void triyajUygula(TriyajKaydi kayit) throws GecersizVeriHatasi {
+        triyajDurumunuDenetle();
+        if (kayit == null || kayit.getProtokolNo() != protokolNo) {
+            throw new GecersizVeriHatasi("Triyaj kaydı", null, "bu başvuruya ait olmalı");
         }
-        if (!Triyaj.gecerliMi(kod)) {
-            throw new GecersizVeriHatasi("Triyaj düzeyi", String.valueOf(kod), "beş düzeyden biri seçilmeli");
-        }
+        zamanDenetle("Triyaj zamanı", kayit.getZaman());
         // Tebliğ madde 8/5: 112 ambulansıyla getirilen hasta kırmızı ya da sarı alana alınır.
-        if (gelisSekli == AMBULANS && kod == Triyaj.YESIL) {
-            throw new GecersizVeriHatasi("Triyaj düzeyi", Triyaj.adiniVer(kod),
+        if (gelisSekli == AMBULANS && kayit.getDuzey() == Triyaj.YESIL) {
+            throw new GecersizVeriHatasi("Triyaj düzeyi", Triyaj.adiniVer(kayit.getDuzey()),
                     "ambulansla gelen hasta kırmızı ya da sarı alana alınır");
         }
-        this.triyajKodu = kod;
-        this.vitalBulgu = vital;
+        if (durum == Durum.TRIYAJ_BEKLIYOR) {
+            triyajZamani = kayit.getZaman();
+        }
+        triyajGecmisi.add(kayit);
+        this.triyajKodu = kayit.getDuzey();
+        this.vitalBulgu = kayit.getVital();
         this.durum = Durum.MUAYENE_BEKLIYOR;
     }
 
     /**
-     * Başvuruyu verilen doktorun muayenesine alır.
+     * @throws GecersizVeriHatasi başvuru triyaj ya da muayene bekleme aşamasında değilse
+     */
+    private void triyajDurumunuDenetle() throws GecersizVeriHatasi {
+        if (durum != Durum.TRIYAJ_BEKLIYOR && durum != Durum.MUAYENE_BEKLIYOR) {
+            throw new GecersizVeriHatasi("Durum", Durum.adiniVer(durum),
+                    "triyaj yalnızca muayene başlamadan önce yapılabilir");
+        }
+    }
+
+    /**
+     * Başvuruyu verilen doktorun muayenesine "şimdi" alır.
      *
+     * @param doktor muayene eden doktor
      * @throws GecersizVeriHatasi triyaj yapılmamışsa ya da hasta zaten muayenedeyse
      */
     public void muayeneyeAl(Doktor doktor) throws GecersizVeriHatasi {
+        muayeneyeAl(doktor, islemZamani());
+    }
+
+    /**
+     * Başvuruyu verilen doktorun muayenesine alır ve muayene zamanını kaydeder.
+     *
+     * @param doktor muayene eden doktor
+     * @param zaman  muayenenin başladığı an
+     * @throws GecersizVeriHatasi triyaj yapılmamışsa, hasta zaten muayenedeyse, doktor boşsa
+     *                            ya da zaman gelişten önceyse
+     */
+    public void muayeneyeAl(Doktor doktor, Date zaman) throws GecersizVeriHatasi {
         if (durum != Durum.MUAYENE_BEKLIYOR) {
             throw new GecersizVeriHatasi("Durum", Durum.adiniVer(durum),
                     "muayeneye yalnızca triyajı yapılmış, sırada bekleyen hasta alınır");
@@ -150,22 +241,42 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         if (doktor == null) {
             throw new GecersizVeriHatasi("Doktor", null, "boş olamaz");
         }
+        zamanDenetle("Muayene zamanı", zaman);
         this.doktor = doktor;
+        this.muayeneZamani = new Date(zaman.getTime());
         this.durum = Durum.MUAYENEDE;
     }
 
     /**
-     * Muayenedeki hastayı gözleme alır ve yatak numarasını kaydeder.
+     * Muayenedeki hastayı "şimdi" gözleme alır.
      *
+     * @param yatakNo yatak numarası
      * @throws GecersizVeriHatasi hasta muayenede değilse ya da yatak numarası 1'den küçükse
      */
     public void gozlemeAl(int yatakNo) throws GecersizVeriHatasi {
+        gozlemeAl(yatakNo, islemZamani());
+    }
+
+    /**
+     * Muayenedeki hastayı gözleme alır ve yatak numarasını kaydeder. Gözlem zamanı yalnızca
+     * ilk gözlemde yazılır (yataktan çıkıp yeniden yatan hastada ilk an korunur).
+     *
+     * @param yatakNo yatak numarası
+     * @param zaman   gözlemin başladığı an
+     * @throws GecersizVeriHatasi hasta muayenede değilse, yatak numarası 1'den küçükse ya da
+     *                            zaman gelişten önceyse
+     */
+    public void gozlemeAl(int yatakNo, Date zaman) throws GecersizVeriHatasi {
         if (durum != Durum.MUAYENEDE) {
             throw new GecersizVeriHatasi("Durum", Durum.adiniVer(durum), "gözleme yalnızca muayenedeki hasta alınır");
         }
         // 0 "yatak yok" anlamına geldiği için gözlemdeki hastanın yatak numarası 0 olamaz.
         if (yatakNo < 1) {
             throw new GecersizVeriHatasi("Yatak no", String.valueOf(yatakNo), "1'den küçük olamaz");
+        }
+        zamanDenetle("Gözlem zamanı", zaman);
+        if (gozlemZamani == null) {
+            gozlemZamani = new Date(zaman.getTime());
         }
         this.yatakNo = yatakNo;
         this.durum = Durum.GOZLEMDE;
@@ -186,7 +297,7 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
     }
 
     /**
-     * Başvuruyu kapatır: taburcu, sevk ya da yatış.
+     * Başvuruyu "şimdi" kapatır: taburcu, sevk ya da yatış.
      *
      * @param cikisDurumu Durum.TABURCU, Durum.SEVK ya da Durum.YATIS
      * @param taniNotu    doktorun yazdığı tanı ve sonuç notu
@@ -194,21 +305,176 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
      *                            geçersizse ya da tanı notu boşsa
      */
     public void kapat(int cikisDurumu, String taniNotu) throws GecersizVeriHatasi {
+        kapat(cikisDurumu, taniNotu, islemZamani());
+    }
+
+    /**
+     * Başvuruyu hekimin çıkış kararıyla kapatır: taburcu, sevk ya da yatış.
+     *
+     * @param cikisDurumu Durum.TABURCU, Durum.SEVK ya da Durum.YATIS
+     * @param taniNotu    doktorun yazdığı tanı ve sonuç notu
+     * @param zaman       çıkış zamanı
+     * @throws GecersizVeriHatasi muayene yapılmadan kapatılmak istenirse, çıkış durumu
+     *                            geçersizse, tanı notu boşsa ya da zaman gelişten önceyse
+     */
+    public void kapat(int cikisDurumu, String taniNotu, Date zaman) throws GecersizVeriHatasi {
         if (durum != Durum.MUAYENEDE && durum != Durum.GOZLEMDE) {
             throw new GecersizVeriHatasi("Durum", Durum.adiniVer(durum),
                     "muayene edilmemiş hasta taburcu edilemez");
         }
-        if (!Durum.kapaliMi(cikisDurumu)) {
+        if (!Durum.cikisKarariMi(cikisDurumu)) {
             throw new GecersizVeriHatasi("Çıkış kararı", String.valueOf(cikisDurumu),
                     "taburcu, sevk ya da yatış olmalı");
         }
-        if (taniNotu == null || taniNotu.trim().isEmpty()) {
-            throw new GecersizVeriHatasi("Tanı notu", taniNotu, "boş olamaz");
+        kapanisYap(cikisDurumu, "Tanı notu", taniNotu, true, zaman);
+    }
+
+    /**
+     * Hastanın muayene olmadan ayrıldığını "şimdi" kaydeder.
+     *
+     * @param not isteğe bağlı açıklama; boş olabilir
+     * @throws GecersizVeriHatasi başvuru triyaj ya da muayene bekleme aşamasında değilse
+     */
+    public void muayeneOlmadanAyrildi(String not) throws GecersizVeriHatasi {
+        muayeneOlmadanAyrildi(not, islemZamani());
+    }
+
+    /**
+     * Kayıtlı ama muayeneye alınmamış hastanın bekleme alanından ayrıldığını kaydeder.
+     *
+     * @param not   isteğe bağlı açıklama (ör. "üç kez çağrıldı, yoktu"); boş olabilir
+     * @param zaman ayrıldığının fark edildiği an
+     * @throws GecersizVeriHatasi başvuru triyaj ya da muayene bekleme aşamasında değilse ya da
+     *                            zaman gelişten önceyse
+     */
+    public void muayeneOlmadanAyrildi(String not, Date zaman) throws GecersizVeriHatasi {
+        if (durum != Durum.TRIYAJ_BEKLIYOR && durum != Durum.MUAYENE_BEKLIYOR) {
+            throw new GecersizVeriHatasi("Durum", Durum.adiniVer(durum),
+                    "yalnızca muayeneye alınmamış (bekleyen) hasta için kaydedilir");
         }
-        this.taniNotu = Kaydedilebilir.temizle(taniNotu);
-        this.durum = cikisDurumu;
-        this.cikisZamani = new Date();
+        kapanisYap(Durum.AYRILDI, "Açıklama", not, false, zaman);
+    }
+
+    /**
+     * Tedavi reddini "şimdi" kaydeder.
+     *
+     * @param aciklama zorunlu açıklama
+     * @throws GecersizVeriHatasi hasta muayenede ya da gözlemde değilse ya da açıklama boşsa
+     */
+    public void tedaviyiReddetti(String aciklama) throws GecersizVeriHatasi {
+        tedaviyiReddetti(aciklama, islemZamani());
+    }
+
+    /**
+     * Hekim bilgilendirdikten sonra tedaviyi reddeden hastanın başvurusunu kapatır.
+     *
+     * @param aciklama zorunlu açıklama (ne anlatıldı, ret belgesi alındı mı)
+     * @param zaman    reddin kaydedildiği an
+     * @throws GecersizVeriHatasi hasta muayenede ya da gözlemde değilse, açıklama boşsa ya da
+     *                            zaman gelişten önceyse
+     */
+    public void tedaviyiReddetti(String aciklama, Date zaman) throws GecersizVeriHatasi {
+        if (durum != Durum.MUAYENEDE && durum != Durum.GOZLEMDE) {
+            throw new GecersizVeriHatasi("Durum", Durum.adiniVer(durum),
+                    "tedavi reddi hekimin bilgilendirdiği (muayenedeki ya da gözlemdeki) hasta için kaydedilir");
+        }
+        kapanisYap(Durum.TEDAVI_RET, "Açıklama", aciklama, true, zaman);
+    }
+
+    /**
+     * Başvuruyu "şimdi" hatalı kayıt olarak kapatır.
+     *
+     * @param neden zorunlu neden
+     * @throws GecersizVeriHatasi başvuru zaten kapanmışsa ya da neden boşsa
+     */
+    public void hataliKayitOlarakKapat(String neden) throws GecersizVeriHatasi {
+        hataliKayitOlarakKapat(neden, islemZamani());
+    }
+
+    /**
+     * Yanlışlıkla açılmış başvuruyu silmeden, nedeniyle birlikte kapatır. Her açık aşamada yapılabilir.
+     *
+     * @param neden zorunlu neden (ör. "aynı hasta için ikinci kez açılmış")
+     * @param zaman kapatma anı
+     * @throws GecersizVeriHatasi başvuru zaten kapanmışsa, neden boşsa ya da zaman gelişten önceyse
+     */
+    public void hataliKayitOlarakKapat(String neden, Date zaman) throws GecersizVeriHatasi {
+        if (!acikMi()) {
+            throw new GecersizVeriHatasi("Durum", Durum.adiniVer(durum), "kapanmış başvuru yeniden kapatılamaz");
+        }
+        kapanisYap(Durum.HATALI_KAYIT, "Neden", neden, true, zaman);
+    }
+
+    /**
+     * Bütün kapanışların ortak son adımı: notu, durumu ve çıkış zamanını yazar, yatağı bırakır.
+     *
+     * @param yeniDurum kapanış durumu
+     * @param alanAdi   hata mesajında notun adı ("Tanı notu", "Neden" ...)
+     * @param not       not metni
+     * @param zorunlu   not boş olamazsa true
+     * @param zaman     çıkış zamanı
+     * @throws GecersizVeriHatasi not zorunlu ama boşsa ya da zaman gelişten önceyse
+     */
+    private void kapanisYap(int yeniDurum, String alanAdi, String not, boolean zorunlu, Date zaman)
+            throws GecersizVeriHatasi {
+        String temiz = Kaydedilebilir.temizle(not);
+        if (zorunlu && temiz.isEmpty()) {
+            throw new GecersizVeriHatasi(alanAdi, not, "boş olamaz");
+        }
+        zamanDenetle("Çıkış zamanı", zaman);
+        this.taniNotu = temiz;
+        this.durum = yeniDurum;
+        this.cikisZamani = new Date(zaman.getTime());
         this.yatakNo = 0;
+    }
+
+    /**
+     * Kimliği bilinmeyen hasta olarak açılan başvuruyu gerçek hastaya bağlar. Geçici numara
+     * başvuruda saklanır; geçmişte "bu başvuru KB-0007 olarak açıldı" bilgisi kaybolmaz.
+     *
+     * @param gercekHasta kimliği bilinen hasta
+     * @throws GecersizVeriHatasi başvurunun hastası zaten kimliği bilinen biriyse ya da verilen
+     *                            hasta boşsa ya da kimliği bilinmiyorsa
+     */
+    public void kimlikBagla(Hasta gercekHasta) throws GecersizVeriHatasi {
+        // instanceof ve casting: geçici numarayı okumak için gerçek tür gerekir (Slide02 s.34-37).
+        if (!(hasta instanceof KimligiBilinmeyenHasta)) {
+            throw new GecersizVeriHatasi("Hasta", hasta.getAdSoyad(), "kimliği zaten bilinen hastaya kimlik bağlanamaz");
+        }
+        if (gercekHasta == null || !gercekHasta.kimligiBiliniyorMu()) {
+            throw new GecersizVeriHatasi("Gerçek hasta", null, "kimliği bilinen bir hasta olmalı");
+        }
+        this.geciciKimlikNo = ((KimligiBilinmeyenHasta) hasta).getGeciciNo();
+        this.hasta = gercekHasta;
+    }
+
+    /**
+     * Geçişlerin "şimdi"si: bilgisayarın saati gelişten gerideyse (dosyayı saati ileri bir
+     * bilgisayar yazdıysa) geliş zamanı alınır; böylece "zaman gelişten önce" hatası çıkmaz.
+     * public: AcilServisYonetimi triyaj kaydının zamanını da buradan alır.
+     *
+     * @return şimdiki an ya da (saat gerideyse) geliş zamanı
+     */
+    public Date islemZamani() {
+        Date simdi = new Date();
+        if (simdi.before(gelisZamani)) {
+            return new Date(gelisZamani.getTime());
+        }
+        return simdi;
+    }
+
+    /**
+     * @param alanAdi hata mesajındaki alan adı
+     * @param zaman   denetlenecek zaman
+     * @throws GecersizVeriHatasi zaman boşsa ya da gelişten önceyse
+     */
+    private void zamanDenetle(String alanAdi, Date zaman) throws GecersizVeriHatasi {
+        if (zaman == null) {
+            throw new GecersizVeriHatasi(alanAdi, null, "boş olamaz");
+        }
+        if (zaman.before(gelisZamani)) {
+            throw new GecersizVeriHatasi(alanAdi, String.valueOf(zaman.getTime()), "gelişten önce olamaz");
+        }
     }
 
     // ------------------------------------------------------------------ hesaplar
@@ -226,21 +492,103 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         return (bitis.getTime() - gelisZamani.getTime()) / 60000;
     }
 
+    /** @return gelişten ilk triyaja geçen dakika; triyaj yapılmadıysa ya da zamanı yoksa SURE_YOK */
+    public long triyajaKadarDakika() {
+        if (triyajZamani == null) {
+            return SURE_YOK;
+        }
+        return dakikaFarki(gelisZamani, triyajZamani);
+    }
+
+    /** @return gelişten muayeneye geçen dakika; muayeneye alınmadıysa ya da zamanı yoksa SURE_YOK */
+    public long muayeneyeKadarDakika() {
+        if (muayeneZamani == null) {
+            return SURE_YOK;
+        }
+        return dakikaFarki(gelisZamani, muayeneZamani);
+    }
+
+    /** @return bu başvurunun düzeyi için Ek-4'teki süre hedefi; yoksa Triyaj.HEDEF_YOK */
+    public int hedefDakikasi() {
+        return Triyaj.hedefDakika(triyajKodu);
+    }
+
+    /**
+     * @return Tebliğ'in süre hedefi şu an itibarıyla aşıldıysa true (bkz. hedefAsildiMi(Date))
+     */
+    public boolean hedefAsildiMi() {
+        return hedefAsildiMi(new Date());
+    }
+
+    /**
+     * Düzeyin Ek-4 süre hedefi aşıldı mı? Süre gelişten muayeneye kadar ölçülür; hasta henüz
+     * muayeneye alınmadıysa verilen ana (açıksa) ya da çıkışa (kapandıysa) kadar.
+     * Hedefi olmayan düzeyde (Sarı, Yeşil, triyaj yapılmamış) hiçbir zaman aşılmaz. Eski
+     * kayıtta hasta muayene edilmiş ama muayene zamanı yazılmamışsa süre bilinmez: false.
+     *
+     * @param simdi açık başvuruda sürenin hesaplanacağı an
+     * @return geçen dakika hedeften büyükse true
+     */
+    public boolean hedefAsildiMi(Date simdi) {
+        int hedef = hedefDakikasi();
+        if (hedef == Triyaj.HEDEF_YOK) {
+            return false;
+        }
+        Date bitis = muayeneZamani;
+        if (bitis == null && doktor != null) {
+            return false;
+        }
+        if (bitis == null) {
+            bitis = cikisZamani;
+        }
+        if (bitis == null) {
+            bitis = simdi;
+        }
+        return dakikaFarki(gelisZamani, bitis) > hedef;
+    }
+
+    /**
+     * İki an arasındaki tam dakika; saatler farklıysa eksi çıkmasın diye en az 0.
+     *
+     * @param bas baştaki an
+     * @param son sondaki an
+     * @return geçen tam dakika
+     */
+    private static long dakikaFarki(Date bas, Date son) {
+        long fark = (son.getTime() - bas.getTime()) / 60000;
+        if (fark < 0) {
+            return 0;
+        }
+        return fark;
+    }
+
     /** @return başvuru kapanmadıysa true */
     public boolean acikMi() {
         return !Durum.kapaliMi(durum);
     }
 
     /**
-     * Bekleme sırasını belirler. Comparable arayüzünün tek metodudur.
+     * Muayene sırasını belirler. Comparable arayüzünün tek metodudur.
      * Kural: önce triyaj düzeyi küçük olan (daha acil), düzeyler eşitse önce gelen.
-     * Triyajı yapılmamış başvurunun kodu 0'dır; muayene sırasına yalnızca triyajı yapılmış
-     * başvurular girdiği için bu değer sıralamayı etkilemez.
+     * Triyajı yapılmamış başvurunun (kod 0) muayene önceliği yoktur: triyajlı bütün
+     * başvurulardan SONRA gelir, kendi aralarında geliş sırasıyla dizilir. Böylece "önce
+     * triyaj düzeyi" diyen bir listede düzeysiz hasta en üste çıkmaz; triyaj bekleyenlerin
+     * ayrı sırası AcilServisYonetimi.triyajSirasi'dır.
      *
+     * @param diger karşılaştırılan başvuru
      * @return bu başvuru önce gelecekse negatif, sonra gelecekse pozitif, eşitse 0
      */
     @Override
     public int compareTo(Basvuru diger) {
+        boolean buTriyajli = this.triyajKodu != Triyaj.YAPILMADI;
+        boolean digerTriyajli = diger.triyajKodu != Triyaj.YAPILMADI;
+        if (buTriyajli != digerTriyajli) {
+            // Triyajlı olan önce gelir.
+            if (buTriyajli) {
+                return -1;
+            }
+            return 1;
+        }
         // Integer sarmalayıcı sınıfının compare metodu: ilki küçükse negatif döner (Slide04 s.23-26).
         int fark = Integer.compare(this.triyajKodu, diger.triyajKodu);
         if (fark != 0) {
@@ -259,18 +607,21 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
      * Başvurunun bağımsız bir kopyasını üretir; düzenleme öncesi yedek almak için kullanılır.
      * Object.clone() SIĞ kopya yapar: Date gibi nesne alanlarının yalnızca referansı kopyalanır,
      * yani kopya ile asıl aynı Date nesnesini gösterir. Bunu önlemek için değiştirilebilir
-     * nesneler ayrıca kopyalanır (DERİN kopya), Slide04 s.32-33.
+     * nesneler (Date'ler, triyaj geçmişi listesi) ayrıca kopyalanır (DERİN kopya), Slide04 s.32-33.
      * Hasta ve Doktor bilerek paylaşılır: kopya da aynı hastaya ve doktora aittir.
-     * VitalBulgu değişmez olduğu için paylaşılması sakıncasızdır.
+     * VitalBulgu ve TriyajKaydi değişmez olduğu için paylaşılması sakıncasızdır; yalnızca
+     * onları tutan LİSTE yenidir.
      */
     @Override
     public Basvuru clone() {
         try {
             Basvuru kopya = (Basvuru) super.clone();
             kopya.gelisZamani = new Date(gelisZamani.getTime());
-            if (cikisZamani != null) {
-                kopya.cikisZamani = new Date(cikisZamani.getTime());
-            }
+            kopya.cikisZamani = tarihKopyasi(cikisZamani);
+            kopya.triyajZamani = tarihKopyasi(triyajZamani);
+            kopya.muayeneZamani = tarihKopyasi(muayeneZamani);
+            kopya.gozlemZamani = tarihKopyasi(gozlemZamani);
+            kopya.triyajGecmisi = gecmisKopyasi(triyajGecmisi);
             return kopya;
         }
         catch (CloneNotSupportedException ex) {
@@ -280,7 +631,9 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
     }
 
     /**
-     * Bir kopyadaki değerleri bu nesneye geri yükler ("geri al" işlemi).
+     * Bir kopyadaki değerleri bu nesneye geri yükler ("geri al" işlemi). Hasta ve geçici kimlik
+     * numarası GERİ YÜKLENMEZ: kimlik bağlama geri alınamaz; daha önce alınmış bir kopya,
+     * başvuruyu silinmiş geçici kayda yeniden bağlamamalıdır (bkz. kimligiGeriYukle).
      *
      * @param yedek daha önce clone() ile alınmış kopya
      */
@@ -292,20 +645,61 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         this.doktor = yedek.doktor;
         this.yatakNo = yedek.yatakNo;
         this.taniNotu = yedek.taniNotu;
-        this.cikisZamani = yedek.cikisZamani == null ? null : new Date(yedek.cikisZamani.getTime());
+        this.cikisZamani = tarihKopyasi(yedek.cikisZamani);
+        this.triyajZamani = tarihKopyasi(yedek.triyajZamani);
+        this.muayeneZamani = tarihKopyasi(yedek.muayeneZamani);
+        this.gozlemZamani = tarihKopyasi(yedek.gozlemZamani);
+        this.triyajGecmisi = gecmisKopyasi(yedek.triyajGecmisi);
+    }
+
+    /**
+     * Hastayı ve geçici kimlik numarasını bir kopyadan geri yükler. Yalnızca AcilServisYonetimi,
+     * kaydı yapılamayan bir kimlik bağlama işlemini geri sararken çağırır.
+     *
+     * @param yedek işlemden hemen önce clone() ile alınmış kopya
+     */
+    public void kimligiGeriYukle(Basvuru yedek) {
+        this.hasta = yedek.hasta;
+        this.geciciKimlikNo = yedek.geciciKimlikNo;
+    }
+
+    /**
+     * @param tarih kopyalanacak tarih; null olabilir
+     * @return tarihin kopyası; null gelirse null
+     */
+    private static Date tarihKopyasi(Date tarih) {
+        if (tarih == null) {
+            return null;
+        }
+        return new Date(tarih.getTime());
+    }
+
+    /**
+     * @param liste kopyalanacak geçmiş
+     * @return aynı (değişmez) kayıtları tutan YENİ liste
+     */
+    private static ArrayList<TriyajKaydi> gecmisKopyasi(ArrayList<TriyajKaydi> liste) {
+        ArrayList<TriyajKaydi> kopya = new ArrayList<TriyajKaydi>();
+        for (int i = 0; i < liste.size(); i++) {
+            kopya.add(liste.get(i));
+        }
+        return kopya;
     }
 
     // ------------------------------------------------------------------ arayüz metotları
 
     /**
-     * Satır: protokolNo;hastaTcNo;gelişZamanı;şikâyet;gelişŞekli;triyajKodu;durum;
-     *        doktorSicilNo;yatakNo;tanıNotu;vitalBulgular;çıkışZamanı
+     * Satır: protokolNo;hastaKimlik;gelişZamanı;şikâyet;gelişŞekli;triyajKodu;durum;
+     *        doktorSicilNo;yatakNo;tanıNotu;vitalBulgular;çıkışZamanı;triyajZamanı;
+     *        muayeneZamanı;gözlemZamanı;geçiciKimlikNo
      * Hasta ve doktorun kendisi değil kimlik bilgisi yazılır; ayrıntıları kendi dosyalarındadır.
+     * Hasta kimliği, kimliği bilinmeyen hastada geçici numaradır (Hasta.kimlikAnahtari).
+     * Triyaj geçmişi bu satırda değil, triyaj-gecmisi.txt dosyasındadır.
      */
     @Override
     public String dosyaSatirinaCevir() {
         // Doktor atanmamışsa null olabilir; null üzerinde metot çağırmak NullPointerException
-        // atar, bu yüzden önce denetlenir (Slide03 s.38-39).
+        // atar, bu yüzden önce denetlenir (Slide03 s.36-39).
         String doktorSicil = "";
         if (doktor != null) {
             doktorSicil = doktor.getSicilNo();
@@ -314,13 +708,22 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         if (vitalBulgu != null) {
             vital = vitalBulgu.dosyaMetni();
         }
-        String cikis = "";
-        if (cikisZamani != null) {
-            cikis = String.valueOf(cikisZamani.getTime());
-        }
-        return protokolNo + AYRAC + hasta.getTcNo() + AYRAC + gelisZamani.getTime() + AYRAC + sikayet
+        return protokolNo + AYRAC + hasta.kimlikAnahtari() + AYRAC + gelisZamani.getTime() + AYRAC + sikayet
                 + AYRAC + gelisSekli + AYRAC + triyajKodu + AYRAC + durum + AYRAC + doktorSicil
-                + AYRAC + yatakNo + AYRAC + taniNotu + AYRAC + vital + AYRAC + cikis;
+                + AYRAC + yatakNo + AYRAC + taniNotu + AYRAC + vital + AYRAC + zamanAlani(cikisZamani)
+                + AYRAC + zamanAlani(triyajZamani) + AYRAC + zamanAlani(muayeneZamani)
+                + AYRAC + zamanAlani(gozlemZamani) + AYRAC + geciciKimlikNo;
+    }
+
+    /**
+     * @param zaman yazılacak zaman; null olabilir
+     * @return milisaniye metni; zaman yoksa boş metin
+     */
+    private static String zamanAlani(Date zaman) {
+        if (zaman == null) {
+            return "";
+        }
+        return String.valueOf(zaman.getTime());
     }
 
     @Override
@@ -368,6 +771,10 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         return sikayet;
     }
 
+    /**
+     * @param sikayet hastanın şikâyeti
+     * @throws GecersizVeriHatasi şikâyet boşsa
+     */
     public void setSikayet(String sikayet) throws GecersizVeriHatasi {
         if (sikayet == null || sikayet.trim().isEmpty()) {
             throw new GecersizVeriHatasi("Şikâyet", sikayet, "boş olamaz");
@@ -399,22 +806,55 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         return yatakNo;
     }
 
+    /** @return tanı notu; ayrılma, tedavi reddi ve hatalı kayıtta açıklama ya da neden */
     public String getTaniNotu() {
         return taniNotu;
     }
 
     /** @return çıkış zamanının kopyası; başvuru açıksa null */
     public Date getCikisZamani() {
-        if (cikisZamani == null) {
+        return tarihKopyasi(cikisZamani);
+    }
+
+    /** @return ilk triyaj zamanının kopyası; yoksa null */
+    public Date getTriyajZamani() {
+        return tarihKopyasi(triyajZamani);
+    }
+
+    /** @return muayene zamanının kopyası; yoksa null */
+    public Date getMuayeneZamani() {
+        return tarihKopyasi(muayeneZamani);
+    }
+
+    /** @return ilk gözlem zamanının kopyası; yoksa null */
+    public Date getGozlemZamani() {
+        return tarihKopyasi(gozlemZamani);
+    }
+
+    /** @return triyaj geçmişinin kopyası, eskiden yeniye (kayıtlar değişmezdir) */
+    public ArrayList<TriyajKaydi> getTriyajGecmisi() {
+        return gecmisKopyasi(triyajGecmisi);
+    }
+
+    /** @return en son triyaj kaydı; geçmiş boşsa (triyajsız ya da eski kayıt) null */
+    public TriyajKaydi getSonTriyajKaydi() {
+        if (triyajGecmisi.isEmpty()) {
             return null;
         }
-        return new Date(cikisZamani.getTime());
+        return triyajGecmisi.get(triyajGecmisi.size() - 1);
     }
+
+    /** @return başvuru kimliği bilinmeyen hasta olarak açılıp sonra bağlandıysa o geçici numara; yoksa boş */
+    public String getGeciciKimlikNo() {
+        return geciciKimlikNo;
+    }
+
+    // ------------------------------------------------------------------ dosyadan yükleme
 
     /**
      * Dosyadan okunan başvurunun kayıtlı durumunu olduğu gibi yükler; geçiş kuralları
      * burada uygulanmaz, çünkü değerler daha önce o kurallardan geçerek yazılmıştır.
-     * Yalnızca dosya deposu kullanır.
+     * Yalnızca dosya deposu (ve durum tablosu sınaması) kullanır.
      */
     public void kayitliDurumuYukle(int triyajKodu, int durum, VitalBulgu vitalBulgu, Doktor doktor,
                                    int yatakNo, String taniNotu, Date cikisZamani) {
@@ -424,6 +864,46 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         this.doktor = doktor;
         this.yatakNo = yatakNo;
         this.taniNotu = Kaydedilebilir.temizle(taniNotu);
-        this.cikisZamani = cikisZamani == null ? null : new Date(cikisZamani.getTime());
+        this.cikisZamani = tarihKopyasi(cikisZamani);
+    }
+
+    /**
+     * Dosyadan okunan zaman damgalarını yükler (eski dosyada üçü de null'dır).
+     *
+     * @param triyaj  ilk triyaj zamanı; yoksa null
+     * @param muayene muayene zamanı; yoksa null
+     * @param gozlem  ilk gözlem zamanı; yoksa null
+     */
+    public void kayitliZamanlariYukle(Date triyaj, Date muayene, Date gozlem) {
+        this.triyajZamani = tarihKopyasi(triyaj);
+        this.muayeneZamani = tarihKopyasi(muayene);
+        this.gozlemZamani = tarihKopyasi(gozlem);
+    }
+
+    /**
+     * Dosyadan okunan geçici kimlik numarasını yükler.
+     *
+     * @param geciciNo "KB-0007" gibi numara; yoksa boş
+     */
+    public void kayitliGeciciNoYukle(String geciciNo) {
+        this.geciciKimlikNo = Kaydedilebilir.temizle(geciciNo);
+    }
+
+    /**
+     * Dosyadan okunan bir triyaj kaydını geçmişin sonuna ekler (dosyadaki sırayla).
+     *
+     * @param kayit eklenecek kayıt
+     * @throws GecersizVeriHatasi kayıt bu başvuruya ait değilse
+     */
+    public void kayitliGecmiseEkle(TriyajKaydi kayit) throws GecersizVeriHatasi {
+        if (kayit.getProtokolNo() != protokolNo) {
+            throw new GecersizVeriHatasi("Protokol no", String.valueOf(kayit.getProtokolNo()), "bu başvuruya ait değil");
+        }
+        triyajGecmisi.add(kayit);
+    }
+
+    /** Dosyadan okunan geçmiş başvurunun düzeyiyle çelişiyorsa depo geçmişi boşaltır. */
+    public void kayitliGecmisiTemizle() {
+        triyajGecmisi.clear();
     }
 }

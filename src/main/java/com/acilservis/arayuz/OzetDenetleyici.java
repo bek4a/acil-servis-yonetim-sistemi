@@ -2,7 +2,6 @@ package com.acilservis.arayuz;
 
 import com.acilservis.istisna.YetkisizIslemHatasi;
 import com.acilservis.model.Basvuru;
-import com.acilservis.model.Durum;
 import com.acilservis.model.Oran;
 import com.acilservis.model.Triyaj;
 import com.acilservis.yonetim.AcilServisYonetimi;
@@ -19,7 +18,8 @@ import java.util.Date;
 /*
  * DOSYA  : OzetDenetleyici.java
  * GÖREVİ : "Özet" ekranının denetleyicisidir. Sayıları AcilServisYonetimi'nden alıp kartlara
- *          yazar ve bekleme sırasının başındaki hastaları tabloya dizer. "Yenile" düğmesiyle
+ *          yazar ve muayene sırasının başındaki hastaları tabloya dizer (triyajı yapılmamış
+ *          hastanın düzeyi olmadığı için o tabloda değil, "triyaj bekliyor" kartında sayılır). "Yenile" düğmesiyle
  *          aynı işi yeniden yapar.
  * KAVRAM : Nesne dizisi -> beş sayı etiketi bir Label dizisinde tutulur; dizinin indisi
  *          triyaj koduyla eşleşir, tek bir for döngüsü beşini birden doldurur  Slide01 s.70-73
@@ -29,7 +29,7 @@ import java.util.Date;
  * SLAYT DIŞI: GridPane, HBox ve ProgressBar (nedeni ozet.fxml'de); tablo satırları kodda
  *          eklenir çünkü sayıları her yenilemede değişir. initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : ozet.fxml (görünüm), AcilServisYonetimi (bekleyenSayilari, yatakDolulugu,
- *          ortalamaBeklemeDakikasi, listele), Bicim (renk sınıfı ve saat)
+ *          ortalamaBeklemeDakikasi, muayeneSirasi), Bicim (renk sınıfı ve saat)
  */
 public class OzetDenetleyici extends EkranDenetleyici {
 
@@ -131,7 +131,9 @@ public class OzetDenetleyici extends EkranDenetleyici {
 
             ortalamaBekleme.setText(yonetim.ortalamaBeklemeDakikasi() + " dk");
 
-            tabloyuDoldur(yonetim.listele());
+            // Tablo yalnızca muayene sırasıdır; triyaj bekleyenlerin düzeyi yoktur, onlar
+            // yukarıdaki "triyaj bekliyor" kartında sayılır (ayrı sıra: triyajSirasi).
+            tabloyuDoldur(yonetim.muayeneSirasi(), sayilar[Triyaj.YAPILMADI]);
             sonYenileme.setText(Bicim.saatMetni(new Date()));
             mesajTemizle();
         }
@@ -141,12 +143,13 @@ public class OzetDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * Açık başvurulardan yalnızca bekleyenleri (triyaj ya da muayene bekleyen) sırayla
-     * tabloya yazar. Liste zaten bekleme sırasıyla gelir (Basvuru.compareTo).
+     * Muayene sırasını (triyajı yapılmış, muayene bekleyen başvurular) tabloya yazar. Liste
+     * zaten öncelik sırasıyla gelir (Basvuru.compareTo: önce triyaj düzeyi, sonra geliş).
      *
-     * @param acikBasvurular AcilServisYonetimi.listele() sonucu
+     * @param acikBasvurular AcilServisYonetimi.muayeneSirasi() sonucu
+     * @param triyajBekleyen triyaj bekleyen başvuru sayısı (açıklama satırında gösterilir)
      */
-    private void tabloyuDoldur(ArrayList<Basvuru> acikBasvurular) {
+    private void tabloyuDoldur(ArrayList<Basvuru> acikBasvurular, int triyajBekleyen) {
         siraTablosu.getChildren().clear();
         String[] basliklar = {"Triyaj düzeyi", "Protokol", "Hasta", "Şikâyet", "Bekleme"};
         for (int sutun = 0; sutun < basliklar.length; sutun++) {
@@ -156,19 +159,10 @@ public class OzetDenetleyici extends EkranDenetleyici {
             siraTablosu.add(baslik, sutun, 0);
         }
 
-        int bekleyenSayisi = 0;
-        for (int i = 0; i < acikBasvurular.size(); i++) {
-            Basvuru basvuru = acikBasvurular.get(i);
-            int durum = basvuru.getDurum();
-            // Muayenedeki ve gözlemdeki hastalar sırada beklemiyor; tabloya alınmaz.
-            if (durum != Durum.TRIYAJ_BEKLIYOR && durum != Durum.MUAYENE_BEKLIYOR) {
-                continue;
-            }
-            bekleyenSayisi++;
-            if (bekleyenSayisi > TABLODAKI_HASTA_SAYISI) {
-                continue;
-            }
-            satirEkle(basvuru, bekleyenSayisi);
+        // Liste yalnızca muayene bekleyenlerdir; ilk TABLODAKI_HASTA_SAYISI tanesi tabloya yazılır.
+        int bekleyenSayisi = acikBasvurular.size();
+        for (int i = 0; i < bekleyenSayisi && i < TABLODAKI_HASTA_SAYISI; i++) {
+            satirEkle(acikBasvurular.get(i), i + 1);
         }
 
         boolean bos = bekleyenSayisi == 0;
@@ -178,12 +172,17 @@ public class OzetDenetleyici extends EkranDenetleyici {
         bosSira.setVisible(bos);
         bosSira.setManaged(bos);
 
+        String triyajNotu = "";
+        if (triyajBekleyen > 0) {
+            triyajNotu = " (ayrıca " + triyajBekleyen + " hasta triyaj bekliyor)";
+        }
         if (bekleyenSayisi > TABLODAKI_HASTA_SAYISI) {
             siraAciklamasi.setText("ilk " + TABLODAKI_HASTA_SAYISI + " hasta, toplam " + bekleyenSayisi
-                    + " bekleyen; önce triyaj düzeyi, sonra geliş zamanı");
+                    + " muayene bekleyen; önce triyaj düzeyi, sonra geliş zamanı" + triyajNotu);
         }
         else {
-            siraAciklamasi.setText(bekleyenSayisi + " bekleyen; önce triyaj düzeyi, sonra geliş zamanı");
+            siraAciklamasi.setText(bekleyenSayisi + " muayene bekleyen; önce triyaj düzeyi, sonra geliş zamanı"
+                    + triyajNotu);
         }
     }
 
