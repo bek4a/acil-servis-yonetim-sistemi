@@ -584,7 +584,7 @@ public class DayaniklilikSinamalari {
      * @return konan klasör
      * @throws IOException klasörün içine dosya yazılamazsa
      */
-    private static File engelKoy(File ad) throws IOException {
+    static File engelKoy(File ad) throws IOException {
         ad.mkdir();
         String[] icerik = {"engel"};
         TestCalistirici.dosyayaYaz(new File(ad, "engel.txt"), icerik);
@@ -592,7 +592,7 @@ public class DayaniklilikSinamalari {
     }
 
     /** @param engel engelKoy ile konan klasör; içindekiyle birlikte silinir */
-    private static void engelKaldir(File engel) {
+    static void engelKaldir(File engel) {
         TestCalistirici.klasoruSil(engel);
     }
 
@@ -976,26 +976,30 @@ public class DayaniklilikSinamalari {
 
     // ================================================================== 28: durum geçişleri
 
-    /** Tablodaki satırların sırası: başvurunun yedi durumu. */
+    /** Tablodaki satırların sırası: başvurunun on durumu. */
     private static final int[] DURUMLAR = {Durum.TRIYAJ_BEKLIYOR, Durum.MUAYENE_BEKLIYOR, Durum.MUAYENEDE,
-            Durum.GOZLEMDE, Durum.TABURCU, Durum.SEVK, Durum.YATIS};
+            Durum.GOZLEMDE, Durum.TABURCU, Durum.SEVK, Durum.YATIS, Durum.AYRILDI, Durum.TEDAVI_RET, Durum.HATALI_KAYIT};
 
-    /** Tablodaki sütunların sırası: Basvuru'nun beş geçiş metodu. */
-    private static final String[] GECISLER = {"triyajUygula", "muayeneyeAl", "gozlemeAl", "gozlemdenCikar", "kapat"};
+    /** Tablodaki sütunların sırası: Basvuru'nun sekiz geçiş metodu. */
+    private static final String[] GECISLER = {"triyajUygula", "muayeneyeAl", "gozlemeAl", "gozlemdenCikar", "kapat",
+            "muayeneOlmadanAyrildi", "tedaviyiReddetti", "hataliKayitOlarakKapat"};
 
     /**
      * Durum geçiş tablosu: her durumda her geçişin beklenen sonucu. "izin" geçişin yapılması,
      * "hata" GecersizVeriHatasi atılıp durumun değişmemesi demektir.
+     * Sütunlar: triyaj, muayene, gözlem, gözlemden çıkar, kapat, ayrıldı, tedavi reddi, hatalı kayıt.
      */
     private static final String[][] BEKLENEN = {
-            //                triyajUygula muayeneyeAl gozlemeAl gozlemdenCikar kapat
-            /* Triyaj bekl. */ {"izin", "hata", "hata", "hata", "hata"},
-            /* Muayene bekl.*/ {"izin", "izin", "hata", "hata", "hata"},
-            /* Muayenede    */ {"hata", "hata", "izin", "hata", "izin"},
-            /* Gözlemde     */ {"hata", "hata", "hata", "izin", "izin"},
-            /* Taburcu      */ {"hata", "hata", "hata", "hata", "hata"},
-            /* Sevk         */ {"hata", "hata", "hata", "hata", "hata"},
-            /* Yatış        */ {"hata", "hata", "hata", "hata", "hata"}
+            /* Triyaj bekl. */ {"izin", "hata", "hata", "hata", "hata", "izin", "hata", "izin"},
+            /* Muayene bekl.*/ {"izin", "izin", "hata", "hata", "hata", "izin", "hata", "izin"},
+            /* Muayenede    */ {"hata", "hata", "izin", "hata", "izin", "hata", "izin", "izin"},
+            /* Gözlemde     */ {"hata", "hata", "hata", "izin", "izin", "hata", "izin", "izin"},
+            /* Taburcu      */ {"hata", "hata", "hata", "hata", "hata", "hata", "hata", "hata"},
+            /* Sevk         */ {"hata", "hata", "hata", "hata", "hata", "hata", "hata", "hata"},
+            /* Yatış        */ {"hata", "hata", "hata", "hata", "hata", "hata", "hata", "hata"},
+            /* Ayrıldı      */ {"hata", "hata", "hata", "hata", "hata", "hata", "hata", "hata"},
+            /* Tedavi reddi */ {"hata", "hata", "hata", "hata", "hata", "hata", "hata", "hata"},
+            /* Hatalı kayıt */ {"hata", "hata", "hata", "hata", "hata", "hata", "hata", "hata"}
     };
 
     /**
@@ -1079,8 +1083,17 @@ public class DayaniklilikSinamalari {
             case 3:
                 basvuru.gozlemdenCikar();
                 break;
-            default:
+            case 4:
                 basvuru.kapat(Durum.TABURCU, "Sınama tanısı");
+                break;
+            case 5:
+                basvuru.muayeneOlmadanAyrildi("Sınama notu");
+                break;
+            case 6:
+                basvuru.tedaviyiReddetti("Sınama açıklaması");
+                break;
+            default:
+                basvuru.hataliKayitOlarakKapat("Sınama nedeni");
         }
     }
 

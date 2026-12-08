@@ -678,8 +678,9 @@ public class AcilServisYonetimi {
     // ================================================================== triyaj ve muayene
 
     /**
-     * Başvurunun triyajını yapar ve hastayı muayene sırasına sokar. Gerekçe yazılmadan
-     * yapılan triyajdır; işi dört parametreli metoda devreder.
+     * Başvurunun İLK triyajını yapar ve hastayı muayene sırasına sokar. Gerekçe yazılmadan
+     * yapılan triyajdır; işi dört parametreli metoda devreder. Triyajı yapılmış hastanın düzeyi
+     * yenidenTriyajYap ile değişir.
      *
      * @param protokolNo başvurunun protokol numarası
      * @param kod        Triyaj sınıfındaki beş düzeyden biri
@@ -687,9 +688,9 @@ public class AcilServisYonetimi {
      * @throws YetkisizIslemHatasi   oturum yoksa ya da rol triyaj yapamıyorsa
      * @throws KayitBulunamadiHatasi böyle bir başvuru yoksa
      * @throws GecersizVeriHatasi    kod geçersizse, ambulansla gelen hastaya yeşil verilirse,
-     *                               başvuru triyaj aşamasını geçmişse ya da seçilen düzey
-     *                               öneriden daha az acil olduğu halde gerekçe yoksa
-     *                               (alan adı "Gerekçe")
+     *                               triyajı zaten yapılmışsa ya da başvuru triyaj aşamasını
+     *                               geçmişse (alan adı "Durum"), seçilen düzey öneriden daha az
+     *                               acil olduğu halde gerekçe yoksa (alan adı "Gerekçe")
      * @throws VeriDosyasiHatasi     dosyaya yazılamazsa (triyaj geri sarılır)
      */
     public void triyajYap(int protokolNo, int kod, VitalBulgu vital)
@@ -1773,16 +1774,7 @@ public class AcilServisYonetimi {
         int yazilan = 0;
         // SLAYT DIŞI: kodlama parametreli yapıcı (bkz. DosyaDeposu.satirlariYaz).
         try (PrintWriter yazici = new PrintWriter(hedef, "UTF-8")) {
-            yazici.println("ACİL SERVİS GÜNLÜK RAPORU - " + IslemGunlugu.zamanMetni(new Date()));
-            yazici.println("Yatak doluluğu: " + yatakDolulugu());
-            yazici.println("Açık başvuruların ortalama bekleme süresi: " + ortalamaBeklemeDakikasi() + " dk");
-            int[] bekleyen = bekleyenSayilari();
-            for (int kod = 0; kod < bekleyen.length; kod++) {
-                yazici.println("Sırada bekleyen, " + Triyaj.adiniVer(kod) + ": " + bekleyen[kod]);
-            }
-            yazici.println("Ek-4 süre hedefi aşılmış bekleyen: " + hedefiAsanBekleyenler().size());
-            yazici.println("Uzun bekleyen (yerel ayar, " + getUzunBeklemeEsigiDakika() + " dk üstü): "
-                    + uzunBekleyenler().size());
+            raporOzetiYaz(yazici);
 
             yazici.println();
             yazici.println("PERSONEL");
@@ -1814,6 +1806,26 @@ public class AcilServisYonetimi {
         }
         islemGunlugu.yaz("Günlük rapor yazıldı: " + hedef.getName() + " (" + yazilan + " kayıt)", aktifPersonel);
         return yazilan;
+    }
+
+    /**
+     * Raporun başlığını ve özet sayılarını yazar: yatak doluluğu, ortalama bekleme, düzeye göre
+     * bekleyenler, Ek-4 süre hedefi aşılmış bekleyenler ve yerel ayara göre uzun bekleyenler.
+     *
+     * @param yazici açık rapor dosyası
+     * @throws YetkisizIslemHatasi oturum yoksa
+     */
+    private void raporOzetiYaz(PrintWriter yazici) throws YetkisizIslemHatasi {
+        yazici.println("ACİL SERVİS GÜNLÜK RAPORU - " + IslemGunlugu.zamanMetni(new Date()));
+        yazici.println("Yatak doluluğu: " + yatakDolulugu());
+        yazici.println("Açık başvuruların ortalama bekleme süresi: " + ortalamaBeklemeDakikasi() + " dk");
+        int[] bekleyen = bekleyenSayilari();
+        for (int kod = 0; kod < bekleyen.length; kod++) {
+            yazici.println("Sırada bekleyen, " + Triyaj.adiniVer(kod) + ": " + bekleyen[kod]);
+        }
+        yazici.println("Ek-4 süre hedefi aşılmış bekleyen: " + hedefiAsanBekleyenler().size());
+        yazici.println("Uzun bekleyen (yerel ayar / proje varsayımı, " + getUzunBeklemeEsigiDakika() + " dk üstü): "
+                + uzunBekleyenler().size());
     }
 
     /**

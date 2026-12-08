@@ -138,9 +138,11 @@ public class KayitDenetleyici extends EkranDenetleyici {
     protected void onKaydetClick() {
         isaretleriKaldir();
         try {
-            // Çekirdek, T.C. numarası kayıtlıysa eski Hasta nesnesini kullanır ve formdaki
-            // doğum tarihini, alerji notunu yok sayar (hastaKaydet AKIŞ 2). Kullanıcı bunu
-            // bilmeden yazdığı alerji notunun kaydedildiğini sanmasın diye önce aranır.
+            // Çekirdek, T.C. numarası kayıtlıysa eski Hasta nesnesini kullanır, formdaki doğum
+            // tarihini yok sayar, verilen alerji bilgisini ise kayda EKLER (hastaKaydet AKIŞ 5).
+            // Bu ekran kayıtlı hastada alerji alanını kayıttaki notla doldurup kilitlediği için
+            // yeni alerji bilgisi şimdilik buradan çekirdeğe ulaşmaz; kullanıcı bunu bilsin
+            // diye önce aranır ve uyarı gösterilir.
             if (kayitliHasta == null && kayitliHastayiFormaGetir()) {
                 return;
             }

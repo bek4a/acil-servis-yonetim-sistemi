@@ -30,7 +30,7 @@ import java.util.Random;
  * KAVRAM : Random sınıfı; aynı tohum (seed) her seferinde aynı sayı dizisini üretir   Slide01 s.38-39
  * KAVRAM : Dizi -> sayısı belli, değişmeyen seçenekler dizide tutulur      Slide01 s.89, NYP_Hafta3.1 s.6
  * KAVRAM : Aşırı yüklü yapıcılar ve this(...)                             Slide01 s.62-66
- * KAVRAM : Paralel diziler ve seçmeli sıralama (klasik for döngüleri)     Slide01 s.70-73, NYP-hafta1 s.12
+ * KAVRAM : Paralel diziler ve seçmeli sıralama (klasik for döngüleri)     NYP_Hafta3.1 s.6, NYP-hafta1 s.12
  * KAVRAM : switch-case ile aşamaya göre süre seçme                        NYP-hafta1 s.15-16
  * İLİŞKİ : AcilServisYonetimi (üretilen başvurular ornekBasvuruEkle ve yatakAta ile eklenir),
  *          Kisi.tcNoGecerliMi ile aynı denetim hanesi kuralı

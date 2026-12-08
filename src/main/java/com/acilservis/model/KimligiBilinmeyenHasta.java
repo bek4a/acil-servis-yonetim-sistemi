@@ -200,38 +200,24 @@ public class KimligiBilinmeyenHasta extends Hasta {
         return yaklasikYas;
     }
 
+    /** @return geçici numara, ör. "KB-0007" */
     public String getGeciciNo() {
         return geciciNo;
     }
 
+    /** @return personelin tahmin ettiği yaş */
     public int getYaklasikYas() {
         return yaklasikYas;
     }
 
+    /** @return cinsiyet notu; yazılmadıysa boş metin */
     public String getCinsiyetNotu() {
         return cinsiyetNotu;
     }
 
+    /** @return ayırt edici not (giysi, dövme, getirildiği yer); yazılmadıysa boş metin */
     public String getAyirtEdiciNot() {
         return ayirtEdiciNot;
-    }
-
-    /**
-     * Sonradan öğrenilen ayırt edici bilgiyi nota ekler (eskisi silinmez).
-     *
-     * @param ek eklenecek bilgi; boşsa bir şey değişmez
-     */
-    public void ayirtEdiciNotaEkle(String ek) {
-        String temiz = Kaydedilebilir.temizle(ek);
-        if (temiz.isEmpty()) {
-            return;
-        }
-        if (ayirtEdiciNot.isEmpty()) {
-            ayirtEdiciNot = temiz;
-        }
-        else {
-            ayirtEdiciNot = ayirtEdiciNot + NOT_AYRACI + temiz;
-        }
     }
 
     /**

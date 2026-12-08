@@ -77,6 +77,9 @@ import java.util.Scanner;
  *          triyaj, kaydı yarıda kesilen işlemin geri sarılması ve yarım kaydın açılışta
  *          tamamlanması, şifre özeti ve eski personel dosyası, veri kilidi, işlem günlüğünün
  *          yeniden yazma yolu, durum geçiş tablosu ve birkaç bin kayıtla süre ölçümü.
+ * 30-38. GRUPLAR (GercekHayatSinamalari): zaman damgaları ve Ek-4 süre hedefleri, yeni
+ *          kapanışlar, yeniden triyaj ve triyaj geçmişi, hasta geçmişi, alerji durumu, kimliği
+ *          bilinmeyen hasta, triyaj ve muayene sırası, örnek veri, eski biçimli dosyalar.
  *
  * ÇALIŞTIRMA: IntelliJ'de bu dosyada main'in yanındaki yeşil oka basın.
  */
@@ -144,8 +147,17 @@ public class TestCalistirici {
             grubuCalistir("Şifre özeti ve eski personel dosyası", 25);
             grubuCalistir("Veri kilidi (iki yazıcı)", 26);
             grubuCalistir("İşlem günlüğü: ekleme kipi ve yeniden yazma yolu", 27);
-            grubuCalistir("Durum geçiş tablosu (7 durum x 5 geçiş)", 28);
+            grubuCalistir("Durum geçiş tablosu (10 durum x 8 geçiş)", 28);
             grubuCalistir("Büyük veri: süre ölçümü", 29);
+            grubuCalistir("Zaman damgaları, Ek-4 süre hedefi ve uzun bekleme (yerel ayar)", 30);
+            grubuCalistir("Muayene olmadan ayrılma, tedavi reddi, hatalı kayıt", 31);
+            grubuCalistir("Yeniden triyaj ve kalıcı triyaj geçmişi", 32);
+            grubuCalistir("Hasta geçmişi (en yeni önce)", 33);
+            grubuCalistir("Alerji durumu ve yeniden gelen hastada alerji ekleme", 34);
+            grubuCalistir("Kimliği bilinmeyen hasta ve kimlik bağlama", 35);
+            grubuCalistir("Triyaj sırası ve muayene sırası", 36);
+            grubuCalistir("Örnek veri: zamanlar, aşamalar, aynı tohum", 37);
+            grubuCalistir("Eski biçimli dosyaların okunması", 38);
         }
         finally {
             // finally: bir grup beklenmedik bir hatayla dursa bile klasör silinir (Slide03 s.24).
@@ -166,7 +178,7 @@ public class TestCalistirici {
      * Verilen numaralı sınama grubunu çalıştırır ve beklenmeyen istisnaları yakalar.
      *
      * @param baslik ekrana yazılacak grup başlığı
-     * @param grupNo çalıştırılacak grubun numarası (1-29)
+     * @param grupNo çalıştırılacak grubun numarası (1-38)
      */
     private static void grubuCalistir(String baslik, int grupNo) {
         System.out.println();
@@ -261,7 +273,7 @@ public class TestCalistirici {
                     DayaniklilikSinamalari.buyukVeriSinamalari();
                     break;
                 default:
-                    System.out.println("Tanımsız grup: " + grupNo);
+                    gercekHayatGrubu(grupNo);
             }
         }
         // Üst sınıf yakalanınca beş alt sınıfın hepsi yakalanmış olur (Slide02 s.29).
@@ -276,6 +288,48 @@ public class TestCalistirici {
         // öbür gruplar çalışır; kontrolsüz istisnalar da yakalanabilir (Slide03 s.11-13).
         catch (RuntimeException ex) {
             denetle("Beklenmeyen program hatası: " + ex, false);
+        }
+    }
+
+    /**
+     * 30-38. grupları (GercekHayatSinamalari) çalıştırır; grubuCalistir'daki switch uzamasın diye
+     * ayrı metottur.
+     *
+     * @param grupNo çalıştırılacak grubun numarası (30-38)
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      sınama dosyası hazırlanamazsa
+     */
+    private static void gercekHayatGrubu(int grupNo) throws AcilServisHatasi, IOException {
+        switch (grupNo) {
+            case 30:
+                GercekHayatSinamalari.zamanSinamalari();
+                break;
+            case 31:
+                GercekHayatSinamalari.kapanisSinamalari();
+                break;
+            case 32:
+                GercekHayatSinamalari.gecmisSinamalari();
+                break;
+            case 33:
+                GercekHayatSinamalari.hastaGecmisiSinamalari();
+                break;
+            case 34:
+                GercekHayatSinamalari.alerjiSinamalari();
+                break;
+            case 35:
+                GercekHayatSinamalari.kimligiBilinmeyenSinamalari();
+                break;
+            case 36:
+                GercekHayatSinamalari.siraSinamalari();
+                break;
+            case 37:
+                GercekHayatSinamalari.ornekVeriSinamalari();
+                break;
+            case 38:
+                GercekHayatSinamalari.eskiBicimSinamalari();
+                break;
+            default:
+                System.out.println("Tanımsız grup: " + grupNo);
         }
     }
 

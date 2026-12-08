@@ -6,11 +6,13 @@ import com.acilservis.istisna.VeriDosyasiHatasi;
 import com.acilservis.model.Basvuru;
 import com.acilservis.model.Triyaj;
 import com.acilservis.model.VitalBulgu;
+import com.acilservis.veri.AyarDeposu;
 import com.acilservis.veri.BasvuruDeposu;
 import com.acilservis.veri.DosyaDeposu;
 import com.acilservis.veri.HastaDeposu;
 import com.acilservis.veri.IslemGunlugu;
 import com.acilservis.veri.PersonelDeposu;
+import com.acilservis.veri.TriyajGecmisiDeposu;
 import com.acilservis.veri.YatakDeposu;
 import com.acilservis.yonetim.AcilServisYonetimi;
 import com.acilservis.yonetim.OrnekVeriUretici;
@@ -172,7 +174,8 @@ public class PanoTanitimi implements VeriKaynagi {
      * Tanıtımı ilk haline döndürür.
      * AKIŞ:
      *   1) eski AcilServisYonetimi kapatılır (veri kilidi bırakılır),
-     *   2) tanıtım klasöründeki beş veri dosyası silinir (yedek klasörlerine dokunulmaz),
+     *   2) tanıtım klasöründeki altı veri dosyası ve işlem günlüğü silinir (yedek klasörlerine
+     *      dokunulmaz); triyaj geçmişi de silinir, yoksa eski protokol numaralı kayıtlar kalırdı,
      *   3) yeni bir AcilServisYonetimi oluşturulur; eski nesnedeki oturum ve geri alma kayıtları gider,
      *   4) baslat() kilidi yeniden alır, varsayılan personeli ve örnek başvuruları yeniden oluşturur.
      *
@@ -182,7 +185,8 @@ public class PanoTanitimi implements VeriKaynagi {
     public void sifirla() throws AcilServisHatasi {
         yonetim.kapat();
         DosyaDeposu[] depolar = {new HastaDeposu(veriKlasoru), new PersonelDeposu(veriKlasoru),
-                new BasvuruDeposu(veriKlasoru), new YatakDeposu(veriKlasoru), new IslemGunlugu(veriKlasoru)};
+                new BasvuruDeposu(veriKlasoru), new TriyajGecmisiDeposu(veriKlasoru), new YatakDeposu(veriKlasoru),
+                new AyarDeposu(veriKlasoru), new IslemGunlugu(veriKlasoru)};
         for (int i = 0; i < depolar.length; i++) {
             File dosya = depolar[i].getDosya();
             // delete(): silinirse true döner (Slide03 s.44); dosya yoksa silinecek bir şey de yoktur.

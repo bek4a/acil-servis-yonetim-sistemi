@@ -122,6 +122,7 @@ public class Hasta extends Kisi {
         throw new GecersizVeriHatasi("Kan grubu", kanGrubu, "listedeki değerlerden biri olmalı");
     }
 
+    /** @return alerji notu; yoksa boş metin (boş not tek başına "alerji yok" demek değildir) */
     public String getAlerjiNotu() {
         return alerjiNotu;
     }

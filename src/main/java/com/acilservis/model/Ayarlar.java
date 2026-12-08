@@ -72,9 +72,9 @@ public class Ayarlar implements Cloneable {
         }
     }
 
-    /** @return ör. "Uzun bekleme eşiği: 120 dk (yerel ayar)" */
+    /** @return ör. "Uzun bekleme eşiği: 120 dk (yerel ayar, proje varsayımı)" */
     @Override
     public String toString() {
-        return "Uzun bekleme eşiği: " + uzunBeklemeEsigiDakika + " dk (yerel ayar)";
+        return "Uzun bekleme eşiği: " + uzunBeklemeEsigiDakika + " dk (yerel ayar, proje varsayımı)";
     }
 }
