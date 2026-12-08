@@ -2,7 +2,9 @@ package com.acilservis.test;
 
 import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
+import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.YatakDoluHatasi;
+import com.acilservis.istisna.YetkisizIslemHatasi;
 import com.acilservis.model.Basvuru;
 import com.acilservis.model.Doktor;
 import com.acilservis.model.Durum;
@@ -16,11 +18,20 @@ import com.acilservis.model.Personel;
 import com.acilservis.model.Triyaj;
 import com.acilservis.model.VitalBulgu;
 import com.acilservis.model.Yatak;
+import com.acilservis.veri.BasvuruDeposu;
+import com.acilservis.veri.HastaDeposu;
+import com.acilservis.veri.YatakDeposu;
+import com.acilservis.yonetim.AcilServisYonetimi;
+import com.acilservis.yonetim.OrnekVeriUretici;
 
+import java.io.File;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
 import java.util.GregorianCalendar;
+import java.util.Scanner;
 
 /*
  * DOSYA  : TestCalistirici.java
@@ -31,6 +42,12 @@ import java.util.GregorianCalendar;
  * KAVRAM : Çok biçimlilik, dinamik bağlama, instanceof ve casting       Slide02 s.29-40
  * KAVRAM : try-catch ile beklenen istisnanın gerçekten atıldığını sınama Slide03 s.18
  * KAVRAM : ArrayList ve Collections.sort ile Comparable sıralama        Slide01 s.81-88, Slide04 s.27
+ * KAVRAM : File, PrintWriter ve Scanner ile dosya hazırlama ve denetleme Slide03 s.43-50
+ *
+ * 9-16. GRUPLAR: AcilServisYonetimi ve dosya depoları sınanır. Her çalıştırmada sistemin
+ *          geçici klasöründe (java.io.tmpdir) yeni bir klasör açılır, her grup onun içinde
+ *          kendi alt klasörünü kullanır; sınamalar bitince klasör silinir. Grup başlığındaki
+ *          T01..T19 numaraları rapordaki test senaryolarıdır.
  *
  * ÇALIŞTIRMA: IntelliJ'de bu dosyada main'in yanındaki yeşil oka basın.
  */
@@ -45,6 +62,12 @@ public class TestCalistirici {
     private static final String TC_2 = "20000000046";
     private static final String TC_3 = "30000000014";
 
+    /** Varsayılan personelin ilk açılıştaki şifresi. */
+    private static final String SIFRE = "1234";
+
+    /** Dosyaya yazan sınamaların kullandığı geçici klasör; main içinde oluşturulur. */
+    private static File testKlasoru;
+
     public static void main(String[] args) {
         System.out.println("=== Acil Servis Yönetim Sistemi: çekirdek sınamaları ===");
 
@@ -58,6 +81,25 @@ public class TestCalistirici {
         grubuCalistir("Bekleme sırası (Comparable)", 6);
         grubuCalistir("Yatak ve oran", 7);
         grubuCalistir("Kopyalama (Cloneable)", 8);
+
+        // Dosyaya yazan sınamalar için her çalıştırmada yeni, boş bir klasör.
+        testKlasoru = new File(System.getProperty("java.io.tmpdir"),
+                "acilservis-sinama-" + System.currentTimeMillis());
+        System.out.println();
+        System.out.println("Geçici veri klasörü: " + testKlasoru.getAbsolutePath());
+
+        grubuCalistir("Dosyaya kayıt ve yeniden yükleme [T03, T13, T18]", 9);
+        grubuCalistir("Bozuk ve eksik dosyalar [T19]", 10);
+        grubuCalistir("Oturum ve yetki [T01, T02, T12]", 11);
+        grubuCalistir("Hasta kaydı ve arama [T04, T05, T06, T07, T16, T17]", 12);
+        grubuCalistir("Triyaj ve bekleme sırası [T08, T09, T10, T11]", 13);
+        grubuCalistir("Yataklar ve başvuru kapatma [T13, T14, T15]", 14);
+        grubuCalistir("Geri alma", 15);
+        grubuCalistir("Personel, rapor, yedek ve örnek veri", 16);
+
+        klasoruSil(testKlasoru);
+        System.out.println();
+        System.out.println("Geçici veri klasörü silindi: " + !testKlasoru.exists());
 
         System.out.println();
         System.out.println("TOPLAM: " + gecen + " geçti, " + kalan + " kaldı");
@@ -97,6 +139,30 @@ public class TestCalistirici {
                 case 8:
                     kopyalamaSinamalari();
                     break;
+                case 9:
+                    kayitVeYuklemeSinamalari();
+                    break;
+                case 10:
+                    bozukDosyaSinamalari();
+                    break;
+                case 11:
+                    oturumVeYetkiSinamalari();
+                    break;
+                case 12:
+                    hastaKaydiVeAramaSinamalari();
+                    break;
+                case 13:
+                    triyajVeSiraSinamalari();
+                    break;
+                case 14:
+                    yatakVeKapatmaSinamalari();
+                    break;
+                case 15:
+                    geriAlmaSinamalari();
+                    break;
+                case 16:
+                    yoneticiSinamalari();
+                    break;
                 default:
                     System.out.println("Tanımsız grup: " + grupNo);
             }
@@ -104,6 +170,10 @@ public class TestCalistirici {
         // Üst sınıf yakalanınca beş alt sınıfın hepsi yakalanmış olur (Slide02 s.29).
         catch (AcilServisHatasi ex) {
             denetle("Beklenmeyen istisna: " + ex.getMessage(), false);
+        }
+        // Sınama kodunun kendisi dosya hazırlarken Java'nın dosya istisnası çıkabilir.
+        catch (IOException ex) {
+            denetle("Beklenmeyen dosya hatası: " + ex.getMessage(), false);
         }
     }
 
@@ -458,5 +528,806 @@ public class TestCalistirici {
         denetle("Asıl değişince kopya etkilenmez", yedek.getTriyajKodu() == Triyaj.YESIL);
         asil.geriYukle(yedek);
         denetle("Geri al, eski triyaj düzeyini getirir", asil.getTriyajKodu() == Triyaj.YESIL);
+    }
+
+    // ================================================================== yardımcılar (9-16)
+
+    /**
+     * Geçici klasörün içinde verilen adla yeni bir sistem kurar ve verileri yükler.
+     * Klasör boş olduğu için üç varsayılan personel oluşur.
+     *
+     * @param altKlasor grubun kullanacağı alt klasörün adı
+     * @return yüklenmiş, oturumu açık olmayan sistem
+     */
+    private static AcilServisYonetimi yeniSistem(String altKlasor) throws AcilServisHatasi {
+        AcilServisYonetimi yonetim = new AcilServisYonetimi(new File(testKlasoru, altKlasor));
+        yonetim.veriyiYukle();
+        return yonetim;
+    }
+
+    /**
+     * Sınamalarda kullanılacak, denetim haneleri doğru, uydurma bir T.C. numarası üretir.
+     *
+     * @param sira 1 ile 99999999 arasında sıra numarası
+     * @return "5" ile başlayan 11 haneli numara
+     */
+    private static String tcNo(int sira) {
+        // 500000000 + sira her zaman dokuz hanelidir ve 5 ile başlar.
+        return OrnekVeriUretici.tcNoTamamla(String.valueOf(500000000 + sira));
+    }
+
+    /**
+     * Kayıt görevlisiyle hasta kaydı açar, hemşireyle triyaj yapar, doktorla muayeneye çağırır.
+     * Sonunda doktorun oturumu açık kalır. Sırada başka hasta beklemediği varsayılır.
+     *
+     * @return muayenedeki başvuru
+     */
+    private static Basvuru muayeneyeHazirla(AcilServisYonetimi yonetim, String tcNo, int triyajKodu)
+            throws AcilServisHatasi {
+        yonetim.girisYap("gokhan", SIFRE);
+        Basvuru basvuru = yonetim.hastaKaydet(tcNo, "Deniz", "Kaplan", "Karın ağrısı", Basvuru.AYAKTAN);
+        yonetim.girisYap("isil", SIFRE);
+        yonetim.triyajYap(basvuru.getProtokolNo(), triyajKodu, null);
+        yonetim.girisYap("elif", SIFRE);
+        yonetim.siradakiHastayiCagir();
+        return basvuru;
+    }
+
+    /**
+     * Dosyada verilen metinle başlayan bir satır var mı bakar.
+     *
+     * @return varsa true
+     */
+    private static boolean satirVarMi(File dosya, String baslangic) throws IOException {
+        try (Scanner okuyucu = new Scanner(dosya, "UTF-8")) {
+            while (okuyucu.hasNextLine()) {
+                if (okuyucu.nextLine().startsWith(baslangic)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Dosyanın sonuna elle satır ekler (bozuk satır sınaması için). Dosya önce okunur,
+     * sonra eski satırlar ve yeniler birlikte yeniden yazılır.
+     */
+    private static void satirlarEkle(File dosya, String[] yeniSatirlar) throws IOException {
+        ArrayList<String> satirlar = new ArrayList<String>();
+        try (Scanner okuyucu = new Scanner(dosya, "UTF-8")) {
+            while (okuyucu.hasNextLine()) {
+                satirlar.add(okuyucu.nextLine());
+            }
+        }
+        try (PrintWriter yazici = new PrintWriter(dosya, "UTF-8")) {
+            for (int i = 0; i < satirlar.size(); i++) {
+                yazici.println(satirlar.get(i));
+            }
+            for (int i = 0; i < yeniSatirlar.length; i++) {
+                yazici.println(yeniSatirlar[i]);
+            }
+        }
+    }
+
+    /**
+     * Klasörü içindekilerle birlikte siler. Klasör boş değilse delete() çalışmaz; bu yüzden
+     * önce içindekiler silinir (alt klasörler için metot kendini yeniden çağırır).
+     */
+    private static void klasoruSil(File klasor) {
+        File[] icindekiler = klasor.listFiles();
+        if (icindekiler != null) {
+            for (int i = 0; i < icindekiler.length; i++) {
+                if (icindekiler[i].isDirectory()) {
+                    klasoruSil(icindekiler[i]);
+                }
+                else {
+                    icindekiler[i].delete();
+                }
+            }
+        }
+        klasor.delete();
+    }
+
+    /**
+     * Verilen numaralı işlemi dener; YetkisizIslemHatasi atılırsa true döner.
+     * Başka bir istisna atılırsa ya da işlem yapılırsa false döner.
+     */
+    private static boolean yetkisizMi(AcilServisYonetimi yonetim, int islemNo, int protokolNo) {
+        try {
+            switch (islemNo) {
+                case 1:
+                    yonetim.hastaKaydet(TC_3, "Selin", "Tuna", "Öksürük", Basvuru.AYAKTAN);
+                    break;
+                case 2:
+                    yonetim.triyajYap(protokolNo, Triyaj.SARI_2, null);
+                    break;
+                case 3:
+                    yonetim.siradakiHastayiCagir();
+                    break;
+                case 4:
+                    yonetim.basvuruKapat(protokolNo, Durum.TABURCU, "Tanı");
+                    break;
+                case 5:
+                    yonetim.yatakAta(protokolNo, 1);
+                    break;
+                case 6:
+                    yonetim.personelEkle(new KayitGorevlisi(tcNo(90), "Deniz", "Kara", "K-090",
+                            "deniz", SIFRE, 3));
+                    break;
+                case 7:
+                    yonetim.gunlukRaporYaz(new File(testKlasoru, "yetkisiz-rapor.txt"));
+                    break;
+                case 8:
+                    yonetim.geriAl(protokolNo);
+                    break;
+                default:
+                    return false;
+            }
+            return false;
+        }
+        catch (YetkisizIslemHatasi ex) {
+            return true;
+        }
+        catch (AcilServisHatasi ex) {
+            // Yetki dışında bir nedenle reddedildi: sınamanın beklediği bu değil.
+            System.out.println("         beklenmeyen hata: " + ex.getMessage());
+            return false;
+        }
+    }
+
+    // ------------------------------------------------------------------ 9
+
+    private static void kayitVeYuklemeSinamalari() throws AcilServisHatasi, IOException {
+        File klasor = new File(testKlasoru, "kayit");
+        AcilServisYonetimi yonetim = new AcilServisYonetimi(klasor);
+        yonetim.veriyiYukle();
+        yonetim.girisYap("elif", SIFRE);
+        denetle("Boş klasörde üç varsayılan personel oluşur", yonetim.getPersonelListesi().size() == 3);
+
+        yonetim.girisYap("gokhan", SIFRE);
+        Date dogum = new GregorianCalendar(1990, 4, 19).getTime();
+        Basvuru b1 = yonetim.hastaKaydet(TC_1, "Çağrı", "Öztürk", dogum, "A Rh+", "Penisilin, İyot",
+                "Göğüs ağrısı; sol kolda uyuşma", Basvuru.AYAKTAN);
+        ArrayList<Hasta> dosyadakiHastalar = new HastaDeposu(klasor).yukle();
+        denetle("T03 Geçerli hasta kaydı dosyaya yazılır",
+                dosyadakiHastalar.size() == 1 && dosyadakiHastalar.get(0).getTcNo().equals(TC_1));
+        Basvuru b2 = yonetim.hastaKaydet(TC_2, "Işıl", "Ünlü", "Baş dönmesi", Basvuru.AMBULANS);
+        Basvuru b3 = yonetim.hastaKaydet(TC_3, "Gülşen", "İnce", "Bilek burkulması", Basvuru.AYAKTAN);
+
+        yonetim.girisYap("isil", SIFRE);
+        VitalBulgu vital = new VitalBulgu(38.4, 118, 165, 95, 24, 92);
+        yonetim.triyajYap(b1.getProtokolNo(), Triyaj.KIRMIZI_2, vital);
+        yonetim.triyajYap(b2.getProtokolNo(), Triyaj.SARI_1, null);
+        yonetim.triyajYap(b3.getProtokolNo(), Triyaj.YESIL, new VitalBulgu(36.6, 78, 120, 80, 16, 99));
+
+        yonetim.girisYap("elif", SIFRE);
+        yonetim.siradakiHastayiCagir();
+        yonetim.yatakAta(b1.getProtokolNo(), 5);
+        denetle("T13 Boş yatağa atama dosyaya yazılır",
+                satirVarMi(new File(klasor, "yataklar.txt"), "5;" + b1.getProtokolNo()));
+        yonetim.siradakiHastayiCagir();
+        yonetim.basvuruKapat(b2.getProtokolNo(), Durum.SEVK, "İleri tetkik için sevk; göğüs cerrahisi");
+        yonetim.personelEkle(new Hemsire(tcNo(1), "Ömer", "Çakır", "H-002", "omer", "abcd", false));
+
+        // Programı kapatıp açmak: aynı klasörle YENİ bir sistem nesnesi.
+        AcilServisYonetimi ikinci = new AcilServisYonetimi(klasor);
+        ikinci.veriyiYukle();
+        ikinci.girisYap("elif", SIFRE);
+        denetle("T18 Yeniden açınca bozuk satır yok", ikinci.getAtlananSatirSayisi() == 0);
+        denetle("T18 Hasta sayısı aynı", ikinci.getHastaListesi().size() == 3);
+
+        Hasta h1 = ikinci.hastaAra(TC_1);
+        denetle("T18 Türkçe harfli ad ve soyad korunur", h1.getAdSoyad().equals("Çağrı Öztürk"));
+        denetle("T18 Doğum tarihi, kan grubu ve alerji notu korunur",
+                dogum.equals(h1.getDogumTarihi()) && h1.getKanGrubu().equals("A Rh+")
+                        && h1.getAlerjiNotu().equals("Penisilin, İyot"));
+        denetle("T18 'Işıl Ünlü' bozulmadan okunur", ikinci.hastaAra(TC_2).getAdSoyad().equals("Işıl Ünlü"));
+
+        Basvuru c1 = ikinci.basvuruBul(b1.getProtokolNo());
+        denetle("T18 Şikâyet korunur (ayraç virgüle çevrilmiş)",
+                c1.getSikayet().equals("Göğüs ağrısı, sol kolda uyuşma"));
+        denetle("T18 Durum, triyaj ve geliş zamanı korunur",
+                c1.getDurum() == Durum.GOZLEMDE && c1.getTriyajKodu() == Triyaj.KIRMIZI_2
+                        && c1.getGelisZamani().equals(b1.getGelisZamani()));
+        denetle("T18 Vital bulgular korunur",
+                c1.getVitalBulgu() != null && c1.getVitalBulgu().dosyaMetni().equals(vital.dosyaMetni()));
+        denetle("T18 Doktor sicil numarasıyla bağlanır",
+                c1.getDoktor() != null && c1.getDoktor().getSicilNo().equals("D-001"));
+        denetle("T18 Başvuru aynı Hasta nesnesine bağlanır", c1.getHasta() == h1);
+
+        Basvuru c2 = ikinci.basvuruBul(b2.getProtokolNo());
+        denetle("T18 Kapalı başvurunun sonucu, notu ve çıkış zamanı korunur",
+                c2.getDurum() == Durum.SEVK && c2.getTaniNotu().equals("İleri tetkik için sevk, göğüs cerrahisi")
+                        && c2.getCikisZamani() != null && c2.getCikisZamani().equals(b2.getCikisZamani())
+                        && c2.getGelisSekli() == Basvuru.AMBULANS);
+        Basvuru c3 = ikinci.basvuruBul(b3.getProtokolNo());
+        denetle("T18 Muayene bekleyen başvuru korunur",
+                c3.getDurum() == Durum.MUAYENE_BEKLIYOR && c3.getTriyajKodu() == Triyaj.YESIL);
+
+        Yatak[] yataklar = ikinci.getYataklar();
+        denetle("T18 Yatak doluluğu korunur: 5 numaralı yatakta aynı başvuru",
+                yataklar[4].getBasvuru() == c1 && ikinci.yatakDolulugu().getPay() == 1);
+
+        ArrayList<Personel> personel = ikinci.getPersonelListesi();
+        int doktor = 0;
+        int hemsire = 0;
+        int gorevli = 0;
+        for (int i = 0; i < personel.size(); i++) {
+            if (personel.get(i) instanceof Doktor) {
+                doktor++;
+            }
+            else if (personel.get(i) instanceof Hemsire) {
+                hemsire++;
+            }
+            else if (personel.get(i) instanceof KayitGorevlisi) {
+                gorevli++;
+            }
+        }
+        denetle("T18 Personel türleri doğru alt sınıftan oluşur (1 doktor, 2 hemşire, 1 görevli)",
+                doktor == 1 && hemsire == 2 && gorevli == 1);
+        denetle("T18 Yönetici yetkisi ve hemşirenin triyaj yetkisi korunur",
+                ikinci.getAktifPersonel().isYonetici()
+                        && !((Hemsire) personel.get(3)).isTriyajYetkisi());
+
+        ikinci.girisYap("gokhan", SIFRE);
+        Basvuru yeni = ikinci.hastaKaydet(tcNo(2), "Ali", "Kaya", "Öksürük", Basvuru.AYAKTAN);
+        denetle("Yüklemeden sonra yeni protokol numarası eskilerden büyük",
+                yeni.getProtokolNo() > b3.getProtokolNo());
+    }
+
+    // ------------------------------------------------------------------ 10
+
+    private static void bozukDosyaSinamalari() throws AcilServisHatasi, IOException {
+        // Eksik dosyalar: hiç oluşturulmamış bir klasörden okumak hata değildir.
+        File olmayan = new File(testKlasoru, "olmayan-klasor");
+        ArrayList<Hasta> hastalar = new HastaDeposu(olmayan).yukle();
+        ArrayList<Basvuru> basvurular = new BasvuruDeposu(olmayan).yukle(hastalar, new ArrayList<Personel>());
+        Yatak[] yataklar = new YatakDeposu(olmayan).yukle(AcilServisYonetimi.YATAK_SAYISI, basvurular);
+        denetle("Olmayan dosyalar boş liste olarak okunur", hastalar.isEmpty() && basvurular.isEmpty());
+        denetle("Yatak dosyası yoksa bütün yataklar boş oluşur",
+                yataklar.length == 12 && !yataklar[0].isDolu() && yataklar[11].getYatakNo() == 12);
+        denetle("Okuma klasör oluşturmaz", !olmayan.exists());
+
+        File klasor = new File(testKlasoru, "bozuk");
+        AcilServisYonetimi yonetim = new AcilServisYonetimi(klasor);
+        yonetim.veriyiYukle();
+        yonetim.girisYap("gokhan", SIFRE);
+        Basvuru saglam = yonetim.hastaKaydet(TC_1, "Ayşe", "Yılmaz", "Baş ağrısı", Basvuru.AYAKTAN);
+        yonetim.hastaKaydet(TC_2, "Burak", "Demir", "Kesik yarası", Basvuru.AYAKTAN);
+        yonetim.hastaKaydet(TC_3, "Cemile", "Kara", "Ateş", Basvuru.AYAKTAN);
+
+        // Sağlam bir satırın kopyası alınıp bozulur.
+        String[] alan = saglam.dosyaSatirinaCevir().split(";", -1);
+        String sayiDegil = "x9" + saglam.dosyaSatirinaCevir().substring(alan[0].length());
+        String hastaYok = "777;" + tcNo(3) + saglam.dosyaSatirinaCevir().substring(alan[0].length() + 12);
+        String[] bozukBasvurular = {"bu satır bozuk", sayiDegil, hastaYok};
+        satirlarEkle(new File(klasor, "basvurular.txt"), bozukBasvurular);
+        String[] bozukHastalar = {"12345678901;Ali;Veli;;0 Rh+;"};
+        satirlarEkle(new File(klasor, "hastalar.txt"), bozukHastalar);
+        String[] bozukYataklar = {"99;1"};
+        satirlarEkle(new File(klasor, "yataklar.txt"), bozukYataklar);
+
+        AcilServisYonetimi ikinci = new AcilServisYonetimi(klasor);
+        ikinci.veriyiYukle();
+        ikinci.girisYap("elif", SIFRE);
+        denetle("T19 Bozuk satırlar atlanır ve sayılır (3 başvuru + 1 hasta + 1 yatak)",
+                ikinci.getAtlananSatirSayisi() == 5);
+        denetle("T19 Bozuk satırlara rağmen sağlam kayıtlar yüklenir",
+                ikinci.listele().size() == 3 && ikinci.getHastaListesi().size() == 3);
+        denetle("T19 Yatak dizisi yine 12 boş yatakla kurulur",
+                ikinci.getYataklar().length == 12 && ikinci.yatakDolulugu().getPay() == 0);
+    }
+
+    // ------------------------------------------------------------------ 11
+
+    private static void oturumVeYetkiSinamalari() throws AcilServisHatasi {
+        AcilServisYonetimi yonetim = yeniSistem("yetki");
+
+        Personel giren = yonetim.girisYap("elif", SIFRE);
+        denetle("T01 Doğru kullanıcı adı ve şifreyle oturum açılır",
+                giren instanceof Doktor && yonetim.getAktifPersonel() == giren);
+
+        String yanlisSifreMesaji = "";
+        try {
+            yonetim.girisYap("elif", "4321");
+        }
+        catch (KayitBulunamadiHatasi ex) {
+            yanlisSifreMesaji = ex.getMessage();
+        }
+        denetle("T02 Yanlış şifre reddedilir", yanlisSifreMesaji.equals("Kullanıcı adı ya da şifre hatalı"));
+        denetle("T02 Başarısız denemeden sonra açık oturum kalmaz", yonetim.getAktifPersonel() == null);
+
+        String yanlisAdMesaji = "";
+        try {
+            yonetim.girisYap("olmayan", SIFRE);
+        }
+        catch (KayitBulunamadiHatasi ex) {
+            yanlisAdMesaji = ex.getMessage();
+        }
+        denetle("Yanlış kullanıcı adında da aynı mesaj verilir (hangisi olduğu söylenmez)",
+                yanlisAdMesaji.equals(yanlisSifreMesaji));
+
+        denetle("Oturum yokken hasta kaydı reddedilir", yetkisizMi(yonetim, 1, 0));
+
+        yonetim.girisYap("gokhan", SIFRE);
+        Basvuru basvuru = yonetim.hastaKaydet(TC_1, "Ayşe", "Yılmaz", "Baş ağrısı", Basvuru.AYAKTAN);
+        int no = basvuru.getProtokolNo();
+        denetle("Kayıt görevlisi triyaj yapamaz", yetkisizMi(yonetim, 2, no));
+        denetle("Kayıt görevlisi hasta çağıramaz", yetkisizMi(yonetim, 3, no));
+        denetle("Kayıt görevlisi yatak atayamaz", yetkisizMi(yonetim, 5, no));
+        denetle("Kayıt görevlisi personel ekleyemez", yetkisizMi(yonetim, 6, no));
+
+        yonetim.girisYap("isil", SIFRE);
+        yonetim.triyajYap(no, Triyaj.SARI_1, null);
+        denetle("Hemşire hasta kaydı açamaz", yetkisizMi(yonetim, 1, no));
+        denetle("Hemşire hastayı muayeneye çağıramaz", yetkisizMi(yonetim, 3, no));
+        denetle("Hemşire başvuru kapatamaz", yetkisizMi(yonetim, 4, no));
+        denetle("Yönetici olmayan hemşire rapor alamaz", yetkisizMi(yonetim, 7, no));
+
+        yonetim.girisYap("elif", SIFRE);
+        denetle("Doktor hasta kaydı açamaz", yetkisizMi(yonetim, 1, no));
+        denetle("Doktor triyaj yapamaz", yetkisizMi(yonetim, 2, no));
+        yonetim.siradakiHastayiCagir();
+
+        yonetim.girisYap("gokhan", SIFRE);
+        String mesaj = "";
+        try {
+            yonetim.basvuruKapat(no, Durum.TABURCU, "Tanı");
+        }
+        catch (YetkisizIslemHatasi ex) {
+            mesaj = ex.getMessage();
+        }
+        denetle("T12 Kayıt görevlisi muayene sonucu giremez", mesaj.equals("Kayıt görevlisi rolü muayene işlemini yapamaz"));
+        denetle("Kayıt görevlisi doktorun değişikliğini geri alamaz", yetkisizMi(yonetim, 8, no));
+        denetle("Reddedilen işlem başvuruyu değiştirmez", yonetim.basvuruBul(no).getDurum() == Durum.MUAYENEDE);
+
+        yonetim.cikisYap();
+        denetle("Çıkıştan sonra aktif personel yok", yonetim.getAktifPersonel() == null);
+        boolean aramaReddedildi = false;
+        try {
+            yonetim.listele();
+        }
+        catch (YetkisizIslemHatasi ex) {
+            aramaReddedildi = true;
+        }
+        denetle("Oturum yokken liste bile görülemez", aramaReddedildi);
+    }
+
+    // ------------------------------------------------------------------ 12
+
+    private static void hastaKaydiVeAramaSinamalari() throws AcilServisHatasi {
+        AcilServisYonetimi yonetim = yeniSistem("hasta");
+        yonetim.girisYap("gokhan", SIFRE);
+
+        String alan = "";
+        try {
+            yonetim.hastaKaydet("1000000014", "Çağrı", "Öztürk", "Karın ağrısı", Basvuru.AYAKTAN);
+        }
+        catch (GecersizVeriHatasi ex) {
+            alan = ex.getAlanAdi();
+        }
+        denetle("T04 10 haneli T.C. numarası reddedilir", alan.equals("T.C. kimlik no"));
+
+        alan = "";
+        try {
+            yonetim.hastaKaydet("10000000147", "Çağrı", "Öztürk", "Karın ağrısı", Basvuru.AYAKTAN);
+        }
+        catch (GecersizVeriHatasi ex) {
+            alan = ex.getAlanAdi();
+        }
+        denetle("T05 Denetim hanesi tutmayan T.C. numarası reddedilir", alan.equals("T.C. kimlik no"));
+
+        alan = "";
+        try {
+            yonetim.hastaKaydet(TC_1, "", "Öztürk", "Karın ağrısı", Basvuru.AYAKTAN);
+        }
+        catch (GecersizVeriHatasi ex) {
+            alan = ex.getAlanAdi();
+        }
+        denetle("T06 Boş ad reddedilir", alan.equals("Ad"));
+
+        alan = "";
+        try {
+            yonetim.hastaKaydet(TC_2, "Işıl", "Işık", " ", Basvuru.AYAKTAN);
+        }
+        catch (GecersizVeriHatasi ex) {
+            alan = ex.getAlanAdi();
+        }
+        denetle("Boş şikâyet reddedilir", alan.equals("Şikâyet"));
+        denetle("Reddedilen kayıtlar yarım hasta bırakmaz", yonetim.getHastaListesi().isEmpty());
+
+        Basvuru ilk = yonetim.hastaKaydet(TC_1, "Çağrı", "Öztürk", "Karın ağrısı", Basvuru.AYAKTAN);
+        boolean ikinciAcikReddedildi = false;
+        try {
+            yonetim.hastaKaydet(TC_1, "Çağrı", "Öztürk", "Baş ağrısı", Basvuru.AYAKTAN);
+        }
+        catch (GecersizVeriHatasi ex) {
+            ikinciAcikReddedildi = true;
+        }
+        denetle("Açık başvurusu olan hastaya ikinci başvuru açılmaz", ikinciAcikReddedildi);
+
+        // İlk başvuru kapatılır, sonra aynı T.C. ile yeniden gelinir.
+        yonetim.girisYap("isil", SIFRE);
+        yonetim.triyajYap(ilk.getProtokolNo(), Triyaj.YESIL, null);
+        yonetim.girisYap("elif", SIFRE);
+        yonetim.siradakiHastayiCagir();
+        yonetim.basvuruKapat(ilk.getProtokolNo(), Durum.TABURCU, "Gastrit");
+        yonetim.girisYap("gokhan", SIFRE);
+        Basvuru ikinci = yonetim.hastaKaydet(TC_1, "Çağrı", "Öztürk", "Kontrol", Basvuru.AYAKTAN);
+        denetle("T07 Aynı T.C. ile ikinci başvuru aynı hastayı kullanır",
+                ikinci.getHasta() == ilk.getHasta() && yonetim.getHastaListesi().size() == 1
+                        && ikinci.getProtokolNo() != ilk.getProtokolNo());
+
+        yonetim.hastaKaydet(TC_2, "Işıl", "Işık", "Baş dönmesi", Basvuru.AYAKTAN);
+        yonetim.hastaKaydet(TC_3, "İsmail", "Çelik", "Sırt ağrısı", Basvuru.AYAKTAN);
+
+        boolean bulunamadi = false;
+        try {
+            yonetim.hastaAra(tcNo(77));
+        }
+        catch (KayitBulunamadiHatasi ex) {
+            bulunamadi = true;
+        }
+        denetle("T16 Kayıtlı olmayan T.C. ile arama KayitBulunamadiHatasi atar", bulunamadi);
+        denetle("T.C. ile arama doğru hastayı bulur", yonetim.hastaAra(TC_1) == ilk.getHasta());
+
+        denetle("T17 Ad parçasıyla arama: 'ışıl' -> Işıl Işık", yonetim.hastaAra("ışıl", "").size() == 1);
+        denetle("T17 Büyük harfle arama Türkçe kurala uyar: 'IŞIL', 'IŞI'",
+                yonetim.hastaAra("IŞIL", "IŞI").size() == 1);
+        ArrayList<Hasta> bulunan = yonetim.hastaAra("", "çel");
+        denetle("T17 Soyad parçasıyla arama: 'çel' -> İsmail Çelik",
+                bulunan.size() == 1 && bulunan.get(0).getTcNo().equals(TC_3));
+        bulunan = yonetim.hastaAra("i", "");
+        denetle("T17 'i' araması 'İsmail'i bulur, 'Işıl'ı bulmaz",
+                bulunan.size() == 1 && bulunan.get(0).getAd().equals("İsmail"));
+        denetle("Hiç eşleşme yoksa boş liste döner", yonetim.hastaAra("Zeynep", "").isEmpty());
+        boolean bosArama = false;
+        try {
+            yonetim.hastaAra("", " ");
+        }
+        catch (GecersizVeriHatasi ex) {
+            bosArama = true;
+        }
+        denetle("Ad ve soyad boşken arama reddedilir", bosArama);
+    }
+
+    // ------------------------------------------------------------------ 13
+
+    private static void triyajVeSiraSinamalari() throws AcilServisHatasi {
+        AcilServisYonetimi yonetim = yeniSistem("sira");
+        yonetim.girisYap("gokhan", SIFRE);
+        Basvuru[] b = new Basvuru[6];
+        for (int i = 0; i < b.length; i++) {
+            b[i] = yonetim.hastaKaydet(tcNo(10 + i), "Hasta", "Sıra", "Şikâyet " + (i + 1), Basvuru.AYAKTAN);
+        }
+        // Geliş sırası: b0 önce, b5 en son. Düzeyler karışık verilir.
+        int[] kodlar = {Triyaj.SARI_1, Triyaj.YESIL, Triyaj.KIRMIZI_1, Triyaj.SARI_2, Triyaj.KIRMIZI_2, Triyaj.SARI_1};
+        yonetim.girisYap("isil", SIFRE);
+        for (int i = 0; i < b.length; i++) {
+            yonetim.triyajYap(b[i].getProtokolNo(), kodlar[i], null);
+        }
+
+        ArrayList<Basvuru> sira = yonetim.listele(Durum.MUAYENE_BEKLIYOR);
+        boolean beklenenSira = sira.size() == 6 && sira.get(0) == b[2] && sira.get(1) == b[4]
+                && sira.get(4) == b[3] && sira.get(5) == b[1];
+        denetle("T09 Kırmızı, sarı ve yeşil beş düzey sırasıyla dizilir", beklenenSira);
+        denetle("T10 Aynı düzeyde önce gelen önce sıralanır (Sarı 1)", sira.get(2) == b[0] && sira.get(3) == b[5]);
+        denetle("Renge göre liste: 3 sarı", yonetim.renkleListele("Sarı").size() == 3);
+        boolean renkHatasi = false;
+        try {
+            yonetim.renkleListele("Mor");
+        }
+        catch (GecersizVeriHatasi ex) {
+            renkHatasi = true;
+        }
+        denetle("Tanımsız renk reddedilir", renkHatasi);
+        int[] sayilar = yonetim.bekleyenSayilari();
+        denetle("Düzeylere göre bekleyen sayıları: 0,1,1,2,1,1",
+                sayilar[0] == 0 && sayilar[1] == 1 && sayilar[2] == 1 && sayilar[3] == 2
+                        && sayilar[4] == 1 && sayilar[5] == 1);
+
+        boolean atesReddedildi = false;
+        try {
+            yonetim.triyajYap(b[1].getProtokolNo(), Triyaj.YESIL, new VitalBulgu(45.5, 80, 120, 80, 16, 98));
+        }
+        catch (GecersizVeriHatasi ex) {
+            atesReddedildi = ex.getAlanAdi().equals("Ateş");
+        }
+        denetle("T08 Sınır dışı ateş (45.5) reddedilir", atesReddedildi);
+
+        yonetim.girisYap("gokhan", SIFRE);
+        Basvuru ambulans = yonetim.hastaKaydet(tcNo(20), "Kemal", "Tunç", "Trafik kazası", Basvuru.AMBULANS);
+        yonetim.girisYap("isil", SIFRE);
+        boolean yesilReddedildi = false;
+        try {
+            yonetim.triyajYap(ambulans.getProtokolNo(), Triyaj.YESIL, null);
+        }
+        catch (GecersizVeriHatasi ex) {
+            yesilReddedildi = true;
+        }
+        denetle("Ambulansla gelen hastaya yeşil verilemez",
+                yesilReddedildi && ambulans.getDurum() == Durum.TRIYAJ_BEKLIYOR);
+
+        denetle("Öneri: olağan değerler -> Yeşil",
+                AcilServisYonetimi.triyajOner(new VitalBulgu(36.8, 80, 120, 80, 16, 98)) == Triyaj.YESIL);
+        denetle("Öneri: oksijen %80 -> Kırmızı 1",
+                AcilServisYonetimi.triyajOner(new VitalBulgu(36.8, 80, 120, 80, 16, 80)) == Triyaj.KIRMIZI_1);
+        denetle("Öneri: ateş 39.8 -> Sarı 1",
+                AcilServisYonetimi.triyajOner(new VitalBulgu(39.8, 95, 130, 85, 18, 97)) == Triyaj.SARI_1);
+        denetle("Öneri: ölçüm yoksa öneri yok", AcilServisYonetimi.triyajOner(null) == Triyaj.YAPILMADI);
+
+        yonetim.girisYap("elif", SIFRE);
+        Basvuru cagrilan = yonetim.siradakiHastayiCagir();
+        denetle("T11 Doktor sıradakini çağırır: en önce Kırmızı 1",
+                cagrilan == b[2] && cagrilan.getDurum() == Durum.MUAYENEDE
+                        && cagrilan.getDoktor() == yonetim.getAktifPersonel());
+        denetle("T11 Sonraki çağrı Kırmızı 2'yi getirir", yonetim.siradakiHastayiCagir() == b[4]);
+
+        AcilServisYonetimi bos = yeniSistem("sira-bos");
+        bos.girisYap("elif", SIFRE);
+        boolean kimseYok = false;
+        try {
+            bos.siradakiHastayiCagir();
+        }
+        catch (KayitBulunamadiHatasi ex) {
+            kimseYok = true;
+        }
+        denetle("Bekleyen yoksa KayitBulunamadiHatasi atılır", kimseYok);
+    }
+
+    // ------------------------------------------------------------------ 14
+
+    private static void yatakVeKapatmaSinamalari() throws AcilServisHatasi, IOException {
+        File klasor = new File(testKlasoru, "yatak");
+        AcilServisYonetimi yonetim = new AcilServisYonetimi(klasor);
+        yonetim.veriyiYukle();
+        Basvuru b = muayeneyeHazirla(yonetim, tcNo(30), Triyaj.SARI_1);
+        int no = b.getProtokolNo();
+
+        int reddedilen = 0;
+        int[] hataliNumaralar = {0, 13, -1};
+        for (int i = 0; i < hataliNumaralar.length; i++) {
+            try {
+                yonetim.yatakAta(no, hataliNumaralar[i]);
+            }
+            catch (GecersizVeriHatasi ex) {
+                reddedilen++;
+            }
+            catch (ArrayIndexOutOfBoundsException ex) {
+                System.out.println("         dizi sınırı hatası dışarı sızdı");
+            }
+        }
+        denetle("Geçersiz yatak numaraları (0, 13, -1) GecersizVeriHatasi ile reddedilir", reddedilen == 3);
+        boolean bosaltmaReddedildi = false;
+        try {
+            yonetim.yatakBosalt(13);
+        }
+        catch (GecersizVeriHatasi ex) {
+            bosaltmaReddedildi = true;
+        }
+        denetle("Sınır dışı yatak boşaltma da reddedilir", bosaltmaReddedildi);
+
+        yonetim.yatakAta(no, 3);
+        denetle("T13 Muayenedeki hasta boş yatağa atanır, gözleme geçer",
+                b.getDurum() == Durum.GOZLEMDE && b.getYatakNo() == 3
+                        && yonetim.getYataklar()[2].getBasvuru() == b);
+        denetle("T13 Atama dosyaya yazılır", satirVarMi(new File(klasor, "yataklar.txt"), "3;" + no));
+
+        Basvuru c = muayeneyeHazirla(yonetim, tcNo(31), Triyaj.SARI_2);
+        int doluYatak = 0;
+        try {
+            yonetim.yatakAta(c.getProtokolNo(), 3);
+        }
+        catch (YatakDoluHatasi ex) {
+            doluYatak = ex.getYatakNo();
+        }
+        denetle("T14 Dolu yatağa atama YatakDoluHatasi atar ve yatak numarasını taşır", doluYatak == 3);
+        denetle("T14 Reddedilen hasta muayenede kalır", c.getDurum() == Durum.MUAYENEDE);
+        denetle("İlk boş yatak seçilir (1)", yonetim.yatakAta(c.getProtokolNo()) == 1);
+
+        // Kalan on yatak doldurulur.
+        for (int i = 0; i < 10; i++) {
+            Basvuru d = muayeneyeHazirla(yonetim, tcNo(40 + i), Triyaj.SARI_2);
+            yonetim.yatakAta(d.getProtokolNo());
+        }
+        denetle("On iki yatak doludur (%100)", yonetim.yatakDolulugu().yuzde() == 100);
+        Basvuru fazla = muayeneyeHazirla(yonetim, tcNo(50), Triyaj.YESIL);
+        boolean hepsiDolu = false;
+        try {
+            yonetim.yatakAta(fazla.getProtokolNo());
+        }
+        catch (YatakDoluHatasi ex) {
+            hepsiDolu = ex.getYatakNo() == 0;
+        }
+        denetle("Boş yatak kalmayınca YatakDoluHatasi (yatak numarasız) atılır", hepsiDolu);
+
+        Basvuru cikan = yonetim.yatakBosalt(1);
+        denetle("Yatak boşaltılınca hasta muayeneye döner",
+                cikan == c && c.getDurum() == Durum.MUAYENEDE && !yonetim.getYataklar()[0].isDolu());
+
+        boolean taniGerekli = false;
+        try {
+            yonetim.basvuruKapat(no, Durum.TABURCU, "");
+        }
+        catch (GecersizVeriHatasi ex) {
+            taniGerekli = true;
+        }
+        denetle("Tanı notu olmadan kapatılamaz", taniGerekli && b.acikMi());
+
+        yonetim.basvuruKapat(no, Durum.TABURCU, "Gözlem sonrası taburcu");
+        denetle("T15 Taburcu edilen hastanın yatağı boşalır",
+                !b.acikMi() && b.getYatakNo() == 0 && !yonetim.getYataklar()[2].isDolu());
+        ArrayList<String> gunluk = yonetim.islemGunluguOku();
+        String sonSatir = gunluk.get(gunluk.size() - 1);
+        denetle("T15 Günlüğe taburcu satırı düşer (kullanıcı ve yatak bilgisiyle)",
+                sonSatir.contains(";elif;Başvuru kapatıldı: protokol " + no)
+                        && sonSatir.contains("3 numaralı yatak boşaldı"));
+    }
+
+    // ------------------------------------------------------------------ 15
+
+    private static void geriAlmaSinamalari() throws AcilServisHatasi {
+        File klasor = new File(testKlasoru, "geri");
+        AcilServisYonetimi yonetim = new AcilServisYonetimi(klasor);
+        yonetim.veriyiYukle();
+        yonetim.girisYap("gokhan", SIFRE);
+        Basvuru b = yonetim.hastaKaydet(TC_1, "Ayşe", "Yılmaz", "Karın ağrısı", Basvuru.AYAKTAN);
+        int no = b.getProtokolNo();
+
+        yonetim.girisYap("isil", SIFRE);
+        yonetim.triyajYap(no, Triyaj.SARI_2, null);
+        yonetim.triyajYap(no, Triyaj.KIRMIZI_2, new VitalBulgu(37.0, 125, 95, 60, 26, 91));
+        yonetim.geriAl(no);
+        denetle("Geri al, önceki triyaj düzeyini getirir", b.getTriyajKodu() == Triyaj.SARI_2 && b.getVitalBulgu() == null);
+        yonetim.geriAl(no);
+        denetle("İkinci geri al, triyaj öncesine döner",
+                b.getTriyajKodu() == Triyaj.YAPILMADI && b.getDurum() == Durum.TRIYAJ_BEKLIYOR);
+        boolean kalmadi = false;
+        try {
+            yonetim.geriAl(no);
+        }
+        catch (KayitBulunamadiHatasi ex) {
+            kalmadi = true;
+        }
+        denetle("Geri alınacak değişiklik kalmayınca KayitBulunamadiHatasi atılır", kalmadi);
+
+        yonetim.triyajYap(no, Triyaj.SARI_1, null);
+        yonetim.girisYap("elif", SIFRE);
+        yonetim.siradakiHastayiCagir();
+        yonetim.yatakAta(no, 7);
+        yonetim.geriAl(no);
+        denetle("Yatak atamasını geri almak yatağı da boşaltır",
+                b.getDurum() == Durum.MUAYENEDE && b.getYatakNo() == 0 && !yonetim.getYataklar()[6].isDolu());
+
+        yonetim.yatakAta(no, 7);
+        yonetim.basvuruKapat(no, Durum.TABURCU, "Yanlışlıkla taburcu");
+        yonetim.geriAl(no);
+        denetle("Taburcuyu geri almak hastayı aynı yatağa geri koyar",
+                b.getDurum() == Durum.GOZLEMDE && b.getCikisZamani() == null
+                        && yonetim.getYataklar()[6].getBasvuru() == b);
+
+        AcilServisYonetimi ikinci = new AcilServisYonetimi(klasor);
+        ikinci.veriyiYukle();
+        ikinci.girisYap("elif", SIFRE);
+        denetle("Geri alınmış hal dosyaya da yazılmıştır",
+                ikinci.basvuruBul(no).getDurum() == Durum.GOZLEMDE && ikinci.getYataklar()[6].isDolu());
+    }
+
+    // ------------------------------------------------------------------ 16
+
+    private static void yoneticiSinamalari() throws AcilServisHatasi, IOException {
+        File klasor = new File(testKlasoru, "yonetici");
+        AcilServisYonetimi yonetim = new AcilServisYonetimi(klasor);
+        yonetim.veriyiYukle();
+        yonetim.girisYap("elif", SIFRE);
+
+        yonetim.personelEkle(new Hemsire(tcNo(60), "Ömer", "Çakır", "H-002", "omer", "abcd", true));
+        denetle("Yönetici personel ekler", yonetim.getPersonelListesi().size() == 4);
+        String alan = "";
+        try {
+            yonetim.personelEkle(new KayitGorevlisi(tcNo(61), "Deniz", "Kara", "K-002", "ISIL", "abcd", 2));
+        }
+        catch (GecersizVeriHatasi ex) {
+            alan = ex.getAlanAdi();
+        }
+        denetle("Aynı kullanıcı adı (büyük harfle bile) ikinci kez eklenemez", alan.equals("Kullanıcı adı"));
+        alan = "";
+        try {
+            yonetim.personelEkle(new KayitGorevlisi(tcNo(62), "Deniz", "Kara", "D-001", "deniz", "abcd", 2));
+        }
+        catch (GecersizVeriHatasi ex) {
+            alan = ex.getAlanAdi();
+        }
+        denetle("Aynı sicil numarası ikinci kez eklenemez", alan.equals("Sicil no"));
+        ArrayList<Personel> kopya = yonetim.getPersonelListesi();
+        kopya.clear();
+        denetle("Personel listesinin kopyası verilir; kopyayı silmek asıl listeyi etkilemez",
+                yonetim.getPersonelListesi().size() == 4);
+
+        OrnekVeriUretici uretici = new OrnekVeriUretici(2026);
+        boolean hepsiGecerli = true;
+        for (int i = 0; i < 1000; i++) {
+            if (!Kisi.tcNoGecerliMi(uretici.tcNoUret())) {
+                hepsiGecerli = false;
+            }
+        }
+        denetle("Örnek veri üreticisinin 1000 T.C. numarası Kisi.tcNoGecerliMi'den geçer", hepsiGecerli);
+        denetle("tcNoTamamla bilinen numarayı üretir", OrnekVeriUretici.tcNoTamamla("100000001").equals(TC_1));
+
+        int eklenen = uretici.sistemiDoldur(yonetim, 20);
+        int[] durumSayisi = new int[Durum.YATIS + 1];
+        ArrayList<Hasta> hastalar = yonetim.getHastaListesi();
+        for (int i = 0; i < hastalar.size(); i++) {
+            Basvuru basvuru = null;
+            for (int d = 0; d <= Durum.YATIS && basvuru == null; d++) {
+                ArrayList<Basvuru> liste = yonetim.listele(d);
+                for (int k = 0; k < liste.size(); k++) {
+                    if (liste.get(k).getHasta() == hastalar.get(i)) {
+                        basvuru = liste.get(k);
+                        durumSayisi[d]++;
+                    }
+                }
+            }
+        }
+        int farkliDurum = 0;
+        for (int d = 0; d < durumSayisi.length; d++) {
+            if (durumSayisi[d] > 0) {
+                farkliDurum++;
+            }
+        }
+        denetle("Örnek veri: 20 başvuru eklenir", eklenen == 20 && hastalar.size() == 20);
+        denetle("Örnek veri: başvurular en az dört farklı aşamada", farkliDurum >= 4);
+
+        yonetim.girisYap("isil", SIFRE);
+        boolean yetkisiz = false;
+        try {
+            uretici.sistemiDoldur(yonetim, 1);
+        }
+        catch (YetkisizIslemHatasi ex) {
+            yetkisiz = true;
+        }
+        denetle("Örnek veriyi yönetici olmayan ekleyemez", yetkisiz);
+
+        AcilServisYonetimi ikinci = new AcilServisYonetimi(klasor);
+        ikinci.veriyiYukle();
+        ikinci.girisYap("elif", SIFRE);
+        denetle("Örnek veri kapatıp açınca hatasız geri gelir",
+                ikinci.getAtlananSatirSayisi() == 0 && ikinci.getHastaListesi().size() == 20
+                        && ikinci.yatakDolulugu().equals(yonetim.yatakDolulugu()));
+
+        File rapor = new File(klasor, "gunluk-rapor.txt");
+        int kayitSayisi = ikinci.gunlukRaporYaz(rapor);
+        int tireliSatir = 0;
+        String ilkSatir;
+        try (Scanner okuyucu = new Scanner(rapor, "UTF-8")) {
+            ilkSatir = okuyucu.nextLine();
+            while (okuyucu.hasNextLine()) {
+                if (okuyucu.nextLine().startsWith("- ")) {
+                    tireliSatir++;
+                }
+            }
+        }
+        denetle("Günlük rapor dosyası yazılır (4 personel + bugünkü 20 başvuru)",
+                ilkSatir.startsWith("ACİL SERVİS GÜNLÜK RAPORU") && kayitSayisi == 24 && tireliSatir == 24);
+
+        ArrayList<String> bilgiler = ikinci.dosyaBilgileri();
+        boolean bilgiTamam = bilgiler.size() == 5;
+        for (int i = 0; i < bilgiler.size(); i++) {
+            if (!bilgiler.get(i).contains(" bayt, son değişiklik ")) {
+                bilgiTamam = false;
+            }
+        }
+        denetle("Beş veri dosyasının boyutu ve değişiklik zamanı okunur", bilgiTamam);
+
+        int kopyalanan = ikinci.yedekAl();
+        File yedek = ikinci.getSonYedekKlasoru();
+        File asilBasvurular = new File(klasor, "basvurular.txt");
+        File yedekBasvurular = new File(yedek, "basvurular.txt");
+        denetle("Yedek beş dosyayı tarihli klasöre kopyalar",
+                kopyalanan == 5 && yedek.isDirectory() && yedek.getName().startsWith("yedek-"));
+        denetle("Yedekteki dosya aslıyla aynı boyuttadır",
+                yedekBasvurular.length() == asilBasvurular.length()
+                        && new File(yedek, "hastalar.txt").length() == new File(klasor, "hastalar.txt").length());
     }
 }

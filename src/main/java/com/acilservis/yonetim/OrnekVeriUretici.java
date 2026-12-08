@@ -134,10 +134,10 @@ public class OrnekVeriUretici {
         double ates = (360 + rastgele.nextInt(46)) / 10.0;
         int nabiz = 55 + rastgele.nextInt(85);
         int sistolik = 85 + rastgele.nextInt(105);
-        // Küçük tansiyon büyükten 30-50 eksik: her zaman ondan küçük kalır.
-        int diyastolik = sistolik - 30 - rastgele.nextInt(21);
+        // Küçük tansiyon büyükten 40-60 eksik: her zaman ondan küçük ve en az 25 kalır.
+        int diyastolik = sistolik - 40 - rastgele.nextInt(21);
         int solunum = 12 + rastgele.nextInt(18);
-        int spo2 = 86 + rastgele.nextInt(15);
+        int spo2 = 88 + rastgele.nextInt(13);
         return new VitalBulgu(ates, nabiz, sistolik, diyastolik, solunum, spo2);
     }
 

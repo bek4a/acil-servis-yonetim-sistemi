@@ -6,8 +6,10 @@ target/
 *.iml
 out/
 
-# Uygulamanın çalışırken ürettiği veri dosyaları (her bilgisayarda ayrı oluşur)
-veri/
+# Uygulamanın çalışırken ürettiği veri dosyaları (her bilgisayarda ayrı oluşur).
+# Baştaki "/" yalnızca proje kökündeki veri klasörünü dışlar; com/acilservis/veri
+# paketindeki kaynak dosyalar depoya girer.
+/veri/
 
 # İşletim sistemi dosyaları
 .DS_Store

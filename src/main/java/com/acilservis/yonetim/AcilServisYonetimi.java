@@ -191,6 +191,9 @@ public class AcilServisYonetimi {
      * @throws KayitBulunamadiHatasi kullanıcı adı ya da şifre yanlışsa (hangisi olduğu söylenmez)
      */
     public Personel girisYap(String kullaniciAdi, String sifre) throws KayitBulunamadiHatasi {
+        // Yeni bir deneme, açık kalmış önceki oturumu kapatır; başarısız denemeden sonra
+        // önceki kullanıcının yetkisiyle işlem yapılamasın.
+        aktifPersonel = null;
         for (int i = 0; i < personelListesi.size(); i++) {
             Personel personel = personelListesi.get(i);
             if (personel.getKullaniciAdi().equals(kullaniciAdi) && personel.sifreDogruMu(sifre)) {
