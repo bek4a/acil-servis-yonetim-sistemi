@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : giris.fxml
+  GÖREVİ : Oturum açma ekranının görünümü (MVC'deki View). Uygulama bu ekranla açılır.
+           Labdaki "Oturum Açma Sayfası" örneğinin (NYP_JavaFx s.13-36) büyütülmüş halidir:
+           kullanıcı adı, şifre, "Giriş yap" düğmesi ve altında sonuç etiketi.
+  İLİŞKİ : fx:controller ile GirisDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+           fx:id verilen her öğe denetleyicide aynı adlı @FXML alanına karşılık gelir;
+           "sonuc" etiketi üst sınıf EkranDenetleyici'deki alana bağlanır.
+  SLAYT DIŞI: BorderPane, PasswordField, Region. Slayttaki AnchorPane'de öğeler sabit
+           koordinatla yerleşir, pencere büyüyünce kaymaz; BorderPane solda marka şeridini,
+           ortada formu pencere boyutuna göre yerleştirir. Şifre slaytta TextField ile
+           yazılıyordu; PasswordField yazılanı nokta olarak gösterir. Region, menüdeki
+           sürüm yazısını en alta itmek için boş bir dolgudur.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane id="kok" prefHeight="800.0" prefWidth="1280.0" stylesheets="@stil.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.acilservis.arayuz.GirisDenetleyici">
+    <left>
+        <VBox prefWidth="440.0" spacing="10.0" styleClass="yan-menu">
+            <padding>
+                <Insets bottom="40.0" left="56.0" right="56.0" top="72.0"/>
+            </padding>
+            <Label styleClass="giris-marka" text="ACİL SERVİS"/>
+            <Label styleClass="giris-marka-alt" text="Yönetim Sistemi"/>
+            <Label styleClass="giris-aciklama" wrapText="true"
+                   text="Hasta kaydı, triyaj, muayene sırası ve gözlem yatakları tek yerden izlenir. Bekleme sırası önce triyaj düzeyine, düzeyler eşitse geliş zamanına göre kurulur.">
+                <VBox.margin>
+                    <Insets top="28.0"/>
+                </VBox.margin>
+            </Label>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label styleClass="surum" text="Sürüm 0.1.0"/>
+        </VBox>
+    </left>
+    <center>
+        <VBox alignment="CENTER" spacing="18.0">
+            <padding>
+                <Insets bottom="48.0" left="48.0" right="48.0" top="48.0"/>
+            </padding>
+            <VBox maxWidth="440.0" styleClass="giris-karti">
+                <Label styleClass="baslik" text="Oturum aç"/>
+                <Label styleClass="ipucu" text="Kullanıcı adınızı ve şifrenizi yazın."/>
+                <Label fx:id="uyari" managed="false" maxWidth="Infinity" styleClass="uyari-kutu" visible="false"
+                       wrapText="true">
+                    <VBox.margin>
+                        <Insets top="8.0"/>
+                    </VBox.margin>
+                </Label>
+                <Label styleClass="alan-adi" text="Kullanıcı adı">
+                    <VBox.margin>
+                        <Insets top="16.0"/>
+                    </VBox.margin>
+                </Label>
+                <TextField fx:id="kullaniciAdi" promptText="ör. isil"/>
+                <Label styleClass="alan-adi" text="Şifre">
+                    <VBox.margin>
+                        <Insets top="8.0"/>
+                    </VBox.margin>
+                </Label>
+                <PasswordField fx:id="sifre"/>
+                <Button defaultButton="true" maxWidth="Infinity" mnemonicParsing="false" onAction="#onGirisYapClick"
+                        styleClass="birincil-dugme" text="Giriş yap">
+                    <VBox.margin>
+                        <Insets top="18.0"/>
+                    </VBox.margin>
+                </Button>
+                <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
+            </VBox>
+            <Label maxWidth="440.0" styleClass="ipucu" wrapText="true"
+                   text="Deneme hesapları: elif (doktor, yönetici), isil (hemşire), gokhan (kayıt görevlisi); şifre hepsinde 1234. Bu sürümdeki bütün hasta ve personel bilgileri uydurmadır."/>
+        </VBox>
+    </center>
+</BorderPane>

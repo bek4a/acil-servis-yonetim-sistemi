@@ -1,21 +1,52 @@
 /*
   DOSYA  : stil.css
-  GÖREVİ : Bütün ekranların renklerini ve yazı boyutlarını tek yerde tanımlar.
+  GÖREVİ : Bütün ekranların renklerini, boşluklarını ve yazı boyutlarını tek yerde tanımlar.
            FXML dosyalarında satır içi stil kullanılmaz; görünümü değiştirmek için
            yalnızca bu dosya düzenlenir (NYP_JavaFx s.19-23'teki dış CSS yöntemi).
+  İLİŞKİ : Her FXML dosyasının kök öğesi stylesheets="@stil.css" ile bu dosyaya bağlıdır.
+           Kodda eklenen sınıflar: "secili" (menü), "hata" (sonuç etiketi), "hatali" (alan),
+           "triyaj-..." (Bicim.triyajSinifi).
 
   PALET  : lacivert    #1B365D  yan menü, başlıklar, ana metin
-           mavi        #005A9C  ana düğmeler, seçili öğe
-           açık mavi   #60C1E5  vurgu (yalnızca zemin ya da çizgi; üzerine lacivert yazılır)
-           buz mavisi  #A0E0EF  kart zemini (üzerine lacivert yazılır)
-  KURAL  : Açık mavi ve buz mavisi üzerine beyaz yazı yazılmaz; kontrast yetersiz kalır.
+           mavi        #005A9C  ana düğmeler, seçili öğe, başarı mesajı
+           açık mavi   #60C1E5  yalnızca zemin ya da çizgi (üzerine lacivert yazılır)
+           buz mavisi  #A0E0EF  yalnızca zemin, çizgi, kart kenarı (üzerine lacivert yazılır)
+           sayfa       #F5F9FC  sayfa zemini; kartlar beyaz
+           ikincil yazı #4D6280 ve alan kenarı #7F94B0: lacivertin açılmış tonları
+           (beyaz zeminde yeterli kontrast için; açık mavi yazı rengi olarak kullanılmaz)
+  TRİYAJ : kırmızı #C62828 (beyaz yazı), sarı #F2B705 (lacivert yazı), yeşil #2E7D32 (beyaz
+           yazı). Renkler yalnızca anlam taşır ve her zaman düzeyin yazılı adıyla birlikte
+           kullanılır; renk tek başına bilgi vermez.
+  HATA   : #C62828
 
   Yazı tipi ailesi burada verilmez: FontSecici sınıfı çalışma anında kök öğeye yazar.
+  Yalnızca sayılar, kodlar, T.C. numaraları ve saat için "sayi" sınıfı Overpass Mono kullanır.
+
+  NEDEN  : -fx-accent, -fx-focus-color gibi "-fx-" ile başlayıp değer taşımayan adlar
+           JavaFX'in hazır temasının (Modena) renk değişkenleridir. Kökte bir kez
+           değiştirilince bütün kontroller (seçim, odak çerçevesi, alan kenarı) bizim
+           paletimize uyar; her kontrol için ayrı kural yazmak gerekmez.
 */
 
-#kok {
+/* ---------- Kök: oturum açma ekranı ve ana pencere (id="kok"), içerik ekranları (.ekran) ---------- */
+#kok, .ekran {
     -fx-background-color: #F5F9FC;
     -fx-font-size: 15px;
+    -fx-accent: #005A9C;
+    -fx-focus-color: #005A9C;
+    -fx-faint-focus-color: #005A9C22;
+    -fx-text-box-border: #7F94B0;
+    -fx-text-background-color: #1B365D;
+    -fx-text-inner-color: #1B365D;
+    -fx-prompt-text-fill: #7F94B0;
+    -fx-selection-bar: #005A9C;
+    -fx-selection-bar-non-focused: #A0E0EF;
+}
+
+/* İçerik ekranlarının iç boşluğu: içerik alanında bütün ekranlar aynı kenardan başlar */
+.ekran {
+    -fx-padding: 32 40 40 40;
+    -fx-spacing: 24;
 }
 
 /* ---------- Sol menü ---------- */
@@ -35,16 +66,93 @@
 }
 
 .surum {
-    -fx-text-fill: #60C1E5;
+    -fx-text-fill: #A0E0EF;
     -fx-font-family: "Overpass Mono";
     -fx-font-size: 12px;
-    -fx-padding: 12 0 0 0;
 }
 
-/* ---------- İçerik alanı ---------- */
+.menu-baslik {
+    -fx-text-fill: #A0E0EF;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-padding: 28 0 6 12;
+}
+
+.menu-dugme {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-padding: 11 14 11 14;
+    -fx-alignment: center-left;
+    -fx-max-width: infinity;
+    -fx-cursor: hand;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 4;
+    -fx-border-radius: 8;
+}
+
+.menu-dugme:hover {
+    -fx-background-color: #24446F;
+}
+
+.menu-dugme.secili {
+    -fx-background-color: #005A9C;
+    -fx-border-color: #60C1E5;
+    -fx-font-weight: bold;
+}
+
+.menu-dugme:focused {
+    -fx-border-color: #60C1E5;
+}
+
+/* ---------- Üst çubuk ---------- */
+.ust-cubuk {
+    -fx-background-color: white;
+    -fx-border-color: #A0E0EF;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 40 12 40;
+    -fx-spacing: 20;
+}
+
+.ust-tarih {
+    -fx-font-size: 15px;
+}
+
+.kullanici-adi {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.kullanici-rolu {
+    -fx-text-fill: #4D6280;
+    -fx-font-size: 13px;
+}
+
+.saat {
+    -fx-font-size: 18px;
+    -fx-padding: 6 14 6 14;
+    -fx-background-color: #F5F9FC;
+    -fx-background-radius: 8;
+    -fx-border-color: #A0E0EF;
+    -fx-border-radius: 8;
+}
+
+/* İçerik alanını saran kaydırma kutusu sayfa zeminini göstersin */
+.icerik-alani, .icerik-alani > .viewport {
+    -fx-background-color: #F5F9FC;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* ---------- Başlıklar ve metin ---------- */
 .baslik {
-    -fx-text-fill: #1B365D;
     -fx-font-size: 28px;
+    -fx-font-weight: bold;
+}
+
+.bolum-baslik {
+    -fx-font-size: 18px;
     -fx-font-weight: bold;
 }
 
@@ -52,12 +160,24 @@
     -fx-text-fill: #1B365D;
 }
 
+.ipucu {
+    -fx-text-fill: #4D6280;
+    -fx-font-size: 13px;
+}
+
+/* ---------- Kartlar ---------- */
 .kart {
     -fx-background-color: white;
     -fx-background-radius: 12;
     -fx-border-color: #A0E0EF;
     -fx-border-radius: 12;
     -fx-border-width: 1.5;
+    -fx-padding: 24 28 24 28;
+}
+
+.kart-baslik {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
 }
 
 .alan-adi {
@@ -65,17 +185,58 @@
     -fx-font-weight: bold;
 }
 
-.kart .label {
-    -fx-text-fill: #1B365D;
-}
-
-.kart .alan-adi {
-    -fx-text-fill: #005A9C;
-}
-
 /* Sayılar ve kodlar: rakamları eş genişlikli olduğu için alt alta hizalanır */
 .sayi {
     -fx-font-family: "Overpass Mono";
+}
+
+/* ---------- Giriş alanları ---------- */
+.text-field {
+    -fx-padding: 8 12 8 12;
+    -fx-background-radius: 8, 7;
+}
+
+.combo-box, .date-picker {
+    -fx-background-radius: 8;
+}
+
+.date-picker > .text-field {
+    -fx-background-radius: 8 0 0 8, 7 0 0 7;
+}
+
+.combo-box > .list-cell {
+    -fx-padding: 8 12 8 12;
+}
+
+.text-area {
+    -fx-background-radius: 8;
+}
+
+/* Kayıtlı hastanın kilitli alanları: okunaklı kalır, zemin sayfa renginde */
+.text-field.kilitli {
+    -fx-background-color: #A0E0EF, #F5F9FC;
+}
+
+.combo-box:disabled, .date-picker:disabled, .date-picker:disabled > .text-field,
+.date-picker:disabled > .arrow-button, .combo-box:disabled > .list-cell {
+    -fx-opacity: 1;
+}
+
+.combo-box:disabled, .date-picker:disabled > .text-field {
+    -fx-background-color: #A0E0EF, #F5F9FC;
+}
+
+/* Hatalı alan: kenarı kırmızı ve kalın */
+.hatali, .hatali:focused {
+    -fx-text-box-border: #C62828;
+    -fx-focus-color: #C62828;
+    -fx-background-color: #C62828, white;
+    -fx-background-insets: 0, 2;
+}
+
+.date-picker.hatali > .text-field {
+    -fx-background-color: #C62828, white;
+    -fx-background-insets: 0, 2;
 }
 
 /* ---------- Düğmeler ---------- */
@@ -92,7 +253,71 @@
     -fx-background-color: #1B365D;
 }
 
-/* ---------- Sonuç mesajı ---------- */
+.birincil-dugme:focused {
+    -fx-background-color: #60C1E5, #005A9C;
+    -fx-background-insets: -3, 0;
+    -fx-background-radius: 10, 8;
+}
+
+.ikincil-dugme {
+    -fx-background-color: white;
+    -fx-text-fill: #005A9C;
+    -fx-font-weight: bold;
+    -fx-background-radius: 8;
+    -fx-border-color: #005A9C;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-padding: 9 20 9 20;
+    -fx-cursor: hand;
+}
+
+.ikincil-dugme:hover {
+    -fx-background-color: #A0E0EF;
+    -fx-text-fill: #1B365D;
+}
+
+.ikincil-dugme:focused {
+    -fx-border-width: 2.5;
+}
+
+/* Seçenek düğmeleri (geliş şekli) */
+.radio-button {
+    -fx-text-fill: #1B365D;
+    -fx-padding: 4 18 4 0;
+}
+
+/* ---------- Listeler ---------- */
+.list-view {
+    -fx-background-color: #A0E0EF, white;
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 10, 9;
+    -fx-padding: 2;
+}
+
+.list-cell {
+    -fx-background-color: white;
+    -fx-text-fill: #1B365D;
+    -fx-padding: 10 12 10 12;
+    -fx-border-color: transparent transparent #E3F4F9 transparent;
+}
+
+.list-cell:filled:hover {
+    -fx-background-color: #E3F4F9;
+}
+
+.list-cell:filled:selected {
+    -fx-background-color: #005A9C;
+    -fx-text-fill: white;
+}
+
+/* Liste boşken gösterilen cümle */
+.bos-liste {
+    -fx-text-fill: #4D6280;
+    -fx-text-alignment: center;
+    -fx-padding: 24;
+}
+
+/* ---------- Sonuç ve uyarı mesajları ---------- */
 .sonuc {
     -fx-text-fill: #005A9C;
     -fx-font-weight: bold;
@@ -100,4 +325,208 @@
 
 .sonuc.hata {
     -fx-text-fill: #C62828;
+}
+
+.uyari-kutu {
+    -fx-background-color: white;
+    -fx-text-fill: #C62828;
+    -fx-border-color: #C62828;
+    -fx-border-width: 0 0 0 4;
+    -fx-padding: 10 14 10 14;
+}
+
+.bilgi-kutu {
+    -fx-background-color: white;
+    -fx-border-color: #60C1E5;
+    -fx-border-width: 0 0 0 4;
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 6;
+}
+
+/* ---------- Triyaj renkleri (her zaman yazılı adla birlikte) ---------- */
+.triyaj-etiket {
+    -fx-padding: 4 10 4 10;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+.triyaj-kirmizi {
+    -fx-background-color: #C62828;
+    -fx-text-fill: white;
+}
+
+.triyaj-sari {
+    -fx-background-color: #F2B705;
+    -fx-text-fill: #1B365D;
+}
+
+.triyaj-yesil {
+    -fx-background-color: #2E7D32;
+    -fx-text-fill: white;
+}
+
+.triyaj-yok {
+    -fx-background-color: white;
+    -fx-text-fill: #1B365D;
+    -fx-border-color: #7F94B0;
+    -fx-border-width: 1;
+}
+
+/* Özet kartlarının üstündeki renk şeridi */
+.serit {
+    -fx-min-height: 8;
+    -fx-pref-height: 8;
+    -fx-max-height: 8;
+    -fx-background-radius: 11 11 0 0;
+}
+
+/* Gelişi ambulansla olan hastanın etiketi */
+.gelis-etiketi {
+    -fx-padding: 4 10 4 10;
+    -fx-background-color: #A0E0EF;
+    -fx-background-radius: 6;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Oturum açma ekranı ---------- */
+.giris-marka {
+    -fx-text-fill: #A0E0EF;
+    -fx-font-size: 34px;
+    -fx-font-weight: bold;
+}
+
+.giris-marka-alt {
+    -fx-text-fill: white;
+    -fx-font-size: 20px;
+}
+
+.giris-aciklama {
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-line-spacing: 4;
+}
+
+.giris-karti {
+    -fx-background-color: white;
+    -fx-background-radius: 14;
+    -fx-border-color: #A0E0EF;
+    -fx-border-radius: 14;
+    -fx-border-width: 1.5;
+    -fx-padding: 36 40 36 40;
+    -fx-spacing: 10;
+}
+
+/* ---------- Özet ekranı ---------- */
+.sayac-kart {
+    -fx-background-color: white;
+    -fx-background-radius: 12;
+    -fx-border-color: #A0E0EF;
+    -fx-border-radius: 12;
+    -fx-border-width: 1.5;
+}
+
+.sayac-icerik {
+    -fx-padding: 16 20 18 20;
+    -fx-spacing: 4;
+}
+
+.sayac-adi {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+
+.buyuk-sayi {
+    -fx-font-size: 38px;
+}
+
+.orta-sayi {
+    -fx-font-size: 28px;
+}
+
+.progress-bar > .track {
+    -fx-background-color: #A0E0EF;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: #005A9C;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6;
+    -fx-padding: 5;
+}
+
+/* Bekleme sırası tablosu: satırlar kodda eklenir */
+.tablo-baslik {
+    -fx-text-fill: #4D6280;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 12 10 12;
+    -fx-border-color: transparent transparent #A0E0EF transparent;
+    -fx-border-width: 0 0 1.5 0;
+}
+
+.tablo-hucre {
+    -fx-padding: 10 12 10 12;
+    -fx-min-height: 48;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent transparent #E3F4F9 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+/* ---------- Triyaj ekranı: düzey seçimi ---------- */
+.duzey-dugme {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-width: 2;
+    -fx-border-radius: 10;
+    -fx-text-fill: #1B365D;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+    -fx-padding: 8 10 8 10;
+    -fx-min-width: 112;
+    -fx-pref-width: 112;
+    -fx-min-height: 58;
+    -fx-cursor: hand;
+}
+
+.duzey-dugme:focused {
+    -fx-background-insets: 0;
+    -fx-effect: dropshadow(three-pass-box, #005A9C, 6, 0.4, 0, 0);
+}
+
+.duzey-kirmizi {
+    -fx-border-color: #C62828;
+}
+
+.duzey-kirmizi:selected {
+    -fx-background-color: #C62828;
+    -fx-text-fill: white;
+}
+
+.duzey-sari {
+    -fx-border-color: #F2B705;
+}
+
+.duzey-sari:selected {
+    -fx-background-color: #F2B705;
+    -fx-text-fill: #1B365D;
+}
+
+.duzey-yesil {
+    -fx-border-color: #2E7D32;
+}
+
+.duzey-yesil:selected {
+    -fx-background-color: #2E7D32;
+    -fx-text-fill: white;
+}
+
+.duzey-dugme:disabled {
+    -fx-opacity: 0.35;
 }

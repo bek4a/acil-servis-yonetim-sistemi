@@ -1,0 +1,99 @@
+package com.acilservis.pano;
+
+import com.acilservis.model.Oran;
+
+import java.awt.BasicStroke;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
+import javax.swing.JPanel;
+
+/*
+ * DOSYA  : YatakPaneli.java
+ * GÖREVİ : Sayaç satırının sağındaki gözlem yatağı kutusunu çizer: üstte "Dolu gözlem
+ *          yatağı", altında "7/12" ve yanında her yatak için küçük bir kare (dolu kare
+ *          açık mavi dolgulu, boş kare yalnızca çerçeveli). Doluluk hem sayıyla hem
+ *          dolu/boş biçimiyle anlatılır; renk tek başına anlam taşımaz.
+ * KAVRAM : Kalıtım ve override -> JPanel'den türer, paintComponent yeniden yazılır  Slide02 s.3, s.20-23
+ * KAVRAM : İç içe for döngüsü -> kareler satır ve sütun olarak dizilir  NYP-hafta1 s.12
+ * KAVRAM : Oran sınıfı -> pay ve payda ayrı ayrı okunur                 Slide04 s.11
+ * SLAYT DIŞI: Graphics2D çizim metotları (bkz. ListePaneli).
+ * İLİŞKİ : PanoVerisi (yatakDoluMu, getYatakDolulugu), PanoTemasi, BeklemePanosu.
+ */
+public class YatakPaneli extends JPanel {
+
+    /** Bir satırdaki kare sayısı; 12 yatak 2 satır olur. */
+    private static final int SUTUN_SAYISI = 6;
+    private static final int KARE = 16;
+    private static final int ARALIK = 5;
+    private static final int KENAR = 22;
+
+    private PanoVerisi veri;
+
+    /** Saydam zeminli, sayaç kutularıyla aynı yükseklikte panel. */
+    public YatakPaneli() {
+        setOpaque(false);
+        setPreferredSize(new Dimension(300, 104));
+    }
+
+    /**
+     * @param veri panonun yeni verisi; panel yeniden çizilir
+     */
+    public void setVeri(PanoVerisi veri) {
+        this.veri = veri;
+        repaint();
+    }
+
+    /**
+     * Çerçeveyi, başlığı, "dolu/toplam" sayısını ve yatak karelerini çizer.
+     *
+     * @param g Swing'in verdiği çizim nesnesi
+     */
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        g2.setColor(PanoTemasi.BUZ_MAVISI);
+        g2.setStroke(new BasicStroke(2f));
+        g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 18, 18);
+
+        g2.setFont(PanoTemasi.yazi(true, 20f));
+        g2.drawString("Dolu gözlem yatağı", KENAR, 34);
+        if (veri == null) {
+            return;
+        }
+
+        Oran oran = veri.getYatakDolulugu();
+        g2.setFont(PanoTemasi.sayi(44f));
+        g2.setColor(PanoTemasi.BEYAZ);
+        g2.drawString(oran.getPay() + "/" + oran.getPayda(), KENAR, 88);
+
+        // Kareler sağ kenara yaslanır.
+        int karelerinGenisligi = SUTUN_SAYISI * (KARE + ARALIK) - ARALIK;
+        int sol = getWidth() - KENAR - karelerinGenisligi;
+        int ust = 52;
+        int satirSayisi = (veri.yatakSayisi() + SUTUN_SAYISI - 1) / SUTUN_SAYISI;
+        for (int satir = 0; satir < satirSayisi; satir++) {
+            for (int sutun = 0; sutun < SUTUN_SAYISI; sutun++) {
+                int indis = satir * SUTUN_SAYISI + sutun;
+                if (indis < veri.yatakSayisi()) {
+                    int x = sol + sutun * (KARE + ARALIK);
+                    int y = ust + satir * (KARE + ARALIK);
+                    if (veri.yatakDoluMu(indis)) {
+                        // Açık mavi yalnızca zemin olarak kullanılır.
+                        g2.setColor(PanoTemasi.ACIK_MAVI);
+                        g2.fillRoundRect(x, y, KARE, KARE, 5, 5);
+                    }
+                    else {
+                        g2.setColor(PanoTemasi.BUZ_MAVISI);
+                        g2.drawRoundRect(x, y, KARE - 1, KARE - 1, 5, 5);
+                    }
+                }
+            }
+        }
+    }
+}
