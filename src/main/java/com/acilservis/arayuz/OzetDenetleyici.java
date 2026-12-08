@@ -32,7 +32,7 @@ import java.util.Date;
 public class OzetDenetleyici extends EkranDenetleyici {
 
     /** Bekleme sırası tablosunda gösterilecek en çok hasta sayısı. */
-    private static final int TABLODAKI_HASTA_SAYISI = 8;
+    private static final int TABLODAKI_HASTA_SAYISI = 5;
 
     @FXML
     private Label sonYenileme;
@@ -146,7 +146,7 @@ public class OzetDenetleyici extends EkranDenetleyici {
      */
     private void tabloyuDoldur(ArrayList<Basvuru> acikBasvurular) {
         siraTablosu.getChildren().clear();
-        String[] basliklar = {"Triyaj düzeyi", "Protokol", "Hasta", "Şikâyet", "Geliş", "Bekleme"};
+        String[] basliklar = {"Triyaj düzeyi", "Protokol", "Hasta", "Şikâyet", "Bekleme"};
         for (int sutun = 0; sutun < basliklar.length; sutun++) {
             Label baslik = new Label(basliklar[sutun]);
             baslik.getStyleClass().add("tablo-baslik");
@@ -177,13 +177,11 @@ public class OzetDenetleyici extends EkranDenetleyici {
         bosSira.setManaged(bos);
 
         if (bekleyenSayisi > TABLODAKI_HASTA_SAYISI) {
-            siraAciklamasi.setText("Sıradaki ilk " + TABLODAKI_HASTA_SAYISI + " hasta (toplam " + bekleyenSayisi
-                    + " bekleyen). Sıra önce triyaj düzeyine, düzeyler eşitse geliş zamanına göredir; "
-                    + "triyajı yapılmamış hastalar en üstte durur.");
+            siraAciklamasi.setText("ilk " + TABLODAKI_HASTA_SAYISI + " hasta, toplam " + bekleyenSayisi
+                    + " bekleyen; önce triyaj düzeyi, sonra geliş zamanı");
         }
         else {
-            siraAciklamasi.setText("Sıra önce triyaj düzeyine, düzeyler eşitse geliş zamanına göredir; "
-                    + "triyajı yapılmamış hastalar en üstte durur.");
+            siraAciklamasi.setText(bekleyenSayisi + " bekleyen; önce triyaj düzeyi, sonra geliş zamanı");
         }
     }
 
@@ -203,9 +201,6 @@ public class OzetDenetleyici extends EkranDenetleyici {
         Label hasta = new Label(basvuru.getHasta().getAdSoyad());
         Label sikayet = new Label(basvuru.getSikayet());
 
-        Label gelis = new Label(Bicim.saatDakikaMetni(basvuru.getGelisZamani()));
-        gelis.getStyleClass().add("sayi");
-
         Label bekleme = new Label(basvuru.beklemeDakikasi() + " dk");
         bekleme.getStyleClass().add("sayi");
 
@@ -213,8 +208,7 @@ public class OzetDenetleyici extends EkranDenetleyici {
         hucreEkle(protokol, 1, satir);
         hucreEkle(hasta, 2, satir);
         hucreEkle(sikayet, 3, satir);
-        hucreEkle(gelis, 4, satir);
-        hucreEkle(bekleme, 5, satir);
+        hucreEkle(bekleme, 4, satir);
     }
 
     /**

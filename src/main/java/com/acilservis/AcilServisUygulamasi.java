@@ -1,6 +1,14 @@
 package com.acilservis;
 
+import com.acilservis.arayuz.AnaPencereDenetleyici;
+import com.acilservis.arayuz.EkranDenetleyici;
 import com.acilservis.arayuz.FontSecici;
+import com.acilservis.arayuz.GirisDenetleyici;
+import com.acilservis.arayuz.Oturum;
+import com.acilservis.istisna.AcilServisHatasi;
+import com.acilservis.istisna.VeriDosyasiHatasi;
+import com.acilservis.yonetim.AcilServisYonetimi;
+import com.acilservis.yonetim.OrnekVeriUretici;
 import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -20,17 +28,26 @@ import java.io.IOException;
 
 /*
  * DOSYA  : AcilServisUygulamasi.java
- * GÖREVİ : JavaFX uygulamasının kendisidir. Pencereyi (Stage) açar, içine FXML ile
- *          tanımlanmış ekranı (Scene) yerleştirir.
+ * GÖREVİ : JavaFX uygulamasının kendisidir. Açılırken verileri okur, pencereyi (Stage) açıp
+ *          oturum açma ekranını (Scene) gösterir, kapanırken verileri kaydeder.
  * KAVRAM : Kalıtım  -> bu sınıf Application sınıfından türer (extends)   Slide02 s.3
- * KAVRAM : Override -> init, start ve stop üst sınıftan yeniden yazılır  Slide02 s.21
- * KAVRAM : JavaFX yaşam döngüsü: init -> start -> stop                   NYP_JavaFx s.7
- * İLİŞKİ : kurulum.fxml (ekranın görünümü), KurulumDenetleyici (ekranın olayları),
- *          FontSecici (yazı tipini seçer)
+ * KAVRAM : Override -> init, start ve stop üst sınıftan yeniden yazılır  Slide02 s.21-23
+ * KAVRAM : JavaFX yaşam döngüsü: init -> start -> stop; labdaki açıklamayla init "pencere
+ *          gösterilmeden önce veriyi getirme", stop "kapanmadan önce veriyi kaydetme" yeridir
+ *                                                                        NYP_JavaFx s.7
+ * KAVRAM : Çoklu catch, özelden genele                                   Slide03 s.18-19
+ * İLİŞKİ : giris.fxml / GirisDenetleyici (ilk ekran), AnaPencereDenetleyici (oturumdan sonra),
+ *          Oturum (tek AcilServisYonetimi nesnesi burada oluşturulup oraya konur),
+ *          FontSecici (yazı tipini seçer), OrnekVeriUretici (yalnızca ekran görüntüsü kipinde)
  *
- * Şu an açılan ekran bir "kurulum denetimi" ekranıdır: projenin üç bilgisayarda da
- * sorunsuz açıldığını görmek için yazıldı. İlerleyen adımda ilk ekran oturum açma
- * ekranı olacak; bu ekran yönetici menüsüne taşınacak.
+ * EKRAN GÖRÜNTÜSÜ KİPİ (rapordaki görüntüler için):
+ *   java -Dekran.goruntusu=ozet.png -Dekran.adi=ozet ... com.acilservis.AcilServisUygulamasi
+ *   1) Gerçek "veri" klasörüne HİÇ dokunulmaz: geçici bir klasör açılır, OrnekVeriUretici
+ *      sabit tohumla (her seferinde aynı uydurma veri) onu doldurur.
+ *   2) ekran.adi "giris" ise oturum açma ekranı, değilse o ekrana uygun kullanıcıyla oturum
+ *      açılıp ana pencerede "<ekran.adi>.fxml" açılır (ör. ozet -> ozet.fxml).
+ *   3) Ekranın ekranGoruntusuIcinHazirla() metodu anlamlı bir durum hazırlar.
+ *   4) Görüntü PNG olarak yazılır, uygulama kapanır, geçici klasör silinir.
  */
 public class AcilServisUygulamasi extends Application {
 
@@ -38,10 +55,30 @@ public class AcilServisUygulamasi extends Application {
     private static final int GENISLIK = 1280;
     private static final int YUKSEKLIK = 800;
 
+    /** Ekran görüntüsü kipinde örnek veri üreticisinin tohumu; aynı tohum hep aynı veriyi verir. */
+    private static final long ORNEK_VERI_TOHUMU = 2005;
+
+    /** Ekran görüntüsü kipinde üretilecek örnek başvuru sayısı. */
+    private static final int ORNEK_BASVURU_SAYISI = 30;
+
+    /**
+     * Veriler sorunsuz okunduysa true. Okunamadıysa stop() kaydetmez; yoksa bellekteki boş
+     * listeler dosyaların üzerine yazılır ve okunamayan veriler tamamen silinirdi.
+     */
+    private boolean veriYuklendi = false;
+
+    /** Ekran görüntüsü kipindeki geçici veri klasörü; normal çalışmada null. */
+    private File geciciKlasor;
+
     /**
      * Pencere gösterilmeden ÖNCE bir kez çalışır.
-     * Labdaki açıklama: "Kullanıcıya pencere göstermeden önce veritabanında veri getirildiği yer".
-     * Veri dosyalarını okuma işi ilerleyen adımda buraya gelecek.
+     * AKIŞ:
+     *   1) yazı tipleri yüklenir,
+     *   2) AcilServisYonetimi oluşturulur (normalde "veri" klasörüyle, ekran görüntüsü
+     *      kipinde geçici klasörle) ve Oturum'a konur,
+     *   3) veriyiYukle() dosyaları okur; okunamazsa mesaj Oturum'a yazılır, oturum açma
+     *      ekranı onu gösterir,
+     *   4) ekran görüntüsü kipindeyse örnek veri eklenir.
      */
     @Override
     public void init() throws Exception {
@@ -50,20 +87,49 @@ public class AcilServisUygulamasi extends Application {
         // Yazı tipleri pencere açılmadan önce yüklenir; denetleyiciler hangi ailenin
         // seçildiğini FontSecici'den öğrenir.
         FontSecici.yukle();
+
+        AcilServisYonetimi yonetim;
+        if (ekranGoruntusuKipiMi()) {
+            geciciKlasor = new File(System.getProperty("java.io.tmpdir"),
+                    "acil-servis-ekran-" + System.currentTimeMillis());
+            yonetim = new AcilServisYonetimi(geciciKlasor);
+        }
+        else {
+            yonetim = new AcilServisYonetimi();
+        }
+        Oturum.setYonetim(yonetim);
+
+        try {
+            yonetim.veriyiYukle();
+            veriYuklendi = true;
+            if (ekranGoruntusuKipiMi()) {
+                ornekVeriEkle(yonetim);
+            }
+        }
+        catch (VeriDosyasiHatasi ex) {
+            Oturum.setYuklemeHatasi("Veri dosyaları okunamadı, program kayıt yapmadan açıldı. "
+                    + ex.getMessage());
+            System.out.println("Veri dosyaları okunamadı: " + ex.getMessage());
+        }
+        catch (AcilServisHatasi ex) {
+            Oturum.setYuklemeHatasi("Veriler hazırlanamadı: " + ex.getMessage());
+            System.out.println("Veriler hazırlanamadı: " + ex.getMessage());
+        }
     }
 
     /**
-     * Pencereyi kurar ve gösterir. JavaFX bu metodu init'ten sonra kendisi çağırır.
+     * Pencereyi kurar ve oturum açma ekranını gösterir. JavaFX bu metodu init'ten sonra
+     * kendisi çağırır.
      *
      * @param stage JavaFX'in hazırlayıp verdiği ana pencere
      * @throws IOException FXML dosyası bulunamaz ya da okunamazsa
      */
     @Override
     public void start(Stage stage) throws IOException {
-        // AKIŞ 1: FXML dosyası bulunur ve yüklenir; yükleme sırasında denetleyici sınıf
-        //         (KurulumDenetleyici) da oluşturulur ve @FXML alanları doldurulur.
+        // AKIŞ 1: oturum açma ekranının FXML dosyası yüklenir; yükleme sırasında denetleyici
+        //         (GirisDenetleyici) oluşturulur ve @FXML alanları doldurulur.
         FXMLLoader fxmlLoader = new FXMLLoader(
-                AcilServisUygulamasi.class.getResource("arayuz/kurulum.fxml"));
+                AcilServisUygulamasi.class.getResource("arayuz/" + GirisDenetleyici.FXML_DOSYASI));
         Scene scene = new Scene(fxmlLoader.load(), GENISLIK, YUKSEKLIK);
 
         // AKIŞ 2: Yazı tipi seçilir. Bilgisayarda Frutiger kuruluysa o, değilse
@@ -77,29 +143,116 @@ public class AcilServisUygulamasi extends Application {
         stage.setMinHeight(700);
         stage.show();
 
-        // Rapor için ekran görüntüsü alma kolaylığı: uygulama
-        //   java -Dekran.goruntusu=dosya.png -jar ...
-        // biçiminde başlatılırsa pencereyi dosyaya kaydedip kapanır.
-        String hedefDosya = System.getProperty("ekran.goruntusu");
-        if (hedefDosya != null) {
-            ekranGoruntusuAlVeKapat(scene, hedefDosya);
+        // AKIŞ 4: Ekran görüntüsü kipindeyse istenen ekran hazırlanır ve dosyaya yazılır.
+        if (ekranGoruntusuKipiMi()) {
+            String ekranAdi = System.getProperty("ekran.adi", "giris");
+            EkranDenetleyici ekran;
+            if (ekranAdi.equals("giris")) {
+                ekran = fxmlLoader.getController();
+            }
+            else {
+                ekran = ekraniAc(scene, ekranAdi);
+            }
+            if (ekran != null) {
+                ekran.ekranGoruntusuIcinHazirla();
+            }
+            ekranGoruntusuAlVeKapat(scene, System.getProperty("ekran.goruntusu"));
         }
     }
 
     /**
-     * Pencere kapanırken bir kez çalışır.
+     * Pencere kapanırken bir kez çalışır: açık oturum kapatılır ve veriler kaydedilir.
      * Labdaki açıklama: "uygulama kapanmadan önce yapılacak işler, veritabanına veri eklemek".
-     * Verileri dosyaya kaydetme işi ilerleyen adımda buraya gelecek.
      */
     @Override
     public void stop() throws Exception {
         System.out.println("stop: uygulama kapanıyor");
+        AcilServisYonetimi yonetim = Oturum.getYonetim();
+        if (yonetim != null && veriYuklendi) {
+            yonetim.cikisYap();
+            try {
+                // Her işlem zaten kaydedildi; bu son kayıt, kapanırken bir şey kaybolmasın diye.
+                yonetim.veriyiKaydet();
+            }
+            catch (VeriDosyasiHatasi ex) {
+                System.out.println("Veriler kaydedilemedi: " + ex.getMessage());
+            }
+        }
+        if (geciciKlasor != null) {
+            geciciKlasoruSil();
+        }
         super.stop();
+    }
+
+    // ================================================================== ekran görüntüsü kipi
+
+    /** @return uygulama -Dekran.goruntusu=... ile başlatıldıysa true */
+    private static boolean ekranGoruntusuKipiMi() {
+        return System.getProperty("ekran.goruntusu") != null;
+    }
+
+    /**
+     * Geçici veri klasörünü sabit tohumlu örnek veriyle doldurur. Örnek veriyi yalnızca
+     * yönetici doktor ekleyebildiği için "elif" ile oturum açılır, iş bitince kapatılır.
+     *
+     * @param yonetim doldurulacak sistem
+     * @throws AcilServisHatasi oturum açılamazsa ya da veri eklenemezse
+     */
+    private void ornekVeriEkle(AcilServisYonetimi yonetim) throws AcilServisHatasi {
+        yonetim.girisYap("elif", "1234");
+        OrnekVeriUretici uretici = new OrnekVeriUretici(ORNEK_VERI_TOHUMU);
+        int eklenen = uretici.sistemiDoldur(yonetim, ORNEK_BASVURU_SAYISI);
+        yonetim.cikisYap();
+        System.out.println("Ekran görüntüsü için " + eklenen + " örnek başvuru eklendi: "
+                + geciciKlasor.getAbsolutePath());
+    }
+
+    /**
+     * Ekranı görmeye yetkili kullanıcıyla oturum açar ve ana pencerede o ekranı açar.
+     *
+     * @param scene    pencerenin sahnesi
+     * @param ekranAdi FXML dosyasının uzantısız adı, ör. "triyaj"
+     * @return açılan ekranın denetleyicisi; açılamadıysa null
+     * @throws IOException ana pencere yüklenemezse
+     */
+    private EkranDenetleyici ekraniAc(Scene scene, String ekranAdi) throws IOException {
+        try {
+            Oturum.getYonetim().girisYap(ekranGoruntusuKullanicisi(ekranAdi), "1234");
+        }
+        catch (AcilServisHatasi ex) {
+            System.out.println("Ekran görüntüsü için oturum açılamadı: " + ex.getMessage());
+            return null;
+        }
+        AnaPencereDenetleyici anaPencere = AnaPencereDenetleyici.sahneyeYerlestir(scene);
+        return anaPencere.ekranAc(ekranAdi + ".fxml");
+    }
+
+    /**
+     * Her ekranın görüntüsünün hangi deneme hesabıyla alınacağını söyler. Ekranı görebilen
+     * rol seçilir: hasta kaydını kayıt görevlisi, triyajı hemşire açar. Yeni ekran eklenince
+     * buraya bir case yazılır.
+     *
+     * @param ekranAdi FXML dosyasının uzantısız adı
+     * @return kullanıcı adı
+     */
+    private static String ekranGoruntusuKullanicisi(String ekranAdi) {
+        switch (ekranAdi) {
+            case "kayit":
+                return "gokhan";
+            case "triyaj":
+                return "isil";
+            default:
+                // Özet herkese açık; Sistem bilgisi yönetici ister. Yönetici doktor ikisini de görür.
+                return "elif";
+        }
     }
 
     /**
      * Pencerenin o anki görüntüsünü PNG dosyasına yazar ve uygulamayı kapatır.
      * Yalnızca rapordaki ekran görüntülerini aynı boyutta üretmek için kullanılır.
+     *
+     * @param scene      görüntüsü alınacak sahne
+     * @param hedefDosya PNG dosyasının yolu
      */
     private void ekranGoruntusuAlVeKapat(Scene scene, String hedefDosya) {
         // Pencerenin çizilmesi için kısa bir süre beklenir, sonra görüntü alınır.
@@ -133,6 +286,26 @@ public class AcilServisUygulamasi extends Application {
             }
         });
         bekleme.play();
+    }
+
+    /**
+     * Ekran görüntüsü kipinde açılan geçici veri klasörünü içindekilerle birlikte siler.
+     * Klasörde yalnızca düz dosyalar ve bir düzey yedek klasörü olabilir.
+     */
+    private void geciciKlasoruSil() {
+        File[] icindekiler = geciciKlasor.listFiles();
+        if (icindekiler != null) {
+            for (int i = 0; i < icindekiler.length; i++) {
+                File[] altDosyalar = icindekiler[i].listFiles();
+                if (altDosyalar != null) {
+                    for (int j = 0; j < altDosyalar.length; j++) {
+                        altDosyalar[j].delete();
+                    }
+                }
+                icindekiler[i].delete();
+            }
+        }
+        geciciKlasor.delete();
     }
 
     /** JavaFX uygulamasını başlatır; launch() sırasıyla init, start ve (kapanışta) stop'u çağırır. */

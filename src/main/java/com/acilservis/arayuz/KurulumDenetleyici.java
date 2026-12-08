@@ -1,28 +1,38 @@
 package com.acilservis.arayuz;
 
+import com.acilservis.istisna.YetkisizIslemHatasi;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.layout.VBox;
 
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.io.UnsupportedEncodingException;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Scanner;
 
 /*
  * DOSYA  : KurulumDenetleyici.java
- * GÖREVİ : "Kurulum denetimi" ekranının denetleyicisidir (MVC'deki Controller).
- *          Ekrandaki etiketleri doldurur ve "Denetimi çalıştır" düğmesine basılınca
- *          veri klasörüne deneme dosyası yazıp geri okur.
+ * GÖREVİ : "Sistem bilgisi" ekranının denetleyicisidir (MVC'deki Controller). Projenin ilk
+ *          ekranı olan kurulum denetimidir; artık yalnızca yönetici menüsünde görünür.
+ *          Ekrandaki etiketleri doldurur, veri dosyalarının boyutlarını listeler ve
+ *          "Denetimi çalıştır" düğmesine basılınca veri klasörüne deneme dosyası yazıp geri okur.
  * KAVRAM : MVC -> görünüm kurulum.fxml, denetleyici bu sınıf            NYP_JavaFx s.8
- * KAVRAM : @FXML alanları ve olay metodu                                 NYP_JavaFx s.31-35
+ * KAVRAM : @FXML alanları ve olay metodu                                 NYP_JavaFx s.30-35
  * KAVRAM : File sınıfı, PrintWriter ile yazma, Scanner ile okuma         Slide03 s.43-50
- * KAVRAM : try-with-resources ve çoklu catch                             Slide03 s.49, s.18
+ * KAVRAM : try-with-resources ve çoklu catch                             Slide03 s.49, s.18-19
+ * KAVRAM : Kalıtım -> mesaj metotları EkranDenetleyici'den gelir         Slide02 s.3
  * İLİŞKİ : kurulum.fxml (fx:id ve onAction adları buradaki adlarla aynı olmak zorunda),
- *          FontSecici (kullanılan yazı tipini söyler)
+ *          FontSecici (kullanılan yazı tipini söyler), AcilServisYonetimi (veri klasörü,
+ *          dosyaBilgileri)
+ * NEDEN  : Denetleyiciler normalde dosyaya dokunmaz, her şeyi AcilServisYonetimi'ne yaptırır.
+ *          Bu ekran istisnadır: görevi tam olarak "bu bilgisayarda dosya yazılıp okunabiliyor
+ *          mu" sorusunu sınamaktır. Yine de yalnızca kendi deneme dosyasına yazar; veri
+ *          dosyalarına dokunmaz.
  */
-public class KurulumDenetleyici {
+public class KurulumDenetleyici extends EkranDenetleyici {
 
     /** Deneme dosyasına yazılan satır; Türkçe harflerin bozulmadan saklandığını sınar. */
     private static final String DENEME_SATIRI = "Türkçe harf denemesi: ğ ü ş ı ö ç Ğ Ü Ş İ Ö Ç";
@@ -45,7 +55,7 @@ public class KurulumDenetleyici {
     private Label veriKlasoru;
 
     @FXML
-    private Label sonuc;
+    private VBox dosyaListesi;
 
     /**
      * FXML yüklendikten ve yukarıdaki alanlar doldurulduktan hemen sonra JavaFX tarafından
@@ -65,8 +75,8 @@ public class KurulumDenetleyici {
         }
 
         // File nesnesi yalnızca yolu temsil eder; klasörün var olup olmadığını exists() söyler.
-        File klasor = new File("veri");
-        veriKlasoru.setText(klasor.getAbsolutePath());
+        veriKlasoru.setText(getYonetim().getVeriKlasoru().getAbsolutePath());
+        dosyaBilgileriniYaz();
     }
 
     /**
@@ -79,9 +89,9 @@ public class KurulumDenetleyici {
      */
     @FXML
     protected void onDenetleClick() {
-        File klasor = new File("veri");
+        File klasor = getYonetim().getVeriKlasoru();
         // Klasör yoksa oluştur; oluşturulamıyorsa devam etmenin anlamı yok.
-        if (!klasor.exists() && !klasor.mkdir()) {
+        if (!klasor.exists() && !klasor.mkdirs()) {
             hataGoster("Veri klasörü oluşturulamadı: " + klasor.getAbsolutePath());
             return;
         }
@@ -92,16 +102,16 @@ public class KurulumDenetleyici {
             String okunan = dosyadanOku(dosya);
 
             if (DENEME_SATIRI.equals(okunan)) {
-                sonuc.getStyleClass().remove("hata");
-                sonuc.setText("Her şey yolunda: dosya yazıldı ve aynen geri okundu ("
-                        + dosya.length() + " bayt, " + new Date(dosya.lastModified()) + ").");
+                basariGoster("Her şey yolunda: deneme dosyası yazıldı ve aynen geri okundu ("
+                        + dosya.length() + " bayt, " + Bicim.tarihMetni(new Date(dosya.lastModified())) + " "
+                        + Bicim.saatMetni(new Date(dosya.lastModified())) + ").");
             }
             else {
                 hataGoster("Dosya okundu ama içerik farklı; karakter kodlamasında sorun olabilir.");
             }
         }
-        // Önce özel, sonra genel istisna yakalanır; sıra ters olsaydı derleyici hata verirdi
-        // (FileNotFoundException ile UnsupportedEncodingException birbirinden bağımsız iki türdür).
+        // FileNotFoundException ile UnsupportedEncodingException birbirinden bağımsız iki türdür;
+        // her biri ayrı bir catch ile yakalanır (Slide03 s.18-19).
         catch (FileNotFoundException ex) {
             hataGoster("Dosya açılamadı: " + ex.getMessage());
         }
@@ -111,8 +121,39 @@ public class KurulumDenetleyici {
     }
 
     /**
+     * Rapor görüntüsü için: denetim bir kez çalıştırılır ki sonuç mesajı görünsün.
+     */
+    @Override
+    public void ekranGoruntusuIcinHazirla() {
+        onDenetleClick();
+    }
+
+    /**
+     * Veri dosyalarının adını, boyutunu ve son değişiklik zamanını AcilServisYonetimi'nden
+     * alıp listeye yazar.
+     */
+    private void dosyaBilgileriniYaz() {
+        dosyaListesi.getChildren().clear();
+        try {
+            ArrayList<String> satirlar = getYonetim().dosyaBilgileri();
+            for (int i = 0; i < satirlar.size(); i++) {
+                Label satir = new Label(satirlar.get(i));
+                satir.getStyleClass().add("sayi");
+                dosyaListesi.getChildren().add(satir);
+            }
+        }
+        catch (YetkisizIslemHatasi ex) {
+            dosyaListesi.getChildren().add(new Label(ex.getMessage()));
+        }
+    }
+
+    /**
      * Deneme satırını dosyaya yazar.
      * try-with-resources sayesinde yazma bitince dosya kendiliğinden kapanır.
+     *
+     * @param dosya yazılacak dosya
+     * @throws FileNotFoundException        dosya açılamazsa
+     * @throws UnsupportedEncodingException UTF-8 desteklenmiyorsa
      */
     private void dosyayaYaz(File dosya) throws FileNotFoundException, UnsupportedEncodingException {
         try (PrintWriter yazici = new PrintWriter(dosya, "UTF-8")) {
@@ -120,7 +161,13 @@ public class KurulumDenetleyici {
         }
     }
 
-    /** Dosyanın ilk satırını okuyup döndürür; dosya boşsa boş metin döner. */
+    /**
+     * Dosyanın ilk satırını okuyup döndürür.
+     *
+     * @param dosya okunacak dosya
+     * @return ilk satır; dosya boşsa boş metin
+     * @throws FileNotFoundException dosya bulunamazsa
+     */
     private String dosyadanOku(File dosya) throws FileNotFoundException {
         try (Scanner okuyucu = new Scanner(dosya, "UTF-8")) {
             if (okuyucu.hasNextLine()) {
@@ -128,13 +175,5 @@ public class KurulumDenetleyici {
             }
             return "";
         }
-    }
-
-    /** Sonuç etiketini hata görünümüne çevirir ve mesajı yazar. */
-    private void hataGoster(String mesaj) {
-        if (!sonuc.getStyleClass().contains("hata")) {
-            sonuc.getStyleClass().add("hata");
-        }
-        sonuc.setText(mesaj);
     }
 }

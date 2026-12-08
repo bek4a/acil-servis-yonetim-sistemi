@@ -1,0 +1,403 @@
+package com.acilservis.konsol;
+
+import com.acilservis.istisna.AcilServisHatasi;
+import com.acilservis.istisna.KayitBulunamadiHatasi;
+import com.acilservis.model.Basvuru;
+import com.acilservis.model.Durum;
+import com.acilservis.model.Personel;
+import com.acilservis.model.Triyaj;
+import com.acilservis.yonetim.AcilServisYonetimi;
+
+import java.io.File;
+import java.io.PrintStream;
+import java.util.ArrayList;
+import java.util.InputMismatchException;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
+
+/*
+ * DOSYA  : KonsolMenu.java
+ * GÖREVİ : Uygulamanın temel akışının metin menülü sürümü: oturum açma, hasta kaydı,
+ *          triyaj, bekleme listesi, sıradaki hastayı çağırma, taburcu (sevk, yatış) ve çıkış.
+ *          Bütün işleri AcilServisYonetimi yapar; bu sınıf yalnızca soru sorar, cevabı okur
+ *          ve sonucu yazar.
+ *          ÇALIŞTIRMA: java ... com.acilservis.Baslatici konsol [veri-klasörü]
+ * KAVRAM : Scanner ile kullanıcıdan girdi alma; nextInt ve nextLine     NYP-hafta1 s.4-5
+ * KAVRAM : Karar yapıları (if-else)                                     NYP-hafta1 s.11
+ * KAVRAM : Döngüler -> menü do-while, sayı okuma do-while, hatalı giriş for,
+ *          geliş şekli sorusu while, listeler for                       NYP-hafta1 s.12
+ * KAVRAM : switch-case ile menü seçimi                                  NYP-hafta1 s.15-16
+ * KAVRAM : InputMismatchException -> sayı yerine harf yazılınca yakalanır, yanlış satır
+ *          atılır ve soru doğru girilene kadar yeniden sorulur          Slide03 s.6
+ * KAVRAM : try-catch; üst sınıf (AcilServisHatasi) yakalanınca beş alt sınıfı da yakalanır  Slide03 s.18-19, Slide02 s.29
+ * KAVRAM : Aşırı yüklü yapıcılar ve this(...)                           Slide01 s.62-66
+ * SLAYT DIŞI: PrintStream türünden parametre ve NoSuchElementException. Sınamanın girdiyi
+ *          betikten verip çıktıyı dosyadan okuyabilmesi için Scanner ve PrintStream
+ *          dışarıdan verilir (main'de System.in ve System.out); betik biterse Scanner
+ *          NoSuchElementException atar ve program sonsuz döngüye girmeden kapanır.
+ * İLİŞKİ : AcilServisYonetimi (tek giriş noktası), Triyaj, Durum, Basvuru, Personel;
+ *          Baslatici "konsol" argümanıyla açar; TestCalistirici betikle sınar.
+ * NEDEN  : Her işi yetkisi olan rol yapar: kaydı kayıt görevlisi (gokhan), triyajı hemşire
+ *          (isil), çağırma ve taburcuyu doktor (elif). Rol değiştirmek için menüde 1 seçilir.
+ * NEDEN  : Bütün metinler nextLine ile satır olarak okunur (ad "Ayşe Nur" gibi iki sözcük
+ *          olabilir). nextInt satır sonunu okumaz; ardından gelen nextLine boş satır
+ *          döndürür. metinOku bu yüzden boş satırları atlar.
+ */
+public class KonsolMenu {
+
+    /** Oturum açmada izin verilen deneme sayısı. */
+    public static final int EN_FAZLA_DENEME = 3;
+
+    private Scanner girdi;
+    private PrintStream cikti;
+    private AcilServisYonetimi yonetim;
+
+    /**
+     * Uygulamanın varsayılan "veri" klasörüyle çalışan menü.
+     *
+     * @param girdi kullanıcının yazdıklarını okuyan Scanner (main'de System.in)
+     * @param cikti yazıların gönderileceği yer (main'de System.out)
+     */
+    public KonsolMenu(Scanner girdi, PrintStream cikti) {
+        this(girdi, cikti, new File(AcilServisYonetimi.VARSAYILAN_KLASOR));
+    }
+
+    /**
+     * Verilen veri klasörüyle çalışan menü (sınama geçici klasör verir).
+     *
+     * @param girdi       kullanıcının yazdıklarını okuyan Scanner
+     * @param cikti       yazıların gönderileceği yer
+     * @param veriKlasoru veri dosyalarının klasörü
+     */
+    public KonsolMenu(Scanner girdi, PrintStream cikti, File veriKlasoru) {
+        this.girdi = girdi;
+        this.cikti = cikti;
+        this.yonetim = new AcilServisYonetimi(veriKlasoru);
+    }
+
+    /**
+     * Menüyü çalıştırır; 0 seçilene ya da girdi bitene kadar döner.
+     * AKIŞ:
+     *   1) AcilServisYonetimi.veriyiYukle dosyaları okur (ilk açılışta varsayılan personeli yazar),
+     *   2) oturum açılır; üç hatalı denemede program kapanır,
+     *   3) do-while: menü yazılır, seçim okunur, switch seçime göre metodu çağırır,
+     *   4) 0 seçilince döngü biter, oturum kapatılır.
+     */
+    public void calistir() {
+        cikti.println("=== Acil Servis Yönetim Sistemi (konsol) ===");
+        try {
+            yonetim.veriyiYukle();
+        }
+        catch (AcilServisHatasi ex) {
+            cikti.println("Veriler okunamadı: " + ex.getMessage());
+            return;
+        }
+        try {
+            if (!oturumAc()) {
+                cikti.println(EN_FAZLA_DENEME + " kez hatalı giriş yapıldı; program kapanıyor.");
+                return;
+            }
+            int secim;
+            do {
+                menuyuYaz();
+                secim = sayiOku("Seçiminiz: ");
+                switch (secim) {
+                    case 1:
+                        oturumAc();
+                        break;
+                    case 2:
+                        hastaKaydi();
+                        break;
+                    case 3:
+                        triyaj();
+                        break;
+                    case 4:
+                        beklemeListesi();
+                        break;
+                    case 5:
+                        siradakiniCagir();
+                        break;
+                    case 6:
+                        basvuruKapat();
+                        break;
+                    case 0:
+                        cikti.println("Çıkış yapılıyor. İyi çalışmalar.");
+                        break;
+                    default:
+                        cikti.println("Menüde " + secim + " yok; 0 ile 6 arasında bir sayı girin.");
+                }
+            } while (secim != 0);
+        }
+        catch (NoSuchElementException ex) {
+            // Girdi bitti (ör. sınamadaki betik sona erdi ya da Ctrl+D'ye basıldı).
+            cikti.println();
+            cikti.println("Girdi sona erdi; program kapanıyor.");
+        }
+        yonetim.cikisYap();
+    }
+
+    /** Menüyü ve oturum açmış kişiyi yazar. */
+    private void menuyuYaz() {
+        cikti.println();
+        Personel aktif = yonetim.getAktifPersonel();
+        if (aktif == null) {
+            cikti.println("Oturum: açık değil (işlem yapmak için 1'i seçin)");
+        }
+        else {
+            cikti.println("Oturum: " + aktif.getAdSoyad() + " (" + aktif.rolAdi() + ")");
+        }
+        cikti.println("1 - Oturum aç / kullanıcı değiştir");
+        cikti.println("2 - Hasta kaydı (kayıt görevlisi)");
+        cikti.println("3 - Triyaj (hemşire)");
+        cikti.println("4 - Bekleme listesi");
+        cikti.println("5 - Sıradaki hastayı çağır (doktor)");
+        cikti.println("6 - Taburcu, sevk ya da yatış (doktor)");
+        cikti.println("0 - Çıkış");
+    }
+
+    /**
+     * Kullanıcı adı ve şifre sorar; en fazla üç kez dener.
+     *
+     * @return oturum açıldıysa true, üç deneme de başarısızsa false
+     */
+    private boolean oturumAc() {
+        for (int deneme = 1; deneme <= EN_FAZLA_DENEME; deneme++) {
+            String kullaniciAdi = metinOku("Kullanıcı adı: ");
+            String sifre = metinOku("Şifre: ");
+            try {
+                Personel personel = yonetim.girisYap(kullaniciAdi, sifre);
+                cikti.println("Hoş geldiniz, " + personel.getAdSoyad() + " (" + personel.rolAdi() + ").");
+                return true;
+            }
+            catch (KayitBulunamadiHatasi ex) {
+                cikti.println(ex.getMessage() + " (deneme " + deneme + "/" + EN_FAZLA_DENEME + ")");
+            }
+        }
+        cikti.println("Oturum açılamadı.");
+        return false;
+    }
+
+    /**
+     * Yeni hastanın bilgilerini sorar ve başvuru açar.
+     * AKIŞ: T.C. no, ad, soyad, şikâyet satır olarak okunur; geliş şekli 1 ya da 2 olana kadar
+     *       sorulur; AcilServisYonetimi.hastaKaydet yetkiyi ve bilgileri denetleyip başvuruyu
+     *       açar ve dosyaya yazar. Kural dışı bir değer varsa mesajında alanın adı yazar.
+     */
+    private void hastaKaydi() {
+        cikti.println("--- Hasta kaydı ---");
+        String tcNo = metinOku("T.C. kimlik no: ");
+        String ad = metinOku("Ad: ");
+        String soyad = metinOku("Soyad: ");
+        String sikayet = metinOku("Şikâyet: ");
+        int secim = sayiOku("Geliş şekli (1 = ayaktan, 2 = 112 ambulans): ");
+        while (secim != 1 && secim != 2) {
+            cikti.println("Geliş şekli 1 ya da 2 olmalı.");
+            secim = sayiOku("Geliş şekli (1 = ayaktan, 2 = 112 ambulans): ");
+        }
+        int gelisSekli = Basvuru.AYAKTAN;
+        if (secim == 2) {
+            gelisSekli = Basvuru.AMBULANS;
+        }
+        try {
+            Basvuru basvuru = yonetim.hastaKaydet(tcNo, ad, soyad, sikayet, gelisSekli);
+            cikti.println("Başvuru açıldı: protokol " + basvuru.getProtokolNo() + ". Sıradaki adım: triyaj (3).");
+        }
+        catch (AcilServisHatasi ex) {
+            cikti.println("Hata: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Triyaj bekleyenleri listeler; seçilen başvuruya düzey verir.
+     * AKIŞ: listele(TRIYAJ_BEKLIYOR) for ile yazılır; protokol no ve düzey (1-5) okunur;
+     *       AcilServisYonetimi.triyajYap düzeyi denetler (ambulansla gelene yeşil verilmez)
+     *       ve hastayı muayene sırasına sokar. Konsolda ölçüm girilmez, düzeyi hemşire seçer.
+     */
+    private void triyaj() {
+        cikti.println("--- Triyaj ---");
+        try {
+            ArrayList<Basvuru> bekleyenler = yonetim.listele(Durum.TRIYAJ_BEKLIYOR);
+            if (bekleyenler.isEmpty()) {
+                cikti.println("Triyaj bekleyen hasta yok. Yeni hasta kaydı için 2'yi seçin.");
+                return;
+            }
+            for (int i = 0; i < bekleyenler.size(); i++) {
+                Basvuru basvuru = bekleyenler.get(i);
+                cikti.println("  Protokol " + basvuru.getProtokolNo() + " | " + basvuru.getHasta().getAdSoyad()
+                        + " | " + basvuru.getSikayet() + " | " + gelisSekliMetni(basvuru));
+            }
+            int protokolNo = sayiOku("Protokol no: ");
+            for (int kod = Triyaj.KIRMIZI_1; kod <= Triyaj.YESIL; kod++) {
+                cikti.println("  " + kod + " = " + Triyaj.adiniVer(kod));
+            }
+            int kod = sayiOku("Triyaj düzeyi (1-5): ");
+            yonetim.triyajYap(protokolNo, kod, null);
+            cikti.println("Triyaj kaydedildi: protokol " + protokolNo + ", " + Triyaj.adiniVer(kod) + ".");
+        }
+        catch (AcilServisHatasi ex) {
+            cikti.println("Hata: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Kapanmamış başvuruları bekleme sırasıyla yazar (önce triyaj bekleyenler, sonra
+     * düzeye ve geliş zamanına göre muayene sırası).
+     */
+    private void beklemeListesi() {
+        cikti.println("--- Bekleme listesi ---");
+        try {
+            ArrayList<Basvuru> liste = yonetim.listele();
+            if (liste.isEmpty()) {
+                cikti.println("Açık başvuru yok. Yeni hasta kaydı için 2'yi seçin.");
+                return;
+            }
+            for (int i = 0; i < liste.size(); i++) {
+                Basvuru basvuru = liste.get(i);
+                cikti.println((i + 1) + ". Protokol " + basvuru.getProtokolNo() + " | "
+                        + basvuru.getHasta().getAdSoyad() + " | " + Triyaj.adiniVer(basvuru.getTriyajKodu())
+                        + " | " + Durum.adiniVer(basvuru.getDurum()) + " | " + basvuru.beklemeDakikasi() + " dk");
+            }
+        }
+        catch (AcilServisHatasi ex) {
+            cikti.println("Hata: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Muayene sırasındaki ilk hastayı oturum açmış doktorun muayenesine alır.
+     * AKIŞ: AcilServisYonetimi.siradakiHastayiCagir yetkiyi denetler, sıradaki en öncelikli
+     *       başvuruyu "muayenede" yapar ve dosyaya yazar; sırada kimse yoksa mesaj yazılır.
+     */
+    private void siradakiniCagir() {
+        cikti.println("--- Sıradaki hasta ---");
+        try {
+            Basvuru basvuru = yonetim.siradakiHastayiCagir();
+            cikti.println("Muayeneye alındı: protokol " + basvuru.getProtokolNo() + ", "
+                    + basvuru.getHasta().getAdSoyad() + " (" + Triyaj.adiniVer(basvuru.getTriyajKodu()) + ").");
+        }
+        catch (AcilServisHatasi ex) {
+            cikti.println("Hata: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Muayenedeki ya da gözlemdeki bir başvuruyu kapatır (taburcu, sevk ya da yatış).
+     * AKIŞ: muayenede ve gözlemde olanlar yazılır; protokol no ve çıkış şekli okunur, switch
+     *       çıkış şeklini Durum koduna çevirir; tanı notu okunur; AcilServisYonetimi.basvuruKapat
+     *       başvuruyu kapatır, hasta yataktaysa yatağı boşaltır ve dosyaya yazar.
+     */
+    private void basvuruKapat() {
+        cikti.println("--- Taburcu, sevk ya da yatış ---");
+        try {
+            ArrayList<Basvuru> muayenede = yonetim.listele(Durum.MUAYENEDE);
+            ArrayList<Basvuru> gozlemde = yonetim.listele(Durum.GOZLEMDE);
+            if (muayenede.isEmpty() && gozlemde.isEmpty()) {
+                cikti.println("Muayenede ya da gözlemde hasta yok. Önce 5 ile sıradaki hastayı çağırın.");
+                return;
+            }
+            for (int i = 0; i < muayenede.size(); i++) {
+                cikti.println("  Protokol " + muayenede.get(i).getProtokolNo() + " | "
+                        + muayenede.get(i).getHasta().getAdSoyad() + " | Muayenede");
+            }
+            for (int i = 0; i < gozlemde.size(); i++) {
+                cikti.println("  Protokol " + gozlemde.get(i).getProtokolNo() + " | "
+                        + gozlemde.get(i).getHasta().getAdSoyad() + " | Gözlemde, yatak " + gozlemde.get(i).getYatakNo());
+            }
+            int protokolNo = sayiOku("Protokol no: ");
+            int secim = sayiOku("Çıkış şekli (1 = taburcu, 2 = sevk, 3 = servise yatış): ");
+            int cikisDurumu;
+            switch (secim) {
+                case 1:
+                    cikisDurumu = Durum.TABURCU;
+                    break;
+                case 2:
+                    cikisDurumu = Durum.SEVK;
+                    break;
+                case 3:
+                    cikisDurumu = Durum.YATIS;
+                    break;
+                default:
+                    cikti.println("Çıkış şekli 1, 2 ya da 3 olmalı; işlem yapılmadı.");
+                    return;
+            }
+            String taniNotu = metinOku("Tanı ve sonuç notu: ");
+            yonetim.basvuruKapat(protokolNo, cikisDurumu, taniNotu);
+            cikti.println("Başvuru kapatıldı: protokol " + protokolNo + ", " + Durum.adiniVer(cikisDurumu) + ".");
+        }
+        catch (AcilServisHatasi ex) {
+            cikti.println("Hata: " + ex.getMessage());
+        }
+    }
+
+    /**
+     * Soruyu yazar ve bir tam sayı okur. Sayı yerine başka bir şey yazılırsa nextInt
+     * InputMismatchException atar; yanlış satır nextLine ile atılır ve soru yeniden sorulur.
+     * (Slide03 s.6'daki InputMismatchExceptionDemo yöntemi: doğru girilene kadar okur.)
+     *
+     * @param soru ekrana yazılacak soru
+     * @return okunan sayı
+     * @throws NoSuchElementException girdi bittiyse (calistir yakalar)
+     */
+    private int sayiOku(String soru) {
+        int sayi = 0;
+        boolean devamEt = true;
+        do {
+            cikti.print(soru);
+            try {
+                sayi = girdi.nextInt();
+                devamEt = false;
+            }
+            catch (InputMismatchException ex) {
+                // Yanlış yazılan kısım hâlâ girdide durur; atılmazsa nextInt onu yeniden okur
+                // ve döngü hiç bitmez.
+                String yanlis = girdi.nextLine().trim();
+                cikti.println("\"" + yanlis + "\" bir sayı değil; lütfen bir tam sayı girin.");
+            }
+        } while (devamEt);
+        return sayi;
+    }
+
+    /**
+     * Soruyu yazar ve bir satır okur. Boş satırlar atlanır (bkz. dosya başındaki NEDEN).
+     *
+     * @param soru ekrana yazılacak soru
+     * @return baştaki ve sondaki boşlukları atılmış satır
+     * @throws NoSuchElementException girdi bittiyse (calistir yakalar)
+     */
+    private String metinOku(String soru) {
+        cikti.print(soru);
+        String satir = girdi.nextLine();
+        while (satir.trim().isEmpty()) {
+            satir = girdi.nextLine();
+        }
+        return satir.trim();
+    }
+
+    /**
+     * @param basvuru geliş şekli yazılacak başvuru
+     * @return "ayaktan" ya da "112 ambulans"
+     */
+    private static String gelisSekliMetni(Basvuru basvuru) {
+        if (basvuru.getGelisSekli() == Basvuru.AMBULANS) {
+            return "112 ambulans";
+        }
+        return "ayaktan";
+    }
+
+    /**
+     * Konsol menüsünü klavye ve ekranla çalıştırır.
+     *
+     * @param args isteğe bağlı: ilk argüman veri klasörü (verilmezse "veri")
+     */
+    public static void main(String[] args) {
+        Scanner girdi = new Scanner(System.in);
+        KonsolMenu menu;
+        if (args.length > 0) {
+            menu = new KonsolMenu(girdi, System.out, new File(args[0]));
+        }
+        else {
+            menu = new KonsolMenu(girdi, System.out);
+        }
+        menu.calistir();
+    }
+}

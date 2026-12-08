@@ -122,6 +122,8 @@ public class GirisDenetleyici extends EkranDenetleyici {
     public void ekranGoruntusuIcinHazirla() {
         kullaniciAdi.setText("isil");
         sifre.setText("1234");
+        // Alan odaktayken metnin tamamı seçili görünür; imleç sona alınarak seçim kaldırılır.
+        kullaniciAdi.positionCaret(kullaniciAdi.getText().length());
     }
 
     /**
