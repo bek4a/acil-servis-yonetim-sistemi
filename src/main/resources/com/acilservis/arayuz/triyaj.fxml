@@ -70,7 +70,7 @@
                         <Label styleClass="ipucu" text="T.C. no"/>
                         <Label fx:id="hastaTcNo" styleClass="sayi" GridPane.columnIndex="1"/>
                         <Label styleClass="ipucu" text="Yaş, kan" GridPane.rowIndex="1"/>
-                        <Label fx:id="hastaYasKan" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label fx:id="hastaYasKan" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
                         <Label styleClass="ipucu" text="Şikâyet" GridPane.rowIndex="2"/>
                         <Label fx:id="hastaSikayeti" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
                         <Label styleClass="ipucu" text="Alerji" GridPane.rowIndex="3"/>
@@ -157,8 +157,10 @@
                        text="Yeşil kapalı: 112 ambulansıyla gelen hastaya yeşil verilmez (Tebliğ madde 8/5)."/>
                 <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onTriyajiKaydetClick"
                         styleClass="birincil-dugme" text="Triyajı kaydet"/>
-                <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
             </VBox>
+            <!-- Sonuç etiketi kartın DIŞINDA: kart hasta seçili değilken kapatılır (setDisable) ve
+                 JavaFX kapalı öğeyi soluk çizer; kayıttan sonraki onay mesajı soluk kalmasın. -->
+            <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
         </VBox>
     </HBox>
 </VBox>

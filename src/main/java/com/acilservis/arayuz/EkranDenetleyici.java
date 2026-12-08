@@ -17,11 +17,20 @@ import javafx.scene.control.Label;
  * KAVRAM : @FXML alanı -> üst sınıftaki alan da FXML'deki fx:id="sonuc" ile doldurulur
  *                                                                         NYP_JavaFx s.30-33
  * SLAYT DIŞI: Control; TextField, ComboBox ve DatePicker'ın ortak üst sınıfı (alanIsaretle'de).
+ * SLAYT DIŞI: initialize(). Labdaki denetleyicide yalnızca @FXML alanları ve olay metodu var.
+ *          Alt sınıfların çoğu "@FXML public void initialize()" yazar: FXMLLoader, FXML'deki
+ *          öğeleri oluşturup @FXML alanlarına koyduktan SONRA bu adlı metodu kendiliğinden
+ *          çağırır. Yapıcı çalışırken alanlar henüz null olduğundan ekranın ilk doldurulması
+ *          (liste, seçenekler, dinleyiciler) yapıcıda değil burada yapılır.
  * İLİŞKİ : Oturum (yönetim nesnesi), stil.css (".sonuc", ".sonuc.hata", ".hatali" sınıfları),
  *          AnaPencereDenetleyici (ekranı açar, rapor için ekranGoruntusuIcinHazirla'yı çağırır)
  * NEDEN  : Lab örneğindeki "sonuc" etiketi (NYP_JavaFx s.28, s.35) her ekranda var. Mesajın
  *          rengini ayarlayan kod her denetleyicide ayrı ayrı yazılsaydı biri unutulur,
  *          ekranlar birbirinden farklı davranırdı.
+ * NEDEN  : Alt sınıflardaki çoklu catch'lerde genel "catch (AcilServisHatasi ex)" yalnızca
+ *          çağrılan metot AcilServisHatasi'nın kendisini atabiliyorsa yazılır (ör. örnek veri
+ *          üretimi). Metot yalnızca alt türleri atıyorsa ve hepsi yukarıda yakalanmışsa genel
+ *          blok hiçbir zaman çalışmaz; derleyici onu "unreachable catch clause" diye uyarır.
  *
  * YENİ BİR EKRAN YAZARKEN:
  *   1) Denetleyici "extends EkranDenetleyici" olur.

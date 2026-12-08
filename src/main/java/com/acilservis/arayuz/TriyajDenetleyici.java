@@ -1,6 +1,5 @@
 package com.acilservis.arayuz;
 
-import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
@@ -34,13 +33,16 @@ import java.util.ArrayList;
  * KAVRAM : Integer.parseInt / Double.parseDouble ve NumberFormatException yakalama  NYP_4 s.5-8
  * KAVRAM : Java'nın istisnasını yakalayıp kendi özel istisnamızı atma (alan adını taşısın
  *          diye)                                                       Slide03 s.16-17, s.40-41
- * KAVRAM : Çoklu catch, özelden genele sıra                            Slide03 s.18-19, NYP_4 s.4
- * KAVRAM : Anonim iç sınıf dinleyici -> listede seçim değişince       Slide05 s.23-24
+ * KAVRAM : Çoklu catch -> triyajYap'ın attığı her istisna türü kendi bloğunda yakalanır
+ *          (genel AcilServisHatasi bloğu neden yok: EkranDenetleyici'deki NEDEN)
+ *                                                                      Slide03 s.18-19, NYP_4 s.4
+ * KAVRAM : Anonim iç sınıf dinleyici -> listede seçim değişince; ölçüm alanlarından biri
+ *          değişince (tek dinleyici nesnesi altı alana birden eklenir)  Slide05 s.23-24
  * KAVRAM : static metot çağrısı -> AcilServisYonetimi.triyajOner(...) nesnesiz çağrılır
  *                                                                      Slide01 s.41-43
  * KAVRAM : Nesne dizisi -> altı alan ve beş düğme dizide; döngüyle işlenir  Slide01 s.70-73
  * SLAYT DIŞI: ListView, ToggleButton ve VBox (nedeni triyaj.fxml'de), ChangeListener
- *          (nedeni initialize'da).
+ *          (nedeni initialize'da), initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : triyaj.fxml (görünüm), AcilServisYonetimi (listele, triyajYap, triyajOner),
  *          VitalBulgu (ölçüm değerlerinin sınırlarını kendisi denetler), Triyaj, Bicim
  */
@@ -153,7 +155,8 @@ public class TriyajDenetleyici extends EkranDenetleyici {
      * AKIŞ:
      *   1) alanlar ve düğmeler dizilere konur (FXML alanları ancak şimdi doludur),
      *   2) listede seçim değişince haber veren dinleyici eklenir,
-     *   3) liste AcilServisYonetimi'nden doldurulur; form seçim yapılana kadar kapalıdır.
+     *   3) ölçüm alanlarından biri değişince öneriyi kaldıran dinleyici eklenir,
+     *   4) liste AcilServisYonetimi'nden doldurulur; form seçim yapılana kadar kapalıdır.
      */
     @FXML
     public void initialize() {
@@ -180,6 +183,28 @@ public class TriyajDenetleyici extends EkranDenetleyici {
                 secimDegisti(yeniSira.intValue());
             }
         });
+
+        // Öneri, alındığı andaki ölçümlere göredir. Hemşire bir değeri değiştirirse eski öneri
+        // ekranda kalmamalı (ör. SpO2 98'den 80'e inince "Yeşil" görünmeye devam etmemeli).
+        // Aynı anonim sınıfın TEK nesnesi altı alana da eklenir; hangi alan değişirse değişsin
+        // aynı changed metodu çalışır.
+        ChangeListener<String> olcumDinleyicisi = new ChangeListener<String>() {
+            /**
+             * AKIŞ: ölçüm alanlarından birinin metni değişince çağrılır; oneriyiGizle öneri
+             * kutusunu kaldırır. Yeni öneri için "Öneri al"a yeniden basılır.
+             *
+             * @param deger     değişen özellik (alanın metni)
+             * @param eskiMetin değişiklikten önceki metin
+             * @param yeniMetin yeni metin
+             */
+            @Override
+            public void changed(ObservableValue<? extends String> deger, String eskiMetin, String yeniMetin) {
+                oneriyiGizle();
+            }
+        };
+        for (int i = 0; i < vitalAlanlari.length; i++) {
+            vitalAlanlari[i].textProperty().addListener(olcumDinleyicisi);
+        }
 
         listeyiYenile();
     }
@@ -225,8 +250,8 @@ public class TriyajDenetleyici extends EkranDenetleyici {
 
             String aciklama = "Yalnızca öneridir; düzeyi hemşire hastayı görerek seçer.";
             if (kod == Triyaj.YESIL && seciliBasvuru != null && seciliBasvuru.getGelisSekli() == Basvuru.AMBULANS) {
-                aciklama = "Ölçümler yeşili gösteriyor, ancak 112 ambulansıyla gelen hastaya yeşil verilmez; "
-                        + "en az Sarı (kategori 2) seçilmeli. " + aciklama;
+                // Nedeni "Yeşil kapalı" satırında zaten yazıyor; burada kısaca hatırlatılır.
+                aciklama = "Ambulansla gelen hastaya yeşil verilmez; en az Sarı (kategori 2) seçin.";
             }
             oneriAciklamasi.setText(aciklama);
             oneriKutusu.setVisible(true);
@@ -288,9 +313,6 @@ public class TriyajDenetleyici extends EkranDenetleyici {
         }
         catch (VeriDosyasiHatasi ex) {
             hataGoster("Triyaj dosyaya yazılamadı: " + ex.getMessage());
-        }
-        catch (AcilServisHatasi ex) {
-            hataGoster(ex.getMessage());
         }
     }
 
@@ -396,18 +418,9 @@ public class TriyajDenetleyici extends EkranDenetleyici {
                 + Bicim.saatDakikaMetni(basvuru.getGelisZamani()) + " (" + basvuru.beklemeDakikasi() + " dk önce)");
         hastaTcNo.setText(hasta.getTcNo());
 
-        String yas = "yaşı bilinmiyor";
-        if (hasta.yasHesapla() >= 0) {
-            yas = hasta.yasHesapla() + " yaş";
-        }
-        hastaYasKan.setText(yas + ", " + hasta.getKanGrubu());
+        hastaYasKan.setText(Bicim.yasKanMetni(hasta));
         hastaSikayeti.setText(basvuru.getSikayet());
-        if (hasta.getAlerjiNotu().isEmpty()) {
-            hastaAlerjisi.setText("Bilinen alerji yok");
-        }
-        else {
-            hastaAlerjisi.setText(hasta.getAlerjiNotu());
-        }
+        hastaAlerjisi.setText(Bicim.alerjiMetni(hasta));
 
         secimYok.setVisible(false);
         secimYok.setManaged(false);
@@ -523,30 +536,46 @@ public class TriyajDenetleyici extends EkranDenetleyici {
 
     /**
      * Alandaki metni ondalıklı sayıya çevirir. Virgül de nokta da kabul edilir.
+     * AKIŞ:
+     *   1) metnin her karakteri for döngüsüyle denetlenir: yalnızca rakam ve en çok bir
+     *      ondalık ayırıcı (virgül ya da nokta) olabilir,
+     *   2) virgül noktaya çevrilir ve Double.parseDouble ile sayıya çevrilir.
      *
      * @param sira alanın vitalAlanlari dizisindeki sırası
      * @return okunan sayı
-     * @throws GecersizVeriHatasi metin sayı değilse (alan adıyla)
+     * @throws GecersizVeriHatasi metin rakam ve tek ayırıcıdan oluşan bir sayı değilse (alan adıyla)
      */
     private double ondalikOku(int sira) throws GecersizVeriHatasi {
         String metin = vitalAlanlari[sira].getText().trim();
+        // Double.parseDouble Java'ya özgü yazımları da kabul eder: "36.8d", "3.68e1", "NaN",
+        // "Infinity". Hemşirenin yazım hatası sessizce bir değere dönüşmesin diye metin önce
+        // yalnızca rakam ve tek ayırıcıdan oluşuyor mu diye denetlenir.
+        int ayiriciSayisi = 0;
+        boolean gecerli = !metin.isEmpty();
+        for (int i = 0; i < metin.length(); i++) {
+            char karakter = metin.charAt(i);
+            if (karakter == ',' || karakter == '.') {
+                ayiriciSayisi++;
+            }
+            else if (karakter < '0' || karakter > '9') {
+                // char bir sayı kodudur; '0' ile '9' arasındaki kodlar rakamlardır.
+                gecerli = false;
+            }
+        }
+        if (!gecerli || ayiriciSayisi > 1) {
+            alanIsaretle(vitalAlanlari[sira], true);
+            throw new GecersizVeriHatasi(VITAL_ADLARI[sira], metin, "sayı olmalı (ör. 36,8)");
+        }
         // Türkçede ondalık ayırıcı virgüldür; Double.parseDouble yalnızca noktayı tanır.
         String noktali = metin.replace(',', '.');
-        double deger;
         try {
-            deger = Double.parseDouble(noktali);
+            return Double.parseDouble(noktali);
         }
         catch (NumberFormatException ex) {
+            // Yukarıdaki denetimden yalnızca "," ya da "." tek başına geçer; o da sayı değildir.
             alanIsaretle(vitalAlanlari[sira], true);
             throw new GecersizVeriHatasi(VITAL_ADLARI[sira], metin, "sayı olmalı (ör. 36,8)");
         }
-        // parseDouble "NaN" ve "Infinity" yazılarını da kabul eder; bunlar ölçüm değildir.
-        // NaN hiçbir sayıyla karşılaştırılamadığı için VitalBulgu'nun sınır denetimini de geçerdi.
-        if (Double.isNaN(deger) || Double.isInfinite(deger)) {
-            alanIsaretle(vitalAlanlari[sira], true);
-            throw new GecersizVeriHatasi(VITAL_ADLARI[sira], metin, "sayı olmalı (ör. 36,8)");
-        }
-        return deger;
     }
 
     /**

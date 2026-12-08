@@ -1,6 +1,5 @@
 package com.acilservis.arayuz;
 
-import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
@@ -33,7 +32,8 @@ import java.util.GregorianCalendar;
  * KAVRAM : Aşırı yüklenmiş metotları kullanma -> hastaAra(tcNo) ve hastaAra(ad, soyad)
  *          aynı adlı iki metottur; derleyici parametrelere bakıp hangisini çağıracağını
  *          seçer                                                         Slide02 s.24-26, NYP_Hafta3.1 s.2-5
- * KAVRAM : Çoklu catch; özel türler genel türden (AcilServisHatasi) ÖNCE yakalanır
+ * KAVRAM : Çoklu catch -> çekirdeğin attığı her istisna türü kendi catch bloğunda yakalanır
+ *          (genel AcilServisHatasi bloğu neden yok: EkranDenetleyici'deki NEDEN)
  *                                                                        Slide03 s.18-19, NYP_4 s.4
  * KAVRAM : GregorianCalendar ile tarih dönüşümü                         Slide04 s.12-16
  * KAVRAM : İç sınıf -> TarihCevirici yalnızca bu ekranda kullanılır      Slide05 s.18-22
@@ -41,11 +41,13 @@ import java.util.GregorianCalendar;
  * KAVRAM : Nesne dizisi -> alanlar bir Control dizisinde tutulup tek döngüyle işlenir
  *                                                                        Slide01 s.70-73
  * SLAYT DIŞI: ComboBox, RadioButton, ListView ve Control (nedeni kayit.fxml'de), LocalDate ve
- *          StringConverter (nedeni TarihCevirici'de). DatePicker labda gösterildi (NYP_JavaFx s.11).
+ *          StringConverter (nedeni TarihCevirici'de), initialize() (nedeni EkranDenetleyici'de).
+ *          DatePicker labda gösterildi (NYP_JavaFx s.11).
  * İLİŞKİ : kayit.fxml (görünüm), AcilServisYonetimi (hastaKaydet, hastaAra), Hasta, Basvuru
  * NEDEN  : Kayıtlı hasta bulununca kimlik alanları kilitlenir: çekirdek kayıtlı hastanın
  *          bilgilerini değiştirmez (hastaKaydet AKIŞ 2); alan açık kalsaydı kullanıcı
- *          değiştirdiğini sanırdı.
+ *          değiştirdiğini sanırdı. Aynı nedenle "Kaydet", "Hastayı bul"a basılmamış olsa bile
+ *          önce T.C. numarasıyla arar: kayıtlı hastaya yazılan alerji notu sessizce kaybolmasın.
  */
 public class KayitDenetleyici extends EkranDenetleyici {
 
@@ -119,12 +121,16 @@ public class KayitDenetleyici extends EkranDenetleyici {
     /**
      * AKIŞ: "Kaydet" düğmesine basılınca
      *   1) önceki hata işaretleri kaldırılır,
-     *   2) doğum tarihi metinden tarihe çevrilir (çevrilemezse alan adıyla hata),
-     *   3) geliş şekli seçili düğmeden okunur,
-     *   4) AcilServisYonetimi.hastaKaydet (sekiz parametreli) çağrılır; çekirdek yetkiyi,
+     *   2) form kayıtlı bir hastadan doldurulmadıysa AcilServisYonetimi.hastaAra(tcNo) ile
+     *      bu T.C. numarasıyla kayıtlı hasta aranır; bulunursa kayıtlı bilgileri forma
+     *      getirilir, kullanıcı kırmızı mesajla uyarılır ve kayıt YAPILMAZ (kullanıcı
+     *      bilgileri görüp yeniden "Kaydet"e basar),
+     *   3) doğum tarihi metinden tarihe çevrilir (çevrilemezse alan adıyla hata),
+     *   4) geliş şekli seçili düğmeden okunur,
+     *   5) AcilServisYonetimi.hastaKaydet (sekiz parametreli) çağrılır; çekirdek yetkiyi,
      *      T.C. numarasını, adı ve açık başvuruyu denetler, Hasta ve Basvuru nesnelerini
      *      oluşturur, dosyalara yazar,
-     *   5) başarılıysa protokol numarası mavi mesajla gösterilir ve form boşaltılır;
+     *   6) başarılıysa protokol numarası mavi mesajla gösterilir ve form boşaltılır;
      *      hata varsa hatalı alan kırmızı çerçeveyle işaretlenir, mesaj kırmızı yazılır.
      * FXML'deki onAction="#onKaydetClick" bu metoda bağlıdır.
      */
@@ -132,6 +138,12 @@ public class KayitDenetleyici extends EkranDenetleyici {
     protected void onKaydetClick() {
         isaretleriKaldir();
         try {
+            // Çekirdek, T.C. numarası kayıtlıysa eski Hasta nesnesini kullanır ve formdaki
+            // doğum tarihini, alerji notunu yok sayar (hastaKaydet AKIŞ 2). Kullanıcı bunu
+            // bilmeden yazdığı alerji notunun kaydedildiğini sanmasın diye önce aranır.
+            if (kayitliHasta == null && kayitliHastayiFormaGetir()) {
+                return;
+            }
             Date dogum = null;
             LocalDate secilenTarih = dogumTarihiniOku();
             if (secilenTarih != null) {
@@ -149,6 +161,8 @@ public class KayitDenetleyici extends EkranDenetleyici {
             Basvuru basvuru = getYonetim().hastaKaydet(tcNo.getText().trim(), ad.getText(), soyad.getText(),
                     dogum, secilenKanGrubu, alerjiNotu.getText(), sikayet.getText(), gelisSekli);
 
+            // kayitliHasta, ya forma aktarılan ya da AKIŞ 2'deki aramada bulunan hastadır;
+            // ikisi de değilse arama "kayıt yok" dedi, yani hasta yenidir.
             String hastaTuru = "yeni hasta";
             if (kayitliHasta != null) {
                 hastaTuru = "kayıtlı hasta";
@@ -167,10 +181,6 @@ public class KayitDenetleyici extends EkranDenetleyici {
         }
         catch (VeriDosyasiHatasi ex) {
             hataGoster("Kayıt dosyaya yazılamadı: " + ex.getMessage());
-        }
-        catch (AcilServisHatasi ex) {
-            // Yukarıdakilerden biri değilse (ileride eklenecek yeni bir tür) yine mesajı gösterilir.
-            hataGoster(ex.getMessage());
         }
     }
 
@@ -336,10 +346,55 @@ public class KayitDenetleyici extends EkranDenetleyici {
         ad.setText(hasta.getAd());
         soyad.setText(hasta.getSoyad());
         dogumTarihi.setValue(yerelTariheCevir(hasta.getDogumTarihi()));
+        // Değer değişmediyse (ör. ikisi de boş) DatePicker metni kendisi yenilemez; kullanıcının
+        // yazdığı tarih kilitli alanda kalmasın diye metin de açıkça yazılır.
+        dogumTarihi.getEditor().setText(tarihCevirici.toString(dogumTarihi.getValue()));
+        tarihCevirici.hataliMetniUnut();
         kanGrubu.setValue(hasta.getKanGrubu());
         alerjiNotu.setText(hasta.getAlerjiNotu());
         kimlikAlanlariniKilitle(true);
         sikayet.requestFocus();
+    }
+
+    /**
+     * Formdaki T.C. numarasıyla kayıtlı hasta var mı diye bakar. Varsa kayıtlı bilgileri
+     * forma getirir ve neyin değişmeyeceğini kırmızı mesajla söyler; yazılan alerji notu,
+     * doğum tarihi ya da ad soyad kayıttakinden farklıysa bunu ayrıca belirtir.
+     * Şikâyet ve geliş şekline dokunulmaz; kullanıcı yeniden "Kaydet"e basınca başvuru açılır.
+     *
+     * @return kayıtlı hasta bulunup forma getirildiyse true; bu numarayla kayıt yoksa false
+     * @throws YetkisizIslemHatasi oturum açılmamışsa
+     */
+    private boolean kayitliHastayiFormaGetir() throws YetkisizIslemHatasi {
+        Hasta hasta;
+        try {
+            hasta = getYonetim().hastaAra(tcNo.getText().trim());
+        }
+        catch (KayitBulunamadiHatasi ex) {
+            // Bulunamaması hata değildir: hasta ilk kez geliyor, yeni kayıt açılacak.
+            return false;
+        }
+        // formuDoldur alanların üzerine yazacağı için kullanıcının yazdıkları önce saklanır.
+        String yazilanAdSoyad = (ad.getText().trim() + " " + soyad.getText().trim()).trim();
+        String yazilanTarih = dogumTarihi.getEditor().getText().trim();
+        String yazilanAlerji = alerjiNotu.getText().trim();
+        formuDoldur(hasta);
+
+        String mesaj = "Bu T.C. kimlik numarasıyla kayıtlı hasta var: " + hasta.getAdSoyad()
+                + ". Kayıtlı bilgileri forma getirildi; kayıtlı hastanın bilgileri bu ekrandan değiştirilemez.";
+        // equalsIgnoreCase büyük-küçük harf farkını önemsemez ("ali kaya" ile "Ali Kaya" aynıdır).
+        if (!yazilanAdSoyad.isEmpty() && !yazilanAdSoyad.equalsIgnoreCase(hasta.getAdSoyad())) {
+            mesaj = mesaj + " Yazdığınız ad soyad (" + yazilanAdSoyad + ") kayıttakinden farklı: T.C. numarasını denetleyin.";
+        }
+        if (!yazilanTarih.isEmpty() && !yazilanTarih.equals(dogumTarihi.getEditor().getText())) {
+            mesaj = mesaj + " Yazdığınız doğum tarihi (" + yazilanTarih + ") kayıttakinden farklı.";
+        }
+        if (!yazilanAlerji.isEmpty() && !yazilanAlerji.equalsIgnoreCase(hasta.getAlerjiNotu().trim())) {
+            mesaj = mesaj + " DİKKAT: yazdığınız alerji notu (" + yazilanAlerji
+                    + ") kayıtta yok; hekime ve triyaj hemşiresine ayrıca bildirin.";
+        }
+        hataGoster(mesaj + " Bilgileri denetleyip yeniden Kaydet'e basın.");
+        return true;
     }
 
     /** Bütün form alanlarını boşaltır ve kilitleri açar. */
@@ -500,9 +555,10 @@ public class KayitDenetleyici extends EkranDenetleyici {
      * gösterilsin diye kendi çeviricimiz yazıldı.
      * NEDEN: DatePicker, çevrilemeyen metni alandan çıkılınca sessizce siler. Bu sınıf o
      * metni hataliMetin alanında saklar; "Kaydet" onu bulup hatayı alan adıyla bildirir.
-     * static: dış sınıfın alanlarını kullanmaz.
+     * Slayttaki iç sınıf gibi (Slide05 s.18-22) static değildir: nesnesi, onu oluşturan
+     * KayitDenetleyici nesnesine bağlıdır.
      */
-    private static class TarihCevirici extends StringConverter<LocalDate> {
+    private class TarihCevirici extends StringConverter<LocalDate> {
 
         /** Son çevrilemeyen metin; son çeviri başarılıysa null. */
         private String hataliMetin;
