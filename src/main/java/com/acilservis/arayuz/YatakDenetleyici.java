@@ -18,10 +18,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
-import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
@@ -41,7 +41,7 @@ import java.util.Date;
  *          toString() etikete verilir                                   Slide04 s.4-10, Slide02 s.27-28
  * KAVRAM : Aşırı yüklenmiş metot -> yatakAta(protokolNo, yatakNo)       Slide02 s.24-26
  * KAVRAM : Çoklu catch; özel türler genel türden (AcilServisHatasi) önce   Slide03 s.18-19, NYP_4 s.4
- * SLAYT DIŞI: GridPane, ComboBox, ProgressBar (nedeni yatak.fxml'de); Region ve Priority
+ * SLAYT DIŞI: TilePane, ComboBox, ProgressBar (nedeni yatak.fxml'de); Region ve Priority
  *          (kart içinde yazıları iki yana yaslamak için).
  * İLİŞKİ : yatak.fxml (görünüm), AcilServisYonetimi (getYataklar, yatakDolulugu, listele,
  *          yatakAta, yatakBosalt), Yatak, Basvuru, Oran, Bicim
@@ -52,14 +52,11 @@ import java.util.Date;
  */
 public class YatakDenetleyici extends EkranDenetleyici {
 
-    /** Izgaradaki sütun sayısı; on iki yatak dört sütunda üç satır olur. */
-    private static final int SUTUN_SAYISI = 4;
-
     @FXML
     private Label sonYenileme;
 
     @FXML
-    private GridPane yatakIzgarasi;
+    private TilePane yatakIzgarasi;
 
     @FXML
     private Label doluluk;
@@ -264,8 +261,8 @@ public class YatakDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * Yatak dizisindeki her yatak için bir kart (düğme) oluşturup ızgaraya ekler.
-     * i. yatak, (i % 4). sütun ve (i / 4). satıra konur.
+     * Yatak dizisindeki her yatak için bir kart (düğme) oluşturup ızgaraya ekler. TilePane
+     * kartları eklenme sırasıyla soldan sağa, satır satır dizer; yani i. kart yataklar[i]'dir.
      */
     private void izgarayiKur() {
         yatakIzgarasi.getChildren().clear();
@@ -273,7 +270,7 @@ public class YatakDenetleyici extends EkranDenetleyici {
         for (int i = 0; i < yataklar.length; i++) {
             Button kart = yatakKartiOlustur(yataklar[i]);
             yatakKartlari.add(kart);
-            yatakIzgarasi.add(kart, i % SUTUN_SAYISI, i / SUTUN_SAYISI);
+            yatakIzgarasi.getChildren().add(kart);
         }
     }
 
@@ -315,7 +312,7 @@ public class YatakDenetleyici extends EkranDenetleyici {
         else {
             durum.setText("Boş");
             durum.getStyleClass().add("yatak-bos-etiketi");
-            Label bilgi = new Label("Hasta yerleştirilebilir");
+            Label bilgi = new Label("Hasta alınabilir");
             bilgi.getStyleClass().add("ipucu");
             icerik.getChildren().add(bilgi);
         }

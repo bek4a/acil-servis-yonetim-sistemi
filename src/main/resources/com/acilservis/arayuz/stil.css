@@ -4,8 +4,11 @@
            FXML dosyalarında satır içi stil kullanılmaz; görünümü değiştirmek için
            yalnızca bu dosya düzenlenir (NYP_JavaFx s.19-23'teki dış CSS yöntemi).
   İLİŞKİ : Her FXML dosyasının kök öğesi stylesheets="@stil.css" ile bu dosyaya bağlıdır.
-           Kodda eklenen sınıflar: "secili" (menü), "hata" (sonuç etiketi), "hatali" (alan),
-           "triyaj-..." (Bicim.triyajSinifi).
+           Kodda eklenen sınıflar: "secili" (menü ve yatak kartı), "hata" (sonuç etiketi),
+           "hatali" (alan), "triyaj-..." (Bicim.triyajSinifi), "yatak-kart", "dolu", "bos",
+           "yatak-dolu-etiketi", "yatak-bos-etiketi" (YatakDenetleyici), "kucuk-sayi",
+           "kucuk-yazi" (YonetimDenetleyici). Tablo sütunlarına FXML'de verilen "sayi-sutun" ve
+           "sarmali" sınıfları o sütunun hücrelerine de geçer.
 
   PALET  : lacivert    #1B365D  yan menü, başlıklar, ana metin
            mavi        #005A9C  ana düğmeler, seçili öğe, başarı mesajı
@@ -730,11 +733,6 @@
 .text-area.hatali {
     -fx-background-color: #C62828, white;
     -fx-background-insets: 0, 2;
-}
-
-/* Kararı verilemeyen satırlar soluk görünür ama okunur kalır */
-.kart HBox:disabled {
-    -fx-opacity: 0.45;
 }
 
 /* ---------- Yataklar ekranı: yatak kartları (kodda oluşturulan düğmeler) ---------- */

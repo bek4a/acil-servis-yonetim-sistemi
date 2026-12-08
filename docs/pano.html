@@ -17,6 +17,7 @@
       align-items: end;
       gap: 16px 40px;
     }
+    @media (max-width: 760px) { .pano-bas .kap { grid-template-columns: minmax(0, 1fr); } }
     .pano-bas h1 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3rem); margin-top: 12px; }
     .pano-bas .giris { margin-top: 14px; max-width: 64ch; font-size: 1.12rem; color: var(--metin-soluk); }
     .geri {
@@ -390,14 +391,41 @@
     var jarYolu = "/app" + new URL("pano/acil-pano.jar", location.href).pathname;
     olcum.jarYolu = jarYolu;
 
-    // 1280 x 800'lük pano, çerçevenin genişliğine sığacak kadar küçültülür.
+    // 1280 x 800'lük pano, çerçevenin genişliğine sığacak kadar küçültülür (CSS transform).
+    var olcek = 1;
     function olcekle() {
-      var olcek = Math.min(1, sahne.clientWidth / 1280);
+      olcek = Math.min(1, sahne.clientWidth / 1280);
       sahneIc.style.transform = olcek < 1 ? "scale(" + olcek + ")" : "";
     }
     olcekle();
     if (window.ResizeObserver) { new ResizeObserver(olcekle).observe(sahne); }
     else { window.addEventListener("resize", olcekle); }
+
+    // CheerpJ fare konumunu küçültmeyi hesaba katmadan okur; küçültülmüş panoda tıklama
+    // yanlış yere düşer. Bu yüzden pano içindeki fare olayları yakalanır ve konumu
+    // küçültülmemiş panoya göre düzeltilmiş bir kopyası aynı öğeye yeniden gönderilir.
+    var FARE_OLAYLARI = ["pointerdown", "pointerup", "pointermove", "pointerover", "pointerout",
+      "pointerenter", "pointerleave", "mousedown", "mouseup", "mousemove", "mouseover", "mouseout",
+      "mouseenter", "mouseleave", "click", "dblclick", "contextmenu", "wheel"];
+    var KOPYALANAN = ["bubbles", "cancelable", "composed", "view", "detail", "screenX", "screenY",
+      "ctrlKey", "shiftKey", "altKey", "metaKey", "button", "buttons", "relatedTarget",
+      "pointerId", "width", "height", "pressure", "tangentialPressure", "tiltX", "tiltY", "twist",
+      "pointerType", "isPrimary", "deltaX", "deltaY", "deltaZ", "deltaMode"];
+    FARE_OLAYLARI.forEach(function (tur) {
+      window.addEventListener(tur, function (e) {
+        if (olcek === 1 || e.duzeltildi || !(e.target instanceof Node) || !ekran.contains(e.target)) { return; }
+        e.stopImmediatePropagation();
+        if (e.cancelable && tur !== "pointerdown" && tur !== "mousedown") { e.preventDefault(); }
+        var r = ekran.getBoundingClientRect();
+        var ayar = {};
+        KOPYALANAN.forEach(function (ad) { if (ad in e) { ayar[ad] = e[ad]; } });
+        ayar.clientX = r.left + (e.clientX - r.left) / olcek;
+        ayar.clientY = r.top + (e.clientY - r.top) / olcek;
+        var kopya = new e.constructor(tur, ayar);
+        kopya.duzeltildi = true;
+        e.target.dispatchEvent(kopya);
+      }, true);
+    });
 
     function durumYaz(durum, yazi) {
       sahne.setAttribute("data-durum", durum);

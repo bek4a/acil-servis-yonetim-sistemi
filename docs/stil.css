@@ -254,7 +254,9 @@ kbd {
 .dugme-ana:hover { background: var(--lacivert); border-color: var(--lacivert); color: var(--beyaz); }
 .dugme-ikinci { background: var(--beyaz); color: var(--mavi); }
 .dugme-ikinci:hover { background: var(--buz-mavisi); border-color: var(--buz-mavisi); color: var(--lacivert); }
-.ters .dugme-ikinci { border-color: var(--beyaz); }
+.ters .dugme-ikinci { border-color: var(--beyaz); color: var(--mavi); }
+.ters .dugme-ikinci:hover { color: var(--lacivert); }
+.ters .dugme-ana { color: var(--beyaz); }
 
 /* ------------------------------------------------------------ bölümler */
 

@@ -49,7 +49,7 @@
 
     <HBox spacing="20.0">
         <!-- Sol: doktorun hastaları -->
-        <VBox minWidth="250.0" prefWidth="300.0" spacing="10.0" styleClass="kart, kart-sik">
+        <VBox minWidth="232.0" prefWidth="300.0" spacing="10.0" styleClass="kart, kart-sik">
             <HBox alignment="CENTER_LEFT" spacing="8.0">
                 <Label minWidth="-Infinity" styleClass="kart-baslik" text="Hastalarım"/>
                 <Label fx:id="hastaSayisi" minWidth="-Infinity" styleClass="ipucu"/>
@@ -75,7 +75,7 @@
                     <Label fx:id="triyajEtiketi" minWidth="-Infinity" styleClass="triyaj-etiket"/>
                     <Label fx:id="durumEtiketi" minWidth="-Infinity" styleClass="durum-etiketi"/>
                     <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="protokolBilgisi" minWidth="-Infinity" styleClass="ipucu"/>
+                    <Label fx:id="protokolBilgisi" styleClass="ipucu"/>
                 </HBox>
                 <GridPane hgap="12.0" vgap="5.0">
                     <columnConstraints>
@@ -130,7 +130,9 @@
             </VBox>
             <!-- Alt satır: sonuç mesajı ve geri alma; geri alma çoğunlukla bir mesajı gördükten sonra istenir -->
             <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="ayirici-ust">
-                <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true" HBox.hgrow="ALWAYS"/>
+                <!-- prefWidth küçük: uzun mesaj kartı genişletip soldaki listeyi daraltmasın, alt satıra kırılsın -->
+                <Label fx:id="sonuc" maxWidth="Infinity" prefWidth="120.0" styleClass="sonuc" wrapText="true"
+                       HBox.hgrow="ALWAYS"/>
                 <Button fx:id="geriAlDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGeriAlClick"
                         styleClass="ikincil-dugme" text="Son değişikliği geri al"/>
             </HBox>

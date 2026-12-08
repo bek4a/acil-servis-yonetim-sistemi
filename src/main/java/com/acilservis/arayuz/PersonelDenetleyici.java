@@ -270,8 +270,12 @@ public class PersonelDenetleyici extends EkranDenetleyici {
                     triyajEgitimi.isSelected());
         }
         if (rol == ROL_KAYIT) {
-            return new KayitGorevlisi(tc, ad.getText(), soyad.getText(), sicil, kullanici, sifre.getText(),
-                    bankoNoOku());
+            // Banko no formda en sondadır; öbür alanların hatası önce bildirilsin diye nesne
+            // önce 1 numarayla oluşturulur, asıl numara sonra setter ile verilir.
+            KayitGorevlisi gorevli = new KayitGorevlisi(tc, ad.getText(), soyad.getText(), sicil, kullanici,
+                    sifre.getText(), 1);
+            gorevli.setBankoNo(bankoNoOku());
+            return gorevli;
         }
         return new Doktor(tc, ad.getText(), soyad.getText(), sicil, kullanici, sifre.getText(), uzmanlik.getText());
     }

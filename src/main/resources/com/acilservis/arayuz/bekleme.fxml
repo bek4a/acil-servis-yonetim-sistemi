@@ -11,7 +11,8 @@
            Başvurular sütunları olan bir tablo olduğu için TableView; süzgeç seçenekleri sabit
            bir listeden seçildiği için ComboBox; ayrıntı alanlarını sütunlara hizalamak için
            GridPane. Sütunlar sıralanamaz (sortable="false"): tablonun sırası bekleme sırasıdır,
-           başlığa tıklayınca bozulmamalıdır.
+           başlığa tıklayınca bozulmamalıdır. Sütunların en küçük genişliği (minWidth) var:
+           pencere daralınca yazılar okunamayacak kadar kısalmaz, tablo yana kaydırılır.
 -->
 
 <?import javafx.geometry.Insets?>
@@ -55,20 +56,20 @@
             </Label>
             <ComboBox fx:id="durumSecimi" minWidth="170.0" onAction="#onSuzgecClick" prefWidth="214.0"/>
         </HBox>
-        <TableView fx:id="basvuruTablosu" fixedCellSize="40.0" minHeight="200.0" prefHeight="262.0">
+        <TableView fx:id="basvuruTablosu" fixedCellSize="40.0" minHeight="200.0" minWidth="300.0" prefHeight="262.0">
             <columns>
-                <TableColumn fx:id="protokolSutunu" prefWidth="76.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="protokolSutunu" minWidth="64.0" prefWidth="76.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Protokol"/>
-                <TableColumn fx:id="hastaSutunu" prefWidth="128.0" reorderable="false" sortable="false" text="Hasta"/>
-                <TableColumn fx:id="yasSutunu" prefWidth="48.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="hastaSutunu" minWidth="112.0" prefWidth="128.0" reorderable="false" sortable="false" text="Hasta"/>
+                <TableColumn fx:id="yasSutunu" minWidth="40.0" prefWidth="48.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Yaş"/>
-                <TableColumn fx:id="sikayetSutunu" prefWidth="136.0" reorderable="false" sortable="false" text="Şikâyet"/>
-                <TableColumn fx:id="triyajSutunu" prefWidth="164.0" reorderable="false" sortable="false" text="Triyaj"/>
-                <TableColumn fx:id="durumSutunu" prefWidth="132.0" reorderable="false" sortable="false" text="Durum"/>
-                <TableColumn fx:id="beklemeSutunu" prefWidth="78.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="sikayetSutunu" minWidth="96.0" prefWidth="136.0" reorderable="false" sortable="false" text="Şikâyet"/>
+                <TableColumn fx:id="triyajSutunu" minWidth="156.0" prefWidth="164.0" reorderable="false" sortable="false" text="Triyaj"/>
+                <TableColumn fx:id="durumSutunu" minWidth="124.0" prefWidth="132.0" reorderable="false" sortable="false" text="Durum"/>
+                <TableColumn fx:id="beklemeSutunu" minWidth="68.0" prefWidth="78.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Bekleme"/>
-                <TableColumn fx:id="doktorSutunu" prefWidth="92.0" reorderable="false" sortable="false" text="Doktor"/>
-                <TableColumn fx:id="yatakSutunu" prefWidth="66.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="doktorSutunu" minWidth="80.0" prefWidth="92.0" reorderable="false" sortable="false" text="Doktor"/>
+                <TableColumn fx:id="yatakSutunu" minWidth="56.0" prefWidth="66.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Yatak"/>
             </columns>
             <columnResizePolicy>
@@ -95,11 +96,11 @@
             <GridPane hgap="12.0" vgap="5.0">
                 <columnConstraints>
                     <ColumnConstraints minWidth="76.0" prefWidth="80.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" percentWidth="24.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" prefWidth="200.0"/>
                     <ColumnConstraints minWidth="70.0" prefWidth="74.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" percentWidth="25.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" prefWidth="200.0"/>
                     <ColumnConstraints minWidth="104.0" prefWidth="110.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="80.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="150.0" prefWidth="180.0"/>
                 </columnConstraints>
 
                 <!-- 1. sütun çifti: hasta -->

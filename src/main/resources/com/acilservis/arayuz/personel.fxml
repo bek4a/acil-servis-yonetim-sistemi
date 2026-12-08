@@ -88,17 +88,18 @@
                 <Label styleClass="alan-adi" text="Rol"/>
                 <ComboBox fx:id="rolSecimi" maxWidth="Infinity" onAction="#onRolSecimiClick"/>
             </VBox>
+            <!-- Sıra Hasta kayıt formundaki gibi: önce T.C. no, sonra ad ve soyad -->
             <VBox spacing="4.0" GridPane.columnIndex="1">
+                <Label styleClass="alan-adi" text="T.C. kimlik no"/>
+                <TextField fx:id="tcNo" promptText="11 hane" styleClass="sayi"/>
+            </VBox>
+            <VBox spacing="4.0" GridPane.columnIndex="2">
                 <Label styleClass="alan-adi" text="Ad"/>
                 <TextField fx:id="ad"/>
             </VBox>
-            <VBox spacing="4.0" GridPane.columnIndex="2">
+            <VBox spacing="4.0" GridPane.columnIndex="3">
                 <Label styleClass="alan-adi" text="Soyad"/>
                 <TextField fx:id="soyad"/>
-            </VBox>
-            <VBox spacing="4.0" GridPane.columnIndex="3">
-                <Label styleClass="alan-adi" text="T.C. kimlik no"/>
-                <TextField fx:id="tcNo" promptText="11 hane" styleClass="sayi"/>
             </VBox>
 
             <VBox spacing="4.0" GridPane.rowIndex="1">

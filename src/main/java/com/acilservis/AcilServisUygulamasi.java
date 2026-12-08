@@ -306,22 +306,30 @@ public class AcilServisUygulamasi extends Application {
 
     /**
      * Ekran görüntüsü kipinde açılan geçici veri klasörünü içindekilerle birlikte siler.
-     * Klasörde yalnızca düz dosyalar ve bir düzey yedek klasörü olabilir.
+     * Yedekler iki düzey içeridedir (yedekler/yedek-.../hastalar.txt; Yönetim ekranının
+     * görüntüsü yedek alır); bu yüzden silme her düzeyde aynı işi yapan sil metoduna verilir.
      */
     private void geciciKlasoruSil() {
-        File[] icindekiler = geciciKlasor.listFiles();
+        sil(geciciKlasor);
+    }
+
+    /**
+     * Dosyayı siler; klasörse önce içindekileri siler (File.delete boş olmayan klasörü
+     * silmez). Metot iç klasörler için kendisini çağırır.
+     * SLAYT DIŞI: özyineleme (metodun kendini çağırması); klasörlerin kaç düzey iç içe
+     * olduğu önceden bilinmediği için sabit sayıda iç içe for döngüsü yetmez.
+     *
+     * @param dosya silinecek dosya ya da klasör
+     */
+    private static void sil(File dosya) {
+        // listFiles(), dosya bir klasör değilse null döndürür (Slide03 s.43-46'daki File metotları).
+        File[] icindekiler = dosya.listFiles();
         if (icindekiler != null) {
             for (int i = 0; i < icindekiler.length; i++) {
-                File[] altDosyalar = icindekiler[i].listFiles();
-                if (altDosyalar != null) {
-                    for (int j = 0; j < altDosyalar.length; j++) {
-                        altDosyalar[j].delete();
-                    }
-                }
-                icindekiler[i].delete();
+                sil(icindekiler[i]);
             }
         }
-        geciciKlasor.delete();
+        dosya.delete();
     }
 
     /** JavaFX uygulamasını başlatır; launch() sırasıyla init, start ve (kapanışta) stop'u çağırır. */

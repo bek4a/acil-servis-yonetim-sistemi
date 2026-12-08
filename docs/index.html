@@ -1,0 +1,1185 @@
+<!doctype html>
+<!--
+  Hastane Acil Servis Yönetim Sistemi · proje sitesi (GitHub Pages, docs klasörü)
+
+  EKRAN GÖRÜNTÜLERİ: sayfa aşağıdaki sabit dosya adlarını yükler. Görüntüleri yenilemek için
+  aynı adla docs/gorseller/ klasörüne koymak yeter (ayrıntı: docs/gorseller/OKU.md).
+    gorseller/uygulama-ozet.png              JavaFX · Özet ekranı (1280 × 800)
+    gorseller/uygulama-bekleme-listesi.png   JavaFX · Bekleme listesi ekranı (1280 × 800)
+    gorseller/uygulama-triyaj.png            JavaFX · Triyaj ekranı (1280 × 800)
+    gorseller/uygulama-hasta-kayit.png       JavaFX · Hasta kayıt ekranı (1280 × 800)
+    gorseller/uygulama-giris.png             JavaFX · Oturum açma ekranı (1280 × 800)
+    gorseller/pano-bekleme-salonu.png        Swing · Bekleme salonu panosu, tanıtım kipi (1280 × 782)
+
+  EKİP: "Ekip üyesi" yazan üç kart (id="ekip") ekip tarafından doldurulacak.
+-->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hastane Acil Servis Yönetim Sistemi</title>
+  <meta name="description" content="Acil servise başvuran hastanın kayıt, triyaj, bekleme, muayene, gözlem ve çıkış adımlarını izleyen Java masaüstü uygulaması. BLM2005 Nesne Yönelimli Programlama dönem projesi.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fontlar/Hind-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fontlar/Hind-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="stil.css">
+  <style>
+    /* ---------------------------------------------------- giriş (hero) */
+    .giris-bolumu { padding: clamp(40px, 7vw, 88px) 0 0; overflow: hidden; }
+    .giris-bolumu .kap {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: clamp(32px, 5vw, 64px);
+      align-items: center;
+    }
+    .giris-metni h1 {
+      font-size: clamp(2.15rem, 1.2rem + 3.4vw, 3.5rem);
+      line-height: 1.06;
+      margin: 18px 0 22px;
+    }
+    .giris-metni .ozet { font-size: clamp(1.06rem, 1rem + .3vw, 1.2rem); color: var(--metin-soluk); max-width: 46ch; }
+    .giris-metni { padding-bottom: clamp(40px, 6vw, 72px); }
+    .giris-metni .dugmeler { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+    .ders-etiketi {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 5px 14px 3px 5px;
+      background: var(--beyaz);
+      border: 1px solid var(--buz-mavisi);
+      border-radius: 999px;
+      font-size: .9rem;
+      color: var(--lacivert);
+    }
+    .ders-etiketi b {
+      font-family: var(--sayi); font-weight: 400;
+      background: var(--lacivert); color: var(--beyaz);
+      padding: 3px 10px 1px; border-radius: 999px; font-size: .82rem;
+    }
+    .vitrin { position: relative; }
+    .vitrin::before {
+      content: "";
+      position: absolute;
+      left: 8%; right: -40vw; top: 12%; bottom: -1px;
+      background: var(--buz-mavisi);
+      border-radius: 24px 0 0 0;
+    }
+    .vitrin img {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 0 0 1px rgba(27, 54, 93, .12), 0 24px 60px rgba(27, 54, 93, .25);
+      margin-bottom: clamp(28px, 4vw, 48px);
+    }
+    .vitrin figcaption {
+      position: relative;
+      font-size: .9rem;
+      color: var(--lacivert);
+      margin: -32px 0 0;
+      padding-bottom: 14px;
+    }
+    @media (max-width: 900px) {
+      .giris-bolumu .kap { grid-template-columns: minmax(0, 1fr); }
+      .vitrin::before { left: -10%; right: -10%; }
+    }
+
+    .gercekler { background: var(--lacivert); color: var(--beyaz); }
+    .gercekler ul {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin: 0; padding: 0; list-style: none;
+    }
+    .gercekler li { padding: 32px 24px 30px 0; }
+    .gercekler li + li { padding-left: 24px; border-left: 1px solid rgba(160, 224, 239, .35); }
+    .gercekler .rakam { display: block; font-family: var(--sayi); font-size: clamp(2rem, 1.5rem + 1.6vw, 2.8rem); line-height: 1; }
+    .gercekler .aciklama { display: block; margin-top: 8px; font-size: .98rem; line-height: 1.35; }
+    @media (max-width: 760px) {
+      .gercekler ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gercekler li:nth-child(3) { padding-left: 0; border-left: 0; }
+      .gercekler li:nth-child(n+3) { border-top: 1px solid rgba(160, 224, 239, .35); }
+    }
+
+    /* ---------------------------------------------------- kimin için */
+    .kimler {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0; padding: 0; list-style: none;
+    }
+    .kimler li { display: grid; gap: 6px; align-content: start; }
+    .kimler .rol { font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mavi); }
+    .kimler h3 { font-size: 1.2rem; }
+    .kimler p { color: var(--metin-soluk); font-size: 1rem; }
+    .kimler .hesap { margin-top: 6px; font-size: .9rem; color: var(--lacivert); }
+    @media (max-width: 1000px) { .kimler { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .kimler { grid-template-columns: minmax(0, 1fr); } }
+
+    /* ---------------------------------------------------- diyagramlar */
+    .sema { margin: 0; }
+    .sema svg { width: 100%; height: auto; }
+    .sema text { font-family: var(--yazi); fill: var(--lacivert); }
+    .sema .m, .sema .m text { font-family: var(--sayi); }
+    .sema .b, .sema .b text { font-weight: 700; }
+    .sema .beyaz, .sema .beyaz text { fill: var(--beyaz); }
+    .sema .mavi, .sema .mavi text { fill: var(--mavi); }
+    .sema .soluk, .sema .soluk text { fill: var(--metin-soluk); }
+    .sema .italik, .sema .italik text { font-style: italic; }
+    .sema figcaption { margin-top: 16px; font-size: .95rem; color: var(--metin-soluk); max-width: 80ch; }
+    .yatay-sema { display: block; }
+    .dikey-sema { display: none; }
+    @media (max-width: 900px) {
+      .yatay-sema { display: none; }
+      .dikey-sema { display: block; max-width: 460px; margin: 0 auto; }
+    }
+    .kaydir {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: var(--yaricap);
+      background: var(--beyaz);
+      border: 1px solid var(--cizgi);
+      padding: 20px;
+    }
+    .kaydir svg { min-width: 900px; }
+    .kaydir-notu { display: none; margin-top: 10px; font-size: .9rem; color: var(--metin-soluk); }
+    @media (max-width: 960px) { .kaydir-notu { display: block; } }
+
+    .yolculuk-kurallari {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin: 36px 0 0; padding: 0; list-style: none;
+    }
+    .yolculuk-kurallari li { border-top: 3px solid var(--acik-mavi); padding-top: 14px; }
+    .yolculuk-kurallari h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .yolculuk-kurallari p { font-size: .98rem; color: var(--metin-soluk); }
+    @media (max-width: 800px) { .yolculuk-kurallari { grid-template-columns: minmax(0, 1fr); } }
+
+    /* ---------------------------------------------------- triyaj */
+    .triyaj-izgara {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      gap: 32px;
+      align-items: start;
+    }
+    @media (max-width: 960px) { .triyaj-izgara { grid-template-columns: minmax(0, 1fr); } }
+    .duzeyler { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .duzey {
+      display: grid;
+      grid-template-columns: 56px 168px minmax(0, 1fr);
+      align-items: stretch;
+      background: var(--beyaz);
+      border: 1px solid var(--cizgi);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .duzey .kod {
+      display: grid; place-items: center;
+      font-family: var(--sayi); font-size: 1.3rem;
+      background: var(--zemin);
+      border-right: 1px solid var(--cizgi-ince);
+    }
+    .duzey .ad {
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 12px 16px 10px;
+      font-weight: 700; font-size: 1.12rem; line-height: 1.15;
+    }
+    .duzey .ad small { font-weight: 400; font-size: .9rem; margin-top: 2px; }
+    .duzey.kirmizi .ad { background: var(--kirmizi); color: var(--beyaz); }
+    .duzey.sari .ad { background: var(--sari); color: var(--lacivert); }
+    .duzey.yesil .ad { background: var(--yesil); color: var(--beyaz); }
+    .duzey p { padding: 14px 18px 12px; font-size: 1rem; align-self: center; }
+    @media (max-width: 560px) {
+      .duzey { grid-template-columns: 44px minmax(0, 1fr); }
+      .duzey p { grid-column: 1 / -1; border-top: 1px solid var(--cizgi-ince); }
+    }
+    .kaynak-kart h3 { font-size: 1.15rem; margin-bottom: 10px; }
+    .kaynak-kart p { font-size: 1rem; }
+    .kaynak-kart .kaynak {
+      margin-top: 16px; padding: 14px 16px;
+      background: var(--zemin);
+      border-left: 4px solid var(--acik-mavi);
+      border-radius: 0 8px 8px 0;
+      font-size: .95rem;
+    }
+    .kurallar { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+    .kurallar li { padding-left: 22px; position: relative; font-size: .98rem; }
+    .kurallar li::before {
+      content: ""; position: absolute; left: 2px; top: .55em;
+      width: 9px; height: 9px; border-radius: 2px; background: var(--mavi);
+    }
+
+    /* ---------------------------------------------------- ekranlar */
+    .galeri {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 22px;
+    }
+    .galeri figure { margin: 0; grid-column: span 3; }
+    .galeri figure.genis { grid-column: span 6; }
+    .galeri figure.ucte { grid-column: span 2; }
+    .galeri a { display: block; border-radius: 10px; }
+    .galeri img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: center top;
+      border-radius: 10px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .18), 0 14px 40px rgba(0, 0, 0, .28);
+      transition: transform .2s ease;
+    }
+    .galeri a:hover img { transform: translateY(-3px); }
+    .galeri figcaption { margin-top: 14px; font-size: .98rem; line-height: 1.45; }
+    .galeri figcaption b { display: block; font-size: 1.08rem; margin-bottom: 2px; }
+    @media (max-width: 900px) {
+      .galeri figure, .galeri figure.ucte { grid-column: span 6; }
+    }
+
+    /* ---------------------------------------------------- yapı */
+    .yapi-metni {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin-top: 36px;
+    }
+    .yapi-metni h3 { font-size: 1.1rem; margin-bottom: 6px; }
+    .yapi-metni p { font-size: 1rem; color: var(--metin-soluk); }
+    @media (max-width: 860px) { .yapi-metni { grid-template-columns: minmax(0, 1fr); } }
+    .alt-baslik { font-size: 1.4rem; margin: 64px 0 18px; }
+    .ek-bilgi {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .ek-bilgi .kart { padding: 18px 20px; }
+    .ek-bilgi h3 { font-size: 1rem; margin-bottom: 6px; }
+    .ek-bilgi p { font-size: .96rem; color: var(--metin-soluk); }
+    @media (max-width: 760px) { .ek-bilgi { grid-template-columns: minmax(0, 1fr); } }
+
+    /* ---------------------------------------------------- ders konuları */
+    .konu-tablosu {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--beyaz);
+      border: 1px solid var(--cizgi);
+      border-radius: var(--yaricap);
+      overflow: hidden;
+      font-size: 1rem;
+    }
+    .konu-tablosu th, .konu-tablosu td {
+      text-align: left;
+      vertical-align: top;
+      padding: 13px 18px 11px;
+      border-top: 1px solid var(--cizgi-ince);
+    }
+    .konu-tablosu thead th {
+      border-top: 0;
+      background: var(--lacivert);
+      color: var(--beyaz);
+      font-size: .82rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .konu-tablosu tbody th { width: 30%; font-weight: 700; }
+    .konu-tablosu tbody tr:nth-child(even) { background: #FAFCFE; }
+    .konu-tablosu code { background: var(--zemin); }
+    @media (max-width: 680px) {
+      .konu-tablosu thead { display: none; }
+      .konu-tablosu, .konu-tablosu tbody, .konu-tablosu tr, .konu-tablosu th, .konu-tablosu td { display: block; width: auto; }
+      .konu-tablosu tbody th { padding-bottom: 2px; width: auto; }
+      .konu-tablosu tbody td { border-top: 0; padding-top: 0; color: var(--metin-soluk); }
+      .konu-tablosu tbody tr:first-child th { border-top: 0; }
+    }
+
+    /* ---------------------------------------------------- çalıştırma */
+    .adimlar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      margin: 0; padding: 0; list-style: none;
+      counter-reset: adim;
+    }
+    .adimlar > li { counter-increment: adim; position: relative; padding-top: 58px; }
+    .adimlar > li::before {
+      content: counter(adim);
+      position: absolute; left: 0; top: 0;
+      width: 42px; height: 42px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      background: var(--lacivert); color: var(--beyaz);
+      font-family: var(--sayi); font-size: 1.05rem; padding-top: 2px;
+    }
+    .adimlar h3 { font-size: 1.2rem; margin-bottom: 8px; }
+    .adimlar p { font-size: 1rem; color: var(--metin-soluk); }
+    .adimlar p + p { margin-top: .6em; }
+    .komut {
+      margin: 12px 0 0;
+      padding: 12px 14px;
+      background: var(--lacivert);
+      color: var(--beyaz);
+      border-radius: 10px;
+      font-family: var(--sayi);
+      font-size: .84rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .komut .yorum { opacity: .8; }
+    @media (max-width: 900px) { .adimlar { grid-template-columns: minmax(0, 1fr); } }
+
+    .hesaplar { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: .98rem; }
+    .hesaplar th, .hesaplar td { text-align: left; padding: 8px 0; border-top: 1px solid var(--cizgi-ince); }
+    .hesaplar thead th { border-top: 0; font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--mavi); }
+    .hesaplar td.m { font-family: var(--sayi); }
+
+    /* ---------------------------------------------------- ekip */
+    .ekip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+    .ekip li {
+      display: flex; align-items: center; gap: 16px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px dashed rgba(160, 224, 239, .7);
+      border-radius: var(--yaricap);
+      padding: 20px;
+    }
+    .ekip .simge {
+      width: 52px; height: 52px; flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--buz-mavisi);
+      display: grid; place-items: center;
+    }
+    .ekip .simge svg { width: 26px; height: 26px; }
+    .ekip strong { display: block; font-size: 1.12rem; }
+    .ekip span { font-size: .92rem; opacity: .92; }
+    @media (max-width: 860px) { .ekip { grid-template-columns: minmax(0, 1fr); } }
+
+    .kaynak-serit {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 20px;
+      margin-top: 48px;
+      padding-top: 36px;
+      border-top: 1px solid rgba(160, 224, 239, .35);
+    }
+    .kaynak-serit h3 { font-size: 1.4rem; }
+    .kaynak-serit p { opacity: .92; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <a class="atla" href="#icerik">İçeriğe geç</a>
+
+  <header class="ust-serit">
+    <div class="kap">
+      <a class="marka" href="./" aria-label="Acil Servis Yönetim Sistemi, ana sayfa">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#FFFFFF"/><rect x="6" y="50" width="52" height="5" rx="2.5" fill="#60C1E5"/><path d="M26 12h12v12h12v12H38v12H26V36H14V24h12z" fill="#1B365D"/></svg>
+        <span>ACİL SERVİS<small>Yönetim Sistemi</small></span>
+      </a>
+      <nav class="gezinti" aria-label="Sayfa bölümleri">
+        <ul>
+          <li><a href="#yolculuk">Hastanın yolu</a></li>
+          <li><a href="#triyaj">Triyaj</a></li>
+          <li><a href="#ekranlar">Ekranlar</a></li>
+          <li><a href="#yapi">Yapı</a></li>
+          <li><a href="#konular">Ders konuları</a></li>
+          <li><a href="#calistirma">Çalıştırma</a></li>
+          <li><a href="#ekip">Ekip</a></li>
+          <li class="vurgu"><a href="pano.html">Canlı pano</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="icerik">
+
+    <!-- ================================================= 1. Ne, kimin için -->
+    <section class="giris-bolumu" aria-labelledby="ana-baslik">
+      <div class="kap">
+        <div class="giris-metni">
+          <span class="ders-etiketi"><b>BLM2005</b> Nesne Yönelimli Programlama · dönem projesi</span>
+          <h1 id="ana-baslik">Acil servise gelen hastayı kapıdan çıkışa kadar izleyen uygulama</h1>
+          <p class="ozet">Kayıt görevlisi hastayı kaydeder, hemşire triyaj düzeyini verir, doktor sıradaki
+            hastayı muayeneye çağırır; bekleme salonundaki pano sırayı adları gizleyerek gösterir.
+            Üç öğrencinin Java ile yazdığı bir masaüstü uygulaması.</p>
+          <div class="dugmeler">
+            <a class="dugme dugme-ana" href="pano.html">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4.5v11l9-5.5z" fill="currentColor"/></svg>
+              Panoyu tarayıcıda dene</a>
+            <a class="dugme dugme-ikinci" href="https://github.com/bek4a/acil-servis-yonetim-sistemi">Kaynak kod</a>
+          </div>
+        </div>
+        <figure class="vitrin" style="margin:0">
+          <img src="gorseller/uygulama-ozet.png" width="1280" height="800"
+               alt="Uygulamanın Özet ekranı: solda lacivert menü, üstte oturum açan doktorun adı ve saat; altı kutuda triyaj düzeyine göre sırada bekleyen sayıları, gözlem yatağı doluluğu (12 yatağın 6'sı dolu), ortalama bekleme ve bekleme sırasının ilk beş hastası.">
+          <figcaption>Özet ekranı · bütün hasta bilgileri uydurmadır</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <div class="gercekler">
+      <div class="kap">
+        <ul>
+          <li><span class="rakam">3</span><span class="aciklama">arayüz, tek çekirdek: JavaFX, Swing, konsol</span></li>
+          <li><span class="rakam">5</span><span class="aciklama">triyaj düzeyi, üç renkte, tebliğe göre</span></li>
+          <li><span class="rakam">12</span><span class="aciklama">gözlem yatağı, nesne dizisinde</span></li>
+          <li><span class="rakam">5</span><span class="aciklama">metin dosyasında saklanan veri</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="bolum" aria-labelledby="kimin-icin">
+      <div class="kap">
+        <div class="bolum-basi">
+          <p class="ust-etiket"><span class="no">01</span>Kimin için</p>
+          <h2 id="kimin-icin">Her rol, aynı veriyi kendi yetkisiyle görür</h2>
+          <p class="giris">Oturum açan kişinin rolü, yapabileceği işleri belirler. Yetkisi olmayan bir işlem
+            çekirdekte geri çevrilir; ekranda yalnızca o role açık ekranlar görünür.</p>
+        </div>
+        <ul class="kimler">
+          <li class="kart">
+            <span class="rol">Kayıt bankosu</span>
+            <h3>Kayıt görevlisi</h3>
+            <p>Hastayı T.C. kimlik numarasıyla ya da adıyla arar, yeni başvuru açar; geliş şeklini (ayaktan ya da 112 ambulansı) işler.</p>
+            <span class="hesap">Deneme hesabı: <code>gokhan</code></span>
+          </li>
+          <li class="kart">
+            <span class="rol">Triyaj</span>
+            <h3>Hemşire</h3>
+            <p>Ateş, nabız, tansiyon, solunum ve SpO2 ölçümlerini girer; programın önerisine bakarak triyaj düzeyini kendisi seçer.</p>
+            <span class="hesap">Deneme hesabı: <code>isil</code></span>
+          </li>
+          <li class="kart">
+            <span class="rol">Muayene</span>
+            <h3>Doktor</h3>
+            <p>Sıradaki hastayı çağırır, gerekirse gözlem yatağına alır, taburcu, sevk ya da yatış kararıyla başvuruyu kapatır.</p>
+            <span class="hesap">Deneme hesabı: <code>elif</code> (yönetici)</span>
+          </li>
+          <li class="kart">
+            <span class="rol">Bekleme salonu</span>
+            <h3>Bekleyen hasta</h3>
+            <p>Duvardaki pano muayene sırasını, renk başına bekleyen sayısını ve yatak doluluğunu gösterir; adlar baş harfleri dışında gizlidir.</p>
+            <span class="hesap"><a href="pano.html">Panoyu canlı görün</a></span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================================================= 2. Hastanın yolu -->
+    <section class="bolum beyaz" id="yolculuk" aria-labelledby="yolculuk-baslik">
+      <div class="kap">
+        <div class="bolum-basi">
+          <p class="ust-etiket"><span class="no">02</span>Hastanın yolu</p>
+          <h2 id="yolculuk-baslik">Kayıttan çıkışa altı adım</h2>
+          <p class="giris">Program bir başvuruyu bu adımlardan geçirir. Her adımı yetkisi olan rol yapar;
+            başvurunun durumu yalnızca izin verilen sırayla değişir, kural dışı bir geçiş istisnayla geri çevrilir.</p>
+        </div>
+
+        <figure class="sema">
+          <!-- Geniş ekran: yatay akış -->
+          <svg class="yatay-sema" viewBox="0 0 1200 372" role="img" aria-labelledby="yol-y-baslik yol-y-aciklama">
+            <title id="yol-y-baslik">Bir hastanın acil servisteki yolu</title>
+            <desc id="yol-y-aciklama">Altı adım soldan sağa: 1 Kayıt, kayıt görevlisi, durum triyaj bekliyor. 2 Triyaj, hemşire, kırmızı, sarı ya da yeşil düzey verilir, durum muayene bekliyor. 3 Bekleme, sıra önce triyaj düzeyine sonra geliş zamanına göre. 4 Muayene, doktor sıradakini çağırır, durum muayenede. 5 Gözlem, gerekirse, on iki gözlem yatağından birine alınır, durum gözlemde. 6 Çıkış, doktor taburcu, sevk ya da yatış kararıyla başvuruyu kapatır. Gözlem gerekmezse muayeneden doğrudan çıkışa geçilir.</desc>
+            <defs>
+              <marker id="ok-y" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M1 1 9 5 1 9z" fill="#005A9C"/>
+              </marker>
+            </defs>
+
+            <!-- adımlar arası oklar -->
+            <g stroke="#005A9C" stroke-width="2.5" fill="none" marker-end="url(#ok-y)">
+              <line x1="178" y1="42" x2="200" y2="42"/>
+              <line x1="382" y1="42" x2="404" y2="42"/>
+              <line x1="586" y1="42" x2="608" y2="42"/>
+              <line x1="790" y1="42" x2="812" y2="42"/>
+              <line x1="994" y1="42" x2="1016" y2="42"/>
+            </g>
+            <!-- gözlemsiz çıkış yolu -->
+            <path d="M700 268 V316 H1108 V276" stroke="#005A9C" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#ok-y)"/>
+            <rect x="808" y="304" width="196" height="24" rx="12" fill="#FFFFFF"/>
+            <text x="906" y="321" text-anchor="middle" font-size="14" class="mavi">gözlem gerekmezse</text>
+
+            <!-- 1 Kayıt -->
+            <g transform="translate(2 0)">
+              <rect x="0" y="0" width="176" height="268" rx="12" fill="#FFFFFF" stroke="#A0E0EF" stroke-width="2"/>
+              <path d="M12 0h152a12 12 0 0 1 12 12v72H0V12A12 12 0 0 1 12 0z" fill="#1B365D"/>
+              <text x="16" y="36" font-size="15" class="m beyaz">01</text>
+              <text x="16" y="66" font-size="24" class="b beyaz">Kayıt</text>
+              <text x="16" y="112" font-size="14" class="b mavi">Kayıt görevlisi</text>
+              <text x="16" y="138" font-size="14">T.C. no, ad, soyad,</text>
+              <text x="16" y="157" font-size="14">şikâyet, geliş şekli</text>
+              <text x="16" y="194" font-size="12" class="soluk">DURUM</text>
+              <text x="16" y="213" font-size="14" class="b">Triyaj bekliyor</text>
+              <text x="16" y="250" font-size="12.5" class="m mavi">hastaKaydet()</text>
+            </g>
+            <!-- 2 Triyaj -->
+            <g transform="translate(206 0)">
+              <rect x="0" y="0" width="176" height="268" rx="12" fill="#FFFFFF" stroke="#A0E0EF" stroke-width="2"/>
+              <path d="M12 0h152a12 12 0 0 1 12 12v72H0V12A12 12 0 0 1 12 0z" fill="#1B365D"/>
+              <text x="16" y="36" font-size="15" class="m beyaz">02</text>
+              <text x="16" y="66" font-size="24" class="b beyaz">Triyaj</text>
+              <text x="16" y="112" font-size="14" class="b mavi">Hemşire</text>
+              <rect x="16" y="124" width="64" height="22" rx="11" fill="#C62828"/>
+              <text x="48" y="140" text-anchor="middle" font-size="12" class="b beyaz">Kırmızı</text>
+              <rect x="86" y="124" width="40" height="22" rx="11" fill="#F2B705"/>
+              <text x="106" y="140" text-anchor="middle" font-size="12" class="b">Sarı</text>
+              <rect x="16" y="151" width="52" height="22" rx="11" fill="#2E7D32"/>
+              <text x="42" y="167" text-anchor="middle" font-size="12" class="b beyaz">Yeşil</text>
+              <text x="74" y="167" font-size="13" class="soluk">5 düzey</text>
+              <text x="16" y="194" font-size="12" class="soluk">DURUM</text>
+              <text x="16" y="213" font-size="14" class="b">Muayene bekliyor</text>
+              <text x="16" y="250" font-size="12.5" class="m mavi">triyajYap()</text>
+            </g>
+            <!-- 3 Bekleme -->
+            <g transform="translate(410 0)">
+              <rect x="0" y="0" width="176" height="268" rx="12" fill="#FFFFFF" stroke="#A0E0EF" stroke-width="2"/>
+              <path d="M12 0h152a12 12 0 0 1 12 12v72H0V12A12 12 0 0 1 12 0z" fill="#1B365D"/>
+              <text x="16" y="36" font-size="15" class="m beyaz">03</text>
+              <text x="16" y="66" font-size="24" class="b beyaz">Bekleme</text>
+              <text x="16" y="112" font-size="14" class="b mavi">Bekleme panosu</text>
+              <text x="16" y="138" font-size="14">Önce triyaj düzeyi,</text>
+              <text x="16" y="157" font-size="14">eşitse geliş zamanı</text>
+              <text x="16" y="194" font-size="12" class="soluk">DURUM</text>
+              <text x="16" y="213" font-size="14" class="b">Muayene bekliyor</text>
+              <text x="16" y="250" font-size="12.5" class="m mavi">compareTo()</text>
+            </g>
+            <!-- 4 Muayene -->
+            <g transform="translate(614 0)">
+              <rect x="0" y="0" width="176" height="268" rx="12" fill="#FFFFFF" stroke="#A0E0EF" stroke-width="2"/>
+              <path d="M12 0h152a12 12 0 0 1 12 12v72H0V12A12 12 0 0 1 12 0z" fill="#1B365D"/>
+              <text x="16" y="36" font-size="15" class="m beyaz">04</text>
+              <text x="16" y="66" font-size="24" class="b beyaz">Muayene</text>
+              <text x="16" y="112" font-size="14" class="b mavi">Doktor</text>
+              <text x="16" y="138" font-size="14">Sıradaki ilk hasta</text>
+              <text x="16" y="157" font-size="14">muayeneye çağrılır</text>
+              <text x="16" y="194" font-size="12" class="soluk">DURUM</text>
+              <text x="16" y="213" font-size="14" class="b">Muayenede</text>
+              <text x="16" y="250" font-size="11.5" class="m mavi">siradakiHastayiCagir()</text>
+            </g>
+            <!-- 5 Gözlem (gerekirse) -->
+            <g transform="translate(818 0)">
+              <rect x="0" y="0" width="176" height="268" rx="12" fill="#FFFFFF" stroke="#60C1E5" stroke-width="2" stroke-dasharray="8 6"/>
+              <path d="M12 0h152a12 12 0 0 1 12 12v72H0V12A12 12 0 0 1 12 0z" fill="#A0E0EF"/>
+              <text x="16" y="36" font-size="15" class="m">05 · gerekirse</text>
+              <text x="16" y="66" font-size="24" class="b">Gözlem</text>
+              <text x="16" y="112" font-size="14" class="b mavi">Doktor</text>
+              <text x="16" y="138" font-size="14">12 gözlem yatağından</text>
+              <text x="16" y="157" font-size="14">birine alınır</text>
+              <text x="16" y="194" font-size="12" class="soluk">DURUM</text>
+              <text x="16" y="213" font-size="14" class="b">Gözlemde</text>
+              <text x="16" y="250" font-size="12.5" class="m mavi">yatakAta()</text>
+            </g>
+            <!-- 6 Çıkış -->
+            <g transform="translate(1022 0)">
+              <rect x="0" y="0" width="176" height="268" rx="12" fill="#FFFFFF" stroke="#A0E0EF" stroke-width="2"/>
+              <path d="M12 0h152a12 12 0 0 1 12 12v72H0V12A12 12 0 0 1 12 0z" fill="#1B365D"/>
+              <text x="16" y="36" font-size="15" class="m beyaz">06</text>
+              <text x="16" y="66" font-size="24" class="b beyaz">Çıkış</text>
+              <text x="16" y="112" font-size="14" class="b mavi">Doktor · tanı notuyla</text>
+              <g font-size="13">
+                <rect x="16" y="124" width="144" height="22" rx="6" fill="#F5F9FC" stroke="#A0E0EF"/>
+                <text x="26" y="140">Taburcu edildi</text>
+                <rect x="16" y="151" width="144" height="22" rx="6" fill="#F5F9FC" stroke="#A0E0EF"/>
+                <text x="26" y="167">Sevk edildi</text>
+                <rect x="16" y="178" width="144" height="22" rx="6" fill="#F5F9FC" stroke="#A0E0EF"/>
+                <text x="26" y="194">Servise yatırıldı</text>
+              </g>
+              <text x="16" y="223" font-size="13" class="soluk">başvuru kapanır</text>
+              <text x="16" y="250" font-size="12.5" class="m mavi">basvuruKapat()</text>
+            </g>
+          </svg>
+
+          <!-- Dar ekran: dikey akış -->
+          <svg class="dikey-sema" viewBox="0 0 360 880" role="img" aria-labelledby="yol-d-baslik yol-d-aciklama">
+            <title id="yol-d-baslik">Bir hastanın acil servisteki yolu</title>
+            <desc id="yol-d-aciklama">Altı adım yukarıdan aşağıya: Kayıt, Triyaj, Bekleme, Muayene, Gözlem (gerekirse), Çıkış. Gözlem gerekmezse muayeneden doğrudan çıkışa geçilir.</desc>
+            <defs>
+              <marker id="ok-d" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M1 1 9 5 1 9z" fill="#005A9C"/>
+              </marker>
+            </defs>
+            <line x1="44" y1="44" x2="44" y2="824" stroke="#A0E0EF" stroke-width="6" stroke-linecap="round"/>
+            <path d="M24 512 C 2 560, 2 760, 24 800" stroke="#005A9C" stroke-width="2" stroke-dasharray="6 5" fill="none" marker-end="url(#ok-d)"/>
+            <g font-size="14">
+              <!-- her adım: daire + metin -->
+              <g transform="translate(0 20)">
+                <circle cx="44" cy="24" r="24" fill="#1B365D"/><text x="44" y="30" text-anchor="middle" font-size="15" class="m beyaz">01</text>
+                <text x="86" y="22" font-size="21" class="b">Kayıt</text>
+                <text x="86" y="44" class="b mavi">Kayıt görevlisi</text>
+                <text x="86" y="64">Durum: Triyaj bekliyor</text>
+                <text x="86" y="84" font-size="12.5" class="m mavi">hastaKaydet()</text>
+              </g>
+              <g transform="translate(0 160)">
+                <circle cx="44" cy="24" r="24" fill="#1B365D"/><text x="44" y="30" text-anchor="middle" font-size="15" class="m beyaz">02</text>
+                <text x="86" y="22" font-size="21" class="b">Triyaj</text>
+                <text x="86" y="44" class="b mavi">Hemşire</text>
+                <rect x="86" y="54" width="62" height="21" rx="10.5" fill="#C62828"/><text x="117" y="69" text-anchor="middle" font-size="12" class="b beyaz">Kırmızı</text>
+                <rect x="153" y="54" width="40" height="21" rx="10.5" fill="#F2B705"/><text x="173" y="69" text-anchor="middle" font-size="12" class="b">Sarı</text>
+                <rect x="198" y="54" width="50" height="21" rx="10.5" fill="#2E7D32"/><text x="223" y="69" text-anchor="middle" font-size="12" class="b beyaz">Yeşil</text>
+                <text x="86" y="96" font-size="12.5" class="m mavi">triyajYap()</text>
+              </g>
+              <g transform="translate(0 300)">
+                <circle cx="44" cy="24" r="24" fill="#1B365D"/><text x="44" y="30" text-anchor="middle" font-size="15" class="m beyaz">03</text>
+                <text x="86" y="22" font-size="21" class="b">Bekleme</text>
+                <text x="86" y="44" class="b mavi">Bekleme panosu</text>
+                <text x="86" y="64">Önce triyaj düzeyi, eşitse geliş</text>
+                <text x="86" y="84" font-size="12.5" class="m mavi">compareTo()</text>
+              </g>
+              <g transform="translate(0 440)">
+                <circle cx="44" cy="24" r="24" fill="#1B365D"/><text x="44" y="30" text-anchor="middle" font-size="15" class="m beyaz">04</text>
+                <text x="86" y="22" font-size="21" class="b">Muayene</text>
+                <text x="86" y="44" class="b mavi">Doktor</text>
+                <text x="86" y="64">Durum: Muayenede</text>
+                <text x="86" y="84" font-size="12.5" class="m mavi">siradakiHastayiCagir()</text>
+              </g>
+              <g transform="translate(0 580)">
+                <circle cx="44" cy="24" r="24" fill="#FFFFFF" stroke="#60C1E5" stroke-width="3" stroke-dasharray="6 4"/><text x="44" y="30" text-anchor="middle" font-size="15" class="m">05</text>
+                <text x="86" y="22" font-size="21" class="b">Gözlem <tspan font-size="14" font-weight="400" class="soluk">gerekirse</tspan></text>
+                <text x="86" y="44" class="b mavi">Doktor · 12 yatak</text>
+                <text x="86" y="64">Durum: Gözlemde</text>
+                <text x="86" y="84" font-size="12.5" class="m mavi">yatakAta()</text>
+              </g>
+              <g transform="translate(0 720)">
+                <circle cx="44" cy="24" r="24" fill="#1B365D"/><text x="44" y="30" text-anchor="middle" font-size="15" class="m beyaz">06</text>
+                <text x="86" y="22" font-size="21" class="b">Çıkış</text>
+                <text x="86" y="44" class="b mavi">Doktor · tanı notuyla</text>
+                <text x="86" y="64">Taburcu, sevk ya da yatış</text>
+                <text x="86" y="84" font-size="12.5" class="m mavi">basvuruKapat()</text>
+              </g>
+            </g>
+            <text x="8" y="868" font-size="13" class="mavi">- - -  gözlem gerekmezse doğrudan çıkış</text>
+          </svg>
+          <figcaption>Metot adları, işi yapan <code>AcilServisYonetimi</code> ve <code>Basvuru</code> sınıflarındaki adlardır.
+            Gözlem yatağından çıkarılan hasta yeniden “muayenede” durumuna döner; başvuruyu kapatmak için tanı notu zorunludur.</figcaption>
+        </figure>
+
+        <ul class="yolculuk-kurallari">
+          <li><h3>Sıra kuralı</h3><p>Bekleme sırası <code>Comparable</code> ile kurulur: triyaj kodu küçük olan (daha acil) önce gelir; kodlar eşitse önce gelen önce çağrılır.</p></li>
+          <li><h3>Yetki denetimi</h3><p>Her işlemden önce oturum açan personelin <code>yapabilirMi(...)</code> metodu sorulur; doktor, hemşire ve kayıt görevlisi aynı soruyu farklı cevaplar.</p></li>
+          <li><h3>Geri alma</h3><p>Başvuruyu değiştiren her işlemden önce başvurunun bir kopyası (<code>clone()</code>) alınır; bir başvurudaki son değişiklik program açıkken geri alınabilir.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ================================================= 3. Triyaj -->
+    <section class="bolum" id="triyaj" aria-labelledby="triyaj-baslik">
+      <div class="kap">
+        <div class="bolum-basi">
+          <p class="ust-etiket"><span class="no">03</span>Triyaj</p>
+          <h2 id="triyaj-baslik">Üç renk, beş düzey</h2>
+          <p class="giris">Triyaj düzeyleri Sağlık Bakanlığı’nın acil servis tebliğindeki renk kodlamasından
+            alındı. Kod küçüldükçe hasta daha acildir; bekleme sırası bu kodla kurulur.</p>
+        </div>
+        <div class="triyaj-izgara">
+          <ol class="duzeyler" aria-label="Triyaj düzeyleri, en acilden en az acile">
+            <li class="duzey kirmizi"><span class="kod" aria-label="Kod 1">1</span><span class="ad">Kırmızı<small>kategori 1</small></span>
+              <p>Hayatı tehdit eden, hiç bekletilmeden kırmızı alana alınan durumlar.</p></li>
+            <li class="duzey kirmizi"><span class="kod" aria-label="Kod 2">2</span><span class="ad">Kırmızı<small>kategori 2</small></span>
+              <p>On dakika içinde değerlendirilip tedavi edilmesi gereken durumlar.</p></li>
+            <li class="duzey sari"><span class="kod" aria-label="Kod 3">3</span><span class="ad">Sarı<small>kategori 1</small></span>
+              <p>Hayatı tehdit etme olasılığı, uzuv kaybı riski olan durumlar.</p></li>
+            <li class="duzey sari"><span class="kod" aria-label="Kod 4">4</span><span class="ad">Sarı<small>kategori 2</small></span>
+              <p>Orta ve uzamış dönem belirtileri olan, ciddiyet potansiyeli taşıyan durumlar.</p></li>
+            <li class="duzey yesil"><span class="kod" aria-label="Kod 5">5</span><span class="ad">Yeşil<small>tek düzey</small></span>
+              <p>Genel durumu stabil, beklemesi hayati tehdit oluşturmayacak basit sağlık sorunları.</p></li>
+          </ol>
+
+          <div class="kart kaynak-kart">
+            <h3>Programın uyguladığı kurallar</h3>
+            <ul class="kurallar">
+              <li>Hemşirenin girdiği ölçümlerden program bir düzey <strong>önerir</strong>; öneri yalnızca yardımcıdır, düzeyi hemşire seçer.</li>
+              <li>112 ambulansıyla getirilen hastaya yeşil verilemez; hasta kırmızı ya da sarı alana alınır (tebliğ madde 8/5).</li>
+              <li>Ölçüm yapılmadan, gözlemle de triyaj yapılabilir (madde 8/4).</li>
+              <li>Triyaj, muayene başlamadan önce değiştirilebilir; muayenedeki hastanın düzeyi değişmez.</li>
+            </ul>
+            <p class="kaynak">Kaynak: Sağlık Bakanlığı, “Yataklı Sağlık Tesislerinde Acil Servis Hizmetlerinin
+              Uygulama Usul ve Esasları Hakkında Tebliğ”, Resmî Gazete 13.09.2022, sayı 31952, Ek-4
+              “Renk Kodlaması ve Triyaj Uygulaması”.
+              <a href="https://www.resmigazete.gov.tr/eskiler/2022/09/20220913-5.htm" rel="noopener">Resmî Gazete’de oku</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= 4. Ekranlar -->
+    <section class="bolum ters" id="ekranlar" aria-labelledby="ekranlar-baslik">
+      <div class="kap">
+        <div class="bolum-basi">
+          <p class="ust-etiket"><span class="no">04</span>Ekranlar</p>
+          <h2 id="ekranlar-baslik">Uygulamanın kendisinden</h2>
+          <p class="giris">JavaFX uygulamasından ve Swing panosundan alınmış görüntüler. Her rol oturum açınca
+            soldaki menüde yalnızca kendi ekranlarını görür. Görüntüye tıklayınca tam boyutu açılır.</p>
+        </div>
+        <div class="galeri">
+          <figure class="genis">
+            <a href="gorseller/uygulama-bekleme-listesi.png">
+              <img src="gorseller/uygulama-bekleme-listesi.png" width="1280" height="800" loading="lazy"
+                   alt="Bekleme listesi ekranı: renk ve durum süzgeçli başvuru tablosu; protokol, hasta, şikâyet, triyaj rozeti, durum, bekleme, doktor ve yatak sütunları. Altta seçili hastanın kimlik, durum ve ölçüm bilgileri.">
+            </a>
+            <figcaption><b>Bekleme listesi</b>Bütün açık başvurular, önce triyaj düzeyine sonra geliş zamanına göre. Renge ve duruma göre süzülür; seçilen satırın bütün kaydı altta açılır.</figcaption>
+          </figure>
+          <figure>
+            <a href="gorseller/uygulama-triyaj.png">
+              <img src="gorseller/uygulama-triyaj.png" width="1280" height="800" loading="lazy"
+                   alt="Triyaj ekranı: solda triyaj bekleyen hastaların listesi, sağda ateş, nabız, tansiyon, solunum ve SpO2 alanları, Öneri al düğmesi ve Sarı kategori 1 önerisi; altta beş düzey düğmesi, ambulansla gelen hasta için yeşil düğmesi kapalı.">
+            </a>
+            <figcaption><b>Triyaj</b>Ölçümlerden gelen öneri yanında; ambulansla gelen hastada yeşil düğmesi kapalıdır.</figcaption>
+          </figure>
+          <figure>
+            <a href="gorseller/uygulama-hasta-kayit.png">
+              <img src="gorseller/uygulama-hasta-kayit.png" width="1280" height="800" loading="lazy"
+                   alt="Hasta kayıt ekranı: T.C. kimlik no, ad, soyad, doğum tarihi, kan grubu, alerji notu, şikâyet ve geliş şekli alanları; sağda ada göre kayıtlı hasta arama ve bulunan iki hasta.">
+            </a>
+            <figcaption><b>Hasta kayıt</b>Daha önce gelmiş hasta T.C. numarasıyla ya da adıyla bulunur, kimlik bilgileri forma aktarılır.</figcaption>
+          </figure>
+          <figure>
+            <a href="gorseller/pano-bekleme-salonu.png">
+              <img src="gorseller/pano-bekleme-salonu.png" width="1280" height="782" loading="lazy"
+                   alt="Bekleme salonu panosu: lacivert zeminde büyük saat, Kırmızı, Sarı, Yeşil ve Triyaj bekliyor sayaçları, dolu gözlem yatağı kutusu; sıra, protokol, adı gizlenmiş hasta, triyaj rozeti ve bekleme süresiyle muayene sırası; altta tanıtım düğmeleri.">
+            </a>
+            <figcaption><b>Bekleme salonu panosu</b>Swing ile yazıldı; adlar gizlenir, liste beş saniyede bir yenilenir. <a href="pano.html">Tarayıcıda canlı deneyin.</a></figcaption>
+          </figure>
+          <figure>
+            <a href="gorseller/uygulama-giris.png">
+              <img src="gorseller/uygulama-giris.png" width="1280" height="800" loading="lazy"
+                   alt="Oturum açma ekranı: solda lacivert alanda uygulamanın adı ve kısa açıklaması, sağda kullanıcı adı ve şifre alanları, Giriş yap düğmesi ve hatalı şifre uyarısı; altta deneme hesapları.">
+            </a>
+            <figcaption><b>Oturum açma</b>Yanlış şifrede açık bir uyarı; deneme hesapları ekranın altında yazılıdır.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= 5. Yapı -->
+    <section class="bolum beyaz" id="yapi" aria-labelledby="yapi-baslik">
+      <div class="kap">
+        <div class="bolum-basi">
+          <p class="ust-etiket"><span class="no">05</span>Nasıl yapıldı</p>
+          <h2 id="yapi-baslik">Üç arayüz, tek çekirdek</h2>
+          <p class="giris">Arayüzlerin hiçbiri veriyi kendisi değiştirmez. Hepsi aynı <code>AcilServisYonetimi</code>
+            nesnesini çağırır; yetki denetimi, kaydetme ve işlem günlüğü tek yerde yapılır.</p>
+        </div>
+
+        <figure class="sema">
+          <svg class="yatay-sema" viewBox="0 0 1200 510" role="img" aria-labelledby="mimari-baslik mimari-aciklama">
+            <title id="mimari-baslik">Uygulamanın katmanları</title>
+            <desc id="mimari-aciklama">Üstte üç arayüz: konsol menüsü, JavaFX uygulaması ve Swing bekleme panosu. Üçü de ortadaki AcilServisYonetimi çekirdeğini çağırır; panonun normal kipi ise veri klasörünü beş saniyede bir yalnızca okur. Çekirdek model paketindeki sınıfları kullanır ve veri paketindeki depolar aracılığıyla beş metin dosyasına yazar.</desc>
+            <defs>
+              <marker id="ok-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M1 1 9 5 1 9z" fill="#005A9C"/>
+              </marker>
+            </defs>
+            <!-- arayüzler -->
+            <g>
+              <rect x="20" y="20" width="340" height="112" rx="12" fill="#F5F9FC" stroke="#A0E0EF" stroke-width="2"/>
+              <text x="44" y="56" font-size="20" class="b">Konsol menüsü</text>
+              <text x="44" y="82" font-size="14" class="m mavi">konsol</text>
+              <text x="44" y="108" font-size="14" class="soluk">Scanner ile metin menü, temel akış</text>
+
+              <rect x="430" y="20" width="340" height="112" rx="12" fill="#1B365D"/>
+              <text x="454" y="56" font-size="20" class="b beyaz">JavaFX uygulaması</text>
+              <text x="454" y="82" font-size="14" class="m beyaz">arayuz</text>
+              <text x="454" y="108" font-size="14" class="beyaz">FXML ve CSS ekranlar, personel için</text>
+
+              <rect x="840" y="20" width="340" height="112" rx="12" fill="#F5F9FC" stroke="#A0E0EF" stroke-width="2"/>
+              <text x="864" y="56" font-size="20" class="b">Swing bekleme panosu</text>
+              <text x="864" y="82" font-size="14" class="m mavi">pano</text>
+              <text x="864" y="108" font-size="14" class="soluk">Bekleme salonu ekranı, iki kip</text>
+            </g>
+            <g stroke="#005A9C" stroke-width="2.5" fill="none" marker-end="url(#ok-m)">
+              <line x1="190" y1="132" x2="190" y2="200"/>
+              <line x1="600" y1="132" x2="600" y2="200"/>
+              <line x1="930" y1="132" x2="930" y2="200"/>
+            </g>
+            <text x="942" y="172" font-size="13" class="mavi">tanıtım kipi</text>
+            <path d="M1120 132 V352" stroke="#005A9C" stroke-width="2" stroke-dasharray="7 6" fill="none" marker-end="url(#ok-m)"/>
+            <text x="1104" y="224" font-size="13" text-anchor="end" class="mavi">normal kip:</text>
+            <text x="1104" y="242" font-size="13" text-anchor="end" class="mavi">yalnızca okur,</text>
+            <text x="1104" y="260" font-size="13" text-anchor="end" class="mavi">5 sn’de bir</text>
+
+            <!-- çekirdek -->
+            <rect x="20" y="202" width="1000" height="104" rx="14" fill="#005A9C"/>
+            <text x="48" y="240" font-size="13" class="beyaz" letter-spacing="1.5">ÇEKİRDEK · yonetim</text>
+            <text x="48" y="274" font-size="24" class="m beyaz">AcilServisYonetimi</text>
+            <text x="996" y="246" font-size="15" text-anchor="end" class="beyaz">yetki denetimi  ·  işlem  ·  dosyaya kaydet  ·  işlem günlüğü</text>
+            <text x="996" y="274" font-size="14" text-anchor="end" class="beyaz">arayüzün çağırdığı tek giriş noktası</text>
+
+            <g stroke="#005A9C" stroke-width="2.5" fill="none" marker-end="url(#ok-m)">
+              <line x1="300" y1="306" x2="300" y2="352"/>
+              <line x1="760" y1="306" x2="760" y2="352"/>
+            </g>
+
+            <!-- model ve veri -->
+            <rect x="20" y="354" width="560" height="140" rx="12" fill="#FFFFFF" stroke="#A0E0EF" stroke-width="2"/>
+            <text x="44" y="390" font-size="19" class="b">Model sınıfları</text>
+            <text x="196" y="390" font-size="14" class="m mavi">model · istisna</text>
+            <text x="44" y="418" font-size="14" class="soluk">Hasta, Personel, Basvuru, Yatak, VitalBulgu, Triyaj …</text>
+            <text x="44" y="444" font-size="14" class="soluk">Kurallar burada: geçersiz değer ya da kural dışı geçiş</text>
+            <text x="44" y="464" font-size="14" class="soluk">özel bir istisnayla geri çevrilir.</text>
+
+            <rect x="620" y="354" width="560" height="140" rx="12" fill="#FFFFFF" stroke="#A0E0EF" stroke-width="2"/>
+            <text x="644" y="390" font-size="19" class="b">Metin dosyaları</text>
+            <text x="790" y="390" font-size="14" class="m mavi">veri</text>
+            <text x="644" y="418" font-size="14" class="soluk">Her dosyayı DosyaDeposu’ndan türeyen bir depo yazar.</text>
+            <g font-size="12.5" class="m">
+              <rect x="644" y="428" width="118" height="26" rx="6" fill="#F5F9FC" stroke="#A0E0EF"/><text x="703" y="446" text-anchor="middle">hastalar.txt</text>
+              <rect x="770" y="428" width="138" height="26" rx="6" fill="#F5F9FC" stroke="#A0E0EF"/><text x="839" y="446" text-anchor="middle">basvurular.txt</text>
+              <rect x="916" y="428" width="118" height="26" rx="6" fill="#F5F9FC" stroke="#A0E0EF"/><text x="975" y="446" text-anchor="middle">personel.txt</text>
+              <rect x="644" y="460" width="118" height="26" rx="6" fill="#F5F9FC" stroke="#A0E0EF"/><text x="703" y="478" text-anchor="middle">yataklar.txt</text>
+              <rect x="770" y="460" width="164" height="26" rx="6" fill="#F5F9FC" stroke="#A0E0EF"/><text x="852" y="478" text-anchor="middle">islem-gunlugu.txt</text>
+            </g>
+          </svg>
+
+          <svg class="dikey-sema" viewBox="0 0 360 600" role="img" aria-labelledby="mimari-d-baslik">
+            <title id="mimari-d-baslik">Uygulamanın katmanları: üç arayüz, ortada AcilServisYonetimi çekirdeği, altta model sınıfları ve metin dosyaları</title>
+            <defs>
+              <marker id="ok-md" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M1 1 9 5 1 9z" fill="#005A9C"/>
+              </marker>
+            </defs>
+            <rect x="0" y="0" width="360" height="62" rx="10" fill="#1B365D"/>
+            <text x="18" y="27" font-size="17" class="b beyaz">JavaFX uygulaması</text>
+            <text x="18" y="48" font-size="13" class="beyaz">arayuz · personel için ekranlar</text>
+            <rect x="0" y="72" width="175" height="62" rx="10" fill="#F5F9FC" stroke="#A0E0EF" stroke-width="2"/>
+            <text x="14" y="99" font-size="16" class="b">Swing pano</text>
+            <text x="14" y="120" font-size="13" class="soluk">bekleme salonu</text>
+            <rect x="185" y="72" width="175" height="62" rx="10" fill="#F5F9FC" stroke="#A0E0EF" stroke-width="2"/>
+            <text x="199" y="99" font-size="16" class="b">Konsol menüsü</text>
+            <text x="199" y="120" font-size="13" class="soluk">metinle temel akış</text>
+            <line x1="180" y1="136" x2="180" y2="176" stroke="#005A9C" stroke-width="2.5" marker-end="url(#ok-md)"/>
+            <rect x="0" y="180" width="360" height="104" rx="12" fill="#005A9C"/>
+            <text x="18" y="208" font-size="12" class="beyaz" letter-spacing="1.2">ÇEKİRDEK · yonetim</text>
+            <text x="18" y="236" font-size="19" class="m beyaz">AcilServisYonetimi</text>
+            <text x="18" y="262" font-size="13" class="beyaz">yetki · işlem · kaydet · günlük</text>
+            <line x1="180" y1="286" x2="180" y2="326" stroke="#005A9C" stroke-width="2.5" marker-end="url(#ok-md)"/>
+            <rect x="0" y="330" width="360" height="92" rx="10" fill="#FFFFFF" stroke="#A0E0EF" stroke-width="2"/>
+            <text x="18" y="360" font-size="16" class="b">Model sınıfları <tspan font-size="12.5" font-weight="400" class="m mavi">model · istisna</tspan></text>
+            <text x="18" y="384" font-size="13" class="soluk">Hasta, Personel, Basvuru, Yatak …</text>
+            <text x="18" y="404" font-size="13" class="soluk">kurallar ve özel istisnalar</text>
+            <rect x="0" y="434" width="360" height="160" rx="10" fill="#FFFFFF" stroke="#A0E0EF" stroke-width="2"/>
+            <text x="18" y="464" font-size="16" class="b">Metin dosyaları <tspan font-size="12.5" font-weight="400" class="m mavi">veri</tspan></text>
+            <g font-size="12.5" class="m">
+              <text x="18" y="492">hastalar.txt</text><text x="186" y="492">basvurular.txt</text>
+              <text x="18" y="518">personel.txt</text><text x="186" y="518">yataklar.txt</text>
+              <text x="18" y="544">islem-gunlugu.txt</text>
+            </g>
+            <text x="18" y="576" font-size="12.5" class="soluk">Pano normal kipte bu klasörü yalnızca okur.</text>
+          </svg>
+          <figcaption><code>islem-gunlugu.txt</code> kimin hangi işlemi ne zaman yaptığını satır satır tutar.
+            Bütün dosyalar UTF-8 metindir; bozuk bir satır yüklemede atlanır ve ilk kayıttan önce dosyaların yedeği alınır.</figcaption>
+        </figure>
+
+        <div class="yapi-metni">
+          <div><h3>JavaFX uygulaması</h3><p>Ekranlar FXML dosyaları, görünüm tek bir CSS dosyasıdır. Uygulama açılırken
+            verileri okur (<code>init</code>), kapanırken kaydeder (<code>stop</code>). Frutiger yoksa gömülü Hind yazı tipine geçer.</p></div>
+          <div><h3>Swing bekleme panosu</h3><p>Normal kipte uygulamanın veri klasörünü yalnızca okur. Tanıtım kipinde
+            kendi klasörüyle kendi çekirdeğini çalıştırır; bu sitedeki <a href="pano.html">canlı pano</a> o kiptir.</p></div>
+          <div><h3>Konsol menüsü</h3><p>Aynı temel akışın metin menülü sürümü: oturum açma, kayıt, triyaj, bekleme
+            listesi, sıradakini çağırma; taburcu, sevk ya da yatış. Sınama programı da bu menüyü betikle sürer.</p></div>
+        </div>
+
+        <h3 class="alt-baslik" id="siniflar">Model sınıfları</h3>
+        <figure class="sema">
+          <div class="kaydir" tabindex="0" role="region" aria-label="Sınıf şeması, yatay kaydırılabilir">
+            <svg viewBox="0 0 1200 700" role="img" aria-labelledby="sinif-baslik sinif-aciklama">
+              <title id="sinif-baslik">Model paketinin sınıf şeması</title>
+              <desc id="sinif-aciklama">Kisi soyut sınıftır ve Kaydedilebilir arayüzünü uygular; alanları tcNo, ad, soyad, dogumTarihi; soyut metodu rolAdi. Hasta ve soyut Personel, Kisi'den türer. Personel Raporlanabilir'i uygular; soyut metotları gorevTanimi ve yapabilirMi. Doktor, Hemsire ve KayitGorevlisi Personel'den türer. Basvuru Comparable, Cloneable, Kaydedilebilir ve Raporlanabilir arayüzlerini uygular; bir Hasta'yı, muayeneye alınınca bir Doktor'u ve ölçüm yapıldıysa bir VitalBulgu'yu tutar. Yatak Kaydedilebilir'i uygular ve doluysa bir Basvuru tutar. VitalBulgu değişmez, final bir sınıftır.</desc>
+              <defs>
+                <marker id="kalitim" viewBox="0 0 16 14" refX="15" refY="7" markerWidth="16" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M1 1 15 7 1 13z" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.6"/>
+                </marker>
+                <marker id="iliski" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+                  <path d="M1 1 9 5 1 9" fill="none" stroke="#005A9C" stroke-width="1.6"/>
+                </marker>
+              </defs>
+
+              <!-- açıklama -->
+              <g transform="translate(20 20)">
+                <rect width="370" height="196" rx="10" fill="#F5F9FC" stroke="#A0E0EF"/>
+                <text x="18" y="30" font-size="12" class="b mavi" letter-spacing="1.2">NASIL OKUNUR</text>
+                <line x1="18" y1="56" x2="78" y2="56" stroke="#1B365D" stroke-width="1.6" marker-end="url(#kalitim)"/>
+                <text x="92" y="61" font-size="14">kalıtım: alt sınıf → üst sınıf</text>
+                <line x1="18" y1="86" x2="78" y2="86" stroke="#005A9C" stroke-width="1.6" marker-end="url(#iliski)"/>
+                <text x="92" y="91" font-size="14">alan olarak tutar (ilişki)</text>
+                <text x="18" y="122" font-size="14" class="italik b">Kisi</text>
+                <text x="92" y="122" font-size="14">eğik ad: soyut sınıf</text>
+                <text x="18" y="150" font-size="13" class="m mavi">uygular</text>
+                <text x="92" y="150" font-size="14">sınıfın uyguladığı arayüzler</text>
+                <text x="18" y="180" font-size="13" class="soluk">Arayüzler: Kaydedilebilir, Raporlanabilir</text>
+              </g>
+
+              <!-- kalıtım çizgileri -->
+              <g stroke="#1B365D" stroke-width="1.6" fill="none">
+                <path d="M330 250 V224 H740 V250"/>
+                <path d="M560 224 V198" marker-end="url(#kalitim)"/>
+                <path d="M140 500 V474 H590 V500 M360 500 V474"/>
+                <path d="M330 474 V446" marker-end="url(#kalitim)"/>
+              </g>
+              <!-- ilişkiler -->
+              <g stroke="#005A9C" stroke-width="1.6" fill="none">
+                <path d="M900 278 V300 H862" marker-end="url(#iliski)"/>
+                <path d="M1010 278 V330" marker-end="url(#iliski)"/>
+                <path d="M1160 278 V684 H140 V580" marker-end="url(#iliski)"/>
+                <path d="M1102 590 H1128 V280" marker-end="url(#iliski)"/>
+              </g>
+              <g font-size="12.5" class="mavi">
+                <text x="908" y="296">hasta 1</text>
+                <text x="1018" y="316">vitalBulgu 0..1</text>
+                <text x="1060" y="676" text-anchor="end">doktor 0..1 (muayeneye alınınca)</text>
+                <text x="1084" y="610" text-anchor="end">basvuru 0..1</text>
+              </g>
+
+              <!-- Kisi -->
+              <g transform="translate(430 20)">
+                <rect width="260" height="176" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.6"/>
+                <path d="M8 0h244a8 8 0 0 1 8 8v36H0V8a8 8 0 0 1 8-8z" fill="#1B365D"/>
+                <text x="130" y="18" font-size="11" text-anchor="middle" class="beyaz">«soyut»</text>
+                <text x="130" y="37" font-size="17" text-anchor="middle" class="b beyaz italik">Kisi</text>
+                <g font-size="13.5" class="m"><text x="14" y="66">tcNo</text><text x="14" y="84">ad</text><text x="130" y="66">soyad</text><text x="130" y="84">dogumTarihi</text></g>
+                <line x1="0" y1="98" x2="260" y2="98" stroke="#A0E0EF"/>
+                <text x="14" y="120" font-size="13.5" class="m italik">rolAdi()</text>
+                <text x="14" y="138" font-size="13.5" class="m">yasHesapla()</text>
+                <line x1="0" y1="150" x2="260" y2="150" stroke="#A0E0EF"/>
+                <text x="14" y="168" font-size="12.5"><tspan class="m mavi">uygular</tspan> Kaydedilebilir</text>
+              </g>
+
+              <!-- Personel -->
+              <g transform="translate(180 250)">
+                <rect width="300" height="196" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.6"/>
+                <path d="M8 0h284a8 8 0 0 1 8 8v36H0V8a8 8 0 0 1 8-8z" fill="#1B365D"/>
+                <text x="150" y="18" font-size="11" text-anchor="middle" class="beyaz">«soyut»</text>
+                <text x="150" y="37" font-size="17" text-anchor="middle" class="b beyaz italik">Personel</text>
+                <g font-size="13.5" class="m"><text x="14" y="66">sicilNo</text><text x="150" y="66">kullaniciAdi</text><text x="14" y="84">sifre</text><text x="150" y="84">yonetici</text></g>
+                <line x1="0" y1="98" x2="300" y2="98" stroke="#A0E0EF"/>
+                <g font-size="13.5" class="m italik"><text x="14" y="120">gorevTanimi()</text><text x="14" y="138">yapabilirMi(islem)</text></g>
+                <line x1="0" y1="168" x2="300" y2="168" stroke="#A0E0EF"/>
+                <text x="14" y="187" font-size="12.5"><tspan class="m mavi">uygular</tspan> Raporlanabilir</text>
+                <text x="14" y="158" font-size="12.5" class="soluk">her alt sınıf kendi cevabını verir</text>
+              </g>
+
+              <!-- Hasta -->
+              <g transform="translate(620 250)">
+                <rect width="242" height="100" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.6"/>
+                <path d="M8 0h226a8 8 0 0 1 8 8v36H0V8a8 8 0 0 1 8-8z" fill="#1B365D"/>
+                <text x="121" y="29" font-size="17" text-anchor="middle" class="b beyaz">Hasta</text>
+                <g font-size="13.5" class="m"><text x="14" y="68">kanGrubu</text><text x="14" y="86">alerjiNotu</text></g>
+              </g>
+
+              <!-- Doktor, Hemsire, KayitGorevlisi -->
+              <g transform="translate(40 500)">
+                <rect width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.6"/>
+                <path d="M8 0h184a8 8 0 0 1 8 8v36H0V8a8 8 0 0 1 8-8z" fill="#1B365D"/>
+                <text x="100" y="29" font-size="17" text-anchor="middle" class="b beyaz">Doktor</text>
+                <text x="14" y="67" font-size="13.5" class="m">uzmanlik</text>
+              </g>
+              <g transform="translate(260 500)">
+                <rect width="200" height="80" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.6"/>
+                <path d="M8 0h184a8 8 0 0 1 8 8v36H0V8a8 8 0 0 1 8-8z" fill="#1B365D"/>
+                <text x="100" y="29" font-size="17" text-anchor="middle" class="b beyaz">Hemsire</text>
+                <text x="14" y="67" font-size="13.5" class="m">triyajYetkisi</text>
+              </g>
+              <g transform="translate(480 500)">
+                <rect width="220" height="80" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.6"/>
+                <path d="M8 0h204a8 8 0 0 1 8 8v36H0V8a8 8 0 0 1 8-8z" fill="#1B365D"/>
+                <text x="110" y="29" font-size="17" text-anchor="middle" class="b beyaz">KayitGorevlisi</text>
+                <text x="14" y="67" font-size="13.5" class="m">bankoNo</text>
+              </g>
+
+              <!-- Basvuru -->
+              <g transform="translate(880 20)">
+                <rect width="300" height="258" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.6"/>
+                <path d="M8 0h284a8 8 0 0 1 8 8v36H0V8a8 8 0 0 1 8-8z" fill="#005A9C"/>
+                <text x="150" y="29" font-size="17" text-anchor="middle" class="b beyaz">Basvuru</text>
+                <g font-size="13.5" class="m">
+                  <text x="14" y="66">protokolNo</text><text x="150" y="66">gelisZamani</text>
+                  <text x="14" y="84">sikayet</text><text x="150" y="84">gelisSekli</text>
+                  <text x="14" y="102">triyajKodu</text><text x="150" y="102">durum</text>
+                  <text x="14" y="120">yatakNo</text><text x="150" y="120">taniNotu</text>
+                </g>
+                <line x1="0" y1="134" x2="300" y2="134" stroke="#A0E0EF"/>
+                <g font-size="13.5" class="m"><text x="14" y="156">compareTo(diger)</text><text x="14" y="174">clone()</text><text x="150" y="174">kapat(...)</text></g>
+                <line x1="0" y1="190" x2="300" y2="190" stroke="#A0E0EF"/>
+                <text x="14" y="210" font-size="12.5"><tspan class="m mavi">uygular</tspan> Comparable, Cloneable,</text>
+                <text x="14" y="228" font-size="12.5">Kaydedilebilir, Raporlanabilir</text>
+                <text x="14" y="248" font-size="12" class="soluk">static sonrakiProtokolNo</text>
+              </g>
+
+              <!-- VitalBulgu -->
+              <g transform="translate(920 330)">
+                <rect width="182" height="168" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.6"/>
+                <path d="M8 0h166a8 8 0 0 1 8 8v36H0V8a8 8 0 0 1 8-8z" fill="#1B365D"/>
+                <text x="91" y="18" font-size="11" text-anchor="middle" class="beyaz">«final · değişmez»</text>
+                <text x="91" y="37" font-size="17" text-anchor="middle" class="b beyaz">VitalBulgu</text>
+                <g font-size="12.5" class="m">
+                  <text x="14" y="68">ates</text><text x="92" y="68">nabiz</text>
+                  <text x="14" y="88">sistolik</text><text x="92" y="88">diyastolik</text>
+                  <text x="14" y="108">solunum</text><text x="92" y="108">spo2</text>
+                </g>
+                <text x="14" y="140" font-size="12.5" class="soluk">bütün alanlar final,</text>
+                <text x="14" y="157" font-size="12.5" class="soluk">setter yok</text>
+              </g>
+
+              <!-- Yatak -->
+              <g transform="translate(920 530)">
+                <rect width="182" height="124" rx="8" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.6"/>
+                <path d="M8 0h166a8 8 0 0 1 8 8v36H0V8a8 8 0 0 1 8-8z" fill="#1B365D"/>
+                <text x="91" y="29" font-size="17" text-anchor="middle" class="b beyaz">Yatak</text>
+                <g font-size="13.5" class="m"><text x="14" y="66">yatakNo</text></g>
+                <text x="14" y="88" font-size="12.5" class="soluk">12 tane, Yatak[] dizisi</text>
+                <text x="14" y="112" font-size="12.5"><tspan class="m mavi">uygular</tspan> Kaydedilebilir</text>
+              </g>
+            </svg>
+          </div>
+          <p class="kaydir-notu">Şema geniştir; görmek için kutuyu yana kaydırın.</p>
+          <figcaption>Alan adları koddaki adlardır; şemada yer olmadığı için her sınıfın yalnızca başlıca üyeleri gösterildi.</figcaption>
+        </figure>
+
+        <div class="ek-bilgi">
+          <div class="kart"><h3>Sabit sınıfları</h3><p><code>Triyaj</code>, <code>Durum</code> ve <code>Islem</code> yalnızca
+            <code>static final</code> sabitler ve static metotlar taşıyan <code>final</code> sınıflardır; nesneleri oluşturulmaz.
+            <code>Oran</code>, Java’nın soyut <code>Number</code> sınıfından türeyen değişmez bir kesir sınıfıdır (yatak doluluğu).</p></div>
+          <div class="kart"><h3>Özel istisnalar</h3><p>Hepsi kontrollü <code>AcilServisHatasi</code> sınıfından türer:
+            <code>GecersizVeriHatasi</code>, <code>KayitBulunamadiHatasi</code>, <code>VeriDosyasiHatasi</code>,
+            <code>YatakDoluHatasi</code>, <code>YetkisizIslemHatasi</code>. Arayüz bunları yakalayıp mesajını kullanıcıya gösterir.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= 6. Ders konuları -->
+    <section class="bolum" id="konular" aria-labelledby="konular-baslik">
+      <div class="kap">
+        <div class="bolum-basi">
+          <p class="ust-etiket"><span class="no">06</span>Ders konuları</p>
+          <h2 id="konular-baslik">Dersin konuları kodda nerede</h2>
+          <p class="giris">Her sınıfın başındaki açıklamada kullandığı kavramlar yazılıdır. Tabloda başlıcaları var.</p>
+        </div>
+        <table class="konu-tablosu">
+          <thead><tr><th scope="col">Konu</th><th scope="col">Projede nerede</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Kapsülleme</th><td><code>Kisi</code>: bütün alanlar private; değer yalnızca denetim yapan setter’larla değişir, kural dışı değer <code>GecersizVeriHatasi</code> atar.</td></tr>
+            <tr><th scope="row">Kalıtım ve <code>super</code></th><td>Üç katlı zincir <code>Doktor → Personel → Kisi</code>; yapıcılar <code>super(...)</code> ile üst sınıfı çağırır.</td></tr>
+            <tr><th scope="row">Soyut sınıf ve soyut metot</th><td><code>Kisi.rolAdi()</code>, <code>Personel.gorevTanimi()</code> ve <code>yapabilirMi()</code>, <code>DosyaDeposu.dosyaAdi()</code>, <code>EkranDenetleyici</code>.</td></tr>
+            <tr><th scope="row">Çok biçimlilik</th><td>Yetki denetiminde <code>aktifPersonel.yapabilirMi(...)</code>; nesne doktor mu hemşire mi ise onun gövdesi çalışır. <code>VeriYedekleyici</code> farklı depoları tek dizide dolaşır.</td></tr>
+            <tr><th scope="row">Arayüz</th><td><code>Kaydedilebilir</code> ve <code>Raporlanabilir</code>; <code>Basvuru</code> dört arayüzü birden uygular. Panonun veri kaynağı <code>VeriKaynagi</code> arayüzüdür.</td></tr>
+            <tr><th scope="row"><code>Comparable</code></th><td><code>Basvuru.compareTo</code> bekleme sırasını belirler; liste <code>Collections.sort</code> ile sıralanır.</td></tr>
+            <tr><th scope="row"><code>Cloneable</code>, derin kopya</th><td><code>Basvuru.clone()</code> geri alma için değişiklikten önceki hali kopyalar; tarih alanları ayrıca kopyalanır.</td></tr>
+            <tr><th scope="row">Özel istisnalar</th><td><code>AcilServisHatasi</code> ve beş alt sınıfı; <code>throws</code> ile bildirme, <code>throw</code> ile atma, özelden genele çoklu <code>catch</code>.</td></tr>
+            <tr><th scope="row">Dosya okuma ve yazma</th><td><code>veri</code> paketi: <code>PrintWriter</code> ile yazma, <code>Scanner</code> ile okuma, <code>try</code>-with-resources; günlükte dosyanın sonuna ekleme.</td></tr>
+            <tr><th scope="row"><code>static</code>, <code>final</code>, değişmez sınıf</th><td><code>Triyaj</code>, <code>Durum</code> sabitleri; paylaşılan protokol sayacı; değişmez <code>VitalBulgu</code> ve <code>Oran</code>.</td></tr>
+            <tr><th scope="row">Nesne dizisi</th><td>Sayısı sabit olan gözlem yatakları <code>Yatak[]</code> dizisinde tutulur.</td></tr>
+            <tr><th scope="row">Olaya dayalı programlama</th><td><code>BeklemePanosu</code>: <code>ActionListener</code>, <code>MouseListener</code>, <code>KeyListener</code>, <code>WindowListener</code>; iç sınıf ve anonim sınıf dinleyiciler; <code>javax.swing.Timer</code>.</td></tr>
+            <tr><th scope="row">JavaFX</th><td><code>Application</code> yaşam döngüsü (<code>init</code>, <code>start</code>, <code>stop</code>), FXML ekranlar ve denetleyicileri, CSS ile görünüm.</td></tr>
+            <tr><th scope="row">Konsoldan girdi</th><td><code>KonsolMenu</code>: <code>Scanner</code>, <code>switch</code> ile menü, <code>do-while</code>; harf girilince <code>InputMismatchException</code> yakalanıp soru yinelenir.</td></tr>
+            <tr><th scope="row">Web’den okuma</th><td><code>SiteDuyurusu</code>: bu sitedeki <a href="duyuru.txt">duyuru.txt</a> dosyası <code>URL</code> ve <code>Scanner</code> ile okunur; siteye ulaşılamazsa program durmaz.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ================================================= 7. Çalıştırma -->
+    <section class="bolum beyaz" id="calistirma" aria-labelledby="calistirma-baslik">
+      <div class="kap">
+        <div class="bolum-basi">
+          <p class="ust-etiket"><span class="no">07</span>Çalıştırma</p>
+          <h2 id="calistirma-baslik">Bilgisayarınızda açın</h2>
+          <p class="giris">Tek gereken Java 17 ya da daha yeni bir sürüm. JavaFX ayrıca kurulmaz; tek dosyalık sürüm onu içinde taşır.</p>
+        </div>
+        <ol class="adimlar">
+          <li>
+            <h3>Java’yı denetleyin</h3>
+            <p>Komut satırında sürüme bakın; 17 ya da daha büyük bir sayı görmelisiniz.</p>
+            <pre class="komut">java -version</pre>
+          </li>
+          <li>
+            <h3>JAR dosyasını edinin</h3>
+            <p>Deponun <a href="https://github.com/bek4a/acil-servis-yonetim-sistemi/releases">Releases sayfasında</a>
+              yayımlanmış bir sürüm varsa <code>-tek.jar</code> ile biten dosyayı indirin.</p>
+            <p>Sürüm yoksa kaynak koddan üretin (depo klasöründe):</p>
+            <pre class="komut"><span class="yorum"># Windows</span>
+mvnw.cmd -Ptekdosya package
+<span class="yorum"># macOS, Linux</span>
+./mvnw -Ptekdosya package</pre>
+          </li>
+          <li>
+            <h3>Açın</h3>
+            <p>Çift tıklayın ya da komutla açın. Aynı dosya panoyu ve konsol menüsünü de açar.</p>
+            <pre class="komut">java -jar acil-servis-0.1.0-tek.jar
+java -jar acil-servis-0.1.0-tek.jar pano
+java -jar acil-servis-0.1.0-tek.jar konsol</pre>
+          </li>
+        </ol>
+
+        <div class="kart" style="margin-top:36px">
+          <h3 style="font-size:1.15rem">Deneme hesapları</h3>
+          <table class="hesaplar">
+            <thead><tr><th scope="col">Kullanıcı adı</th><th scope="col">Rol</th><th scope="col">Şifre</th></tr></thead>
+            <tbody>
+              <tr><td class="m">elif</td><td>Doktor, yönetici</td><td class="m">1234</td></tr>
+              <tr><td class="m">isil</td><td>Hemşire</td><td class="m">1234</td></tr>
+              <tr><td class="m">gokhan</td><td>Kayıt görevlisi</td><td class="m">1234</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:12px;font-size:.95rem;color:var(--metin-soluk)">Bu hesaplar ve uygulamadaki bütün hasta ve personel bilgileri uydurmadır; gerçek kişilere ait değildir.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================= 8. Ekip -->
+    <section class="bolum ters" id="ekip" aria-labelledby="ekip-baslik">
+      <div class="kap">
+        <div class="bolum-basi">
+          <p class="ust-etiket"><span class="no">08</span>Ekip</p>
+          <h2 id="ekip-baslik">Projeyi yazanlar</h2>
+        </div>
+        <ul class="ekip">
+          <!-- EKİP DOLDURACAK: "Ekip üyesi" yerine ad soyad, alttaki satıra isterseniz katkı alanı yazın. -->
+          <li data-doldurulacak="ekip-uyesi-1">
+            <span class="simge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#1B365D"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#1B365D"/></svg></span>
+            <div><strong>Ekip üyesi</strong><span>BLM2005 · dönem projesi</span></div>
+          </li>
+          <!-- EKİP DOLDURACAK -->
+          <li data-doldurulacak="ekip-uyesi-2">
+            <span class="simge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#1B365D"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#1B365D"/></svg></span>
+            <div><strong>Ekip üyesi</strong><span>BLM2005 · dönem projesi</span></div>
+          </li>
+          <!-- EKİP DOLDURACAK -->
+          <li data-doldurulacak="ekip-uyesi-3">
+            <span class="simge"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#1B365D"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="#1B365D"/></svg></span>
+            <div><strong>Ekip üyesi</strong><span>BLM2005 · dönem projesi</span></div>
+          </li>
+        </ul>
+        <div class="kaynak-serit">
+          <div>
+            <h3>Kaynak kod</h3>
+            <p>Bütün kod, ekranlar ve sınama programı GitHub’daki depoda.</p>
+          </div>
+          <a class="dugme dugme-ikinci" href="https://github.com/bek4a/acil-servis-yonetim-sistemi">github.com/bek4a/acil-servis-yonetim-sistemi</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="alt-bilgi">
+    <div class="kap">
+      <div>
+        <h2>Hastane Acil Servis Yönetim Sistemi</h2>
+        <p class="not">BLM2005 Nesne Yönelimli Programlama dersi dönem projesi. Sitedeki ve uygulamadaki bütün hasta ve personel bilgileri uydurmadır.</p>
+      </div>
+      <div>
+        <h2>Bağlantılar</h2>
+        <ul>
+          <li><a href="pano.html">Canlı bekleme panosu</a></li>
+          <li><a href="https://github.com/bek4a/acil-servis-yonetim-sistemi">Kaynak kod</a></li>
+          <li><a href="duyuru.txt">Duyurular (duyuru.txt)</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Yazı tipleri</h2>
+        <ul>
+          <li><a href="fontlar/Hind-OFL.txt">Hind · SIL OFL 1.1</a></li>
+          <li><a href="fontlar/OverpassMono-OFL.txt">Overpass Mono · SIL OFL 1.1</a></li>
+        </ul>
+      </div>
+      <div class="cizgi">
+        <span>Sürüm 0.1.0</span>
+        <span>Bu site çerez kullanmaz, ziyaret saymaz, dışarıdan dosya yüklemez.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
