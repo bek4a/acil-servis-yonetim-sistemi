@@ -32,6 +32,7 @@ import com.acilservis.veri.BasvuruDeposu;
 import com.acilservis.veri.DosyaDeposu;
 import com.acilservis.veri.HastaDeposu;
 import com.acilservis.veri.PersonelDeposu;
+import com.acilservis.veri.VeriKilidi;
 import com.acilservis.veri.VeriYedekleyici;
 import com.acilservis.veri.YatakDeposu;
 import com.acilservis.yonetim.AcilServisYonetimi;
@@ -72,6 +73,10 @@ import java.util.Scanner;
  * 21. GRUP: JavaFX ekranlarının kullandığı, JavaFX'e bağlı olmayan biçimlendirme sınıfı
  *          (arayuz.Bicim): ondalığın virgülle yazılması, iki satırlık düzey adı, hasta kartı
  *          metinleri. Ekranların kendisi pencere gerektirdiği için burada sınanmaz.
+ * 22-29. GRUPLAR (DayaniklilikSinamalari): triyaj kurallarının sınır değerleri, gerekçeli
+ *          triyaj, kaydı yarıda kesilen işlemin geri sarılması ve yarım kaydın açılışta
+ *          tamamlanması, şifre özeti ve eski personel dosyası, veri kilidi, işlem günlüğünün
+ *          yeniden yazma yolu, durum geçiş tablosu ve birkaç bin kayıtla süre ölçümü.
  *
  * ÇALIŞTIRMA: IntelliJ'de bu dosyada main'in yanındaki yeşil oka basın.
  */
@@ -82,15 +87,15 @@ public class TestCalistirici {
     private static int kalan = 0;
 
     /** Sınamalarda kullanılan, denetim haneleri doğru üç T.C. kimlik numarası (uydurma). */
-    private static final String TC_1 = "10000000146";
-    private static final String TC_2 = "20000000046";
-    private static final String TC_3 = "30000000014";
+    static final String TC_1 = "10000000146";
+    static final String TC_2 = "20000000046";
+    static final String TC_3 = "30000000014";
 
     /** Varsayılan personelin ilk açılıştaki şifresi. */
-    private static final String SIFRE = "1234";
+    static final String SIFRE = "1234";
 
     /** Dosyaya yazan sınamaların kullandığı geçici klasör; main içinde oluşturulur. */
-    private static File testKlasoru;
+    static File testKlasoru;
 
     /**
      * Bütün sınama gruplarını sırayla çalıştırır ve toplamı yazar.
@@ -133,6 +138,14 @@ public class TestCalistirici {
             grubuCalistir("Site duyurusu (URL ve Scanner)", 19);
             grubuCalistir("Site tarayıcı (web crawler)", 20);
             grubuCalistir("Arayüz biçimlendirme (Bicim)", 21);
+            grubuCalistir("Triyaj kuralları: sınır değerleri ve kaynaklar (Ek-4)", 22);
+            grubuCalistir("Triyaj önerisi ve gerekçeli triyaj", 23);
+            grubuCalistir("Ya hepsi ya hiçbiri: geri sarma ve yarım kayıt", 24);
+            grubuCalistir("Şifre özeti ve eski personel dosyası", 25);
+            grubuCalistir("Veri kilidi (iki yazıcı)", 26);
+            grubuCalistir("İşlem günlüğü: ekleme kipi ve yeniden yazma yolu", 27);
+            grubuCalistir("Durum geçiş tablosu (7 durum x 5 geçiş)", 28);
+            grubuCalistir("Büyük veri: süre ölçümü", 29);
         }
         finally {
             // finally: bir grup beklenmedik bir hatayla dursa bile klasör silinir (Slide03 s.24).
@@ -153,7 +166,7 @@ public class TestCalistirici {
      * Verilen numaralı sınama grubunu çalıştırır ve beklenmeyen istisnaları yakalar.
      *
      * @param baslik ekrana yazılacak grup başlığı
-     * @param grupNo çalıştırılacak grubun numarası (1-21)
+     * @param grupNo çalıştırılacak grubun numarası (1-29)
      */
     private static void grubuCalistir(String baslik, int grupNo) {
         System.out.println();
@@ -223,6 +236,30 @@ public class TestCalistirici {
                 case 21:
                     bicimSinamalari();
                     break;
+                case 22:
+                    DayaniklilikSinamalari.kuralSinirSinamalari();
+                    break;
+                case 23:
+                    DayaniklilikSinamalari.oneriVeGerekceSinamalari();
+                    break;
+                case 24:
+                    DayaniklilikSinamalari.geriSarmaSinamalari();
+                    break;
+                case 25:
+                    DayaniklilikSinamalari.sifreSinamalari();
+                    break;
+                case 26:
+                    DayaniklilikSinamalari.kilitSinamalari();
+                    break;
+                case 27:
+                    DayaniklilikSinamalari.gunlukSinamalari();
+                    break;
+                case 28:
+                    DayaniklilikSinamalari.durumMatrisiSinamalari();
+                    break;
+                case 29:
+                    DayaniklilikSinamalari.buyukVeriSinamalari();
+                    break;
                 default:
                     System.out.println("Tanımsız grup: " + grupNo);
             }
@@ -248,7 +285,7 @@ public class TestCalistirici {
      * @param aciklama sınamanın açıklaması
      * @param kosul    sınama geçtiyse true
      */
-    private static void denetle(String aciklama, boolean kosul) {
+    static void denetle(String aciklama, boolean kosul) {
         if (kosul) {
             gecen++;
             System.out.println("  GEÇTİ  " + aciklama);
@@ -678,7 +715,7 @@ public class TestCalistirici {
      * @return yüklenmiş, oturumu açık olmayan sistem
      * @throws AcilServisHatasi yükleme başarısız olursa (sınama kalır)
      */
-    private static AcilServisYonetimi yeniSistem(String altKlasor) throws AcilServisHatasi {
+    static AcilServisYonetimi yeniSistem(String altKlasor) throws AcilServisHatasi {
         AcilServisYonetimi yonetim = new AcilServisYonetimi(new File(testKlasoru, altKlasor));
         yonetim.veriyiYukle();
         return yonetim;
@@ -690,7 +727,7 @@ public class TestCalistirici {
      * @param sira 1 ile 99999999 arasında sıra numarası
      * @return "5" ile başlayan 11 haneli numara
      */
-    private static String tcNo(int sira) {
+    static String tcNo(int sira) {
         // 500000000 + sira her zaman dokuz hanelidir ve 5 ile başlar.
         return OrnekVeriUretici.tcNoTamamla(String.valueOf(500000000 + sira));
     }
@@ -724,7 +761,7 @@ public class TestCalistirici {
      * @return varsa true
      * @throws IOException dosya açılamazsa
      */
-    private static boolean satirVarMi(File dosya, String baslangic) throws IOException {
+    static boolean satirVarMi(File dosya, String baslangic) throws IOException {
         try (Scanner okuyucu = new Scanner(dosya, "UTF-8")) {
             while (okuyucu.hasNextLine()) {
                 if (okuyucu.nextLine().startsWith(baslangic)) {
@@ -742,7 +779,7 @@ public class TestCalistirici {
      * @param satirlar dosyaya yazılacak satırlar
      * @throws IOException dosya açılamazsa
      */
-    private static void dosyayaYaz(File dosya, String[] satirlar) throws IOException {
+    static void dosyayaYaz(File dosya, String[] satirlar) throws IOException {
         try (PrintWriter yazici = new PrintWriter(dosya, "UTF-8")) {
             for (int i = 0; i < satirlar.length; i++) {
                 yazici.println(satirlar[i]);
@@ -824,7 +861,7 @@ public class TestCalistirici {
      *
      * @param klasor silinecek klasör
      */
-    private static void klasoruSil(File klasor) {
+    static void klasoruSil(File klasor) {
         File[] icindekiler = klasor.listFiles();
         if (icindekiler != null) {
             for (int i = 0; i < icindekiler.length; i++) {
@@ -910,6 +947,7 @@ public class TestCalistirici {
         hastaYuklemeSinamalari(ikinci, kaydedilen[0]);
         basvuruYuklemeSinamalari(ikinci, kaydedilen);
         yatakVePersonelYuklemeSinamalari(ikinci, kaydedilen[0]);
+        ikinci.kapat();
 
         protokolSayaciSinamasi(klasor);
         eksikYatakSatiriSinamasi(klasor, kaydedilen[0].getProtokolNo());
@@ -952,6 +990,8 @@ public class TestCalistirici {
         yonetim.siradakiHastayiCagir();
         yonetim.basvuruKapat(b2.getProtokolNo(), Durum.SEVK, "İleri tetkik için sevk; göğüs cerrahisi");
         yonetim.personelEkle(new Hemsire(tcNo(1), "Ömer", "Çakır", "H-002", "omer", "abcd", false));
+        // Program kapanır: veri kilidi bırakılır, aynı klasörü bir sonraki nesne açabilir.
+        yonetim.kapat();
 
         Basvuru[] kaydedilen = {b1, b2, b3};
         return kaydedilen;
@@ -1073,6 +1113,7 @@ public class TestCalistirici {
         Basvuru yeni = ucuncu.hastaKaydet(tcNo(2), "Ali", "Kaya", "Öksürük", Basvuru.AYAKTAN);
         denetle("Yüklemeden sonra yeni protokol numarası dosyadaki en büyük numaranın bir fazlası (900001)",
                 yeni.getProtokolNo() == 900001);
+        ucuncu.kapat();
     }
 
     /**
@@ -1106,6 +1147,7 @@ public class TestCalistirici {
             doluYatak = ex.getYatakNo();
         }
         denetle("Aynı yatağa ikinci hasta atanamaz", doluYatak == 5);
+        yonetim.kapat();
     }
 
     // ------------------------------------------------------------------ 10
@@ -1174,6 +1216,7 @@ public class TestCalistirici {
         satirlarEkle(new File(klasor, "hastalar.txt"), bozukHastalar);
         String[] bozukYataklar = {"99;1"};
         satirlarEkle(new File(klasor, "yataklar.txt"), bozukYataklar);
+        yonetim.kapat();
 
         AcilServisYonetimi ikinci = new AcilServisYonetimi(klasor);
         ikinci.veriyiYukle();
@@ -1187,6 +1230,7 @@ public class TestCalistirici {
         File yedek = ikinci.getSonYedekKlasoru();
         denetle("T19 Bozuk satırlar silinmeden önce dosyaların yedeği alınır",
                 yedek != null && satirVarMi(new File(yedek, "basvurular.txt"), "bu satır bozuk"));
+        ikinci.kapat();
     }
 
     /**
@@ -1203,6 +1247,7 @@ public class TestCalistirici {
         yonetim.girisYap("gokhan", SIFRE);
         yonetim.hastaKaydet(TC_1, "Ayşe", "Yılmaz", "Baş ağrısı", Basvuru.AYAKTAN);
         yonetim.hastaKaydet(TC_2, "Burak", "Demir", "Göğüs ağrısı", Basvuru.AYAKTAN);
+        yonetim.kapat();
 
         // ISO-8859-9 (Türkçe ANSI) ile "ş", "ğ" gibi harfler UTF-8'de geçersiz baytlara dönüşür.
         File basvuruDosyasi = new File(klasor, "basvurular.txt");
@@ -1242,6 +1287,7 @@ public class TestCalistirici {
         AcilServisYonetimi yonetim = new AcilServisYonetimi(klasor);
         yonetim.veriyiYukle();
         muayeneyeHazirla(yonetim, TC_1, Triyaj.SARI_2);
+        yonetim.kapat();
 
         File personelDosyasi = new File(klasor, "personel.txt");
         String[] bozukPersonel = {new PersonelDeposu(klasor).baslikSatiri(), "DOKTOR;bozuk satır"};
@@ -1271,7 +1317,9 @@ public class TestCalistirici {
      */
     private static void bomSinamasi() throws AcilServisHatasi, IOException {
         File klasor = new File(testKlasoru, "bom");
-        new AcilServisYonetimi(klasor).veriyiYukle();
+        AcilServisYonetimi ilk = new AcilServisYonetimi(klasor);
+        ilk.veriyiYukle();
+        ilk.kapat();
         dosyayiYenidenYaz(new File(klasor, "personel.txt"), "UTF-8", DosyaDeposu.BOM, false);
 
         AcilServisYonetimi yonetim = new AcilServisYonetimi(klasor);
@@ -1285,6 +1333,7 @@ public class TestCalistirici {
         }
         denetle("BOM'lu, başlıksız dosyada ilk kayıt okunur (yönetici oturum açar)",
                 yonetim.getAtlananSatirSayisi() == 0 && girdi);
+        yonetim.kapat();
     }
 
     // ------------------------------------------------------------------ 11
@@ -1635,17 +1684,18 @@ public class TestCalistirici {
     }
 
     /**
-     * triyajOner'in basit kurallarını sınar (öneri; kararı hemşire verir).
+     * triyajOner'in Ek-4'e uyan kurallarını sınar (öneri; kararı hemşire verir). Kuralların
+     * sınır değerleri 22. grupta, gerekçeli triyaj 23. grupta ayrıntılı sınanır.
      *
      * @throws GecersizVeriHatasi ölçüm değerleri reddedilirse (sınama kalır)
      */
     private static void triyajOneriSinamalari() throws GecersizVeriHatasi {
-        denetle("Öneri: olağan değerler -> Yeşil",
-                AcilServisYonetimi.triyajOner(new VitalBulgu(36.8, 80, 120, 80, 16, 98)) == Triyaj.YESIL);
-        denetle("Öneri: oksijen %80 -> Kırmızı 1",
-                AcilServisYonetimi.triyajOner(new VitalBulgu(36.8, 80, 120, 80, 16, 80)) == Triyaj.KIRMIZI_1);
-        denetle("Öneri: ateş 39.8 -> Sarı 1",
-                AcilServisYonetimi.triyajOner(new VitalBulgu(39.8, 95, 130, 85, 18, 97)) == Triyaj.SARI_1);
+        denetle("Öneri: olağan değerler -> öneri yok (sistem kendiliğinden Yeşil demez)",
+                AcilServisYonetimi.triyajOner(new VitalBulgu(36.8, 80, 120, 80, 16, 98)) == Triyaj.YAPILMADI);
+        denetle("Öneri: oksijen %80 -> Kırmızı 2 (Ek-4 Kırmızı kategori 2, pulseoksimetri <%90)",
+                AcilServisYonetimi.triyajOner(new VitalBulgu(36.8, 80, 120, 80, 16, 80)) == Triyaj.KIRMIZI_2);
+        denetle("Öneri: ateş 39.8, öbürleri olağan -> Sarı 2 (Ek-4 Sarı kategori 2; eşik proje varsayımı)",
+                AcilServisYonetimi.triyajOner(new VitalBulgu(39.8, 95, 130, 85, 18, 97)) == Triyaj.SARI_2);
         denetle("Öneri: ölçüm yoksa öneri yok", AcilServisYonetimi.triyajOner(null) == Triyaj.YAPILMADI);
     }
 
@@ -1893,11 +1943,18 @@ public class TestCalistirici {
                 b.getDurum() == Durum.GOZLEMDE && b.getCikisZamani() == null
                         && yonetim.getYataklar()[6].getBasvuru() == b);
 
-        AcilServisYonetimi ikinci = new AcilServisYonetimi(klasor);
-        ikinci.veriyiYukle();
-        ikinci.girisYap("elif", SIFRE);
-        denetle("Geri alınmış hal dosyaya da yazılmıştır",
-                ikinci.basvuruBul(no).getDurum() == Durum.GOZLEMDE && ikinci.getYataklar()[6].isDolu());
+        // Dosyalar, kilide dokunmayan depolarla (panonun yaptığı gibi) salt okunur okunur;
+        // yazmak için açık olan "yonetim" nesnesi açık kalır.
+        ArrayList<Basvuru> dosyadakiler = new BasvuruDeposu(klasor).yukle(new HastaDeposu(klasor).yukle(),
+                new PersonelDeposu(klasor).yukle());
+        Yatak[] dosyadakiYataklar = new YatakDeposu(klasor).yukle(AcilServisYonetimi.YATAK_SAYISI, dosyadakiler);
+        boolean gozlemde = false;
+        for (int i = 0; i < dosyadakiler.size(); i++) {
+            if (dosyadakiler.get(i).getProtokolNo() == no) {
+                gozlemde = dosyadakiler.get(i).getDurum() == Durum.GOZLEMDE;
+            }
+        }
+        denetle("Geri alınmış hal dosyaya da yazılmıştır", gozlemde && dosyadakiYataklar[6].isDolu());
     }
 
     /**
@@ -1949,15 +2006,18 @@ public class TestCalistirici {
         personelEklemeSinamalari(yonetim);
         tcNoUreticiSinamalari();
         ornekVeriSinamalari(yonetim);
+        Oran ilkDoluluk = yonetim.yatakDolulugu();
+        yonetim.kapat();
 
         AcilServisYonetimi ikinci = new AcilServisYonetimi(klasor);
         ikinci.veriyiYukle();
         ikinci.girisYap("elif", SIFRE);
         denetle("Örnek veri kapatıp açınca hatasız geri gelir",
                 ikinci.getAtlananSatirSayisi() == 0 && ikinci.getHastaListesi().size() == 20
-                        && ikinci.yatakDolulugu().equals(yonetim.yatakDolulugu()));
+                        && ikinci.yatakDolulugu().equals(ilkDoluluk));
         raporSinamalari(ikinci, klasor);
         yedekSinamalari(ikinci, klasor);
+        ikinci.kapat();
     }
 
     /**
@@ -2314,6 +2374,9 @@ public class TestCalistirici {
         PanoVerisi sifirlanmis = tanitim.panoVerisiVer(new Date());
         denetle("Tanıtım: sıfırlanınca eklenen hasta silinir, örnek hastalar yeniden gelir",
                 sifirlanmis.protokolIleBul(eklenen.getProtokolNo()) == null && sifirlanmis.satirSayisi() > 0);
+        tanitim.kapat();
+        denetle("Tanıtım: kapatılınca veri kilidi kalkar",
+                !new File(tanitim.getVeriKlasoru(), VeriKilidi.DOSYA_ADI).exists());
 
         boolean reddedildi = false;
         try {
@@ -2352,10 +2415,13 @@ public class TestCalistirici {
         denetle("Konsol: sayı yerine harf yazılınca InputMismatchException yakalanır, soru yeniden sorulur (2 kez)",
                 kacKez(cikti1, "geçerli bir tam sayı değil") == 2 && cikti1.contains("\"iki\" geçerli bir tam sayı değil"));
         if (acik.size() != 1) {
+            kontrol.kapat();
             return;
         }
         int no = acik.get(0).getProtokolNo();
         denetle("Konsol: bekleme listesi yeni hastayı gösterir", cikti1.contains("1. Protokol " + no + " | Deniz Kaplan"));
+        // Denetim nesnesi kapanır; konsol klasörü yeniden yazmak için açabilsin.
+        kontrol.kapat();
 
         // 2. çalıştırma: hemşire triyaj yapar (Sarı 1), doktor çağırır ve taburcu eder.
         String betik2 = "isil\n1234\n3\n" + no + "\n3\n1\nelif\n1234\n5\n6\n" + no
@@ -2368,6 +2434,7 @@ public class TestCalistirici {
         denetle("Konsol: triyaj, çağırma ve taburcudan sonra başvuru kapanır (Sarı 1, Taburcu)",
                 kapanan.getDurum() == Durum.TABURCU && kapanan.getTriyajKodu() == Triyaj.SARI_1
                         && kapanan.getTaniNotu().contains("istirahat"));
+        kontrol2.kapat();
         denetle("Konsol: her adım sonucunu ekrana yazar",
                 cikti2.contains("Triyaj kaydedildi") && cikti2.contains("Muayeneye alındı")
                         && cikti2.contains("Başvuru kapatıldı"));
@@ -2386,6 +2453,8 @@ public class TestCalistirici {
                 cikti5.contains("fazladan yazı var") && !cikti5.contains("T.C. kimlik no:"));
         denetle("Konsol: int sınırını aşan sayı \"geçerli bir tam sayı değil\" diye bildirilir",
                 cikti5.contains("\"99999999999\" geçerli bir tam sayı değil"));
+        denetle("Konsol: menü kapanırken (0, girdi sonu ya da hatalı giriş) veri kilidini bırakır",
+                !new File(klasor, VeriKilidi.DOSYA_ADI).exists());
     }
 
     /**

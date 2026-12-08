@@ -171,14 +171,16 @@ public class PanoTanitimi implements VeriKaynagi {
     /**
      * Tanıtımı ilk haline döndürür.
      * AKIŞ:
-     *   1) tanıtım klasöründeki beş veri dosyası silinir (yedek klasörlerine dokunulmaz),
-     *   2) yeni bir AcilServisYonetimi oluşturulur; eski nesnedeki oturum ve geri alma kayıtları gider,
-     *   3) baslat() varsayılan personeli ve örnek başvuruları yeniden oluşturur.
+     *   1) eski AcilServisYonetimi kapatılır (veri kilidi bırakılır),
+     *   2) tanıtım klasöründeki beş veri dosyası silinir (yedek klasörlerine dokunulmaz),
+     *   3) yeni bir AcilServisYonetimi oluşturulur; eski nesnedeki oturum ve geri alma kayıtları gider,
+     *   4) baslat() kilidi yeniden alır, varsayılan personeli ve örnek başvuruları yeniden oluşturur.
      *
      * @throws VeriDosyasiHatasi bir dosya silinemezse
      * @throws AcilServisHatasi  yeniden başlatma başarısız olursa
      */
     public void sifirla() throws AcilServisHatasi {
+        yonetim.kapat();
         DosyaDeposu[] depolar = {new HastaDeposu(veriKlasoru), new PersonelDeposu(veriKlasoru),
                 new BasvuruDeposu(veriKlasoru), new YatakDeposu(veriKlasoru), new IslemGunlugu(veriKlasoru)};
         for (int i = 0; i < depolar.length; i++) {
@@ -199,6 +201,14 @@ public class PanoTanitimi implements VeriKaynagi {
      */
     public void kaydet() throws VeriDosyasiHatasi {
         yonetim.veriyiKaydet();
+    }
+
+    /**
+     * Tanıtımı kapatır: oturum kapanır, veri kilidi bırakılır (pencere kapanırken, kaydet'ten
+     * sonra çağrılır). Kapattıktan sonra yeniden kullanmak için baslat() çağrılır.
+     */
+    public void kapat() {
+        yonetim.kapat();
     }
 
     /**
@@ -269,8 +279,9 @@ public class PanoTanitimi implements VeriKaynagi {
      *   2) dakikaOnce 0'dan büyükse aynı protokol numarasıyla, geliş zamanı geçmişte olan
      *      bir kopya kurulur (dosyadan okurken kullanılan yapıcıyla),
      *   3) yönetici doktor oturumuyla ornekBasvuruEkle çağrılır,
-     *   4) istenirse hemşire oturumuyla ölçüm alınır, triyajOner'in önerisi uygulanır
-     *      (ambulansla gelen hastaya yeşil verilmez, Tebliğ madde 8/5).
+     *   4) istenirse hemşire oturumuyla ölçüm alınır, triyajOner'in önerisi uygulanır; öneri
+     *      yoksa (ölçümler hiçbir kurala uymuyorsa) örnek veri için Yeşil seçilir, ambulansla
+     *      gelen hastaya ise yeşil verilmez, Sarı kategori 2 seçilir (Tebliğ madde 8/5).
      *
      * @param dakikaOnce     hastanın kaç dakika önce geldiği (0: şimdi)
      * @param triyajYapilsin false ise başvuru triyaj bekliyor olarak kalır
@@ -288,10 +299,8 @@ public class PanoTanitimi implements VeriKaynagi {
         yonetim.ornekBasvuruEkle(basvuru);
         if (triyajYapilsin) {
             VitalBulgu vital = uretici.vitalBulguUret();
-            int kod = AcilServisYonetimi.triyajOner(vital);
-            if (kod == Triyaj.YESIL && basvuru.getGelisSekli() == Basvuru.AMBULANS) {
-                kod = Triyaj.SARI_2;
-            }
+            // Öneri yoksa düzeyi örnek veri seçer (gerçek kullanımda personel seçer).
+            int kod = OrnekVeriUretici.ornekTriyajKodu(vital, basvuru.getGelisSekli());
             oturumAc(HEMSIRE);
             yonetim.triyajYap(basvuru.getProtokolNo(), kod, vital);
         }

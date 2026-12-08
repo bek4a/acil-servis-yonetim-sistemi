@@ -227,9 +227,10 @@ public class TriyajDenetleyici extends EkranDenetleyici {
      *   2) vitalleriOku() altı alanı sayıya çevirip VitalBulgu nesnesi oluşturur
      *      (boş, eksik ya da sayı olmayan alan alan adıyla bildirilir),
      *   3) hiç ölçüm yoksa öneri verilemeyeceği söylenir,
-     *   4) static AcilServisYonetimi.triyajOner(vital) bir düzey kodu döndürür,
-     *   5) düzey rengi ve adıyla gösterilir, altında kararın hemşirede olduğu yazılır.
-     *      Düzey düğmelerinden hiçbiri kendiliğinden seçilmez.
+     *   4) static AcilServisYonetimi.triyajOner(vital) bir düzey kodu döndürür; ölçümler
+     *      hiçbir öneri kuralına uymuyorsa Triyaj.YAPILMADI döner ("öneri yok"),
+     *   5) düzey rengi ve adıyla (ya da "Öneri yok" olarak) gösterilir, altında kararın
+     *      hemşirede olduğu yazılır. Düzey düğmelerinden hiçbiri kendiliğinden seçilmez.
      * FXML'deki onAction="#onOneriAlClick" bu metoda bağlıdır.
      */
     @FXML
@@ -249,9 +250,14 @@ public class TriyajDenetleyici extends EkranDenetleyici {
             oneriEtiketi.getStyleClass().add(Bicim.triyajSinifi(kod));
 
             String aciklama = "Yalnızca öneridir; düzeyi hemşire hastayı görerek seçer.";
-            if (kod == Triyaj.YESIL && seciliBasvuru != null && seciliBasvuru.getGelisSekli() == Basvuru.AMBULANS) {
-                // Nedeni "Yeşil kapalı" satırında zaten yazıyor; burada kısaca hatırlatılır.
-                aciklama = "Ambulansla gelen hastaya yeşil verilmez; en az Sarı (kategori 2) seçin.";
+            if (kod == Triyaj.YAPILMADI) {
+                // Sistem kendiliğinden "Yeşil" demez: ölçüm hiçbir kurala uymuyorsa öneri yoktur.
+                oneriEtiketi.setText("Öneri yok");
+                aciklama = "Ölçümler Ek-4'teki sayısal ölçütlere uymuyor; düzeyi hemşire hastayı görerek seçer.";
+                if (seciliBasvuru != null && seciliBasvuru.getGelisSekli() == Basvuru.AMBULANS) {
+                    // Nedeni "Yeşil kapalı" satırında zaten yazıyor; burada kısaca hatırlatılır.
+                    aciklama = aciklama + " Ambulansla gelen hastaya yeşil verilmez.";
+                }
             }
             oneriAciklamasi.setText(aciklama);
             oneriKutusu.setVisible(true);

@@ -78,10 +78,13 @@ public class KonsolMenu {
     /**
      * Menüyü çalıştırır; 0 seçilene ya da girdi bitene kadar döner.
      * AKIŞ:
-     *   1) AcilServisYonetimi.veriyiYukle dosyaları okur (ilk açılışta varsayılan personeli yazar),
+     *   1) AcilServisYonetimi.veriyiYukle veri klasörünü kilitler ve dosyaları okur (ilk
+     *      açılışta varsayılan personeli yazar); klasör başka bir programda açıksa mesajı
+     *      yazılır ve menü açılmaz,
      *   2) oturum açılır; üç hatalı denemede program kapanır,
-     *   3) do-while: menü yazılır, seçim okunur, switch seçime göre metodu çağırır,
-     *   4) 0 seçilince döngü biter, oturum kapatılır.
+     *   3) menü döngüsü çalışır (bkz. menuDongusu),
+     *   4) nasıl biterse bitsin (0, girdi sonu, hatalı giriş) finally içinde
+     *      AcilServisYonetimi.kapat oturumu kapatır ve veri kilidini bırakır.
      */
     public void calistir() {
         cikti.println("=== Acil Servis Yönetim Sistemi (konsol) ===");
@@ -97,43 +100,55 @@ public class KonsolMenu {
                 cikti.println(EN_FAZLA_DENEME + " kez hatalı giriş yapıldı; program kapanıyor.");
                 return;
             }
-            int secim;
-            do {
-                menuyuYaz();
-                secim = sayiOku("Seçiminiz: ");
-                switch (secim) {
-                    case 1:
-                        oturumAc();
-                        break;
-                    case 2:
-                        hastaKaydi();
-                        break;
-                    case 3:
-                        triyaj();
-                        break;
-                    case 4:
-                        beklemeListesi();
-                        break;
-                    case 5:
-                        siradakiniCagir();
-                        break;
-                    case 6:
-                        basvuruKapat();
-                        break;
-                    case 0:
-                        cikti.println("Çıkış yapılıyor. İyi çalışmalar.");
-                        break;
-                    default:
-                        cikti.println("Menüde " + secim + " yok; 0 ile 6 arasında bir sayı girin.");
-                }
-            } while (secim != 0);
+            menuDongusu();
         }
         catch (NoSuchElementException ex) {
             // Girdi bitti (ör. sınamadaki betik sona erdi ya da Ctrl+D'ye basıldı).
             cikti.println();
             cikti.println("Girdi sona erdi; program kapanıyor.");
         }
-        yonetim.cikisYap();
+        finally {
+            // finally: return ile çıkılsa da çalışır (Slide03 s.24); kilit klasörde kalmaz.
+            yonetim.kapat();
+        }
+    }
+
+    /**
+     * do-while: menü yazılır, seçim okunur, switch seçime göre metodu çağırır; 0 seçilince biter.
+     *
+     * @throws NoSuchElementException girdi biterse (calistir yakalar)
+     */
+    private void menuDongusu() {
+        int secim;
+        do {
+            menuyuYaz();
+            secim = sayiOku("Seçiminiz: ");
+            switch (secim) {
+                case 1:
+                    oturumAc();
+                    break;
+                case 2:
+                    hastaKaydi();
+                    break;
+                case 3:
+                    triyaj();
+                    break;
+                case 4:
+                    beklemeListesi();
+                    break;
+                case 5:
+                    siradakiniCagir();
+                    break;
+                case 6:
+                    basvuruKapat();
+                    break;
+                case 0:
+                    cikti.println("Çıkış yapılıyor. İyi çalışmalar.");
+                    break;
+                default:
+                    cikti.println("Menüde " + secim + " yok; 0 ile 6 arasında bir sayı girin.");
+            }
+        } while (secim != 0);
     }
 
     /** Menüyü ve oturum açmış kişiyi yazar. */

@@ -165,13 +165,35 @@ public class OrnekVeriUretici {
     }
 
     /**
+     * Örnek veride kullanılacak triyaj düzeyini seçer: ölçümden gelen öneri; öneri yoksa
+     * (ölçümler hiçbir kurala uymuyorsa) Yeşil. Ambulansla gelen hastaya yeşil verilmez,
+     * Sarı kategori 2 seçilir (Tebliğ madde 8/5). Gerçek kullanımda düzeyi personel seçer;
+     * bu metot yalnızca uydurma veri içindir.
+     * static: nesnenin alanlarını kullanmaz; PanoTanitimi de nesne oluşturmadan çağırır.
+     *
+     * @param vital      ölçülen değerler
+     * @param gelisSekli Basvuru.AYAKTAN ya da Basvuru.AMBULANS
+     * @return beş düzeyden biri
+     */
+    public static int ornekTriyajKodu(VitalBulgu vital, int gelisSekli) {
+        int kod = AcilServisYonetimi.triyajOner(vital);
+        if (kod == Triyaj.YAPILMADI) {
+            kod = Triyaj.YESIL;
+        }
+        if (kod == Triyaj.YESIL && gelisSekli == Basvuru.AMBULANS) {
+            kod = Triyaj.SARI_2;
+        }
+        return kod;
+    }
+
+    /**
      * Sisteme farklı aşamalarda adet kadar uydurma başvuru ekler: triyaj bekleyen, muayene
      * bekleyen, muayenede, gözlemde ve taburcu edilmiş.
      * Oturumu yönetici bir doktor açmış olmalıdır (ilk açılıştaki "elif" kullanıcısı gibi):
      * ekleme yönetici yetkisi, muayene ve gözlem doktor yetkisi ister.
      * AKIŞ (her başvuru için):
      *   1) başvuru üretilir, aşama rastgele seçilir (0-4),
-     *   2) aşama 1 ve üstünde vital bulgu ölçülür, triyaj önerisi uygulanır,
+     *   2) aşama 1 ve üstünde vital bulgu ölçülür, triyaj önerisi uygulanır (öneri yoksa Yeşil),
      *   3) aşama 2 ve üstünde aktif doktor muayeneye alır, aşama 4'te taburcu eder,
      *   4) başvuru sisteme eklenir; aşama 3'te ilk boş yatağa yatırılır (yatak yoksa muayenede kalır).
      *
@@ -193,12 +215,7 @@ public class OrnekVeriUretici {
             int asama = rastgele.nextInt(5);
             if (asama >= 1) {
                 VitalBulgu vital = vitalBulguUret();
-                int kod = AcilServisYonetimi.triyajOner(vital);
-                // Ambulansla gelen hastaya yeşil verilemez (Tebliğ madde 8/5).
-                if (kod == Triyaj.YESIL && basvuru.getGelisSekli() == Basvuru.AMBULANS) {
-                    kod = Triyaj.SARI_2;
-                }
-                basvuru.triyajUygula(kod, vital);
+                basvuru.triyajUygula(ornekTriyajKodu(vital, basvuru.getGelisSekli()), vital);
             }
             if (asama >= 2) {
                 basvuru.muayeneyeAl(doktor);

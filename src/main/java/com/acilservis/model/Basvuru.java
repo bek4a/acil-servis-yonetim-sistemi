@@ -92,6 +92,22 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         }
     }
 
+    /** @return bir sonraki yeni başvuruya verilecek protokol numarası */
+    public static int getSonrakiProtokolNo() {
+        return sonrakiProtokolNo;
+    }
+
+    /**
+     * Sayacı bir işlemden önceki değerine döndürür. Yalnızca AcilServisYonetimi kullanır:
+     * kaydı yapılamayan bir işlem geri sarılırken, o işlemde harcanan protokol numarası da
+     * geri verilir; böylece başarısız denemeden sonra bellek tamamen eski halindedir.
+     *
+     * @param oncekiDeger işlemden önce getSonrakiProtokolNo() ile okunan değer
+     */
+    public static void sayaciGeriAl(int oncekiDeger) {
+        sonrakiProtokolNo = oncekiDeger;
+    }
+
     // ------------------------------------------------------------------ durum geçişleri
 
     /**

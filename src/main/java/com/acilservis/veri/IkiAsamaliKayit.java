@@ -247,7 +247,8 @@ public class IkiAsamaliKayit {
         if (onay.exists()) {
             int tamamlanan = ileriTamamla(depolar);
             if (!onay.delete()) {
-                throw new VeriDosyasiHatasi(ONAY_DOSYASI_ADI, "yarım kayıt tamamlandı ama onay dosyası silinemedi", null);
+                throw new VeriDosyasiHatasi(ONAY_DOSYASI_ADI, "yarım kayıt tamamlandı ama onay dosyası silinemedi",
+                        null);
             }
             return "Yarım kalan kayıt bulundu (onay dosyası vardı): yeni dosyalar yerine kondu ("
                     + tamamlanan + " dosya)";

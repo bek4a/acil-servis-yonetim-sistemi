@@ -752,8 +752,9 @@ public class BeklemePanosu extends JFrame implements ActionListener {
          * Kullanıcı pencereyi kapatırken çalışır (pencere henüz kapanmamıştır).
          * AKIŞ:
          *   1) iki zamanlayıcı durdurulur; kapanırken yeniden okuma başlamasın,
-         *   2) tanıtım kipinde veriler PanoTanitimi.kaydet ile dosyaya yazılır; normal kipte
-         *      pano hiçbir dosyaya yazmaz, kaydedilecek bir şey yoktur,
+         *   2) tanıtım kipinde veriler PanoTanitimi.kaydet ile dosyaya yazılır ve
+         *      PanoTanitimi.kapat veri kilidini bırakır; normal kipte pano hiçbir dosyaya
+         *      yazmaz ve kilide dokunmaz, kaydedilecek bir şey yoktur,
          *   3) metot bitince JFrame, EXIT_ON_CLOSE ayarı gereği programı kapatır.
          *
          * @param olay pencere olayı
@@ -769,6 +770,8 @@ public class BeklemePanosu extends JFrame implements ActionListener {
                 catch (VeriDosyasiHatasi ex) {
                     System.out.println("Pano kapanırken veriler kaydedilemedi: " + ex.getMessage());
                 }
+                // Veri kilidi bırakılır; yoksa tanıtım bir sonraki açılışta klasörü kilitli bulur.
+                tanitim.kapat();
             }
         }
 

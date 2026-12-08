@@ -7,6 +7,7 @@ import com.acilservis.arayuz.GirisDenetleyici;
 import com.acilservis.arayuz.Oturum;
 import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
+import com.acilservis.istisna.VeriKilitliHatasi;
 import com.acilservis.yonetim.AcilServisYonetimi;
 import com.acilservis.yonetim.OrnekVeriUretici;
 import javafx.animation.PauseTransition;
@@ -29,7 +30,8 @@ import java.io.IOException;
 /*
  * DOSYA  : AcilServisUygulamasi.java
  * GÖREVİ : JavaFX uygulamasının kendisidir. Açılırken verileri okur, pencereyi (Stage) açıp
- *          oturum açma ekranını (Scene) gösterir, kapanırken verileri kaydeder.
+ *          oturum açma ekranını (Scene) gösterir, kapanırken verileri kaydeder ve veri
+ *          klasörünün kilidini bırakır (AcilServisYonetimi.kapat).
  * KAVRAM : Kalıtım  -> bu sınıf Application sınıfından türer (extends)   Slide02 s.3
  * KAVRAM : Override -> init, start ve stop üst sınıftan yeniden yazılır  Slide02 s.21-23
  * KAVRAM : JavaFX yaşam döngüsü: init -> start -> stop; labdaki açıklamayla init "pencere
@@ -76,8 +78,9 @@ public class AcilServisUygulamasi extends Application {
      *   1) yazı tipleri yüklenir,
      *   2) AcilServisYonetimi oluşturulur (normalde "veri" klasörüyle, ekran görüntüsü
      *      kipinde geçici klasörle) ve Oturum'a konur,
-     *   3) veriyiYukle() dosyaları okur; okunamazsa mesaj Oturum'a yazılır, oturum açma
-     *      ekranı onu gösterir,
+     *   3) veriyiYukle() veri klasörünü kilitler ve dosyaları okur; klasör başka bir programda
+     *      açıksa ya da dosyalar okunamazsa mesaj Oturum'a yazılır, oturum açma ekranı onu
+     *      gösterir ve program kayıt yapmadan açılır,
      *   4) ekran görüntüsü kipindeyse örnek veri eklenir.
      */
     @Override
@@ -105,6 +108,13 @@ public class AcilServisUygulamasi extends Application {
             if (ekranGoruntusuKipiMi()) {
                 ornekVeriEkle(yonetim);
             }
+        }
+        // Çoklu catch, özelden genele: VeriKilitliHatasi, VeriDosyasiHatasi'nın alt sınıfıdır,
+        // bu yüzden önce yazılır (Slide03 s.18-19).
+        catch (VeriKilitliHatasi ex) {
+            Oturum.setYuklemeHatasi("Veri klasörü başka bir programda açık, program kayıt yapmadan açıldı. "
+                    + cumleBitir(ex.getMessage()));
+            System.out.println("Veri klasörü kilitli: " + ex.getMessage());
         }
         catch (VeriDosyasiHatasi ex) {
             Oturum.setYuklemeHatasi("Veri dosyaları okunamadı, program kayıt yapmadan açıldı. "
@@ -168,8 +178,9 @@ public class AcilServisUygulamasi extends Application {
     }
 
     /**
-     * Pencere kapanırken bir kez çalışır: açık oturum kapatılır ve veriler kaydedilir.
-     * Labdaki açıklama: "uygulama kapanmadan önce yapılacak işler, veritabanına veri eklemek".
+     * Pencere kapanırken bir kez çalışır: açık oturum kapatılır, veriler kaydedilir ve veri
+     * kilidi bırakılır. Labdaki açıklama: "uygulama kapanmadan önce yapılacak işler,
+     * veritabanına veri eklemek".
      */
     @Override
     public void stop() throws Exception {
@@ -184,6 +195,10 @@ public class AcilServisUygulamasi extends Application {
             catch (VeriDosyasiHatasi ex) {
                 System.out.println("Veriler kaydedilemedi: " + ex.getMessage());
             }
+        }
+        if (yonetim != null) {
+            // Kilit bırakılmazsa bir sonraki açılış klasörü "başka programda açık" sanar.
+            yonetim.kapat();
         }
         if (geciciKlasor != null) {
             geciciKlasoruSil();
