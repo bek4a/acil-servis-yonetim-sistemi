@@ -141,14 +141,32 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
     /**
      * Muayenedeki hastayı gözleme alır ve yatak numarasını kaydeder.
      *
-     * @throws GecersizVeriHatasi hasta muayenede değilse
+     * @throws GecersizVeriHatasi hasta muayenede değilse ya da yatak numarası 1'den küçükse
      */
     public void gozlemeAl(int yatakNo) throws GecersizVeriHatasi {
         if (durum != Durum.MUAYENEDE) {
             throw new GecersizVeriHatasi("Durum", Durum.adiniVer(durum), "gözleme yalnızca muayenedeki hasta alınır");
         }
+        // 0 "yatak yok" anlamına geldiği için gözlemdeki hastanın yatak numarası 0 olamaz.
+        if (yatakNo < 1) {
+            throw new GecersizVeriHatasi("Yatak no", String.valueOf(yatakNo), "1'den küçük olamaz");
+        }
         this.yatakNo = yatakNo;
         this.durum = Durum.GOZLEMDE;
+    }
+
+    /**
+     * Gözlemdeki hastayı yataktan çıkarır; hasta kapanmadan doktorun muayenesine geri döner
+     * (ör. yatak yanlışlıkla verildiyse ya da gözlem bittiyse ama karar henüz verilmediyse).
+     *
+     * @throws GecersizVeriHatasi hasta gözlemde değilse
+     */
+    public void gozlemdenCikar() throws GecersizVeriHatasi {
+        if (durum != Durum.GOZLEMDE) {
+            throw new GecersizVeriHatasi("Durum", Durum.adiniVer(durum), "yalnızca gözlemdeki hasta yataktan çıkarılır");
+        }
+        this.yatakNo = 0;
+        this.durum = Durum.MUAYENEDE;
     }
 
     /**
