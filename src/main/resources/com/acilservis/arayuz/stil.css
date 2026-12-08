@@ -658,6 +658,7 @@
 /* Uzun metin taşıyan sütun: hücre iki satıra kırılır (satır yüksekliği FXML'de sabit) */
 .table-cell.sarmali {
     -fx-wrap-text: true;
+    -fx-line-spacing: -2;
 }
 
 /* Tablonun kaydırma çubukları sayfa tonunda */
@@ -670,13 +671,166 @@
     -fx-background-radius: 6;
 }
 
-.table-view .scroll-bar .increment-button, .table-view .scroll-bar .decrement-button,
-.list-view .scroll-bar .increment-button, .list-view .scroll-bar .decrement-button {
-    -fx-padding: 0;
+/* Okların düğmeleri görünmez ama çubuğun genişliğini onlar belirler: dikey çubukta yatay,
+   yatay çubukta dikey iç boşluk bırakılır, yoksa çubuk sıfır genişliğe iner */
+.table-view .scroll-bar:vertical .increment-button, .table-view .scroll-bar:vertical .decrement-button,
+.list-view .scroll-bar:vertical .increment-button, .list-view .scroll-bar:vertical .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 5 0 5;
+}
+
+.table-view .scroll-bar:horizontal .increment-button, .table-view .scroll-bar:horizontal .decrement-button,
+.list-view .scroll-bar:horizontal .increment-button, .list-view .scroll-bar:horizontal .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 5 0 5 0;
 }
 
 .table-view .scroll-bar .increment-arrow, .table-view .scroll-bar .decrement-arrow,
 .list-view .scroll-bar .increment-arrow, .list-view .scroll-bar .decrement-arrow {
     -fx-shape: " ";
     -fx-padding: 0;
+}
+
+/* Başvurunun durumu (Muayenede, Gözlemde ...): yalnızca kenarlı, renk anlamı taşımaz */
+.durum-etiketi {
+    -fx-padding: 3 10 3 10;
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-border-color: #60C1E5;
+    -fx-border-radius: 6;
+    -fx-border-width: 1.5;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+
+/* Kartın içinde üstünde ince çizgi olan satır (ör. geri alma) */
+.ayirici-ust {
+    -fx-border-color: #E3F4F9 transparent transparent transparent;
+    -fx-border-width: 1.5 0 0 0;
+    -fx-padding: 12 0 0 0;
+}
+
+/* Çok satırlı metin alanı (tanı notu) */
+.text-area {
+    -fx-background-color: #7F94B0, white;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+}
+
+.text-area > .scroll-pane > .viewport, .text-area .content {
+    -fx-background-color: white;
+    -fx-background-radius: 7;
+}
+
+.text-area:focused {
+    -fx-background-color: #005A9C, white;
+    -fx-background-insets: 0, 2;
+}
+
+.text-area.hatali {
+    -fx-background-color: #C62828, white;
+    -fx-background-insets: 0, 2;
+}
+
+/* Kararı verilemeyen satırlar soluk görünür ama okunur kalır */
+.kart HBox:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* ---------- Yataklar ekranı: yatak kartları (kodda oluşturulan düğmeler) ---------- */
+.yatak-kart {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-border-color: #A0E0EF;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 10;
+    -fx-padding: 12 14 12 14;
+    -fx-alignment: top-left;
+    -fx-min-height: 166;
+    -fx-pref-height: 166;
+    -fx-cursor: hand;
+}
+
+/* Boş yatak: kesikli kenar, sayfa zemini; içinde hasta olmadığı bir bakışta görülür */
+.yatak-kart.bos {
+    -fx-background-color: #F5F9FC;
+    -fx-border-style: segments(6, 4);
+}
+
+.yatak-kart:hover {
+    -fx-background-color: #E3F4F9;
+}
+
+.yatak-kart.secili, .yatak-kart.secili:hover {
+    -fx-border-color: #005A9C;
+    -fx-border-style: solid;
+    -fx-border-width: 3;
+    -fx-padding: 10.5 12.5 10.5 12.5;
+}
+
+.yatak-kart:focus-visible {
+    -fx-border-color: #005A9C;
+}
+
+.yatak-no {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.yatak-hasta {
+    -fx-font-weight: bold;
+}
+
+/* Kartta iki satıra bölünen triyaj adı: satırlar birbirine yakın dursun */
+.yatak-kart .triyaj-etiket {
+    -fx-line-spacing: -3;
+    -fx-padding: 3 10 3 10;
+}
+
+.yatak-dolu-etiketi, .yatak-bos-etiketi {
+    -fx-padding: 1 8 1 8;
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+.yatak-dolu-etiketi {
+    -fx-background-color: #1B365D;
+    -fx-text-fill: white;
+}
+
+.yatak-bos-etiketi {
+    -fx-background-color: white;
+    -fx-border-color: #7F94B0;
+}
+
+/* Onay kutuları (triyaj eğitimi, yönetici yetkisi) */
+.check-box {
+    -fx-text-fill: #1B365D;
+    -fx-padding: 8 0 8 0;
+}
+
+.check-box > .box {
+    -fx-background-color: #7F94B0, white;
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 4, 3;
+}
+
+.check-box:selected > .box {
+    -fx-background-color: #005A9C;
+    -fx-background-insets: 0;
+}
+
+.check-box:selected > .box > .mark {
+    -fx-background-color: white;
+}
+
+/* Küçük boy sayı ve yazı (Yönetim ekranındaki dosya bilgileri) */
+.kucuk-sayi {
+    -fx-font-size: 13px;
+}
+
+.kucuk-yazi {
+    -fx-font-size: 14px;
 }

@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : yatak.fxml
+  GÖREVİ : "Yataklar" ekranının görünümü. Solda on iki gözlem yatağının ızgarası (yatak
+           kartları kodda, Yatak[] dizisinden oluşturulur), sağda doluluk oranı ve seçilen
+           yatak için işlem kartı: boş yatağa muayenedeki bir hastayı yerleştirme ya da
+           dolu yatağı boşaltma.
+  İLİŞKİ : fx:controller ile YatakDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+           yatakIzgarasi boş başlar; kartları YatakDenetleyici.izgarayiKur ekler.
+  SLAYT DIŞI: GridPane, ColumnConstraints, ComboBox, ProgressBar, HBox, Region. Yatakları
+           eşit genişlikte dört sütuna dizmek için GridPane; yerleştirilecek hasta bir
+           listeden seçildiği için ComboBox; doluluğu çubukla göstermek için ProgressBar.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="1032.0" styleClass="ekran" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.YatakDenetleyici">
+
+    <!-- Başlık satırı: solda başlık, sağda son yenileme zamanı ve "Yenile" düğmesi -->
+    <HBox alignment="CENTER_LEFT" spacing="16.0">
+        <Label minWidth="-Infinity" styleClass="baslik" text="Yataklar"/>
+        <Label styleClass="aciklama" text="Gözlem yatakları; bir yatak seçip işlem yapın"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="sonYenileme" minWidth="-Infinity" styleClass="ipucu"/>
+        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onYenileClick" styleClass="ikincil-dugme"
+                text="Yenile"/>
+    </HBox>
+
+    <HBox spacing="20.0">
+        <!-- Sol: yatak ızgarası -->
+        <VBox spacing="12.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
+            <HBox alignment="BASELINE_LEFT" spacing="12.0">
+                <Label minWidth="-Infinity" styleClass="kart-baslik" text="Gözlem yatakları"/>
+                <Label styleClass="ipucu" text="Dolu yatakta hastanın triyaj düzeyi yazılıdır"/>
+            </HBox>
+            <GridPane fx:id="yatakIzgarasi" hgap="12.0" vgap="12.0">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="112.0" percentWidth="25.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="112.0" percentWidth="25.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="112.0" percentWidth="25.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="112.0" percentWidth="25.0"/>
+                </columnConstraints>
+            </GridPane>
+        </VBox>
+
+        <!-- Sağ: doluluk ve seçili yatak -->
+        <VBox minWidth="250.0" prefWidth="290.0" spacing="16.0">
+            <VBox styleClass="sayac-kart">
+                <VBox styleClass="sayac-icerik">
+                    <Label styleClass="sayac-adi" text="Doluluk"/>
+                    <Label fx:id="doluluk" minWidth="-Infinity" styleClass="sayi, orta-sayi" text="0/0 (%0)"/>
+                    <ProgressBar fx:id="dolulukCubugu" maxWidth="Infinity" progress="0.0"/>
+                    <Label fx:id="bosYatakSayisi" styleClass="ipucu"/>
+                </VBox>
+            </VBox>
+
+            <VBox spacing="10.0" styleClass="kart, kart-sik" VBox.vgrow="ALWAYS">
+                <Label fx:id="secimYok" maxWidth="Infinity" styleClass="bos-liste" wrapText="true"
+                       text="İşlem yapmak için soldan bir yatak seçin."/>
+
+                <!-- Boş yatak seçildiğinde: hasta yerleştirme -->
+                <VBox fx:id="bosYatakFormu" managed="false" spacing="10.0" visible="false">
+                    <Label fx:id="bosYatakBasligi" styleClass="kart-baslik"/>
+                    <Label styleClass="alan-adi" text="Yerleştirilecek hasta"/>
+                    <ComboBox fx:id="hastaSecimi" maxWidth="Infinity" promptText="Muayenedeki hastalar"/>
+                    <Label fx:id="adayBilgisi" styleClass="ipucu" wrapText="true"/>
+                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onYerlestirClick"
+                            styleClass="birincil-dugme" text="Yatağa yerleştir"/>
+                </VBox>
+
+                <!-- Dolu yatak seçildiğinde: yatağı boşaltma -->
+                <VBox fx:id="doluYatakFormu" managed="false" spacing="8.0" visible="false">
+                    <Label fx:id="doluYatakBasligi" styleClass="kart-baslik"/>
+                    <Label fx:id="yatanHasta" wrapText="true"/>
+                    <HBox>
+                        <Label fx:id="yatanTriyaj" minWidth="-Infinity" styleClass="triyaj-etiket"/>
+                    </HBox>
+                    <Label fx:id="yatanBilgisi" styleClass="ipucu" wrapText="true"/>
+                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onBosaltClick"
+                            styleClass="ikincil-dugme" text="Yatağı boşalt"/>
+                    <Label styleClass="ipucu" wrapText="true"
+                           text="Hasta muayeneye geri döner. Taburcu, sevk ve yatış Muayene ekranından verilir."/>
+                </VBox>
+                <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
+            </VBox>
+        </VBox>
+    </HBox>
+</VBox>

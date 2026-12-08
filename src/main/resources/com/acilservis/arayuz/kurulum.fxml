@@ -51,11 +51,17 @@
         </Label>
         <VBox fx:id="dosyaListesi" spacing="6.0"/>
     </VBox>
-    <HBox alignment="CENTER_LEFT" spacing="16.0">
-        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onDenetleClick" styleClass="birincil-dugme"
-                text="Denetimi çalıştır"/>
-        <Label styleClass="ipucu" wrapText="true"
-               text="Veri klasörüne bir deneme dosyası yazılıp geri okunur; veri dosyalarına dokunulmaz."/>
-    </HBox>
-    <Label fx:id="sonuc" styleClass="sonuc" wrapText="true"/>
+    <!-- Kurulum denetimi: öbür ekranlardaki gibi düğme ve sonuç etiketi kendi kartında -->
+    <VBox spacing="10.0" styleClass="kart, kart-sik">
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Kurulum denetimi"/>
+            <Label styleClass="ipucu" wrapText="true"
+                   text="Veri klasörüne bir deneme dosyası yazılıp geri okunur; veri dosyalarına dokunulmaz."/>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="16.0">
+            <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onDenetleClick" styleClass="birincil-dugme"
+                    text="Denetimi çalıştır"/>
+            <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true" HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </VBox>
 </VBox>

@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canlı Bekleme Panosu · Acil Servis Yönetim Sistemi</title>
+  <meta name="description" content="Projenin Swing ile yazılmış bekleme salonu panosu, tarayıcıda çalışan bir Java ortamında canlı olarak açılır. Bütün veriler uydurmadır ve yalnızca ziyaretçinin tarayıcısında kalır.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fontlar/Hind-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fontlar/Hind-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="stil.css">
+  <style>
+    .pano-bas { padding: clamp(36px, 6vw, 64px) 0 28px; }
+    .pano-bas .kap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 16px 40px;
+    }
+    .pano-bas h1 { font-size: clamp(2rem, 1.3rem + 2.6vw, 3rem); margin-top: 12px; }
+    .pano-bas .giris { margin-top: 14px; max-width: 64ch; font-size: 1.12rem; color: var(--metin-soluk); }
+    .geri {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-weight: 700; text-decoration: none;
+    }
+    .geri svg { width: 16px; height: 16px; }
+
+    /* ---------------------------------------------------- pano sahnesi */
+    .sahne-kap { padding-bottom: 12px; }
+    .sahne-kap .kap { max-width: calc(1280px + 2 * var(--kenar)); }
+    .sahne {
+      position: relative;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      aspect-ratio: 1280 / 800;
+      background: var(--lacivert);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 0 0 1px var(--lacivert), 0 18px 50px rgba(27, 54, 93, .22);
+    }
+    .sahne-ic {
+      position: absolute;
+      left: 0; top: 0;
+      width: 1280px;
+      height: 800px;
+      transform-origin: 0 0;
+    }
+    #ekran { width: 1280px; height: 800px; }
+    /* CheerpJ'nin pencere başlığı sitenin renklerine uydurulur; kapatma ve boyut
+       düğmeleri gizlenir (pano kapanırsa sayfanın yenilenmesi gerekir). */
+    #ekran .cjTitleBar { background: var(--lacivert) !important; border-bottom: 1px solid var(--acik-mavi); }
+    #ekran .cjTitleBarText { color: var(--beyaz) !important; font: 700 12px/18px var(--yazi) !important; padding-left: 10px; letter-spacing: .04em; text-decoration: none; }
+    #ekran .cjTitleBar svg, #ekran .cjResizer { display: none !important; }
+
+    .katman {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 24px;
+      background: var(--lacivert);
+      color: var(--beyaz);
+      text-align: center;
+    }
+    .sahne[data-durum="bekliyor"] .katman-bekliyor,
+    .sahne[data-durum="yukleniyor"] .katman-yukleniyor,
+    .sahne[data-durum="hata"] .katman-hata { display: grid; }
+
+    .katman-ic { max-width: 560px; display: grid; justify-items: center; gap: 14px; }
+    .katman h2 { font-size: clamp(1.2rem, .9rem + 1.4vw, 1.7rem); }
+    .katman p { font-size: clamp(.92rem, .85rem + .3vw, 1.05rem); }
+    .katman .ince { opacity: .92; }
+    .katman .dugme-ikinci { border-color: var(--beyaz); }
+
+    .ilerleme {
+      width: min(320px, 70%);
+      height: 6px;
+      border-radius: 3px;
+      background: rgba(160, 224, 239, .25);
+      overflow: hidden;
+    }
+    .ilerleme span {
+      display: block;
+      height: 100%;
+      width: 36%;
+      border-radius: 3px;
+      background: var(--acik-mavi);
+      animation: kaydir 1.6s ease-in-out infinite;
+    }
+    @keyframes kaydir {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(280%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ilerleme span { animation: none; width: 100%; opacity: .6; }
+    }
+    .sure { font-family: var(--sayi); font-size: .95rem; opacity: .92; }
+    .hata-isareti {
+      width: 52px; height: 52px; border-radius: 50%;
+      display: grid; place-items: center;
+      background: var(--beyaz); color: var(--lacivert);
+      font-weight: 700; font-size: 1.6rem; line-height: 1; padding-top: 4px;
+    }
+    @media (max-width: 560px) {
+      .katman { padding: 12px; }
+      .katman-ic { gap: 8px; }
+      .katman .ince { display: none; }
+      .katman .dugme { min-height: 40px; padding: 6px 14px 4px; font-size: .92rem; }
+      .hata-isareti { width: 36px; height: 36px; font-size: 1.1rem; }
+      .sahne[data-durum="hata"] { aspect-ratio: auto; min-height: 340px; }
+    }
+
+    .sahne-alti {
+      max-width: 1280px;
+      margin: 14px auto 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      justify-content: space-between;
+      font-size: .92rem;
+      color: var(--metin-soluk);
+    }
+    .sahne-alti .durum-yazisi { font-weight: 700; color: var(--lacivert); }
+    .telefon-notu { display: none; }
+    @media (max-width: 700px) { .telefon-notu { display: block; } }
+
+    /* ---------------------------------------------------- bilgi ızgarası */
+    .bilgi {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 900px) { .bilgi { grid-template-columns: minmax(0, 1fr); } }
+    .bilgi h2 { font-size: 1.45rem; margin-bottom: 16px; }
+
+    .yapilacak { margin: 0; padding: 0; list-style: none; counter-reset: adim; }
+    .yapilacak li {
+      position: relative;
+      padding: 14px 0 14px 52px;
+      border-top: 1px solid var(--cizgi-ince);
+      counter-increment: adim;
+    }
+    .yapilacak li:first-child { border-top: 0; padding-top: 4px; }
+    .yapilacak li::before {
+      content: counter(adim);
+      position: absolute;
+      left: 0; top: 12px;
+      width: 34px; height: 34px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      background: var(--buz-mavisi);
+      color: var(--lacivert);
+      font-family: var(--sayi);
+      font-size: .9rem;
+      padding-top: 2px;
+    }
+    .yapilacak li:first-child::before { top: 2px; }
+    .yapilacak strong { color: var(--lacivert); }
+    .yapilacak .dugme-adi {
+      display: inline-block;
+      padding: 0 8px;
+      border: 2px solid var(--buz-mavisi);
+      border-radius: 6px;
+      font-weight: 700;
+      color: var(--mavi);
+      background: var(--beyaz);
+      white-space: nowrap;
+    }
+    .yapilacak .dugme-adi.ana { background: var(--mavi); border-color: var(--mavi); color: var(--beyaz); }
+
+    .kisayollar { width: 100%; border-collapse: collapse; margin-top: 4px; }
+    .kisayollar th, .kisayollar td {
+      text-align: left;
+      vertical-align: top;
+      padding: 10px 0;
+      border-top: 1px solid var(--cizgi-ince);
+    }
+    .kisayollar th { width: 92px; font-weight: 400; }
+    .kisayollar tr:first-child th, .kisayollar tr:first-child td { border-top: 0; }
+    .kisayollar .not { display: block; font-size: .9rem; color: var(--metin-soluk); }
+
+    .yan { display: grid; gap: 24px; }
+    .veri-notu { background: var(--lacivert); color: var(--beyaz); border-color: var(--lacivert); }
+    .veri-notu h2 { color: var(--beyaz); }
+    .veri-notu p { opacity: .95; }
+    .veri-notu code { background: rgba(255, 255, 255, .12); border-color: rgba(160, 224, 239, .5); color: var(--beyaz); }
+
+    .emek {
+      display: flex; align-items: center; gap: 14px;
+      font-size: .95rem;
+    }
+    .emek svg { width: 36px; height: 36px; flex-shrink: 0; }
+    .emek strong { display: block; font-size: 1.02rem; }
+  </style>
+</head>
+<body>
+  <a class="atla" href="#pano">Panoya geç</a>
+
+  <header class="ust-serit">
+    <div class="kap">
+      <a class="marka" href="./">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#FFFFFF"/><rect x="6" y="50" width="52" height="5" rx="2.5" fill="#60C1E5"/><path d="M26 12h12v12h12v12H38v12H26V36H14V24h12z" fill="#1B365D"/></svg>
+        <span>ACİL SERVİS<small>Yönetim Sistemi</small></span>
+      </a>
+      <nav class="gezinti" aria-label="Site">
+        <ul>
+          <li class="her-zaman"><a href="./">Tanıtım</a></li>
+          <li><a href="./#yolculuk">Hastanın yolu</a></li>
+          <li><a href="./#ekranlar">Ekranlar</a></li>
+          <li><a href="./#calistirma">Çalıştırma</a></li>
+          <li class="vurgu"><a href="pano.html" aria-current="page">Canlı pano</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="icerik">
+    <section class="pano-bas" aria-labelledby="baslik">
+      <div class="kap">
+        <div>
+          <p class="ust-etiket">Swing · tarayıcıda Java</p>
+          <h1 id="baslik">Bekleme salonu panosu, canlı</h1>
+          <p class="giris">Acil servisin bekleme salonundaki duvar ekranı. Projede Swing ile yazılan
+            pano burada, tarayıcının içinde çalışan bir Java ortamında açılır. Kaydı, triyajı ve
+            çağırmayı uygulamanın asıl çekirdeği yapar; ekrandaki her şey uydurma veridir.</p>
+        </div>
+        <a class="geri" href="./"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Proje tanıtımına dön</a>
+      </div>
+    </section>
+
+    <section class="sahne-kap" aria-label="Bekleme panosu">
+      <div class="kap">
+        <div class="sahne" id="pano" data-durum="bekliyor" tabindex="-1">
+          <div class="sahne-ic" id="sahne-ic">
+            <div id="ekran"></div>
+          </div>
+
+          <div class="katman katman-bekliyor">
+            <div class="katman-ic">
+              <h2>Pano hazır, başlatılmayı bekliyor</h2>
+              <p class="ince">Başlatınca tarayıcınız bir Java çalışma ortamı indirir. İlk açılış yaklaşık yirmi saniye sürer.</p>
+              <button type="button" class="dugme dugme-ana" id="baslat">Panoyu başlat</button>
+            </div>
+          </div>
+
+          <div class="katman katman-yukleniyor" role="status" aria-live="polite">
+            <div class="katman-ic">
+              <h2>Pano açılıyor</h2>
+              <div class="ilerleme" aria-hidden="true"><span></span></div>
+              <p id="yukleme-adimi">Java çalışma ortamı indiriliyor…</p>
+              <p class="ince">İlk açılış yaklaşık yirmi saniye sürer, çünkü tarayıcınız önce bir Java
+                çalışma ortamı indirir. Sonraki açılışlar birkaç saniyedir.</p>
+              <p class="sure" aria-hidden="true"><span id="gecen">0</span> sn</p>
+            </div>
+          </div>
+
+          <div class="katman katman-hata" role="alert">
+            <div class="katman-ic">
+              <div class="hata-isareti" aria-hidden="true">!</div>
+              <h2>Java ortamı yüklenemedi</h2>
+              <p id="hata-metni">Tarayıcı, Java'yı çalıştıran ortamı (cjrtnc.leaningtech.com) indiremedi.
+                Ağınız bu adresi engelliyor olabilir.</p>
+              <p class="ince">Panonun ekran görüntüleri tanıtım sayfasında duruyor.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">
+                <a class="dugme dugme-ana" href="./#ekranlar">Ekran görüntüleri</a>
+                <button type="button" class="dugme dugme-ikinci" id="yeniden">Yeniden dene</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sahne-alti">
+          <span>Durum: <span class="durum-yazisi" id="durum-yazisi" aria-live="polite">başlatılmadı</span></span>
+          <span>Pano 1280 × 800 için tasarlandı; ekranınıza sığacak kadar küçültülür.</span>
+          <span class="telefon-notu">Telefonda düğmeler küçük kalır; denemek için bilgisayar daha rahattır.</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum" aria-labelledby="ne-yapabilirsiniz">
+      <div class="kap bilgi">
+        <div class="kart">
+          <h2 id="ne-yapabilirsiniz">Ne yapabilirsiniz</h2>
+          <ol class="yapilacak">
+            <li><strong>Hasta ekleyin.</strong> Alttaki <em>Ad Soyad</em> alanına uydurma bir ad ve soyad
+              yazıp <span class="dugme-adi ana">Hasta ekle</span>’ye basın ya da <kbd>Enter</kbd>’a basın. Hasta kayıt
+              görevlisi hesabıyla kaydedilir, hemşire hesabıyla rastgele bir triyaj düzeyi alır ve sıraya girer.
+              Ad ve soyad arasında boşluk olmalı; kurala uymayan ad kırmızı bir uyarıyla geri çevrilir.</li>
+            <li><span class="dugme-adi">Örnek hasta ekle</span> uydurma bir hasta ve ölçümler (ateş, nabız,
+              tansiyon, solunum, SpO2) üretir; triyaj düzeyi bu ölçümlerden gelen öneriyle verilir.</li>
+            <li><span class="dugme-adi">Sıradakini çağır (F2)</span> sıranın başındaki hastayı doktor hesabıyla
+              muayeneye çağırır; hasta listeden düşer. Sıra önce triyaj düzeyine, düzeyler eşitse geliş zamanına göredir.</li>
+            <li>Listede bir satıra tıklayın: sağdaki <em>Seçili hasta</em> kartında protokolü, durumu, sırası,
+              geliş saati ve bekleme süresi görünür.</li>
+            <li><span class="dugme-adi">Sıfırla</span> tanıtımı ilk haline döndürür; veri dosyaları silinir ve
+              örnek hastalar yeniden eklenir.</li>
+          </ol>
+          <p style="margin-top:14px;color:var(--metin-soluk)">Pano herkesin gördüğü bir ekran olduğu için adlar
+            baş harfleri dışında gizlenir (ör. <span class="mono">A*** Y***</span>); T.C. kimlik numarası ve
+            şikâyet panoya hiç konmaz.</p>
+        </div>
+
+        <div class="yan">
+          <div class="kart">
+            <h2>Kısayol tuşları</h2>
+            <p style="margin-bottom:8px;color:var(--metin-soluk)">Önce panonun içine bir kez tıklayın.</p>
+            <table class="kisayollar">
+              <tr><th scope="row"><kbd>F2</kbd></th><td>Sıradaki hastayı muayeneye çağırır.</td></tr>
+              <tr><th scope="row"><kbd>Esc</kbd></th><td>Seçili satırı bırakır, ayrıntı kartını boşaltır.</td></tr>
+              <tr><th scope="row"><kbd>Enter</kbd></th><td>Ad alanındayken hastayı ekler.</td></tr>
+              <tr><th scope="row"><kbd>F5</kbd></th><td>Listeyi yeniler.<span class="not">Tarayıcı bu tuşla sayfayı da
+                yenileyebilir; liste zaten beş saniyede bir kendiliğinden yenilenir.</span></td></tr>
+              <tr><th scope="row"><kbd>F11</kbd></th><td>Masaüstünde pano penceresini ekranı kaplayacak kadar büyütür.<span class="not">Tarayıcıda bu tuş
+                genellikle tarayıcının tam ekranını açar.</span></td></tr>
+            </table>
+          </div>
+
+          <div class="kart veri-notu">
+            <h2>Veriler sizin tarayıcınızda</h2>
+            <p>Tanıtımın dosyaları tarayıcınızın kendi deposunda, <code>/files/acil-veri</code> klasöründe tutulur.
+              Sayfayı yenileseniz de kalır; hiçbir sunucuya gönderilmez, başka ziyaretçiler görmez.
+              Tarayıcı verilerini silerseniz ya da gizli pencere kullanırsanız tanıtım baştan başlar.</p>
+            <p>Bütün hasta ve personel bilgileri uydurmadır. Lütfen gerçek bir kişinin adını yazmayın.</p>
+          </div>
+
+          <div class="kart emek">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="8" fill="#A0E0EF"/><path d="M11 12h14M11 18h14M11 24h9" stroke="#1B365D" stroke-width="2.4" stroke-linecap="round"/></svg>
+            <p><strong>Built with CheerpJ</strong>
+              Pano, Java uygulamalarını tarayıcıda çalıştıran
+              <a href="https://cheerpj.com/" rel="noopener">CheerpJ</a> ile açılır (Leaning Technologies,
+              eğitim amaçlı ücretsiz Community lisansı). Çalışma ortamı onların sunucusundan yüklenir.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="alt-bilgi">
+    <div class="kap">
+      <div>
+        <h2>Hastane Acil Servis Yönetim Sistemi</h2>
+        <p class="not">BLM2005 Nesne Yönelimli Programlama dersi dönem projesi. Sitedeki bütün hasta ve personel bilgileri uydurmadır.</p>
+      </div>
+      <div>
+        <h2>Bağlantılar</h2>
+        <ul>
+          <li><a href="./">Proje tanıtımı</a></li>
+          <li><a href="https://github.com/bek4a/acil-servis-yonetim-sistemi">Kaynak kod</a></li>
+        </ul>
+      </div>
+      <div>
+        <h2>Yazı tipleri</h2>
+        <ul>
+          <li><a href="fontlar/Hind-OFL.txt">Hind · SIL OFL 1.1</a></li>
+          <li><a href="fontlar/OverpassMono-OFL.txt">Overpass Mono · SIL OFL 1.1</a></li>
+        </ul>
+      </div>
+      <div class="cizgi">
+        <span>Pano: Swing · Java 17 · CheerpJ 5.0</span>
+        <span>Bu site çerez kullanmaz, ziyaret saymaz.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+  (function () {
+    "use strict";
+
+    var CHEERPJ = "https://cjrtnc.leaningtech.com/5.0/loader.js";
+    var JAVA_SURUMU = 17;
+    var VERI_KLASORU = "/files/acil-veri";
+    var YUKLEME_SINIRI_MS = 30000;
+
+    var sahne = document.getElementById("pano");
+    var sahneIc = document.getElementById("sahne-ic");
+    var ekran = document.getElementById("ekran");
+    var durumYazisi = document.getElementById("durum-yazisi");
+    var adimYazisi = document.getElementById("yukleme-adimi");
+    var gecenYazisi = document.getElementById("gecen");
+    var hataMetni = document.getElementById("hata-metni");
+
+    // Ölçüm için: sayfa açılışından itibaren adımlar (geliştirici konsolunda window.__pano).
+    var olcum = window.__pano = { t0: performance.now(), adimlar: [], boyandi: false };
+    function isaretle(ad) { olcum.adimlar.push({ ad: ad, ms: Math.round(performance.now() - olcum.t0) }); }
+
+    // CheerpJ'de "/app/" web sunucusunun köküdür (sayfanın klasörü değil). Yol sayfanın
+    // adresinden hesaplanır; böylece hem localhost'ta hem /acil-servis-yonetim-sistemi/ altında çalışır.
+    var jarYolu = "/app" + new URL("pano/acil-pano.jar", location.href).pathname;
+    olcum.jarYolu = jarYolu;
+
+    // 1280 x 800'lük pano, çerçevenin genişliğine sığacak kadar küçültülür.
+    function olcekle() {
+      var olcek = Math.min(1, sahne.clientWidth / 1280);
+      sahneIc.style.transform = olcek < 1 ? "scale(" + olcek + ")" : "";
+    }
+    olcekle();
+    if (window.ResizeObserver) { new ResizeObserver(olcekle).observe(sahne); }
+    else { window.addEventListener("resize", olcekle); }
+
+    function durumYaz(durum, yazi) {
+      sahne.setAttribute("data-durum", durum);
+      durumYazisi.textContent = yazi;
+    }
+
+    var sayac = null;
+    function sayaciBaslat() {
+      var bas = performance.now();
+      sayac = setInterval(function () {
+        gecenYazisi.textContent = String(Math.floor((performance.now() - bas) / 1000));
+      }, 500);
+    }
+    function sayaciDurdur() { if (sayac) { clearInterval(sayac); sayac = null; } }
+
+    function hata(metin) {
+      sayaciDurdur();
+      olcum.hata = metin;
+      isaretle("hata");
+      if (metin) { hataMetni.textContent = metin; }
+      durumYaz("hata", "açılamadı");
+    }
+
+    // Pano penceresi ekranda belirince yükleme katmanı kalkar: CheerpJ pencereyi
+    // #ekran içinde boyutu olan bir öğe olarak oluşturur.
+    function boyamayiBekle() {
+      var bitti = false;
+      function bak() {
+        if (bitti) { return; }
+        var ogeler = ekran.querySelectorAll("canvas");
+        for (var i = 0; i < ogeler.length; i++) {
+          var r = ogeler[i].getBoundingClientRect();
+          if (r.width > 200 && r.height > 200) {
+            bitti = true;
+            gozlemci.disconnect();
+            // Pencerenin ilk karesinin çizilmesi için kısa bir pay.
+            setTimeout(function () {
+              sayaciDurdur();
+              olcum.boyandi = true;
+              isaretle("pano ekranda");
+              durumYaz("calisiyor", "çalışıyor");
+            }, 600);
+            return;
+          }
+        }
+      }
+      var gozlemci = new MutationObserver(bak);
+      gozlemci.observe(ekran, { childList: true, subtree: true, attributes: true });
+      bak();
+    }
+
+    function yukleyiciyiGetir() {
+      return new Promise(function (coz, reddet) {
+        if (typeof window.cheerpjInit === "function") { coz(); return; }
+        var betik = document.createElement("script");
+        var zaman = setTimeout(function () {
+          reddet(new Error("Java ortamı " + (YUKLEME_SINIRI_MS / 1000) + " saniyede indirilemedi. Bağlantınız yavaş ya da cjrtnc.leaningtech.com adresi engelli olabilir."));
+        }, YUKLEME_SINIRI_MS);
+        betik.src = CHEERPJ;
+        betik.onload = function () {
+          clearTimeout(zaman);
+          if (typeof window.cheerpjInit === "function") { coz(); }
+          else { reddet(new Error("Java ortamının yükleyicisi beklenen biçimde gelmedi.")); }
+        };
+        betik.onerror = function () {
+          clearTimeout(zaman);
+          reddet(new Error("Tarayıcı, Java'yı çalıştıran ortamı (cjrtnc.leaningtech.com) indiremedi. Ağınız bu adresi engelliyor olabilir."));
+        };
+        document.head.appendChild(betik);
+      });
+    }
+
+    var basladi = false;
+    function baslat() {
+      if (basladi) { return; }
+      basladi = true;
+      durumYaz("yukleniyor", "açılıyor");
+      sayaciBaslat();
+      isaretle("başlatıldı");
+      yukleyiciyiGetir()
+        .then(function () {
+          isaretle("yükleyici geldi");
+          adimYazisi.textContent = "Java ortamı hazırlanıyor…";
+          return cheerpjInit({ version: JAVA_SURUMU });
+        })
+        .then(function () {
+          isaretle("cheerpjInit");
+          adimYazisi.textContent = "Pano başlatılıyor…";
+          cheerpjCreateDisplay(1280, 800, ekran);
+          boyamayiBekle();
+          // Tanıtım kipi; veriler tarayıcının kalıcı deposunda (/files/) tutulur.
+          return cheerpjRunJar(jarYolu, "tanitim", VERI_KLASORU);
+        })
+        .then(function (cikisKodu) {
+          isaretle("Java programı bitti, çıkış kodu " + cikisKodu);
+          if (!olcum.boyandi) { hata("Pano açılamadan kapandı (çıkış kodu " + cikisKodu + ")."); }
+          else { durumYaz("calisiyor", "kapandı; yeniden açmak için sayfayı yenileyin"); }
+        })
+        .catch(function (e) {
+          hata(e && e.message ? e.message : String(e));
+          if (window.console) { console.error("Pano açılamadı: " + (e && e.stack ? e.stack : e)); }
+        });
+    }
+
+    document.getElementById("baslat").addEventListener("click", baslat);
+    document.getElementById("yeniden").addEventListener("click", function () { location.reload(); });
+
+    // Geniş ekranda kendiliğinden başlar; telefonda indirmeyi ziyaretçi başlatır.
+    if (window.matchMedia("(min-width: 700px)").matches) { baslat(); }
+  })();
+  </script>
+</body>
+</html>

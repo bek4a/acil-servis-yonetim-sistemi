@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : yonetim.fxml
+  GÖREVİ : "Yönetim" ekranının görünümü (yönetici). Dört kart: veri dosyalarının bilgisi,
+           "Yedek al" ve "Günlük rapor yaz"; örnek veri üretme; işlem günlüğü (en yeni
+           kayıt en üstte); projenin sitesindeki duyuruyu denetleme.
+  İLİŞKİ : fx:controller ile YonetimDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+           Dosya satırları (dosyaTablosu) ve günlük satırları kodda eklenir. Her kartın
+           altında kendi sonuç etiketi vardır.
+  SLAYT DIŞI: GridPane, ColumnConstraints, ListView, HBox, Region. Dosya adlarını ve
+           bilgilerini iki sütunda hizalamak için GridPane; günlük satırları çok olduğu ve
+           kaydırılarak okunduğu için ListView.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="1032.0" styleClass="ekran" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.YonetimDenetleyici">
+
+    <HBox alignment="BASELINE_LEFT" spacing="16.0">
+        <Label minWidth="-Infinity" styleClass="baslik" text="Yönetim"/>
+        <Label styleClass="aciklama" text="Veri dosyaları, yedek, günlük rapor ve işlem günlüğü"/>
+    </HBox>
+
+    <HBox spacing="20.0">
+        <!-- Veri dosyaları, yedek ve günlük rapor -->
+        <VBox spacing="10.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
+            <HBox alignment="BASELINE_LEFT" spacing="12.0">
+                <Label minWidth="-Infinity" styleClass="kart-baslik" text="Veri dosyaları"/>
+                <Label fx:id="veriKlasoru" styleClass="ipucu"/>
+            </HBox>
+            <GridPane fx:id="dosyaTablosu" hgap="16.0" vgap="2.0">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="130.0" prefWidth="136.0"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                </columnConstraints>
+            </GridPane>
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onYedekAlClick"
+                        styleClass="birincil-dugme" text="Yedek al"/>
+                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onRaporYazClick"
+                        styleClass="ikincil-dugme" text="Günlük rapor yaz"/>
+                <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true" HBox.hgrow="ALWAYS">
+                    <HBox.margin>
+                        <Insets left="8.0"/>
+                    </HBox.margin>
+                </Label>
+            </HBox>
+        </VBox>
+
+        <!-- Örnek veri -->
+        <VBox maxWidth="300.0" minWidth="300.0" prefWidth="300.0" spacing="10.0" styleClass="kart, kart-sik">
+            <Label styleClass="kart-baslik" text="Örnek veri"/>
+            <Label styleClass="ipucu" wrapText="true"
+                   text="Gösterim için uydurma hasta ve başvuru ekler. Yalnızca yönetici doktor kullanabilir."/>
+            <VBox spacing="4.0">
+                <Label styleClass="alan-adi" text="Başvuru sayısı (1-50)"/>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <TextField fx:id="ornekSayisi" prefWidth="72.0" styleClass="sayi" text="10"/>
+                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onOrnekVeriClick"
+                            styleClass="ikincil-dugme" text="Örnek veri üret"/>
+                </HBox>
+            </VBox>
+            <Label fx:id="ornekSonucu" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
+        </VBox>
+    </HBox>
+
+    <HBox spacing="20.0" VBox.vgrow="ALWAYS">
+        <!-- İşlem günlüğü -->
+        <VBox spacing="10.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <Label minWidth="-Infinity" styleClass="kart-baslik" text="İşlem günlüğü"/>
+                <Label fx:id="gunlukSayisi" styleClass="ipucu"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onGunluguYenileClick"
+                        styleClass="ikincil-dugme" text="Yenile"/>
+            </HBox>
+            <ListView fx:id="gunlukListesi" fixedCellSize="70.0" minHeight="150.0" prefHeight="196.0"
+                      VBox.vgrow="ALWAYS">
+                <placeholder>
+                    <Label styleClass="bos-liste" wrapText="true"
+                           text="Günlükte kayıt yok. Oturum açma, kayıt ve triyaj gibi işlemler yapıldıkça burada görünür."/>
+                </placeholder>
+            </ListView>
+        </VBox>
+
+        <!-- Site duyurusu -->
+        <VBox maxWidth="300.0" minWidth="300.0" prefWidth="300.0" spacing="10.0" styleClass="kart, kart-sik">
+            <Label styleClass="kart-baslik" text="Site duyurusu"/>
+            <Label styleClass="ipucu" wrapText="true"
+                   text="Projenin web sitesindeki duyuru dosyası okunur. Site yanıt vermezse en çok birkaç saniye beklenir."/>
+            <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onDuyuruDenetleClick"
+                    styleClass="ikincil-dugme" text="Duyuruları denetle"/>
+            <Label fx:id="duyuruMetni" maxWidth="Infinity" wrapText="true"/>
+            <Label fx:id="duyuruSonucu" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
+        </VBox>
+    </HBox>
+</VBox>
