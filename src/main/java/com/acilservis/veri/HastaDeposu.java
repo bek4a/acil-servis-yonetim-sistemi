@@ -41,18 +41,30 @@ public class HastaDeposu extends DosyaDeposu {
     }
 
     /**
-     * Bütün hastaları dosyaya yazar; dosyadaki eski içerik silinir.
+     * Bütün hastaları dosyaya yazar; dosyadaki eski içerik yerini yenisine bırakır
+     * (iki aşamalı yazma, bkz. DosyaDeposu.satirlariYaz).
      *
      * @param hastalar yazılacak hastalar
      * @throws VeriDosyasiHatasi dosya yazılamazsa
      */
     public void kaydet(ArrayList<Hasta> hastalar) throws VeriDosyasiHatasi {
+        satirlariYaz(satirlaraCevir(hastalar));
+    }
+
+    /**
+     * Hastaları dosya satırlarına çevirir; dosyaya yazmaz. AcilServisYonetimi dört dosyayı
+     * birlikte kaydederken (IkiAsamaliKayit) satırları buradan alır.
+     *
+     * @param hastalar çevrilecek hastalar
+     * @return her hasta için bir satır
+     */
+    public ArrayList<String> satirlaraCevir(ArrayList<Hasta> hastalar) {
         ArrayList<String> satirlar = new ArrayList<String>();
         for (int i = 0; i < hastalar.size(); i++) {
             // Her hasta kendi satırını Kaydedilebilir arayüzünden gelen metotla üretir.
             satirlar.add(hastalar.get(i).dosyaSatirinaCevir());
         }
-        satirlariYaz(satirlar);
+        return satirlar;
     }
 
     /**

@@ -20,10 +20,11 @@ import java.util.ArrayList;
  * KAVRAM : Dizi mi ArrayList mi -> yatak sayısı sabit olduğu için dizi     Slide01 s.85, s.89
  * İLİŞKİ : DosyaDeposu (üst sınıf); Yatak, Basvuru
  * NEDEN  : Hangi hastanın hangi yatakta olduğu iki dosyada yazar: başvurunun kendi satırında
- *          (durum "gözlemde", yatak no) ve yataklar.txt'de. veriyiKaydet dört dosyayı sırayla
- *          yazar; program arada kapanırsa yataklar.txt eksik kalabilir. Bu yüzden asıl kaynak
- *          başvurunun kendi kaydıdır: yataklar.txt'de görünmeyen gözlemdeki başvuru da
- *          kendi yatağına yerleştirilir.
+ *          (durum "gözlemde", yatak no) ve yataklar.txt'de. veriyiKaydet dört dosyayı iki
+ *          aşamalı ve birlikte yazar (IkiAsamaliKayit), ama dosya elle düzenlenmiş ya da eski
+ *          bir sürümün yarım kaydından kalmış olabilir; yataklar.txt eksik kalabilir. Bu yüzden
+ *          asıl kaynak başvurunun kendi kaydıdır: yataklar.txt'de görünmeyen gözlemdeki
+ *          başvuru da kendi yatağına yerleştirilir.
  */
 public class YatakDeposu extends DosyaDeposu {
 
@@ -50,17 +51,27 @@ public class YatakDeposu extends DosyaDeposu {
     }
 
     /**
-     * Bütün yatakları (boş olanlar da) dosyaya yazar.
+     * Bütün yatakları (boş olanlar da) dosyaya yazar (iki aşamalı yazma).
      *
      * @param yataklar yatak dizisi
      * @throws VeriDosyasiHatasi dosya yazılamazsa
      */
     public void kaydet(Yatak[] yataklar) throws VeriDosyasiHatasi {
+        satirlariYaz(satirlaraCevir(yataklar));
+    }
+
+    /**
+     * Yatakları dosya satırlarına çevirir; dosyaya yazmaz (bkz. IkiAsamaliKayit).
+     *
+     * @param yataklar yatak dizisi
+     * @return her yatak için bir satır
+     */
+    public ArrayList<String> satirlaraCevir(Yatak[] yataklar) {
         ArrayList<String> satirlar = new ArrayList<String>();
         for (int i = 0; i < yataklar.length; i++) {
             satirlar.add(yataklar[i].dosyaSatirinaCevir());
         }
-        satirlariYaz(satirlar);
+        return satirlar;
     }
 
     /**

@@ -53,17 +53,28 @@ public class BasvuruDeposu extends DosyaDeposu {
     }
 
     /**
-     * Bütün başvuruları dosyaya yazar; dosyadaki eski içerik silinir.
+     * Bütün başvuruları dosyaya yazar; dosyadaki eski içerik yerini yenisine bırakır
+     * (iki aşamalı yazma, bkz. DosyaDeposu.satirlariYaz).
      *
      * @param basvurular yazılacak başvurular (açık ve kapalı hepsi)
      * @throws VeriDosyasiHatasi dosya yazılamazsa
      */
     public void kaydet(ArrayList<Basvuru> basvurular) throws VeriDosyasiHatasi {
+        satirlariYaz(satirlaraCevir(basvurular));
+    }
+
+    /**
+     * Başvuruları dosya satırlarına çevirir; dosyaya yazmaz (bkz. IkiAsamaliKayit).
+     *
+     * @param basvurular çevrilecek başvurular
+     * @return her başvuru için bir satır
+     */
+    public ArrayList<String> satirlaraCevir(ArrayList<Basvuru> basvurular) {
         ArrayList<String> satirlar = new ArrayList<String>();
         for (int i = 0; i < basvurular.size(); i++) {
             satirlar.add(basvurular.get(i).dosyaSatirinaCevir());
         }
-        satirlariYaz(satirlar);
+        return satirlar;
     }
 
     /**

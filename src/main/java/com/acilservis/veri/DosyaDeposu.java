@@ -27,14 +27,18 @@ import java.util.Scanner;
  * KAVRAM : Java'nın istisnasını yakalayıp yerine kendi özel istisnamızı atma -> throw
  *          Slide03 s.16-17, özel istisna sınıfı s.40-41 (asıl istisnanın "neden" olarak
  *          saklanması, yani zincirleme istisna, slaytta yok)
- * KAVRAM : protected -> ortak yazma/okuma metotlarını (satirlariYaz, satirlariOku, satirAtla,
- *          alanlaraAyir, klasoruHazirla) yalnızca alt sınıflar çağırır, arayüz çağıramaz
- *                                                                           Slide02 s.49-53
+ * KAVRAM : protected -> ortak yazma/okuma metotlarını (satirlariYaz, yeniDosyayaYaz,
+ *          satirlariOku, satirAtla, alanlaraAyir, klasoruHazirla) yalnızca alt sınıflar ve
+ *          aynı paketteki sınıflar (IkiAsamaliKayit) çağırır, arayüz çağıramaz  Slide02 s.49-53
  * İLİŞKİ : Alt sınıflar: HastaDeposu, PersonelDeposu, BasvuruDeposu, YatakDeposu, IslemGunlugu.
- *          VeriYedekleyici, getDosya() ile her deponun dosyasını bulur.
+ *          VeriYedekleyici, getDosya() ile her deponun dosyasını bulur. IkiAsamaliKayit,
+ *          yeniDosyayaYaz() ile "<ad>.yeni" dosyasını yazdırır ve sonra yerine koyar.
  * NEDEN  : Dört dosyanın da yazma ve okuma adımları aynıdır; yalnızca dosya adı, başlık ve
  *          satırın nasıl çözüleceği değişir. Ortak kısım burada bir kez yazıldı, farklı
  *          kısımlar alt sınıflara bırakıldı.
+ * NEDEN  : Bir dosya hiçbir zaman yerinde, üzerine yazılarak güncellenmez: önce "<ad>.yeni"
+ *          yazılır, tamamsa eskisinin yerine konur (bkz. IkiAsamaliKayit). Yazma yarıda
+ *          kalırsa asıl dosya bozulmaz.
  */
 public abstract class DosyaDeposu {
 
@@ -84,6 +88,20 @@ public abstract class DosyaDeposu {
         return new File(veriKlasoru, dosyaAdi());
     }
 
+    /**
+     * @return kaydın ilk aşamasında yazılan geçici dosya: "<ad>.yeni" (bkz. IkiAsamaliKayit)
+     */
+    public File getYeniDosya() {
+        return new File(veriKlasoru, dosyaAdi() + IkiAsamaliKayit.YENI_EKI);
+    }
+
+    /**
+     * @return kaydın ikinci aşamasında eski dosyanın kısa süre için taşındığı ad: "<ad>.eski"
+     */
+    public File getEskiDosya() {
+        return new File(veriKlasoru, dosyaAdi() + IkiAsamaliKayit.ESKI_EKI);
+    }
+
     /** @return veri dosyalarının bulunduğu klasör */
     public File getVeriKlasoru() {
         return veriKlasoru;
@@ -108,19 +126,35 @@ public abstract class DosyaDeposu {
     }
 
     /**
-     * Verilen satırları, başlık satırından sonra dosyaya yazar. Dosyada önceden ne varsa silinir.
+     * Verilen satırları, başlık satırından sonra deponun dosyasına yazar; dosyada önceden ne
+     * varsa yerini yeni içerik alır. Yazma iki aşamalıdır (bkz. IkiAsamaliKayit): yarıda
+     * kalırsa asıl dosya eski haliyle kalır. Birden çok dosyanın birlikte kaydedilmesi
+     * gerekiyorsa (AcilServisYonetimi.veriyiKaydet) IkiAsamaliKayit doğrudan kullanılır.
+     *
+     * @param satirlar dosyaya yazılacak kayıt satırları
+     * @throws VeriDosyasiHatasi dosya yazılamaz ya da yerine konamazsa
+     */
+    protected void satirlariYaz(ArrayList<String> satirlar) throws VeriDosyasiHatasi {
+        IkiAsamaliKayit kayit = new IkiAsamaliKayit(veriKlasoru);
+        kayit.ekle(this, satirlar);
+        kayit.tamamla();
+    }
+
+    /**
+     * Verilen satırları, başlık satırından sonra "<ad>.yeni" dosyasına yazar. Asıl dosyaya
+     * dokunmaz; yeni dosyayı yerine IkiAsamaliKayit koyar.
      * AKIŞ:
      *   1) klasör yoksa oluşturulur,
-     *   2) dosya UTF-8 olarak yazmak için açılır,
+     *   2) yeni dosya UTF-8 olarak yazmak için açılır,
      *   3) önce başlık, sonra her kayıt bir satır olarak yazılır,
      *   4) try bloğundan çıkınca dosya kendiliğinden kapanır.
      *
      * @param satirlar dosyaya yazılacak kayıt satırları
      * @throws VeriDosyasiHatasi dosya açılamaz ya da yazılamazsa
      */
-    protected void satirlariYaz(ArrayList<String> satirlar) throws VeriDosyasiHatasi {
+    protected void yeniDosyayaYaz(ArrayList<String> satirlar) throws VeriDosyasiHatasi {
         klasoruHazirla();
-        File dosya = getDosya();
+        File dosya = getYeniDosya();
         // SLAYT DIŞI: kodlama parametreli yapıcı. Slayttaki PrintWriter(dosya) bilgisayarın
         // varsayılan kodlamasını kullanır; Windows'ta Türkçe harfler bozulabilir.
         try (PrintWriter yazici = new PrintWriter(dosya, "UTF-8")) {
@@ -131,15 +165,15 @@ public abstract class DosyaDeposu {
             // SLAYT DIŞI: checkError(). PrintWriter yazma hatasında istisna atmaz, hatayı
             // yalnızca bu metotla bildirir; disk doluysa bunu öğrenmenin tek yolu budur.
             if (yazici.checkError()) {
-                throw new VeriDosyasiHatasi(dosyaAdi(), "dosyaya yazılırken hata oluştu", null);
+                throw new VeriDosyasiHatasi(dosya.getName(), "dosyaya yazılırken hata oluştu", null);
             }
         }
         catch (FileNotFoundException ex) {
             // Java'nın istisnası yakalanır; yerine Türkçe mesajlı VeriDosyasiHatasi atılır.
-            throw new VeriDosyasiHatasi(dosyaAdi(), "dosya yazmak için açılamadı", ex);
+            throw new VeriDosyasiHatasi(dosya.getName(), "dosya yazmak için açılamadı", ex);
         }
         catch (UnsupportedEncodingException ex) {
-            throw new VeriDosyasiHatasi(dosyaAdi(), "UTF-8 kodlaması desteklenmiyor", ex);
+            throw new VeriDosyasiHatasi(dosya.getName(), "UTF-8 kodlaması desteklenmiyor", ex);
         }
     }
 
@@ -220,6 +254,29 @@ public abstract class DosyaDeposu {
         if (alanlar.length != alanSayisi) {
             throw new GecersizVeriHatasi("Satır", satir,
                     alanSayisi + " alan bekleniyordu, " + alanlar.length + " alan var");
+        }
+        return alanlar;
+    }
+
+    /**
+     * Satırı alanlarına ayırır; iki farklı alan sayısından birini kabul eder. Dosya biçimi
+     * değiştiğinde eski programın yazdığı satırlar da okunabilsin diye kullanılır
+     * (ör. personel.txt: eski biçim 10, yeni biçim 11 alan).
+     * KAVRAM: Aşırı yükleme -> yukarıdaki alanlaraAyir ile aynı adda, farklı parametreli
+     *         (Slide02 s.24-26).
+     *
+     * @param satir           dosyadan okunan satır
+     * @param eskiAlanSayisi  eski biçimdeki alan sayısı
+     * @param yeniAlanSayisi  yeni biçimdeki alan sayısı
+     * @return alanlar; hangi biçim olduğu dizinin uzunluğundan anlaşılır
+     * @throws GecersizVeriHatasi alan sayısı ikisinden biri değilse
+     */
+    protected String[] alanlaraAyir(String satir, int eskiAlanSayisi, int yeniAlanSayisi)
+            throws GecersizVeriHatasi {
+        String[] alanlar = satir.split(Kaydedilebilir.AYRAC, -1);
+        if (alanlar.length != eskiAlanSayisi && alanlar.length != yeniAlanSayisi) {
+            throw new GecersizVeriHatasi("Satır", satir, yeniAlanSayisi + " (ya da eski biçimde "
+                    + eskiAlanSayisi + ") alan bekleniyordu, " + alanlar.length + " alan var");
         }
         return alanlar;
     }
