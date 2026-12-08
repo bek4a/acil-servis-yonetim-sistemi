@@ -192,7 +192,8 @@ public class KayitDenetleyici extends EkranDenetleyici {
         try {
             Hasta hasta = getYonetim().hastaAra(aranan);
             formuDoldur(hasta);
-            basariGoster("Kayıtlı hasta bulundu: " + hasta.getAdSoyad() + ". Şikâyeti ve geliş şeklini yazıp kaydedin.");
+            basariGoster("Kayıtlı hasta bulundu: " + hasta.getAdSoyad() + ". Şikâyeti ve geliş şeklini yazıp kaydedin; "
+                    + "başka bir hasta için Temizle'ye basın.");
         }
         catch (KayitBulunamadiHatasi ex) {
             // Bulunamaması hata değil: hasta ilk kez geliyor olabilir.
@@ -239,7 +240,7 @@ public class KayitDenetleyici extends EkranDenetleyici {
                 mesajYaz(aramaSonucu, "Eşleşen hasta yok. Yazımı denetleyin ya da hastayı yeni kayıt olarak açın.", true);
             }
             else {
-                mesajYaz(aramaSonucu, sonuclar.size() + " hasta bulundu. Birini seçip forma aktarın (çift tıklama da olur).", false);
+                mesajYaz(aramaSonucu, sonuclar.size() + " hasta bulundu; seçip forma aktarın.", false);
             }
         }
         catch (GecersizVeriHatasi ex) {
@@ -444,10 +445,11 @@ public class KayitDenetleyici extends EkranDenetleyici {
      * Arama listesinde bir hastanın satırını hazırlar.
      *
      * @param hasta listelenecek hasta
-     * @return "Ayşe Yılmaz · T.C. 12345678901 · 34 yaş" biçiminde metin
+     * @return iki satırlık metin: üstte ad soyad, altta "T.C. 12345678901 · 34 yaş"
      */
     private static String aramaSatiri(Hasta hasta) {
-        String satir = hasta.getAdSoyad() + " · T.C. " + hasta.getTcNo();
+        // "\n" satır sonudur; liste hücresi metni iki satır halinde gösterir.
+        String satir = hasta.getAdSoyad() + "\nT.C. " + hasta.getTcNo();
         int yas = hasta.yasHesapla();
         // yasHesapla, doğum tarihi bilinmiyorsa -1 döndürür; o zaman yaş yazılmaz.
         if (yas >= 0) {

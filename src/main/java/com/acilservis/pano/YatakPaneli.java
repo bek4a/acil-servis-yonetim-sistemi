@@ -17,7 +17,7 @@ import javax.swing.JPanel;
  *          dolu/boş biçimiyle anlatılır; renk tek başına anlam taşımaz.
  * KAVRAM : Kalıtım ve override -> JPanel'den türer, paintComponent yeniden yazılır  Slide02 s.3, s.20-23
  * KAVRAM : İç içe for döngüsü -> kareler satır ve sütun olarak dizilir  NYP-hafta1 s.12
- * KAVRAM : Oran sınıfı -> pay ve payda ayrı ayrı okunur                 Slide04 s.11
+ * KAVRAM : Oran sınıfı -> doluluk oranı pay ve payda olarak okunur (çekirdekteki Oran)
  * SLAYT DIŞI: Graphics2D çizim metotları (bkz. ListePaneli).
  * İLİŞKİ : PanoVerisi (yatakDoluMu, getYatakDolulugu), PanoTemasi, BeklemePanosu.
  */
@@ -27,14 +27,14 @@ public class YatakPaneli extends JPanel {
     private static final int SUTUN_SAYISI = 6;
     private static final int KARE = 16;
     private static final int ARALIK = 5;
-    private static final int KENAR = 22;
+    private static final int KENAR = 20;
 
     private PanoVerisi veri;
 
     /** Saydam zeminli, sayaç kutularıyla aynı yükseklikte panel. */
     public YatakPaneli() {
         setOpaque(false);
-        setPreferredSize(new Dimension(300, 104));
+        setPreferredSize(new Dimension(280, 96));
     }
 
     /**
@@ -62,20 +62,20 @@ public class YatakPaneli extends JPanel {
         g2.drawRoundRect(1, 1, getWidth() - 3, getHeight() - 3, 18, 18);
 
         g2.setFont(PanoTemasi.yazi(true, 20f));
-        g2.drawString("Dolu gözlem yatağı", KENAR, 34);
+        g2.drawString("Dolu gözlem yatağı", KENAR, 32);
         if (veri == null) {
             return;
         }
 
         Oran oran = veri.getYatakDolulugu();
-        g2.setFont(PanoTemasi.sayi(44f));
+        g2.setFont(PanoTemasi.sayi(42f));
         g2.setColor(PanoTemasi.BEYAZ);
-        g2.drawString(oran.getPay() + "/" + oran.getPayda(), KENAR, 88);
+        g2.drawString(oran.getPay() + "/" + oran.getPayda(), KENAR, 82);
 
         // Kareler sağ kenara yaslanır.
         int karelerinGenisligi = SUTUN_SAYISI * (KARE + ARALIK) - ARALIK;
         int sol = getWidth() - KENAR - karelerinGenisligi;
-        int ust = 52;
+        int ust = 46;
         int satirSayisi = (veri.yatakSayisi() + SUTUN_SAYISI - 1) / SUTUN_SAYISI;
         for (int satir = 0; satir < satirSayisi; satir++) {
             for (int sutun = 0; sutun < SUTUN_SAYISI; sutun++) {

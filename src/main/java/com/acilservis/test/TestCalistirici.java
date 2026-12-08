@@ -19,6 +19,14 @@ import com.acilservis.model.Personel;
 import com.acilservis.model.Triyaj;
 import com.acilservis.model.VitalBulgu;
 import com.acilservis.model.Yatak;
+import com.acilservis.konsol.KonsolMenu;
+import com.acilservis.pano.KlasorKaynagi;
+import com.acilservis.pano.PanoSatiri;
+import com.acilservis.pano.PanoTanitimi;
+import com.acilservis.pano.PanoVerisi;
+import com.acilservis.site.SiteDuyurusu;
+import com.acilservis.site.SiteTarayici;
+import com.acilservis.site.TaranmisSayfa;
 import com.acilservis.veri.BasvuruDeposu;
 import com.acilservis.veri.DosyaDeposu;
 import com.acilservis.veri.HastaDeposu;
@@ -30,6 +38,7 @@ import com.acilservis.yonetim.OrnekVeriUretici;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -54,6 +63,11 @@ import java.util.Scanner;
  *          geçici klasöründe (java.io.tmpdir) yeni bir klasör açılır, her grup onun içinde
  *          kendi alt klasörünü kullanır; sınamalar bitince klasör silinir. Grup başlığındaki
  *          T01..T19 numaraları rapordaki test senaryolarıdır.
+ * 17-20. GRUPLAR: ikincil arayüzlerin pencere açmadan sınanabilen kısımları: bekleme
+ *          panosunun ad gizleme ve satır hesapları (PanoVerisi), salt okunur klasör kaynağı
+ *          ve tanıtım kaynağı; betikle sürülen konsol menüsü; file: adresi ve ulaşılamayan
+ *          adresle site duyurusu; birbirine bağlı geçici HTML dosyalarıyla site tarayıcı.
+ *          Hepsi aynı geçici klasörde çalışır; internete çıkılmaz.
  *
  * ÇALIŞTIRMA: IntelliJ'de bu dosyada main'in yanındaki yeşil oka basın.
  */
@@ -110,6 +124,10 @@ public class TestCalistirici {
             grubuCalistir("Yataklar ve başvuru kapatma [T13, T14, T15]", 14);
             grubuCalistir("Geri alma", 15);
             grubuCalistir("Personel, rapor, yedek ve örnek veri", 16);
+            grubuCalistir("Bekleme panosu: ad gizleme, satırlar, veri kaynakları", 17);
+            grubuCalistir("Konsol menüsü (betikle girdi)", 18);
+            grubuCalistir("Site duyurusu (URL ve Scanner)", 19);
+            grubuCalistir("Site tarayıcı (web crawler)", 20);
         }
         finally {
             // finally: bir grup beklenmedik bir hatayla dursa bile klasör silinir (Slide03 s.24).
@@ -130,7 +148,7 @@ public class TestCalistirici {
      * Verilen numaralı sınama grubunu çalıştırır ve beklenmeyen istisnaları yakalar.
      *
      * @param baslik ekrana yazılacak grup başlığı
-     * @param grupNo çalıştırılacak grubun numarası (1-16)
+     * @param grupNo çalıştırılacak grubun numarası (1-20)
      */
     private static void grubuCalistir(String baslik, int grupNo) {
         System.out.println();
@@ -184,6 +202,18 @@ public class TestCalistirici {
                     break;
                 case 16:
                     yoneticiSinamalari();
+                    break;
+                case 17:
+                    panoSinamalari();
+                    break;
+                case 18:
+                    konsolSinamalari();
+                    break;
+                case 19:
+                    siteDuyurusuSinamalari();
+                    break;
+                case 20:
+                    siteTarayiciSinamalari();
                     break;
                 default:
                     System.out.println("Tanımsız grup: " + grupNo);
@@ -2066,5 +2096,385 @@ public class TestCalistirici {
         File ikinciYedek = ikinci.getSonYedekKlasoru();
         denetle("Art arda alınan iki yedek ayrı klasörlere yazılır",
                 !ikinciYedek.equals(yedek) && ikinciYedek.isDirectory() && yedek.isDirectory());
+    }
+
+    // ------------------------------------------------------------------ 17
+
+    /**
+     * 17. grup: bekleme panosunun pencereden bağımsız kısımlarını sınar: ad gizleme, satırların
+     * sırası ve içeriği, sayaçlar, yatak doluluğu; salt okunur klasör kaynağı; tanıtım kaynağı.
+     *
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     */
+    private static void panoSinamalari() throws AcilServisHatasi {
+        denetle("Pano: ad ve soyadın yalnızca baş harfleri görünür (Ç*** Ö***)",
+                PanoVerisi.adiMaskele("Çağrı", "Öztürk").equals("Ç*** Ö***"));
+        denetle("Pano: iki sözcüklü ad ve küçük harfler Türkçe kuralıyla büyütülür (İ*** A*** I***)",
+                PanoVerisi.adiMaskele("ilknur ayşe", "ışık").equals("İ*** A*** I***"));
+        denetle("Pano: fazla boşluk ve boş soyad sorun çıkarmaz",
+                PanoVerisi.adiMaskele("  Can  ", null).equals("C***") && PanoVerisi.adiMaskele(null, null).isEmpty());
+
+        // "Şimdi" sabit verilir; bekleme dakikaları her çalıştırmada aynı çıkar.
+        Date simdi = new GregorianCalendar(2026, 11, 8, 14, 0).getTime();
+        Basvuru sari = new Basvuru(9001, new Hasta(tcNo(901), "Ali", "Yıldız"), dakikaOnce(simdi, 50), "Baş ağrısı",
+                Basvuru.AYAKTAN);
+        sari.triyajUygula(Triyaj.SARI_1, null);
+        Basvuru kirmizi = new Basvuru(9002, new Hasta(tcNo(902), "Ece", "Kara"), dakikaOnce(simdi, 5), "Göğüs ağrısı",
+                Basvuru.AMBULANS);
+        kirmizi.triyajUygula(Triyaj.KIRMIZI_2, null);
+        Basvuru eskiSari = new Basvuru(9003, new Hasta(tcNo(903), "Şule", "Işık"), dakikaOnce(simdi, 75), "Ateş",
+                Basvuru.AYAKTAN);
+        eskiSari.triyajUygula(Triyaj.SARI_1, null);
+        Basvuru triyajsiz = new Basvuru(9004, new Hasta(tcNo(904), "Can", "Ak"), dakikaOnce(simdi, 2), "Öksürük",
+                Basvuru.AYAKTAN);
+        Basvuru gozlemde = new Basvuru(9005, new Hasta(tcNo(905), "Oya", "Su"), dakikaOnce(simdi, 90), "Bulantı",
+                Basvuru.AYAKTAN);
+        gozlemde.triyajUygula(Triyaj.YESIL, null);
+        gozlemde.muayeneyeAl(new Doktor(tcNo(906), "Elif", "Aydın", "D-906", "drsinama", SIFRE, "Acil Tıp"));
+        gozlemde.gozlemeAl(2);
+        Yatak[] yataklar = {new Yatak(1), new Yatak(2), new Yatak(3)};
+        yataklar[1].ata(gozlemde);
+
+        // Liste bilerek karışık sırada verilir; sıralamayı PanoVerisi yapmalı.
+        ArrayList<Basvuru> basvurular = new ArrayList<Basvuru>();
+        basvurular.add(triyajsiz);
+        basvurular.add(sari);
+        basvurular.add(gozlemde);
+        basvurular.add(eskiSari);
+        basvurular.add(kirmizi);
+        PanoVerisi veri = new PanoVerisi(basvurular, yataklar, simdi);
+        ArrayList<PanoSatiri> s = veri.getSatirlar();
+
+        denetle("Pano: yalnızca bekleyenler listelenir (gözlemdeki hasta panoda yok)", s.size() == 4);
+        denetle("Pano: sıra önce düzey, sonra geliş; triyaj bekleyen en sonda (9002, 9003, 9001, 9004)",
+                s.size() == 4 && s.get(0).getProtokolNo() == 9002 && s.get(1).getProtokolNo() == 9003
+                        && s.get(2).getProtokolNo() == 9001 && s.get(3).getProtokolNo() == 9004);
+        denetle("Pano: sıra numarası 1'den başlar; triyaj bekleyenin sırası yoktur",
+                s.get(0).getSiraNo() == 1 && s.get(2).getSiraNo() == 3 && s.get(3).getSiraNo() == PanoSatiri.SIRA_YOK);
+        denetle("Pano: satırda gizli ad ve bekleme süresi doğru (Ş*** I***, 75 dk = \"1 sa 15 dk\", \"5 dk\")",
+                s.get(1).getMaskeliAd().equals("Ş*** I***") && s.get(1).getBeklemeDakikasi() == 75
+                        && s.get(1).beklemeMetni().equals("1 sa 15 dk") && s.get(0).beklemeMetni().equals("5 dk"));
+        denetle("Pano: şeritteki kısa düzey adları (Kırmızı 2, Sarı 1, Triyaj bekliyor)",
+                s.get(0).kisaTriyajAdi().equals("Kırmızı 2") && s.get(2).kisaTriyajAdi().equals("Sarı 1")
+                        && s.get(3).kisaTriyajAdi().equals("Triyaj bekliyor"));
+        denetle("Pano: satırın metninde tam ad ve T.C. numarası bulunmaz",
+                !s.get(1).toString().contains("Işık") && !s.get(1).toString().contains(tcNo(903)));
+        denetle("Pano: renk sayaçları (1 kırmızı, 2 sarı, 0 yeşil, 1 triyaj bekliyor)",
+                veri.getKirmiziSayisi() == 1 && veri.getSariSayisi() == 2 && veri.getYesilSayisi() == 0
+                        && veri.getTriyajBekleyenSayisi() == 1);
+        denetle("Pano: yatak doluluğu 1/3, yalnızca 2 numaralı yatak dolu",
+                veri.getYatakDolulugu().getPay() == 1 && veri.getYatakDolulugu().getPayda() == 3
+                        && veri.yatakDoluMu(1) && !veri.yatakDoluMu(0) && veri.yatakSayisi() == 3);
+        denetle("Pano: sınır dışı satır indisi ve listede olmayan protokol null verir",
+                veri.satirVer(-1) == null && veri.satirVer(4) == null && veri.protokolIleBul(9005) == null
+                        && veri.protokolIleBul(9001) == s.get(2));
+
+        klasorKaynagiSinamalari();
+        panoTanitimiSinamalari();
+    }
+
+    /**
+     * @param simdi  başlangıç anı
+     * @param dakika kaç dakika öncesi
+     * @return simdi'den dakika kadar önceki an
+     */
+    private static Date dakikaOnce(Date simdi, int dakika) {
+        return new Date(simdi.getTime() - dakika * 60000L);
+    }
+
+    /**
+     * Normal kipteki panonun veri kaynağının dosyalara hiç yazmadığını, dosyalar değişmedikçe
+     * yeniden okumadığını ve JavaFX tarafında kaydedilen hastayı gördüğünü sınar.
+     *
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     */
+    private static void klasorKaynagiSinamalari() throws AcilServisHatasi {
+        AcilServisYonetimi yonetim = yeniSistem("pano-klasor");
+        File klasor = yonetim.getVeriKlasoru();
+        yonetim.girisYap("gokhan", SIFRE);
+        yonetim.hastaKaydet(tcNo(911), "Deniz", "Kaplan", "Karın ağrısı", Basvuru.AYAKTAN);
+        // Dosyalar sanki 10 saniye önce yazılmış gibi geri alınır; böylece bir sonraki kaydın
+        // zamanı, saat çözünürlüğü kaba olan dosya sistemlerinde de kesin olarak farklı olur.
+        // SLAYT DIŞI: File.setLastModified; dosyanın değiştirilme zamanını elle ayarlar.
+        File[] dosyalar = klasor.listFiles();
+        long eskiZaman = System.currentTimeMillis() - 10000;
+        for (int i = 0; i < dosyalar.length; i++) {
+            dosyalar[i].setLastModified(eskiZaman);
+        }
+        String onceki = klasorOzeti(klasor);
+
+        KlasorKaynagi kaynak = new KlasorKaynagi(klasor);
+        PanoVerisi ilk = kaynak.panoVerisiVer(new Date());
+        PanoVerisi ikinci = kaynak.panoVerisiVer(new Date());
+        denetle("Pano (normal kip): JavaFX tarafının kaydettiği hasta panoda görünür",
+                ilk.satirSayisi() == 1 && ilk.getSatirlar().get(0).getMaskeliAd().equals("D*** K***"));
+        denetle("Pano (normal kip): okurken hiçbir dosya oluşmaz ya da değişmez (ad, boyut, zaman aynı)",
+                klasorOzeti(klasor).equals(onceki));
+        denetle("Pano (normal kip): dosyalar değişmediyse yeniden okunmaz", kaynak.getOkumaSayisi() == 1
+                && ikinci.satirSayisi() == 1);
+
+        yonetim.hastaKaydet(tcNo(912), "Mert", "Uçar", "Baş dönmesi", Basvuru.AYAKTAN);
+        PanoVerisi ucuncu = kaynak.panoVerisiVer(new Date());
+        denetle("Pano (normal kip): dosya değişince yeniden okunur, yeni hasta görünür",
+                kaynak.getOkumaSayisi() == 2 && ucuncu.satirSayisi() == 2);
+
+        KlasorKaynagi bosKaynak = new KlasorKaynagi(new File(testKlasoru, "pano-olmayan-klasor"));
+        denetle("Pano (normal kip): klasör yoksa boş liste verir, klasörü oluşturmaz",
+                bosKaynak.panoVerisiVer(new Date()).satirSayisi() == 0
+                        && !new File(testKlasoru, "pano-olmayan-klasor").exists());
+    }
+
+    /**
+     * Klasördeki her dosyanın adını, boyutunu ve son değiştirilme zamanını tek metinde toplar.
+     *
+     * @param klasor özetlenecek klasör
+     * @return "ad:boyut:zaman;" parçalarından oluşan metin
+     */
+    private static String klasorOzeti(File klasor) {
+        File[] dosyalar = klasor.listFiles();
+        String ozet = "";
+        for (int i = 0; i < dosyalar.length; i++) {
+            ozet = ozet + dosyalar[i].getName() + ":" + dosyalar[i].length() + ":" + dosyalar[i].lastModified() + ";";
+        }
+        return ozet;
+    }
+
+    /**
+     * Tanıtım kaynağını sınar: boş açılmaz, ziyaretçinin yazdığı adla hasta ekler, hatalı adı
+     * alan adıyla reddeder, sıradakini çağırır, sıfırlanır, asıl veri klasörünü kullanmaz.
+     *
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     */
+    private static void panoTanitimiSinamalari() throws AcilServisHatasi {
+        PanoTanitimi tanitim = new PanoTanitimi(new File(testKlasoru, "pano-tanitim"), 2026);
+        tanitim.baslat();
+        denetle("Tanıtım: ilk açılışta örnek hastalarla dolu açılır",
+                tanitim.panoVerisiVer(new Date()).satirSayisi() > 0);
+
+        Basvuru eklenen = tanitim.hastaEkle("  Ayşe Nur Yılmaz ");
+        PanoSatiri satir = tanitim.panoVerisiVer(new Date()).protokolIleBul(eklenen.getProtokolNo());
+        denetle("Tanıtım: yazılan ad son boşluktan ad ve soyada ayrılır, geçerli T.C. no üretilir",
+                eklenen.getHasta().getAd().equals("Ayşe Nur") && eklenen.getHasta().getSoyad().equals("Yılmaz")
+                        && Kisi.tcNoGecerliMi(eklenen.getHasta().getTcNo()));
+        denetle("Tanıtım: eklenen hastanın triyajı yapılır, panoda gizli adıyla görünür",
+                eklenen.getDurum() == Durum.MUAYENE_BEKLIYOR && satir != null
+                        && satir.getMaskeliAd().equals("A*** N*** Y***"));
+
+        String alan = "";
+        try {
+            tanitim.hastaEkle("Ayşe");
+        }
+        catch (GecersizVeriHatasi ex) {
+            alan = ex.getAlanAdi();
+        }
+        denetle("Tanıtım: tek sözcüklü ad reddedilir, hata alanın adını söyler (Ad soyad)", alan.equals("Ad soyad"));
+
+        Basvuru cagrilan = tanitim.siradakiniCagir();
+        denetle("Tanıtım: sıradaki çağrılır, muayeneye alınır ve panodan düşer",
+                cagrilan.getDurum() == Durum.MUAYENEDE
+                        && tanitim.panoVerisiVer(new Date()).protokolIleBul(cagrilan.getProtokolNo()) == null);
+
+        tanitim.sifirla();
+        PanoVerisi sifirlanmis = tanitim.panoVerisiVer(new Date());
+        denetle("Tanıtım: sıfırlanınca eklenen hasta silinir, örnek hastalar yeniden gelir",
+                sifirlanmis.protokolIleBul(eklenen.getProtokolNo()) == null && sifirlanmis.satirSayisi() > 0);
+
+        boolean reddedildi = false;
+        try {
+            new PanoTanitimi(new File(AcilServisYonetimi.VARSAYILAN_KLASOR)).baslat();
+        }
+        catch (GecersizVeriHatasi ex) {
+            reddedildi = true;
+        }
+        denetle("Tanıtım: uygulamanın asıl \"veri\" klasörü tanıtımda kullanılamaz", reddedildi);
+    }
+
+    // ------------------------------------------------------------------ 18
+
+    /**
+     * 18. grup: konsol menüsünü betikle verilen girdiyle sürer: kayıttan taburcuya tam bir
+     * başvuru, sayı yerine harf yazılan iki soru, üç hatalı giriş ve biten girdi.
+     *
+     * @throws AcilServisHatasi sonuç denetlenirken bir işlem reddedilirse
+     * @throws IOException      çıktı dosyası yazılamaz ya da okunamazsa
+     */
+    private static void konsolSinamalari() throws AcilServisHatasi, IOException {
+        File klasor = new File(testKlasoru, "konsol");
+        String tc = tcNo(950);
+        // 1. çalıştırma: kayıt görevlisi hastayı kaydeder. Geliş şekline "iki", menüye "abc"
+        // yazılır; ikisinde de soru yeniden sorulmalı.
+        String betik1 = "gokhan\n1234\n2\n" + tc + "\nDeniz\nKaplan\nKarın ağrısı\niki\n1\nabc\n4\n0\n";
+        String cikti1 = konsoluCalistir(klasor, betik1, "konsol-1.txt");
+
+        AcilServisYonetimi kontrol = new AcilServisYonetimi(klasor);
+        kontrol.veriyiYukle();
+        kontrol.girisYap("elif", SIFRE);
+        ArrayList<Basvuru> acik = kontrol.listele();
+        denetle("Konsol: betikle hasta kaydı yapılır, başvuru dosyaya \"triyaj bekliyor\" olarak yazılır",
+                acik.size() == 1 && acik.get(0).getHasta().getTcNo().equals(tc)
+                        && acik.get(0).getDurum() == Durum.TRIYAJ_BEKLIYOR);
+        denetle("Konsol: sayı yerine harf yazılınca InputMismatchException yakalanır, soru yeniden sorulur (2 kez)",
+                kacKez(cikti1, "bir sayı değil") == 2 && cikti1.contains("\"iki\" bir sayı değil"));
+        if (acik.size() != 1) {
+            return;
+        }
+        int no = acik.get(0).getProtokolNo();
+        denetle("Konsol: bekleme listesi yeni hastayı gösterir", cikti1.contains("1. Protokol " + no + " | Deniz Kaplan"));
+
+        // 2. çalıştırma: hemşire triyaj yapar (Sarı 1), doktor çağırır ve taburcu eder.
+        String betik2 = "isil\n1234\n3\n" + no + "\n3\n1\nelif\n1234\n5\n6\n" + no
+                + "\n1\nKas ağrısı; istirahat önerildi\n0\n";
+        String cikti2 = konsoluCalistir(klasor, betik2, "konsol-2.txt");
+        AcilServisYonetimi kontrol2 = new AcilServisYonetimi(klasor);
+        kontrol2.veriyiYukle();
+        kontrol2.girisYap("elif", SIFRE);
+        Basvuru kapanan = kontrol2.basvuruBul(no);
+        denetle("Konsol: triyaj, çağırma ve taburcudan sonra başvuru kapanır (Sarı 1, Taburcu)",
+                kapanan.getDurum() == Durum.TABURCU && kapanan.getTriyajKodu() == Triyaj.SARI_1
+                        && kapanan.getTaniNotu().contains("istirahat"));
+        denetle("Konsol: her adım sonucunu ekrana yazar",
+                cikti2.contains("Triyaj kaydedildi") && cikti2.contains("Muayeneye alındı")
+                        && cikti2.contains("Başvuru kapatıldı"));
+
+        String cikti3 = konsoluCalistir(klasor, "a\nb\nc\nd\ne\nf\n", "konsol-3.txt");
+        denetle("Konsol: üç hatalı girişten sonra program kapanır",
+                cikti3.contains(KonsolMenu.EN_FAZLA_DENEME + " kez hatalı giriş") && !cikti3.contains("Seçiminiz"));
+
+        String cikti4 = konsoluCalistir(klasor, "elif\n1234\n4\n", "konsol-4.txt");
+        denetle("Konsol: girdi bitince program sonsuz döngüye girmeden kapanır", cikti4.contains("Girdi sona erdi"));
+    }
+
+    /**
+     * Konsol menüsünü, girdisi betikten gelecek ve çıktısı dosyaya gidecek biçimde çalıştırır.
+     *
+     * @param klasor   menünün veri klasörü
+     * @param betik    kullanıcının yazacağı satırlar ("\n" ile ayrılmış)
+     * @param dosyaAdi çıktının yazılacağı dosyanın adı (geçici klasörde)
+     * @return menünün ekrana yazdığı her şey
+     * @throws IOException çıktı dosyası açılamaz ya da okunamazsa
+     */
+    private static String konsoluCalistir(File klasor, String betik, String dosyaAdi) throws IOException {
+        File ciktiDosyasi = new File(testKlasoru, dosyaAdi);
+        // Scanner(String): metni, klavyeden yazılmış gibi okur.
+        // SLAYT DIŞI: PrintStream(File, kodlama); System.out ile aynı türdür, çıktıyı dosyaya yazar.
+        try (PrintStream yazici = new PrintStream(ciktiDosyasi, "UTF-8")) {
+            new KonsolMenu(new Scanner(betik), yazici, klasor).calistir();
+        }
+        String icerik = "";
+        try (Scanner okuyucu = new Scanner(ciktiDosyasi, "UTF-8")) {
+            while (okuyucu.hasNextLine()) {
+                icerik = icerik + okuyucu.nextLine() + "\n";
+            }
+        }
+        return icerik;
+    }
+
+    /**
+     * @param metin  içinde aranacak metin
+     * @param aranan aranan parça
+     * @return parçanın metinde kaç kez geçtiği
+     */
+    private static int kacKez(String metin, String aranan) {
+        int adet = 0;
+        int yer = metin.indexOf(aranan);
+        while (yer >= 0) {
+            adet++;
+            yer = metin.indexOf(aranan, yer + aranan.length());
+        }
+        return adet;
+    }
+
+    // ------------------------------------------------------------------ 19
+
+    /**
+     * 19. grup: site duyurusunu internete çıkmadan sınar: geçici dosyanın file: adresi,
+     * olmayan dosya, ulaşılamayan adres (kapalı yerel bağlantı noktası) ve protokolsüz adres.
+     *
+     * @throws IOException sınama dosyası yazılamazsa
+     */
+    private static void siteDuyurusuSinamalari() throws IOException {
+        File dosya = new File(testKlasoru, "duyuru.txt");
+        dosyayaYaz(dosya, new String[] {"Tanıtım sayfası yayında.", "Sunum: 22 Aralık 2026"});
+        // SLAYT DIŞI: File.toURI().toURL(); dosyanın yolunu "file:/..." biçiminde adrese çevirir.
+        SiteDuyurusu duyuru = new SiteDuyurusu(dosya.toURI().toURL().toString());
+        ArrayList<String> satirlar = duyuru.oku();
+        denetle("Duyuru: file: adresindeki dosya URL ve Scanner ile satır satır okunur (Türkçe harfler bozulmaz)",
+                duyuru.isAlindi() && satirlar.size() == 2 && satirlar.get(0).equals("Tanıtım sayfası yayında."));
+
+        SiteDuyurusu dosyaYok = new SiteDuyurusu(new File(testKlasoru, "olmayan.txt").toURI().toURL().toString());
+        ArrayList<String> sonuc = dosyaYok.oku();
+        denetle("Duyuru: dosya yoksa \"Duyuru alınamadı (sitede duyuru dosyası yok)\" döner",
+                !dosyaYok.isAlindi() && sonuc.size() == 1 && sonuc.get(0).contains("dosyası yok"));
+
+        // 1 numaralı bağlantı noktasında dinleyen bir sunucu olmaz; bağlantı hemen reddedilir.
+        SiteDuyurusu ulasilamaz = new SiteDuyurusu("http://127.0.0.1:1/duyuru.txt");
+        sonuc = ulasilamaz.oku();
+        denetle("Duyuru: siteye ulaşılamazsa program durmaz, \"Duyuru alınamadı\" ile başlayan tek satır döner",
+                !ulasilamaz.isAlindi() && sonuc.size() == 1 && sonuc.get(0).startsWith(SiteDuyurusu.ALINAMADI));
+
+        // Slayttaki örnek adres gibi protokolsüz yazılmış adres (Slide03 s.53).
+        SiteDuyurusu protokolsuz = new SiteDuyurusu("bek4a.github.io/duyuru.txt");
+        sonuc = protokolsuz.oku();
+        denetle("Duyuru: \"https://\" olmayan adres \"adres hatalı\" sonucunu verir",
+                !protokolsuz.isAlindi() && sonuc.get(0).contains("adres hatalı"));
+        denetle("Duyuru: varsayılan adres projenin sitesindeki duyuru.txt",
+                new SiteDuyurusu().getAdres().equals("https://bek4a.github.io/acil-servis-yonetim-sistemi/duyuru.txt"));
+    }
+
+    // ------------------------------------------------------------------ 20
+
+    /**
+     * 20. grup: site tarayıcıyı birbirine bağlı geçici HTML dosyalarıyla sınar: döngü
+     * (index -> a -> index), kırık bağlantı (eksik.html), site dışı bağlantılar, sayfa sınırı.
+     *
+     * @throws IOException sınama dosyaları yazılamazsa
+     */
+    private static void siteTarayiciSinamalari() throws IOException {
+        File site = new File(testKlasoru, "site");
+        site.mkdirs();
+        dosyayaYaz(new File(testKlasoru, "disarida.html"), new String[] {"<a href=\"site/index.html\">geri</a>"});
+        dosyayaYaz(new File(site, "index.html"), new String[] {
+                "<html><body>",
+                "<a href=\"a.html\">A</a> <a href=\"b.html#ust\">B</a>",
+                "<a href=\"https://www.saglik.gov.tr/\">Bakanlık</a> <a href=\"../disarida.html\">Dışarı</a>",
+                "<a href=\"#ust\">Başa dön</a> <a href=\"mailto:acil@example.com\">E-posta</a>",
+                "</body></html>"});
+        dosyayaYaz(new File(site, "a.html"), new String[] {
+                "<a href=\"b.html\">B</a>", "<a href=\"eksik.html\">kırık</a>", "<a href=\"index.html\">ana sayfa</a>"});
+        dosyayaYaz(new File(site, "b.html"), new String[] {"<a href=\"index.html\">ana</a><a href=\"a.html\">A</a>"});
+
+        String baslangic = new File(site, "index.html").toURI().toURL().toString();
+        String kapsam = baslangic.substring(0, baslangic.lastIndexOf('/') + 1);
+        SiteTarayici tarayici = new SiteTarayici(baslangic, 10);
+        tarayici.tara();
+        ArrayList<TaranmisSayfa> sayfalar = tarayici.getSayfalar();
+
+        int indexSayisi = 0;
+        boolean disariCikildi = false;
+        for (int i = 0; i < sayfalar.size(); i++) {
+            if (sayfalar.get(i).getAdres().equals(baslangic)) {
+                indexSayisi++;
+            }
+            if (!tarayici.kapsamdaMi(sayfalar.get(i).getAdres())) {
+                disariCikildi = true;
+            }
+        }
+        denetle("Tarayıcı: döngüye rağmen her sayfa bir kez gezilir (index, a, b, eksik = 4)",
+                sayfalar.size() == 4 && indexSayisi == 1);
+        denetle("Tarayıcı: kırık bağlantı \"açılamadı\" olarak raporlanır (yalnızca eksik.html)",
+                tarayici.acilamayanAdresler().size() == 1 && tarayici.acilamayanAdresler().get(0).equals(kapsam + "eksik.html"));
+        ArrayList<String> anaSayfaBaglantilari = sayfalar.get(0).getBaglantilar();
+        denetle("Tarayıcı: göreli bağlantı tam adrese çevrilir, #işaret atılır, mailto ve sayfa içi bağlantı atlanır",
+                anaSayfaBaglantilari.size() == 4 && anaSayfaBaglantilari.get(0).equals(kapsam + "a.html")
+                        && anaSayfaBaglantilari.get(1).equals(kapsam + "b.html"));
+        denetle("Tarayıcı: site dışı bağlantılar rapora yazılır ama gezilmez", !disariCikildi
+                && anaSayfaBaglantilari.contains("https://www.saglik.gov.tr/"));
+
+        SiteTarayici sinirli = new SiteTarayici(baslangic, 2);
+        sinirli.tara();
+        denetle("Tarayıcı: en fazla sayfa sınırına uyulur (2)", sinirli.getSayfalar().size() == 2);
+
+        ArrayList<String> rapor = tarayici.rapor();
+        denetle("Tarayıcı: raporun son satırı özettir", rapor.get(rapor.size() - 1).startsWith("Gezilen sayfa: 4, açılamayan: 1"));
     }
 }

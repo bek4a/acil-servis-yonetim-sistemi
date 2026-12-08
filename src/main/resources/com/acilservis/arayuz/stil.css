@@ -45,8 +45,8 @@
 
 /* İçerik ekranlarının iç boşluğu: içerik alanında bütün ekranlar aynı kenardan başlar */
 .ekran {
-    -fx-padding: 28 40 32 40;
-    -fx-spacing: 20;
+    -fx-padding: 24 40 24 40;
+    -fx-spacing: 16;
 }
 
 /* ---------- Sol menü ---------- */
@@ -102,8 +102,15 @@
     -fx-font-weight: bold;
 }
 
-.menu-dugme:focused {
-    -fx-border-color: #60C1E5;
+/* Klavyeyle (Tab) odaklanan menü düğmesi: seçili görünümüyle karışmasın diye ince bir çerçeve.
+   :focus-visible yalnızca odak klavyeyle geldiğinde geçerlidir; fareyle tıklamada görünmez. */
+.menu-dugme:focus-visible {
+    -fx-background-color: #4F6E99, #1B365D;
+    -fx-background-insets: 0, 1;
+}
+
+.menu-dugme.secili:focus-visible {
+    -fx-background-color: #60C1E5, #005A9C;
 }
 
 /* ---------- Üst çubuk ---------- */
@@ -111,7 +118,7 @@
     -fx-background-color: white;
     -fx-border-color: #A0E0EF;
     -fx-border-width: 0 0 1 0;
-    -fx-padding: 12 40 12 40;
+    -fx-padding: 10 40 10 40;
     -fx-spacing: 20;
 }
 
@@ -175,9 +182,9 @@
     -fx-padding: 24 28 24 28;
 }
 
-/* Tablo taşıyan kart: iç boşluk biraz daha dar */
+/* Sık yerleşimli kart (tablo, triyaj formu): iç boşluk biraz daha dar */
 .kart-sik {
-    -fx-padding: 18 22 14 22;
+    -fx-padding: 16 22 16 22;
 }
 
 .kart-baslik {
@@ -197,7 +204,7 @@
 
 /* ---------- Giriş alanları ---------- */
 .text-field {
-    -fx-padding: 8 12 8 12;
+    -fx-padding: 7 12 7 12;
     -fx-background-radius: 8, 7;
 }
 
@@ -210,7 +217,33 @@
 }
 
 .combo-box > .list-cell {
-    -fx-padding: 8 12 8 12;
+    -fx-padding: 7 12 7 12;
+    -fx-text-fill: #1B365D;
+}
+
+/* Tarih ve açılır kutunun ok düğmesi: gri değil, alanla aynı zeminde */
+.combo-box {
+    -fx-background-color: #7F94B0, white;
+    -fx-background-insets: 0, 1;
+}
+
+.combo-box > .arrow-button {
+    -fx-background-color: transparent;
+}
+
+.date-picker > .arrow-button {
+    -fx-background-color: #7F94B0, white;
+    -fx-background-insets: 0, 1 1 1 0;
+    -fx-background-radius: 0 8 8 0, 0 7 7 0;
+}
+
+.combo-box > .arrow-button > .arrow, .date-picker > .arrow-button > .calendar-button {
+    -fx-background-color: #005A9C;
+}
+
+.combo-box:focused {
+    -fx-background-color: #005A9C, white;
+    -fx-background-insets: 0, 2;
 }
 
 .text-area {
@@ -291,6 +324,15 @@
     -fx-padding: 4 18 4 0;
 }
 
+.radio-button > .radio {
+    -fx-background-color: #7F94B0, white;
+    -fx-background-insets: 0, 1.5;
+}
+
+.radio-button:selected > .radio > .dot {
+    -fx-background-color: #005A9C;
+}
+
 /* ---------- Listeler ---------- */
 .list-view {
     -fx-background-color: #A0E0EF, white;
@@ -299,18 +341,22 @@
     -fx-padding: 2;
 }
 
-.list-cell {
+/* Yalnızca listelerin hücreleri; açılır kutunun (ComboBox) kendi hücresi etkilenmesin */
+.list-view .list-cell {
     -fx-background-color: white;
     -fx-text-fill: #1B365D;
-    -fx-padding: 10 12 10 12;
+    -fx-padding: 9 12 9 12;
+}
+
+.list-view .list-cell:filled {
     -fx-border-color: transparent transparent #E3F4F9 transparent;
 }
 
-.list-cell:filled:hover {
+.list-view .list-cell:filled:hover {
     -fx-background-color: #E3F4F9;
 }
 
-.list-cell:filled:selected {
+.list-view .list-cell:filled:selected {
     -fx-background-color: #005A9C;
     -fx-text-fill: white;
 }
@@ -344,8 +390,8 @@
     -fx-background-color: white;
     -fx-border-color: #60C1E5;
     -fx-border-width: 0 0 0 4;
-    -fx-padding: 12 16 12 16;
-    -fx-spacing: 6;
+    -fx-padding: 8 14 8 14;
+    -fx-spacing: 4;
 }
 
 /* ---------- Triyaj renkleri (her zaman yazılı adla birlikte) ---------- */
@@ -492,13 +538,12 @@
     -fx-border-radius: 10;
     -fx-text-fill: #1B365D;
     -fx-font-weight: bold;
-    -fx-font-size: 14px;
+    -fx-font-size: 13px;
     -fx-text-alignment: center;
     -fx-alignment: center;
-    -fx-padding: 8 10 8 10;
-    -fx-min-width: 112;
-    -fx-pref-width: 112;
-    -fx-min-height: 58;
+    -fx-padding: 6 8 6 8;
+    -fx-min-width: 90;
+    -fx-min-height: 52;
     -fx-cursor: hand;
 }
 

@@ -30,17 +30,20 @@
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acilservis.arayuz.KayitDenetleyici">
 
-    <VBox spacing="2.0">
+    <HBox alignment="BASELINE_LEFT" spacing="16.0">
         <Label styleClass="baslik" text="Hasta kayıt"/>
-        <Label styleClass="aciklama" wrapText="true"
-               text="Gelen hastanın başvurusunu açın. Daha önce gelmiş hasta T.C. numarasıyla ya da adıyla bulunur."/>
-    </VBox>
+        <Label styleClass="aciklama" text="Daha önce gelmiş hasta T.C. numarasıyla ya da adıyla bulunur"/>
+    </HBox>
 
     <HBox spacing="24.0">
         <!-- Sol: başvuru formu -->
-        <VBox minWidth="470.0" spacing="16.0" styleClass="kart" HBox.hgrow="ALWAYS">
-            <Label styleClass="kart-baslik" text="Başvuru bilgileri"/>
-            <GridPane hgap="14.0" vgap="12.0">
+        <VBox minWidth="470.0" spacing="14.0" styleClass="kart" HBox.hgrow="ALWAYS">
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                <Label styleClass="kart-baslik" text="Başvuru bilgileri"/>
+                <Label fx:id="kayitliHastaNotu" managed="false" styleClass="gelis-etiketi" visible="false"
+                       text="Kayıtlı hasta: kimlik bilgileri kilitli"/>
+            </HBox>
+            <GridPane hgap="14.0" vgap="10.0">
                 <columnConstraints>
                     <ColumnConstraints minWidth="104.0" prefWidth="108.0"/>
                     <ColumnConstraints hgrow="ALWAYS" minWidth="130.0"/>
@@ -51,10 +54,8 @@
                 <Label styleClass="alan-adi" text="T.C. kimlik no"/>
                 <HBox alignment="CENTER_LEFT" spacing="12.0" GridPane.columnIndex="1" GridPane.columnSpan="3">
                     <TextField fx:id="tcNo" prefWidth="180.0" promptText="11 hane" styleClass="sayi"/>
-                    <Button fx:id="hastayiBulDugmesi" mnemonicParsing="false" onAction="#onHastayiBulClick"
-                            styleClass="ikincil-dugme" text="Hastayı bul"/>
-                    <Label fx:id="kayitliHastaNotu" managed="false" styleClass="gelis-etiketi" visible="false"
-                           text="Kayıtlı hasta: kimlik bilgileri kilitli"/>
+                    <Button fx:id="hastayiBulDugmesi" minWidth="-Infinity" mnemonicParsing="false"
+                            onAction="#onHastayiBulClick" styleClass="ikincil-dugme" text="Hastayı bul"/>
                 </HBox>
 
                 <Label styleClass="alan-adi" text="Ad" GridPane.rowIndex="1"/>
@@ -88,7 +89,7 @@
                 </HBox>
             </GridPane>
             <Label styleClass="ipucu" wrapText="true"
-                   text="Doğum tarihi, kan grubu ve alerji bilinmiyorsa boş bırakılabilir. Ad, soyad, T.C. no ve şikâyet zorunludur."/>
+                   text="Doğum tarihi ve alerji bilinmiyorsa boş bırakılır; kan grubu &quot;Bilinmiyor&quot; kalır."/>
 
             <HBox spacing="12.0">
                 <Button mnemonicParsing="false" onAction="#onKaydetClick" styleClass="birincil-dugme" text="Kaydet"/>
@@ -114,7 +115,7 @@
             </HBox>
             <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#onAraClick" styleClass="ikincil-dugme"
                     text="Ara"/>
-            <ListView fx:id="aramaSonuclari" minHeight="120.0" onMouseClicked="#onAramaListesiTiklandi"
+            <ListView fx:id="aramaSonuclari" fixedCellSize="68.0" minHeight="120.0" onMouseClicked="#onAramaListesiTiklandi"
                       prefHeight="160.0" VBox.vgrow="ALWAYS">
                 <placeholder>
                     <Label styleClass="bos-liste" wrapText="true"

@@ -39,7 +39,7 @@ public class SayacKutusu extends JPanel {
         this.yaziRengi = yaziRengi;
         // Kutunun köşeleri yuvarlak; köşelerin dışında panelin kendi zemini görünmesin.
         setOpaque(false);
-        setPreferredSize(new Dimension(200, 104));
+        setPreferredSize(new Dimension(200, 96));
     }
 
     /** @return kutuda gösterilen sayı */
@@ -83,11 +83,17 @@ public class SayacKutusu extends JPanel {
             g2.drawRoundRect(1, 1, en - 3, boy - 3, 18, 18);
         }
 
-        // Üstte ad, altında büyük sayı: dar kutuda da ad tek satıra sığar.
+        // Üstte ad, altında büyük sayı. Ad kutuya sığmıyorsa (dar pencere) punto
+        // sığana kadar birer birer küçültülür.
         g2.setColor(yaziRengi);
-        g2.setFont(PanoTemasi.yazi(true, 20f));
-        g2.drawString(ad, 22, 34);
+        float punto = 20f;
+        g2.setFont(PanoTemasi.yazi(true, punto));
+        while (g2.getFontMetrics().stringWidth(ad) > en - 36 && punto > 12f) {
+            punto--;
+            g2.setFont(PanoTemasi.yazi(true, punto));
+        }
+        g2.drawString(ad, 18, 32);
         g2.setFont(PanoTemasi.sayi(48f));
-        g2.drawString(String.valueOf(sayi), 22, boy - 16);
+        g2.drawString(String.valueOf(sayi), 18, boy - 14);
     }
 }

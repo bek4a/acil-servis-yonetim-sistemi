@@ -14,6 +14,7 @@ import com.acilservis.yonetim.AcilServisYonetimi;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
+import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
@@ -75,9 +76,6 @@ public class TriyajDenetleyici extends EkranDenetleyici {
 
     @FXML
     private Label hastaYasKan;
-
-    @FXML
-    private Label gelisBilgisi;
 
     @FXML
     private Label hastaSikayeti;
@@ -215,7 +213,7 @@ public class TriyajDenetleyici extends EkranDenetleyici {
             oneriEtiketi.getStyleClass().removeAll("triyaj-kirmizi", "triyaj-sari", "triyaj-yesil", "triyaj-yok");
             oneriEtiketi.getStyleClass().add(Bicim.triyajSinifi(kod));
 
-            String aciklama = "Bu yalnızca ölçümlere dayanan bir öneridir; düzeyi hemşire hastayı değerlendirerek seçer.";
+            String aciklama = "Yalnızca öneridir; düzeyi hemşire hastayı görerek seçer.";
             if (kod == Triyaj.YESIL && seciliBasvuru != null && seciliBasvuru.getGelisSekli() == Basvuru.AMBULANS) {
                 aciklama = "Ölçümler yeşili gösteriyor, ancak 112 ambulansıyla gelen hastaya yeşil verilmez; "
                         + "en az Sarı (kategori 2) seçilmeli. " + aciklama;
@@ -312,13 +310,22 @@ public class TriyajDenetleyici extends EkranDenetleyici {
         spo2.setText("95");
         onOneriAlClick();
         sari1Dugmesi.setSelected(true);
+        // Seçim ve öneri kutusu sağ sütunu uzattı, dolayısıyla listenin yüksekliği değişti.
+        // Kaydırma yeni yüksekliğe göre yapılsın diye yerleşim önce yeniden hesaplatılır;
+        // yoksa seçili satır listenin altında yarım kalır.
+        // SLAYT DIŞI: applyCss ve layout; JavaFX'in bir sonraki çizimde yapacağı işi o anda yaptırır.
+        Parent kok = bekleyenListesi.getScene().getRoot();
+        kok.applyCss();
+        kok.layout();
+        bekleyenListesi.scrollTo(secilecek);
     }
 
     // ================================================================== yardımcı metotlar
 
     /**
      * Triyaj bekleyen başvuruları çekirdekten alıp listeye yazar. Her satır iki satırlıktır:
-     * üstte hastanın adı, altta protokol no, geliş saati, geliş şekli ve şikâyet.
+     * üstte hastanın adı, altta protokol no, geliş saati ve geliş şekli (şikâyet, seçilince
+     * alttaki kartta görünür).
      */
     private void listeyiYenile() {
         bekleyenListesi.getItems().clear();
@@ -328,9 +335,10 @@ public class TriyajDenetleyici extends EkranDenetleyici {
             bekleyenler = getYonetim().listele(Durum.TRIYAJ_BEKLIYOR);
             for (int i = 0; i < bekleyenler.size(); i++) {
                 Basvuru basvuru = bekleyenler.get(i);
+                // "\n" satır sonudur; liste hücresi metni iki satır halinde gösterir.
                 String satir = basvuru.getHasta().getAdSoyad() + "\n"
                         + "Protokol " + basvuru.getProtokolNo() + " · " + Bicim.saatDakikaMetni(basvuru.getGelisZamani())
-                        + " · " + Bicim.gelisSekliAdi(basvuru.getGelisSekli()) + " · " + basvuru.getSikayet();
+                        + " · " + Bicim.gelisSekliAdi(basvuru.getGelisSekli());
                 bekleyenListesi.getItems().add(satir);
             }
         }
@@ -375,7 +383,8 @@ public class TriyajDenetleyici extends EkranDenetleyici {
         Hasta hasta = basvuru.getHasta();
         hastaAdi.setText(hasta.getAdSoyad());
         gelisEtiketi.setText(Bicim.gelisSekliAdi(basvuru.getGelisSekli()));
-        protokolNo.setText("Protokol " + basvuru.getProtokolNo());
+        protokolNo.setText("Protokol " + basvuru.getProtokolNo() + " · geliş "
+                + Bicim.saatDakikaMetni(basvuru.getGelisZamani()) + " (" + basvuru.beklemeDakikasi() + " dk önce)");
         hastaTcNo.setText(hasta.getTcNo());
 
         String yas = "yaşı bilinmiyor";
@@ -383,8 +392,6 @@ public class TriyajDenetleyici extends EkranDenetleyici {
             yas = hasta.yasHesapla() + " yaş";
         }
         hastaYasKan.setText(yas + ", " + hasta.getKanGrubu());
-        gelisBilgisi.setText(Bicim.saatDakikaMetni(basvuru.getGelisZamani()) + " (" + basvuru.beklemeDakikasi()
-                + " dk önce)");
         hastaSikayeti.setText(basvuru.getSikayet());
         if (hasta.getAlerjiNotu().isEmpty()) {
             hastaAlerjisi.setText("Bilinen alerji yok");
@@ -443,7 +450,7 @@ public class TriyajDenetleyici extends EkranDenetleyici {
      * Altı ölçüm alanını okur.
      * AKIŞ:
      *   1) dolu alanlar sayılır; hiçbiri dolu değilse null döner (gözlemle triyaj),
-     *   2) bir kısmı doluysa boş olanlar işaretlenir, ilk boş alanın adıyla hata atılır,
+     *   2) bir kısmı doluysa boş olanlar işaretlenir, hepsinin adıyla hata atılır,
      *   3) hepsi doluysa sayıya çevrilir (çevrilemeyen alan adıyla bildirilir),
      *   4) VitalBulgu yapıcısı değerlerin sınırlarını denetler.
      *
@@ -462,17 +469,19 @@ public class TriyajDenetleyici extends EkranDenetleyici {
             return null;
         }
         if (doluSayisi < vitalAlanlari.length) {
-            String ilkBosAlan = null;
+            // Boş alanların hepsi işaretlenir ve adları virgülle sıralanır.
+            String bosAlanlar = "";
             for (int i = 0; i < vitalAlanlari.length; i++) {
                 if (vitalAlanlari[i].getText().trim().isEmpty()) {
                     alanIsaretle(vitalAlanlari[i], true);
-                    if (ilkBosAlan == null) {
-                        ilkBosAlan = VITAL_ADLARI[i];
+                    if (!bosAlanlar.isEmpty()) {
+                        bosAlanlar = bosAlanlar + ", ";
                     }
+                    bosAlanlar = bosAlanlar + VITAL_ADLARI[i];
                 }
             }
-            throw new GecersizVeriHatasi(ilkBosAlan, "", "boş bırakıldı. Ölçüm girilecekse altı değerin hepsi "
-                    + "yazılmalı; gözlemle triyajda altısı da boş bırakılır");
+            throw new GecersizVeriHatasi("Vital bulgular", bosAlanlar, bosAlanlar + " boş. Ölçüm girilecekse "
+                    + "altı değerin hepsi yazılmalı; gözlemle triyajda altısı da boş bırakılır");
         }
         // Sıra VITAL_ADLARI ile aynıdır: 0 ateş, 1 nabız, 2 büyük, 3 küçük tansiyon, 4 solunum, 5 SpO2.
         double olculenAtes = ondalikOku(0);

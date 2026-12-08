@@ -23,7 +23,8 @@ import javax.swing.JPanel;
  *          paintComponent'i çağırır; çalışan gövde bu sınıfınkidir       Slide02 s.30-33
  * KAVRAM : Casting -> paintComponent'e gelen Graphics nesnesi gerçekte Graphics2D'dir;
  *          kenar yumuşatma gibi ek metotlar için dönüştürülür           Slide02 s.34-36
- * SLAYT DIŞI: Graphics2D çizim metotları (fillRoundRect, drawString, FontMetrics, RenderingHints).
+ * SLAYT DIŞI: Graphics2D çizim metotları (fillRoundRect, drawString, clipRect, FontMetrics,
+ *          RenderingHints).
  *          Slaytlarda çizim yok; panoyu uzaktan okunur kılmanın en sade yolu satırları
  *          kendimiz çizmektir.
  * İLİŞKİ : PanoVerisi ve PanoSatiri (çizilen veri), PanoTemasi (renk ve yazı tipi),
@@ -41,6 +42,10 @@ public class ListePaneli extends JPanel {
     private static final int SIRA_X = KENAR;
     private static final int PROTOKOL_X = KENAR + 64;
     private static final int AD_X = KENAR + 190;
+    /** Dar pencerede protokol sütunu gösterilmez; ad, sıranın hemen yanından başlar. */
+    private static final int DAR_AD_X = KENAR + 64;
+    /** Bu genişlikten dar panel "dar" sayılır. */
+    private static final int DAR_GENISLIK = 760;
     /** Bekleme sütununun genişliği. */
     private static final int BEKLEME_GENISLIGI = 160;
 
@@ -165,8 +170,10 @@ public class ListePaneli extends JPanel {
         g2.setColor(PanoTemasi.BUZ_MAVISI);
         int y = BASLIK_YUKSEKLIGI - 14;
         g2.drawString("SIRA", SIRA_X, y);
-        g2.drawString("PROTOKOL", PROTOKOL_X, y);
-        g2.drawString("HASTA", AD_X, y);
+        if (!darMi()) {
+            g2.drawString("PROTOKOL", PROTOKOL_X, y);
+        }
+        g2.drawString("HASTA", adX(), y);
         g2.drawString("TRİYAJ", seritX(), y);
         sagaYasliYaz(g2, "BEKLEME", genislik - KENAR, y);
         g2.setColor(PanoTemasi.AYIRICI);
@@ -209,19 +216,22 @@ public class ListePaneli extends JPanel {
             g2.drawString(String.valueOf(satir.getSiraNo()), SIRA_X, taban);
         }
 
-        g2.setFont(PanoTemasi.sayi(26f));
-        g2.setColor(PanoTemasi.BUZ_MAVISI);
-        if (secili) {
-            g2.setColor(PanoTemasi.BEYAZ);
+        // Dar pencerede protokol numarası yalnızca sağdaki ayrıntı kartında görünür.
+        if (!darMi()) {
+            g2.setFont(PanoTemasi.sayi(26f));
+            g2.setColor(PanoTemasi.BUZ_MAVISI);
+            if (secili) {
+                g2.setColor(PanoTemasi.BEYAZ);
+            }
+            g2.drawString(String.valueOf(satir.getProtokolNo()), PROTOKOL_X, taban - 1);
         }
-        g2.drawString(String.valueOf(satir.getProtokolNo()), PROTOKOL_X, taban - 1);
 
         // Ad, şeridin altına taşmasın diye yalnızca kendi sütununa çizilir (kırpma).
         Shape eskiKirpma = g2.getClip();
-        g2.clipRect(AD_X, ust, seritX() - AD_X - 16, SATIR_YUKSEKLIGI);
+        g2.clipRect(adX(), ust, seritX() - adX() - 16, SATIR_YUKSEKLIGI);
         g2.setFont(PanoTemasi.yazi(true, 30f));
         g2.setColor(PanoTemasi.BEYAZ);
-        g2.drawString(satir.getMaskeliAd(), AD_X, taban + 2);
+        g2.drawString(satir.getMaskeliAd(), adX(), taban + 2);
         g2.setClip(eskiKirpma);
 
         triyajSeridiCiz(g2, satir.getTriyajKodu(), satir.kisaTriyajAdi(),
@@ -232,9 +242,22 @@ public class ListePaneli extends JPanel {
         sagaYasliYaz(g2, satir.beklemeMetni(), genislik - KENAR, taban - 1);
     }
 
+    /** @return panel dar mı (ör. 1024 piksellik pencere); darsa sütunlar sıkıştırılır */
+    private boolean darMi() {
+        return getWidth() < DAR_GENISLIK;
+    }
+
+    /** @return hasta adı sütununun sol kenarı */
+    private int adX() {
+        if (darMi()) {
+            return DAR_AD_X;
+        }
+        return AD_X;
+    }
+
     /** @return triyaj şeridinin genişliği; dar pencerede ada yer kalsın diye daralır */
     private int seritGenisligi() {
-        if (getWidth() < 800) {
+        if (darMi()) {
             return 160;
         }
         return 200;

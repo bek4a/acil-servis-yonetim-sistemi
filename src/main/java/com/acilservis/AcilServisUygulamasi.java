@@ -154,6 +154,13 @@ public class AcilServisUygulamasi extends Application {
                 ekran = ekraniAc(scene, ekranAdi);
             }
             if (ekran != null) {
+                // Yeni yüklenen ekran henüz hiç yerleştirilmedi: içerik alanı (ScrollPane) onu
+                // ancak ilk çizimde sahneye bağlar. Ekran örnek seçim yapmadan önce yerleşim
+                // hemen yaptırılır; yoksa ör. listedeki seçili satıra kaydırma yanlış hesaplanır.
+                // SLAYT DIŞI: applyCss ve layout; JavaFX'in bir sonraki çizimde yapacağı işi
+                // o anda yaptırır.
+                scene.getRoot().applyCss();
+                scene.getRoot().layout();
                 ekran.ekranGoruntusuIcinHazirla();
             }
             ekranGoruntusuAlVeKapat(scene, System.getProperty("ekran.goruntusu"));

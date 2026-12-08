@@ -23,7 +23,7 @@ import javax.swing.JPanel;
  */
 public class AyrintiPaneli extends JPanel {
 
-    private static final int KENAR = 22;
+    private static final int KENAR = 20;
 
     /** Gösterilen satır; seçili satır yoksa null. */
     private PanoSatiri satir;
@@ -110,9 +110,9 @@ public class AyrintiPaneli extends JPanel {
         g2.setFont(PanoTemasi.yazi(false, 18f));
         g2.setColor(PanoTemasi.BUZ_MAVISI);
         g2.drawString(etiket, KENAR, y);
-        g2.setFont(PanoTemasi.yazi(true, 20f));
+        g2.setFont(PanoTemasi.yazi(true, 19f));
         g2.setColor(PanoTemasi.BEYAZ);
-        g2.drawString(deger, KENAR + 90, y);
+        g2.drawString(deger, KENAR + 82, y);
         return y + 32;
     }
 }

@@ -43,8 +43,8 @@ import javax.swing.Timer;
 /*
  * DOSYA  : BeklemePanosu.java
  * GÖREVİ : Acil servis bekleme salonunun duvar ekranıdır (Swing penceresi). Muayene
- *          sırasını büyük yazıyla, adları gizleyerek gösterir; üstte renk başına bekleyen
- *          sayıları ve saat, sağda yatak doluluğu ve tıklanan satırın ayrıntısı vardır.
+ *          sırasını büyük yazıyla, adları gizleyerek gösterir; üstte saat, renk başına
+ *          bekleyen sayıları ve gözlem yatağı doluluğu, sağda tıklanan satırın ayrıntısı vardır.
  *          İki kipi vardır:
  *            Normal  : yalnızca okur. JavaFX uygulamasının veri klasörünü 5 saniyede bir
  *                      okur (KlasorKaynagi); orada kaydedilen hasta burada görünür.
@@ -131,8 +131,8 @@ public class BeklemePanosu extends JFrame implements ActionListener {
      * Panoyu kurar ama göstermez (göstermek için goster()).
      * AKIŞ:
      *   1) kaynak saklanır; tanıtım kaynağı ise ayrıca tanitim alanına konur,
-     *   2) üst bölüm (başlık, saat, sayaçlar), orta bölüm (liste, yataklar, ayrıntı) ve
-     *      alt bölüm (durum satırı; tanıtımda düğmeler) yerleştirilir,
+     *   2) üst bölüm (başlık, saat, sayaçlar, yatak kutusu), orta bölüm (liste, ayrıntı kartı)
+     *      ve alt bölüm (durum satırı; tanıtımda düğmeler) yerleştirilir,
      *   3) dinleyiciler kaydedilir, iki zamanlayıcı oluşturulur,
      *   4) veri ilk kez okunur, saat ilk kez yazılır.
      *
@@ -152,7 +152,7 @@ public class BeklemePanosu extends JFrame implements ActionListener {
         setMinimumSize(new Dimension(1024, 700));
         setLocationRelativeTo(null);
 
-        JPanel kok = new JPanel(new BorderLayout(0, 18));
+        JPanel kok = new JPanel(new BorderLayout(0, 16));
         kok.setBackground(PanoTemasi.LACIVERT);
         kok.setBorder(BorderFactory.createEmptyBorder(22, 32, 14, 32));
         kok.add(ustBolumOlustur(), BorderLayout.NORTH);
@@ -176,6 +176,8 @@ public class BeklemePanosu extends JFrame implements ActionListener {
         saatZamanlayici = new Timer(SAAT_ARALIGI_MS, new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent olay) {
+                // AKIŞ: 1) zamanlayıcı her saniye bu metodu çağırır, 2) saatiGuncelle saat ve
+                //       tarih etiketlerine o anki zamanı yazar.
                 saatiGuncelle();
             }
         });
@@ -184,6 +186,8 @@ public class BeklemePanosu extends JFrame implements ActionListener {
         yenilemeZamanlayici = new Timer(YENILEME_ARALIGI_MS, new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent olay) {
+                // AKIŞ: 1) zamanlayıcı 5 saniyede bir bu metodu çağırır, 2) yenile() veriyi
+                //       kaynaktan alıp listeyi, sayaçları ve yatak kutusunu yeniden çizer.
                 yenile();
             }
         });
@@ -195,7 +199,8 @@ public class BeklemePanosu extends JFrame implements ActionListener {
     // ================================================================== ekranın kurulması
 
     /**
-     * Üst bölümü kurar: solda başlık, sağda saat ve tarih, altında dört sayaç kutusu.
+     * Üst bölümü kurar: solda başlık, sağda saat ve tarih; altında dört sayaç kutusu ve
+     * gözlem yatağı kutusu.
      *
      * @return üst bölümün paneli
      */
@@ -239,7 +244,7 @@ public class BeklemePanosu extends JFrame implements ActionListener {
         sayacSatiri.add(sayaclar, BorderLayout.CENTER);
         sayacSatiri.add(yatakPaneli, BorderLayout.EAST);
 
-        JPanel ust = new JPanel(new BorderLayout(0, 18));
+        JPanel ust = new JPanel(new BorderLayout(0, 16));
         ust.setOpaque(false);
         ust.add(baslikSatiri, BorderLayout.NORTH);
         ust.add(sayacSatiri, BorderLayout.CENTER);
@@ -254,7 +259,7 @@ public class BeklemePanosu extends JFrame implements ActionListener {
     private JPanel ortaBolumOlustur() {
         listePaneli = new ListePaneli();
         ayrintiPaneli = new AyrintiPaneli();
-        ayrintiPaneli.setPreferredSize(new Dimension(300, 100));
+        ayrintiPaneli.setPreferredSize(new Dimension(280, 100));
 
         JPanel orta = new JPanel(new BorderLayout(22, 0));
         orta.setOpaque(false);
@@ -294,7 +299,7 @@ public class BeklemePanosu extends JFrame implements ActionListener {
      */
     private JPanel tanitimSeridiOlustur() {
         JLabel adEtiketi = etiketOlustur("Ad Soyad", PanoTemasi.yazi(true, 18f), PanoTemasi.LACIVERT);
-        adAlani = new JTextField(16);
+        adAlani = new JTextField(12);
         adAlani.setFont(PanoTemasi.yazi(false, 20f));
         adAlani.setForeground(PanoTemasi.LACIVERT);
         adAlani.setBorder(BorderFactory.createCompoundBorder(
@@ -379,7 +384,7 @@ public class BeklemePanosu extends JFrame implements ActionListener {
         }
         dugme.setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(cerceve, 2),
-                BorderFactory.createEmptyBorder(6, 16, 4, 16)));
+                BorderFactory.createEmptyBorder(6, 14, 4, 14)));
         return dugme;
     }
 
@@ -569,6 +574,8 @@ public class BeklemePanosu extends JFrame implements ActionListener {
         Timer bekleme = new Timer(1500, new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent olay) {
+                // AKIŞ: 1) 1,5 saniye dolunca bu metot bir kez çalışır, 2) ekranGoruntusuAlVeKapat
+                //       pencereyi resme çizer, PNG yazar ve programı kapatır.
                 ekranGoruntusuAlVeKapat(hedefDosya);
             }
         });
@@ -685,6 +692,8 @@ public class BeklemePanosu extends JFrame implements ActionListener {
          */
         @Override
         public void windowOpened(WindowEvent olay) {
+            // AKIŞ: 1) pencere ilk kez görününce çalışır, 2) tanıtımda ad alanı, normal kipte
+            //       liste klavye odağını alır.
             if (adAlani != null) {
                 adAlani.requestFocusInWindow();
             }
@@ -793,6 +802,7 @@ public class BeklemePanosu extends JFrame implements ActionListener {
          */
         @Override
         public void mouseEntered(MouseEvent olay) {
+            // AKIŞ: 1) fare listenin üstüne girer, 2) listenin imleci el işaretine çevrilir.
             listePaneli.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         }
 
@@ -803,6 +813,7 @@ public class BeklemePanosu extends JFrame implements ActionListener {
          */
         @Override
         public void mouseExited(MouseEvent olay) {
+            // AKIŞ: 1) fare listeden çıkar, 2) imleç olağan oka döner.
             listePaneli.setCursor(Cursor.getDefaultCursor());
         }
     }
