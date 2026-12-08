@@ -24,6 +24,7 @@ import java.util.Scanner;
  * KAVRAM : File sınıfı, PrintWriter ile yazma, Scanner ile okuma         Slide03 s.43-50
  * KAVRAM : try-with-resources ve çoklu catch                             Slide03 s.49, s.18-19
  * KAVRAM : Kalıtım -> mesaj metotları EkranDenetleyici'den gelir         Slide02 s.3
+ * SLAYT DIŞI: VBox; dosya satırları sayısı önceden bilinmediği için kodda eklenir.
  * İLİŞKİ : kurulum.fxml (fx:id ve onAction adları buradaki adlarla aynı olmak zorunda),
  *          FontSecici (kullanılan yazı tipini söyler), AcilServisYonetimi (veri klasörü,
  *          dosyaBilgileri)

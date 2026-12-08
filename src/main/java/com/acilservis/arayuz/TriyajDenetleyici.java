@@ -39,6 +39,8 @@ import java.util.ArrayList;
  * KAVRAM : static metot çağrısı -> AcilServisYonetimi.triyajOner(...) nesnesiz çağrılır
  *                                                                      Slide01 s.41-43
  * KAVRAM : Nesne dizisi -> altı alan ve beş düğme dizide; döngüyle işlenir  Slide01 s.70-73
+ * SLAYT DIŞI: ListView, ToggleButton ve VBox (nedeni triyaj.fxml'de), ChangeListener
+ *          (nedeni initialize'da).
  * İLİŞKİ : triyaj.fxml (görünüm), AcilServisYonetimi (listele, triyajYap, triyajOner),
  *          VitalBulgu (ölçüm değerlerinin sınırlarını kendisi denetler), Triyaj, Bicim
  */
@@ -165,6 +167,14 @@ public class TriyajDenetleyici extends EkranDenetleyici {
         // SLAYT DIŞI: ChangeListener; JavaFX'te bir değerin değiştiğini bildiren dinleyici
         // arayüzüdür. Slayttaki ActionListener gibi tek metodu vardır: changed.
         bekleyenListesi.getSelectionModel().selectedIndexProperty().addListener(new ChangeListener<Number>() {
+            /**
+             * AKIŞ: listede seçim değişince çağrılır; secimDegisti yeni seçilen hastayı
+             * gösterir, formu temizleyip açar (seçim kalktıysa formu kapatır).
+             *
+             * @param deger     değişen özellik (seçili satırın sırası)
+             * @param eskiSira  önceki seçili sıra
+             * @param yeniSira  yeni seçili sıra; seçim yoksa -1
+             */
             @Override
             public void changed(ObservableValue<? extends Number> deger, Number eskiSira, Number yeniSira) {
                 secimDegisti(yeniSira.intValue());
@@ -324,7 +334,7 @@ public class TriyajDenetleyici extends EkranDenetleyici {
 
     /**
      * Triyaj bekleyen başvuruları çekirdekten alıp listeye yazar. Her satır iki satırlıktır:
-     * üstte hastanın adı, altta protokol no, geliş saati ve geliş şekli (şikâyet, seçilince
+     * üstte hastanın adı, altta protokol no ve geliş şekli (geliş saati ve şikâyet, seçilince
      * alttaki kartta görünür).
      */
     private void listeyiYenile() {
@@ -337,8 +347,7 @@ public class TriyajDenetleyici extends EkranDenetleyici {
                 Basvuru basvuru = bekleyenler.get(i);
                 // "\n" satır sonudur; liste hücresi metni iki satır halinde gösterir.
                 String satir = basvuru.getHasta().getAdSoyad() + "\n"
-                        + "Protokol " + basvuru.getProtokolNo() + " · " + Bicim.saatDakikaMetni(basvuru.getGelisZamani())
-                        + " · " + Bicim.gelisSekliAdi(basvuru.getGelisSekli());
+                        + "Protokol " + basvuru.getProtokolNo() + " · " + Bicim.gelisSekliAdi(basvuru.getGelisSekli());
                 bekleyenListesi.getItems().add(satir);
             }
         }

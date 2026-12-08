@@ -28,7 +28,7 @@
 
     <!-- Başlık satırı: solda başlık, sağda sonuç mesajı, son yenileme zamanı ve "Yenile" düğmesi -->
     <HBox alignment="CENTER_LEFT" spacing="16.0">
-        <Label styleClass="baslik" text="Özet"/>
+        <Label minWidth="-Infinity" styleClass="baslik" text="Özet"/>
         <Label styleClass="aciklama" text="Acil servisin şu anki durumu"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Label fx:id="sonuc" styleClass="sonuc" wrapText="true"/>
@@ -39,7 +39,7 @@
     <!-- Sırada bekleyenler: triyaj bekleyenler ve beş triyaj düzeyi -->
     <VBox spacing="12.0">
         <HBox alignment="BASELINE_LEFT" spacing="12.0">
-            <Label styleClass="bolum-baslik" text="Sırada bekleyenler"/>
+            <Label minWidth="-Infinity" styleClass="bolum-baslik" text="Sırada bekleyenler"/>
             <Label styleClass="ipucu" text="Triyaj bekleyenler ve muayene sırasındakiler, triyaj düzeyine göre"/>
         </HBox>
         <HBox spacing="14.0">
@@ -96,11 +96,11 @@
 
     <HBox spacing="20.0">
         <!-- Sol: yatak doluluğu ve ortalama bekleme -->
-        <VBox minWidth="230.0" prefWidth="246.0" spacing="14.0">
+        <VBox minWidth="184.0" prefWidth="246.0" spacing="14.0">
             <VBox styleClass="sayac-kart">
                 <VBox styleClass="sayac-icerik">
                     <Label styleClass="sayac-adi" text="Gözlem yatakları"/>
-                    <Label fx:id="yatakDolulugu" styleClass="sayi, orta-sayi" text="0/0 (%0)">
+                    <Label fx:id="yatakDolulugu" minWidth="-Infinity" styleClass="sayi, orta-sayi" text="0/0 (%0)">
                         <VBox.margin>
                             <Insets bottom="6.0" top="4.0"/>
                         </VBox.margin>
@@ -129,16 +129,16 @@
         <!-- Sağ: bekleme sırasının başı -->
         <VBox spacing="8.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
             <HBox alignment="BASELINE_LEFT" spacing="12.0">
-                <Label styleClass="kart-baslik" text="Bekleme sırası"/>
+                <Label minWidth="-Infinity" styleClass="kart-baslik" text="Bekleme sırası"/>
                 <Label fx:id="siraAciklamasi" styleClass="ipucu"/>
             </HBox>
             <GridPane fx:id="siraTablosu">
                 <columnConstraints>
-                    <ColumnConstraints minWidth="172.0" prefWidth="176.0"/>
-                    <ColumnConstraints minWidth="88.0" prefWidth="88.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" prefWidth="150.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" prefWidth="190.0"/>
-                    <ColumnConstraints minWidth="76.0" prefWidth="80.0"/>
+                    <ColumnConstraints minWidth="160.0" prefWidth="172.0"/>
+                    <ColumnConstraints minWidth="74.0" prefWidth="84.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="76.0" prefWidth="150.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="76.0" prefWidth="190.0"/>
+                    <ColumnConstraints minWidth="72.0" prefWidth="80.0"/>
                 </columnConstraints>
             </GridPane>
             <Label fx:id="bosSira" managed="false" maxWidth="Infinity" styleClass="bos-liste" visible="false"

@@ -39,6 +39,8 @@ import java.util.Date;
  * KAVRAM : FXMLLoader ile ekran yükleme                                NYP_JavaFx s.3, s.16
  * İLİŞKİ : ana-pencere.fxml (görünüm), Oturum (yönetim nesnesi), EkranDenetleyici (içerik
  *          ekranlarının üst sınıfı), GirisDenetleyici (çıkışta geri dönülen ekran)
+ * SLAYT DIŞI: ScrollPane ve VBox (içerik alanı ve menü kutusu; nedeni ana-pencere.fxml'de),
+ *          Timeline (saat; nedeni saatiBaslat'ta).
  * NEDEN  : Menü düğmeleri FXML'e tek tek yazılsaydı her yeni ekran için üç yer (FXML'deki
  *          düğme, olay metodu, yetki satırı) değiştirilmek zorunda kalırdı. Burada her ekran
  *          ekranlariKaydet() içinde TEK satırla tanıtılır; düğme ve olayı kodda oluşur.
@@ -46,15 +48,15 @@ import java.util.Date;
  * ======================================================================================
  * YENİ EKRAN NASIL EKLENİR (tek kayıt noktası: ekranlariKaydet metodu)
  *   1) src/main/resources/com/acilservis/arayuz/ altına ekranın FXML dosyası yazılır,
- *      ör. "yataklar.fxml". Kök öğe: VBox, styleClass="ekran", stylesheets="@stil.css",
- *      fx:controller="com.acilservis.arayuz.YataklarDenetleyici". Formun altında
+ *      ör. "yatak.fxml". Kök öğe: VBox, styleClass="ekran", stylesheets="@stil.css",
+ *      fx:controller="com.acilservis.arayuz.YatakDenetleyici". Formun altında
  *      fx:id="sonuc" olan bir Label bulunur.
  *   2) src/main/java/com/acilservis/arayuz/ altına denetleyici yazılır:
- *      "public class YataklarDenetleyici extends EkranDenetleyici". Yönetim nesnesine
+ *      "public class YatakDenetleyici extends EkranDenetleyici". Yönetim nesnesine
  *      getYonetim() ile ulaşır, mesajları basariGoster / hataGoster ile yazar,
  *      ekranGoruntusuIcinHazirla() metodunu doldurur.
- *   3) ekranlariKaydet() içindeki yorum satırının başındaki "//" kaldırılır:
- *          ekranEkle("Yataklar", "yataklar.fxml", Islem.YATAK_YONETIMI);
+ *   3) ekranlariKaydet() içine menüdeki yerine bir satır eklenir, ör.:
+ *          ekranEkle("Yataklar", "yatak.fxml", Islem.YATAK_YONETIMI);
  *      Üçüncü parametre, ekranı görebilmek için gereken işlemdir (Islem sınıfı);
  *      herkesin görebileceği ekran için HERKES yazılır.
  *   4) Rapor görüntüsü için AcilServisUygulamasi.ekranGoruntusuKullanicisi içine ekranın
@@ -140,16 +142,16 @@ public class AnaPencereDenetleyici {
      * eklemez; bu yüzden aynı liste her rol için ayrı bir menü verir.
      */
     private void ekranlariKaydet() {
+        // Sıra, hastanın acil servisteki yolunu izler: kayıt -> triyaj -> muayene -> gözlem yatağı.
         ekranEkle("Özet", "ozet.fxml", HERKES);
+        ekranEkle("Bekleme listesi", "bekleme.fxml", HERKES);
         ekranEkle("Hasta kayıt", "kayit.fxml", Islem.HASTA_KAYDI);
         ekranEkle("Triyaj", "triyaj.fxml", Islem.TRIYAJ);
-        // İkinci aşamada gelecek ekranlar. FXML dosyası ve denetleyicisi yazılınca satırın
-        // başındaki "//" kaldırılır; dosyası olmayan ekran menüye konmaz.
-        // ekranEkle("Bekleme listesi", "bekleme.fxml", HERKES);
-        // ekranEkle("Muayene", "muayene.fxml", Islem.MUAYENE);
-        // ekranEkle("Yataklar", "yataklar.fxml", Islem.YATAK_YONETIMI);
-        // ekranEkle("Personel", "personel.fxml", Islem.PERSONEL_YONETIMI);
-        // ekranEkle("Yönetim", "yonetim.fxml", Islem.PERSONEL_YONETIMI);
+        ekranEkle("Muayene", "muayene.fxml", Islem.MUAYENE);
+        ekranEkle("Yataklar", "yatak.fxml", Islem.YATAK_YONETIMI);
+        // Yönetici ekranları: PERSONEL_YONETIMI yalnızca yönetici yetkisi olan personelde "evet" der.
+        ekranEkle("Personel", "personel.fxml", Islem.PERSONEL_YONETIMI);
+        ekranEkle("Yönetim", "yonetim.fxml", Islem.PERSONEL_YONETIMI);
         ekranEkle("Sistem bilgisi", "kurulum.fxml", Islem.PERSONEL_YONETIMI);
     }
 
@@ -175,6 +177,12 @@ public class AnaPencereDenetleyici {
         // Anonim iç sınıf dinleyici (Slide05 s.23-24): düğmeler kodda oluştuğu için
         // FXML'deki onAction kullanılamaz. Her düğmenin dinleyicisi kendi dosya adını bilir.
         dugme.setOnAction(new EventHandler<ActionEvent>() {
+            /**
+             * AKIŞ: menü düğmesine basılınca ekranAc bu düğmenin FXML dosyasını içerik
+             * alanına yükler ve düğmeyi seçili gösterir.
+             *
+             * @param olay JavaFX'in verdiği düğme olayı
+             */
             @Override
             public void handle(ActionEvent olay) {
                 ekranAc(acilacakDosya);
@@ -282,6 +290,11 @@ public class AnaPencereDenetleyici {
         saatiYaz();
         // Anonim iç sınıf dinleyici (Slide05 s.23-24): her saniye handle çağrılır.
         KeyFrame herSaniye = new KeyFrame(Duration.seconds(1), new EventHandler<ActionEvent>() {
+            /**
+             * AKIŞ: her saniye bir kez çağrılır; saatiYaz üst çubuktaki tarihi ve saati yeniler.
+             *
+             * @param olay zamanlayıcının olayı
+             */
             @Override
             public void handle(ActionEvent olay) {
                 saatiYaz();

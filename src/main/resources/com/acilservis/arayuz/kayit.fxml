@@ -31,24 +31,24 @@
       fx:controller="com.acilservis.arayuz.KayitDenetleyici">
 
     <HBox alignment="BASELINE_LEFT" spacing="16.0">
-        <Label styleClass="baslik" text="Hasta kayıt"/>
+        <Label minWidth="-Infinity" styleClass="baslik" text="Hasta kayıt"/>
         <Label styleClass="aciklama" text="Daha önce gelmiş hasta T.C. numarasıyla ya da adıyla bulunur"/>
     </HBox>
 
-    <HBox spacing="24.0">
+    <HBox spacing="20.0">
         <!-- Sol: başvuru formu -->
-        <VBox minWidth="470.0" spacing="14.0" styleClass="kart" HBox.hgrow="ALWAYS">
+        <VBox minWidth="502.0" spacing="14.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
             <HBox alignment="CENTER_LEFT" spacing="12.0">
-                <Label styleClass="kart-baslik" text="Başvuru bilgileri"/>
+                <Label minWidth="-Infinity" styleClass="kart-baslik" text="Başvuru bilgileri"/>
                 <Label fx:id="kayitliHastaNotu" managed="false" styleClass="gelis-etiketi" visible="false"
                        text="Kayıtlı hasta: kimlik bilgileri kilitli"/>
             </HBox>
             <GridPane hgap="14.0" vgap="10.0">
                 <columnConstraints>
-                    <ColumnConstraints minWidth="104.0" prefWidth="108.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="130.0"/>
-                    <ColumnConstraints minWidth="76.0" prefWidth="80.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="130.0"/>
+                    <ColumnConstraints minWidth="96.0" prefWidth="108.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="124.0"/>
+                    <ColumnConstraints minWidth="72.0" prefWidth="80.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="124.0"/>
                 </columnConstraints>
 
                 <Label styleClass="alan-adi" text="T.C. kimlik no"/>
@@ -99,7 +99,7 @@
         </VBox>
 
         <!-- Sağ: kayıtlı hastayı adla arama -->
-        <VBox minWidth="280.0" prefWidth="320.0" spacing="10.0" styleClass="kart">
+        <VBox minWidth="220.0" prefWidth="320.0" spacing="10.0" styleClass="kart, kart-sik">
             <Label styleClass="kart-baslik" text="Kayıtlı hasta ara"/>
             <Label styleClass="ipucu" wrapText="true"
                    text="Adın ya da soyadın bir parçası yeterli; büyük-küçük harf fark etmez."/>
@@ -123,7 +123,7 @@
                 </placeholder>
             </ListView>
             <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#onFormaAktarClick"
-                    styleClass="ikincil-dugme" text="Seçileni forma aktar"/>
+                    styleClass="ikincil-dugme" text="Forma aktar"/>
             <Label fx:id="aramaSonucu" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
         </VBox>
     </HBox>

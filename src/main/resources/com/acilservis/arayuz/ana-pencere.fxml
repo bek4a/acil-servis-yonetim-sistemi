@@ -27,9 +27,9 @@
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.acilservis.arayuz.AnaPencereDenetleyici">
     <left>
-        <VBox prefWidth="248.0" spacing="6.0" styleClass="yan-menu">
+        <VBox minWidth="200.0" prefWidth="200.0" spacing="6.0" styleClass="yan-menu">
             <padding>
-                <Insets bottom="28.0" left="20.0" right="20.0" top="32.0"/>
+                <Insets bottom="28.0" left="16.0" right="16.0" top="32.0"/>
             </padding>
             <Label styleClass="marka-ust" text="ACİL SERVİS">
                 <VBox.margin>
@@ -64,7 +64,7 @@
                 <Button mnemonicParsing="false" onAction="#onOturumuKapatClick" styleClass="ikincil-dugme"
                         text="Oturumu kapat"/>
             </HBox>
-            <ScrollPane fx:id="icerikAlani" fitToWidth="true" hbarPolicy="NEVER" styleClass="icerik-alani"
+            <ScrollPane fx:id="icerikAlani" fitToWidth="true" styleClass="icerik-alani"
                         VBox.vgrow="ALWAYS"/>
         </VBox>
     </center>

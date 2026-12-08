@@ -26,6 +26,8 @@ import java.util.Date;
  * KAVRAM : ArrayList üzerinde klasik for döngüsü                          Slide01 s.81-88
  * KAVRAM : Kalıtım ve soyut metodu yazma (EkranDenetleyici)              Slide02 s.3, Slide04 s.4-10
  * KAVRAM : toString -> Oran nesnesi "7/12 (%58)" biçiminde yazılır       Slide02 s.27-28
+ * SLAYT DIŞI: GridPane, HBox ve ProgressBar (nedeni ozet.fxml'de); tablo satırları kodda
+ *          eklenir çünkü sayıları her yenilemede değişir.
  * İLİŞKİ : ozet.fxml (görünüm), AcilServisYonetimi (bekleyenSayilari, yatakDolulugu,
  *          ortalamaBeklemeDakikasi, listele), Bicim (renk sınıfı ve saat)
  */

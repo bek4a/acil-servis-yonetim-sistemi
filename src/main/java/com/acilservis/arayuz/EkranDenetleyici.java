@@ -16,6 +16,7 @@ import javafx.scene.control.Label;
  * KAVRAM : protected -> metotları yalnızca alt sınıflar kullanır         Slide02 s.49-53
  * KAVRAM : @FXML alanı -> üst sınıftaki alan da FXML'deki fx:id="sonuc" ile doldurulur
  *                                                                         NYP_JavaFx s.30-33
+ * SLAYT DIŞI: Control; TextField, ComboBox ve DatePicker'ın ortak üst sınıfı (alanIsaretle'de).
  * İLİŞKİ : Oturum (yönetim nesnesi), stil.css (".sonuc", ".sonuc.hata", ".hatali" sınıfları),
  *          AnaPencereDenetleyici (ekranı açar, rapor için ekranGoruntusuIcinHazirla'yı çağırır)
  * NEDEN  : Lab örneğindeki "sonuc" etiketi (NYP_JavaFx s.28, s.35) her ekranda var. Mesajın

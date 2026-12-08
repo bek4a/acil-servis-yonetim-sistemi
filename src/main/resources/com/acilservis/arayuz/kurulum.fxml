@@ -17,17 +17,17 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox prefWidth="1032.0" styleClass="ekran" stylesheets="@stil.css"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acilservis.arayuz.KurulumDenetleyici">
-    <VBox spacing="4.0">
-        <Label styleClass="baslik" text="Sistem bilgisi"/>
-        <Label styleClass="aciklama" wrapText="true"
-               text="Programın bu bilgisayarda doğru çalıştığını gösterir. Aşağıdaki düğmeye basın; veri klasörüne bir deneme dosyası yazılıp geri okunacak."/>
-    </VBox>
-    <GridPane hgap="24.0" styleClass="kart" vgap="14.0">
+    <HBox alignment="BASELINE_LEFT" spacing="16.0">
+        <Label minWidth="-Infinity" styleClass="baslik" text="Sistem bilgisi"/>
+        <Label styleClass="aciklama" text="Programın bu bilgisayarda doğru çalıştığını gösterir"/>
+    </HBox>
+    <GridPane hgap="24.0" styleClass="kart, kart-sik" vgap="10.0">
         <columnConstraints>
             <ColumnConstraints minWidth="180.0"/>
             <ColumnConstraints hgrow="ALWAYS"/>
@@ -43,7 +43,7 @@
         <Label styleClass="alan-adi" text="Veri klasörü" GridPane.rowIndex="4"/>
         <Label fx:id="veriKlasoru" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
     </GridPane>
-    <VBox spacing="8.0" styleClass="kart">
+    <VBox spacing="6.0" styleClass="kart, kart-sik">
         <Label styleClass="kart-baslik" text="Veri dosyaları">
             <VBox.margin>
                 <Insets bottom="4.0"/>
@@ -51,7 +51,11 @@
         </Label>
         <VBox fx:id="dosyaListesi" spacing="6.0"/>
     </VBox>
-    <Button mnemonicParsing="false" onAction="#onDenetleClick" styleClass="birincil-dugme"
-            text="Denetimi çalıştır"/>
+    <HBox alignment="CENTER_LEFT" spacing="16.0">
+        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onDenetleClick" styleClass="birincil-dugme"
+                text="Denetimi çalıştır"/>
+        <Label styleClass="ipucu" wrapText="true"
+               text="Veri klasörüne bir deneme dosyası yazılıp geri okunur; veri dosyalarına dokunulmaz."/>
+    </HBox>
     <Label fx:id="sonuc" styleClass="sonuc" wrapText="true"/>
 </VBox>

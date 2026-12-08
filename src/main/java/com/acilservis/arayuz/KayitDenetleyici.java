@@ -40,6 +40,8 @@ import java.util.GregorianCalendar;
  * KAVRAM : Fare olayı -> listede çift tıklama                            Slide05 s.29-32
  * KAVRAM : Nesne dizisi -> alanlar bir Control dizisinde tutulup tek döngüyle işlenir
  *                                                                        Slide01 s.70-73
+ * SLAYT DIŞI: ComboBox, RadioButton, ListView ve Control (nedeni kayit.fxml'de), LocalDate ve
+ *          StringConverter (nedeni TarihCevirici'de). DatePicker labda gösterildi (NYP_JavaFx s.11).
  * İLİŞKİ : kayit.fxml (görünüm), AcilServisYonetimi (hastaKaydet, hastaAra), Hasta, Basvuru
  * NEDEN  : Kayıtlı hasta bulununca kimlik alanları kilitlenir: çekirdek kayıtlı hastanın
  *          bilgilerini değiştirmez (hastaKaydet AKIŞ 2); alan açık kalsaydı kullanıcı
@@ -252,7 +254,7 @@ public class KayitDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * AKIŞ: "Seçileni forma aktar" düğmesine basılınca
+     * AKIŞ: "Forma aktar" düğmesine basılınca
      *   1) listede seçili satırın sırası alınır; seçim yoksa uyarılır,
      *   2) aynı sıradaki Hasta nesnesi bulunanHastalar listesinden alınır,
      *   3) formuDoldur() bilgileri forma yazar ve kilitler.
@@ -276,7 +278,7 @@ public class KayitDenetleyici extends EkranDenetleyici {
     /**
      * AKIŞ: Arama listesine tıklanınca (fare olayı, Slide05 s.29-32)
      *   1) çift tıklama mı diye getClickCount'a bakılır,
-     *   2) öyleyse "Seçileni forma aktar" düğmesinin işi yapılır.
+     *   2) öyleyse "Forma aktar" düğmesinin işi yapılır.
      * FXML'deki onMouseClicked="#onAramaListesiTiklandi" bu metoda bağlıdır.
      *
      * @param olay JavaFX'in verdiği fare olayı

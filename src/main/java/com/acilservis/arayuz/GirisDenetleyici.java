@@ -24,6 +24,7 @@ import java.io.IOException;
  * KAVRAM : Kalıtım -> EkranDenetleyici'den türer, mesaj metotlarını miras alır  Slide02 s.3
  * KAVRAM : try-catch ile çekirdeğin özel istisnasını yakalama    Slide03 s.18-19, s.40-41
  * KAVRAM : static metot -> sahneyeYerlestir nesne olmadan çağrılır   Slide01 s.41-43
+ * SLAYT DIŞI: PasswordField; slayttaki TextField şifreyi açıkça gösterir (nedeni giris.fxml'de).
  * İLİŞKİ : giris.fxml (görünüm), Oturum (yönetim nesnesi), AnaPencereDenetleyici
  *          (başarılı girişten sonra açılır), AcilServisYonetimi.girisYap
  * NEDEN  : Labda kullanıcı adı ve şifre denetleyicinin içinde sabit metinle karşılaştırılıyordu
@@ -116,14 +117,15 @@ public class GirisDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * Rapor görüntüsü için: alanlar deneme hesabıyla doldurulmuş halde gösterilir.
+     * Rapor görüntüsü için: yanlış şifreyle bir deneme yapılır; sonuç etiketinde çekirdeğin
+     * hata mesajı görünür, imleç yeniden yazılacak şifre alanında durur.
      */
     @Override
     public void ekranGoruntusuIcinHazirla() {
         kullaniciAdi.setText("isil");
-        sifre.setText("1234");
-        // Alan odaktayken metnin tamamı seçili görünür; imleç sona alınarak seçim kaldırılır.
-        kullaniciAdi.positionCaret(kullaniciAdi.getText().length());
+        sifre.setText("12345");
+        onGirisYapClick();
+        sifre.requestFocus();
     }
 
     /**

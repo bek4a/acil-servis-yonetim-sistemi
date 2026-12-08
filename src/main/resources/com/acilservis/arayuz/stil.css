@@ -14,6 +14,7 @@
            sayfa       #F5F9FC  sayfa zemini; kartlar beyaz
            ikincil yazı #4D6280 ve alan kenarı #7F94B0: lacivertin açılmış tonları
            (beyaz zeminde yeterli kontrast için; açık mavi yazı rengi olarak kullanılmaz)
+           #E3F4F9: buz mavisinin açık tonu; yalnızca fareyle üzerine gelme zemini ve ince çizgi
   TRİYAJ : kırmızı #C62828 (beyaz yazı), sarı #F2B705 (lacivert yazı), yeşil #2E7D32 (beyaz
            yazı). Renkler yalnızca anlam taşır ve her zaman düzeyin yazılı adıyla birlikte
            kullanılır; renk tek başına bilgi vermez.
@@ -45,7 +46,7 @@
 
 /* İçerik ekranlarının iç boşluğu: içerik alanında bütün ekranlar aynı kenardan başlar */
 .ekran {
-    -fx-padding: 24 40 24 40;
+    -fx-padding: 24 32 24 32;
     -fx-spacing: 16;
 }
 
@@ -309,9 +310,9 @@
     -fx-cursor: hand;
 }
 
+/* Fareyle üzerine gelince: buz mavisinin açık tonu, yazı mavi kalır */
 .ikincil-dugme:hover {
-    -fx-background-color: #A0E0EF;
-    -fx-text-fill: #1B365D;
+    -fx-background-color: #E3F4F9;
 }
 
 .ikincil-dugme:focused {
@@ -468,7 +469,7 @@
     -fx-border-color: #A0E0EF;
     -fx-border-radius: 14;
     -fx-border-width: 1.5;
-    -fx-padding: 36 40 36 40;
+    -fx-padding: 32 36 32 36;
     -fx-spacing: 10;
 }
 
@@ -496,7 +497,7 @@
 }
 
 .orta-sayi {
-    -fx-font-size: 28px;
+    -fx-font-size: 25px;
 }
 
 .progress-bar > .track {
@@ -517,13 +518,13 @@
     -fx-text-fill: #4D6280;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
-    -fx-padding: 0 12 10 12;
+    -fx-padding: 0 8 10 8;
     -fx-border-color: transparent transparent #A0E0EF transparent;
     -fx-border-width: 0 0 1.5 0;
 }
 
 .tablo-hucre {
-    -fx-padding: 7 12 7 12;
+    -fx-padding: 7 8 7 8;
     -fx-min-height: 42;
     -fx-alignment: center-left;
     -fx-border-color: transparent transparent #E3F4F9 transparent;
@@ -541,8 +542,8 @@
     -fx-font-size: 13px;
     -fx-text-alignment: center;
     -fx-alignment: center;
-    -fx-padding: 6 8 6 8;
-    -fx-min-width: 90;
+    -fx-padding: 6 3 6 3;
+    -fx-min-width: 72;
     -fx-min-height: 52;
     -fx-cursor: hand;
 }
@@ -581,4 +582,101 @@
 
 .duzey-dugme:disabled {
     -fx-opacity: 0.35;
+}
+
+/* ---------- Tablolar (Bekleme listesi, Personel) ----------
+   Satırlar ve hücreler JavaFX'in TableView sınıflarıdır: .table-row-cell bir satır,
+   .table-cell bir hücre, .column-header bir sütun başlığı. */
+.table-view {
+    -fx-background-color: #A0E0EF, white;
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 10, 9;
+    -fx-padding: 2;
+    -fx-font-size: 14px;
+}
+
+.table-view:focused {
+    -fx-background-color: #005A9C, white;
+    -fx-background-insets: 0, 2;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: white;
+    -fx-background-radius: 9 9 0 0;
+    -fx-border-color: transparent transparent #A0E0EF transparent;
+    -fx-border-width: 0 0 1.5 0;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-size: 38;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #4D6280;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-alignment: center-left;
+    -fx-padding: 0 10 0 10;
+}
+
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #E3F4F9 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.table-row-cell:empty {
+    -fx-border-color: transparent;
+}
+
+.table-row-cell:filled:hover {
+    -fx-background-color: #E3F4F9;
+}
+
+.table-row-cell:filled:selected {
+    -fx-background-color: #005A9C;
+}
+
+.table-cell {
+    -fx-text-fill: #1B365D;
+    -fx-padding: 0 10 0 10;
+    -fx-alignment: center-left;
+    -fx-border-color: transparent;
+}
+
+.table-row-cell:filled:selected > .table-cell {
+    -fx-text-fill: white;
+}
+
+/* Sayı sütunlarının hücreleri (sütunun styleClass'ı hücrelere de geçer) */
+.table-cell.sayi-sutun {
+    -fx-font-family: "Overpass Mono";
+}
+
+/* Uzun metin taşıyan sütun: hücre iki satıra kırılır (satır yüksekliği FXML'de sabit) */
+.table-cell.sarmali {
+    -fx-wrap-text: true;
+}
+
+/* Tablonun kaydırma çubukları sayfa tonunda */
+.table-view .scroll-bar, .list-view .scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.table-view .scroll-bar .thumb, .list-view .scroll-bar .thumb {
+    -fx-background-color: #A0E0EF;
+    -fx-background-radius: 6;
+}
+
+.table-view .scroll-bar .increment-button, .table-view .scroll-bar .decrement-button,
+.list-view .scroll-bar .increment-button, .list-view .scroll-bar .decrement-button {
+    -fx-padding: 0;
+}
+
+.table-view .scroll-bar .increment-arrow, .table-view .scroll-bar .decrement-arrow,
+.list-view .scroll-bar .increment-arrow, .list-view .scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
 }

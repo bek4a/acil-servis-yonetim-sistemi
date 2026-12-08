@@ -247,9 +247,12 @@ public class AcilServisUygulamasi extends Application {
             case "kayit":
                 return "gokhan";
             case "triyaj":
+            case "yatak":
+                // Triyajı hemşire yapar; yataklar ekranının hemşireye de açık olduğu böylece görünür.
                 return "isil";
             default:
-                // Özet herkese açık; Sistem bilgisi yönetici ister. Yönetici doktor ikisini de görür.
+                // Özet ve Bekleme listesi herkese açık; Muayene doktor, Personel, Yönetim ve
+                // Sistem bilgisi yönetici ister. Yönetici doktor hepsini görür.
                 return "elif";
         }
     }
@@ -267,6 +270,12 @@ public class AcilServisUygulamasi extends Application {
         // KAVRAM: Anonim iç sınıf dinleyici (Slide05 s.23-24). Bekleme bitince JavaFX,
         //         aşağıda yerinde tanımlanan adsız sınıfın handle metodunu çağırır.
         bekleme.setOnFinished(new EventHandler<ActionEvent>() {
+            /**
+             * AKIŞ: bekleme bitince sahnenin görüntüsü alınır, piksel piksel BufferedImage'a
+             * kopyalanıp PNG olarak yazılır, sonra uygulama kapatılır (stop çalışır).
+             *
+             * @param olay bekleme bitti olayı
+             */
             @Override
             public void handle(ActionEvent olay) {
                 try {
