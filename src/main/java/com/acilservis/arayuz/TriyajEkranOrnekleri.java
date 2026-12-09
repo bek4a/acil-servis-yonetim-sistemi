@@ -10,6 +10,7 @@ import javafx.scene.Parent;
  *                   (Kırmızı 2 proje yorumu, iki Sarı 2 proje varsayımı); düzey seçilmemiş
  *   gerekce         aynı ölçüm, Sarı 1 seçili: Ek-4 önerisinden az acil, "Gerekçe" alanı açık
  *   gerekce-hatali  aynısı gerekçesiz kaydedilmeye çalışılmış: çekirdek reddetti, alan işaretli
+ *   duzey-secilmedi aynı ölçüm, düzey seçilmeden kaydedilmeye çalışılmış: düğme satırı işaretli
  *   yeniden-triyaj  "Yeniden triyaj" sekmesi, iki kayıtlı geçmişi olan hasta, yeni ölçüm ve Sarı 2
  *                   seçili; kaydet'e basılmış: "Değişiklik nedeni" penceresi açık
  *   gecmis          "Yeniden triyaj" sekmesi, geçmiş kartı (form boş)
@@ -57,12 +58,13 @@ final class TriyajEkranOrnekleri {
                 if (durum.equals("gerekce-hatali")) {
                     ekran.onKaydetClick();
                 }
-                // Gerekçe alanı yeni açıldı; kaydırmadan önce yerleşim hesaplatılır (SLAYT DIŞI:
-                // applyCss ve layout, JavaFX'in bir sonraki çizimde yapacağını o anda yaptırır).
-                Parent kok = ekran.sahipOge().getScene().getRoot();
-                kok.applyCss();
-                kok.layout();
-                EkranDenetleyici.icerigiEnAltaKaydir(ekran.sahipOge());
+                enAltaKaydir(ekran);
+                return true;
+            case "duzey-secilmedi":
+                ekran.ornekSec(false, true);
+                form.ornekDoldur(COK_GEREKCELI, Triyaj.YAPILMADI);
+                ekran.onKaydetClick();
+                enAltaKaydir(ekran);
                 return true;
             case "yeniden-triyaj":
                 ekran.ornekSec(true, false);
@@ -84,5 +86,19 @@ final class TriyajEkranOrnekleri {
             default:
                 return false;
         }
+    }
+
+    /**
+     * Sayfayı en alta kaydırır (düzey düğmeleri, gerekçe alanı ve sonuç mesajı görünsün).
+     *
+     * @param ekran triyaj ekranının denetleyicisi
+     */
+    private static void enAltaKaydir(TriyajDenetleyici ekran) {
+        // Gerekçe alanı ya da mesaj yeni açıldı; kaydırmadan önce yerleşim hesaplatılır (SLAYT DIŞI:
+        // applyCss ve layout, JavaFX'in bir sonraki çizimde yapacağını o anda yaptırır).
+        Parent kok = ekran.sahipOge().getScene().getRoot();
+        kok.applyCss();
+        kok.layout();
+        EkranDenetleyici.icerigiEnAltaKaydir(ekran.sahipOge());
     }
 }

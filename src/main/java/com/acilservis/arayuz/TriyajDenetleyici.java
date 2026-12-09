@@ -55,7 +55,8 @@ import java.util.ArrayList;
  *          gerekceIste); önceki düzey ve ölçüm formun üstündeki geçmiş kartında görünür.
  *
  * EKRAN GÖRÜNTÜSÜ DURUMLARI (-Dekran.adi=triyaj -Dekran.durum=...): bkz. TriyajEkranOrnekleri
- *   (boş)/oneri, gerekce, gerekce-hatali, yeniden-triyaj, gecmis, kimligi-bilinmeyen, bos-form
+ *   (boş)/oneri, gerekce, gerekce-hatali, duzey-secilmedi, yeniden-triyaj, gecmis, kimligi-bilinmeyen,
+ *   bos-form
  */
 public class TriyajDenetleyici extends EkranDenetleyici {
 

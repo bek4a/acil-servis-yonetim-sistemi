@@ -101,8 +101,10 @@
             </VBox>
         </VBox>
 
-        <!-- Sağ sütun: (yeniden triyajda) geçmiş, form, kaydet -->
-        <VBox spacing="16.0" HBox.hgrow="ALWAYS">
+        <!-- Sağ sütun: (yeniden triyajda) geçmiş, form, kaydet. prefWidth küçük tutulur: uzun gerekçe
+             satırları sütunun genişliğini büyütüp sol listeyi daraltmasın; artan genişliği bu sütun
+             alır (hgrow). -->
+        <VBox prefWidth="600.0" spacing="16.0" HBox.hgrow="ALWAYS">
             <fx:include fx:id="triyajGecmisi" source="triyaj-gecmisi.fxml"/>
             <fx:include fx:id="triyajFormu" source="triyaj-formu.fxml"/>
             <HBox alignment="CENTER_LEFT" spacing="16.0">

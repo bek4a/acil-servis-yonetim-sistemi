@@ -24,7 +24,7 @@
       fx:controller="com.acilservis.arayuz.AcikBasvurularDenetleyici">
     <HBox alignment="CENTER_LEFT" spacing="12.0">
         <Label minWidth="-Infinity" styleClass="kart-baslik" text="Açık başvurular"/>
-        <Label fx:id="basvuruSayisi" minWidth="-Infinity" styleClass="ipucu, sayi"/>
+        <Label fx:id="basvuruSayisi" minWidth="-Infinity" styleClass="ipucu"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Button fx:id="kimlikBaglaDugmesi" disable="true" minWidth="-Infinity" onAction="#onKimlikBaglaClick"
                 styleClass="ikincil-dugme" text="Kimlik bağ_la…"/>

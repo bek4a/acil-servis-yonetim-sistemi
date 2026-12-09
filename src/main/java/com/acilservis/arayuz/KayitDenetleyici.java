@@ -37,8 +37,9 @@ import java.util.Date;
  *          alerji durumuyla); T.C. numarasıyla kayıtlı hastayı bulup kimlik bilgilerini forma yazar,
  *          kayıtlı alerji bilgisini ve geçmiş özetini salt okunur kutuya yazdırır; kayıttan sonra
  *          çekirdeğin alerji cümlesini (UYARI ise koyu işaretli bantla) gösterir. Geçici numara
- *          ("KB-0001") aranınca normal forma değil "Kimlik bağla" penceresine gider. Kimliği
- *          bilinmeyen hasta kaydını, hasta geçmişini ve kimlik bağlamayı kendi pencereleri yapar.
+ *          ("KB-0001") aranınca ya da ad aramasında kimliği bilinmeyen hasta seçilince normal forma
+ *          değil "Kimlik bağla" penceresine gider. Kimliği bilinmeyen hasta kaydını, hasta geçmişini
+ *          ve kimlik bağlamayı kendi pencereleri yapar.
  * KAVRAM : Aşırı yüklenmiş metotlar -> hastaAra(tcNo) ve hastaAra(ad, soyad), üç hastaKaydet;
  *          derleyici parametrelere bakıp hangisini çağıracağını seçer   Slide02 s.24-26, NYP_Hafta3.1 s.2-5
  * KAVRAM : Çoklu catch -> çekirdeğin attığı her istisna türü kendi catch bloğunda yakalanır
