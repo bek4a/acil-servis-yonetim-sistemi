@@ -54,9 +54,22 @@ import java.util.Date;
  *           ve yazı boyutu (sahne kurulmadan önce): yazi-en-buyuk (%125), yazi-en-kucuk (%90)
  *        c) EKRAN DURUMLARI: geri kalan her ad açılan ekranın ekranGoruntusuIcinHazirla(durum)
  *           metoduna verilir. Ekran durumu verilmezse ekranGoruntusuIcinHazirla("") çağrılır.
- *           Ekranların tanıdığı adlar kendi denetleyicilerinin başında yazılıdır (ör. yonetim:
- *           yedekler, ayarlar, ayarlar-hatali, raporlar, ornek, geri-yukle-onayi; istatistik:
- *           son-24-saat, bugun).
+ *           Ekranın tanımadığı ad konsola yazılır ve varsayılan durum hazırlanır. Ekranların
+ *           tanıdığı adlar kendi denetleyicilerinin başında da yazılıdır:
+ *             giris       temiz, devral-onayi (kilitli ile birlikte)
+ *             yonetim     ayarlar, ayarlar-hatali, yedekler, geri-yukle-onayi, raporlar, gunluk, ornek
+ *             istatistik  son-8-saat, bugun (boş görünüm için veri durumu bos-veri)
+ *             kurulum     kurallar
+ *           Öbür ekranlar kendi adlarını kendi denetleyicilerinin başında listeler.
+ *   YENİ BİR DURUM EKLEMEK: ekranın denetleyicisinde ekranGoruntusuIcinHazirla(String durum)
+ *     override edilir; tanınan adda örnek seçim yapılır, tanınmayan adda
+ *     super.ekranGoruntusuIcinHazirla(durum) çağrılır. Alt pencere açan durumda pencere
+ *     beklemeden açılır (AltPencere.goster), görüntüye üstüne çizilmiş olarak girer.
+ *   Örnekler:
+ *     ekran.sh <klasör> giris-kilitli.png giris -Dekran.durum=kilitli
+ *     ekran.sh <klasör> ozet-sunum.png ozet -Dsunum=true
+ *     ekran.sh <klasör> sifre.png ozet -Dekran.durum=sifre-hatali
+ *     ekran.sh <klasör> yonetim-buyuk.png yonetim -Dekran.durum=yazi-en-buyuk,ayarlar
  *   4) Görüntü PNG olarak yazılır. Açık alt pencereler (yardım, onay, gerekçe ...) ana pencerenin
  *      üstüne, durdukları yere çizilir. Sonra uygulama kapanır, geçici klasör silinir.
  *

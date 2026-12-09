@@ -4,8 +4,10 @@ import com.acilservis.istisna.VeriDosyasiHatasi;
 import com.acilservis.yonetim.AcilServisYonetimi;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Control;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 
 /*
@@ -31,7 +33,8 @@ import javafx.scene.control.Tooltip;
  *                                                                         NYP_JavaFx s.30-33
  * SLAYT DIŞI: Control; TextField, ComboBox ve DatePicker'ın ortak üst sınıfı (alanIsaretle'de).
  *          Tooltip; işaret etiketinin üstüne gelince açıklamasını gösteren küçük kutu.
- *          setManaged; gizlenen öğenin yer de kaplamaması için (gosterGizle'de).
+ *          setManaged; gizlenen öğenin yer de kaplamaması için (gosterGizle'de). ScrollPane.setVvalue;
+ *          içerik alanını kaydırmak için (icerigiEnAltaKaydir'da).
  * SLAYT DIŞI: initialize(). Labdaki denetleyicide yalnızca @FXML alanları ve olay metodu var.
  *          Alt sınıfların çoğu "@FXML public void initialize()" yazar: FXMLLoader, FXML'deki
  *          öğeleri oluşturup @FXML alanlarına koyduktan SONRA bu adlı metodu kendiliğinden
@@ -271,6 +274,24 @@ public abstract class EkranDenetleyici {
     protected static void gosterGizle(Node oge, boolean goster) {
         oge.setVisible(goster);
         oge.setManaged(goster);
+    }
+
+    /**
+     * Öğenin içinde bulunduğu kaydırma kutusunu (ana penceredeki içerik alanı) en alta kaydırır.
+     * Uzun ekranın alt kısmının görüntüsünü almak ya da forma eklenen son satırı göstermek için.
+     * Ekran yerleşmiş olmalıdır (ekran görüntüsü kipinde EkranGoruntusu bunu sağlar).
+     *
+     * @param oge ekrandaki herhangi bir öğe
+     */
+    protected static void icerigiEnAltaKaydir(Node oge) {
+        // Üst öğelere doğru yürünür; ilk ScrollPane içerik alanıdır (instanceof, Slide02 s.37).
+        Parent ust = oge.getParent();
+        while (ust != null && !(ust instanceof ScrollPane)) {
+            ust = ust.getParent();
+        }
+        if (ust != null) {
+            ((ScrollPane) ust).setVvalue(1.0);
+        }
     }
 
     /**

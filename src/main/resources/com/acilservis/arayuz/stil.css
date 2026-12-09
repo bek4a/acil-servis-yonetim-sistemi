@@ -1109,7 +1109,7 @@
 
 /* İstatistik ekranının özet kartı: Özet ekranının sayaç kartından daha sık */
 .istatistik-sayac {
-    -fx-padding: 12 18 12 18;
+    -fx-padding: 10 18 10 18;
     -fx-spacing: 2;
 }
 

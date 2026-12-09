@@ -8,6 +8,8 @@
            seçilen role göre değişir: doktorda uzmanlık, hemşirede triyaj eğitimi, kayıt
            görevlisinde banko numarası.
   İLİŞKİ : fx:controller ile PersonelDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+  KLAVYE : Alanlar Tab ile gezilir; Enter "Ekle"yi (defaultButton) çalıştırır, Esc formu temizler
+           (ana pencere denetleyicinin escTusunaBasildi metodunu çağırır).
   SLAYT DIŞI: TableView, TableColumn, ComboBox, CheckBox, PasswordField, GridPane,
            ColumnConstraints, HBox, Region, StackPane. Personel sütunları olan bir tablo olduğu için
            TableView; rol sabit üç seçenekten seçildiği için ComboBox; evet/hayır bilgileri
@@ -134,7 +136,7 @@
                     <Insets right="12.0"/>
                 </HBox.margin>
             </CheckBox>
-            <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onEkleClick" styleClass="birincil-dugme"
+            <Button defaultButton="true" minWidth="-Infinity" mnemonicParsing="false" onAction="#onEkleClick" styleClass="birincil-dugme"
                     text="Ekle"/>
             <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onTemizleClick" styleClass="ikincil-dugme"
                     text="Temizle"/>

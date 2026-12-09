@@ -38,11 +38,6 @@ public class Baslatici {
     public static final String PANO = "pano";
     /** Konsol menüsünü açan ilk argüman. */
     public static final String KONSOL = "konsol";
-    /**
-     * JavaFX uygulamasını sunum kipinde açan argüman; AcilServisUygulamasi.SUNUM ile aynıdır ve
-     * argümana uygulama kendisi bakar (burada yalnızca belgelemek için durur).
-     */
-    public static final String SUNUM = "sunum";
 
     /**
      * Programın başladığı yer: ilk argümana göre işi bir arayüze devreder.
@@ -57,7 +52,8 @@ public class Baslatici {
             KonsolMenu.main(kalanArgumanlar(args));
         }
         else {
-            // "sunum" argümanı da buraya düşer; uygulama getParameters() ile kendisi okur.
+            // "sunum" argümanı da buraya düşer; uygulama onu getParameters() ile kendisi okur
+            // (AcilServisUygulamasi.SUNUM).
             AcilServisUygulamasi.main(args);
         }
     }

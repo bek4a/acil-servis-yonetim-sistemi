@@ -45,9 +45,10 @@ import java.io.IOException;
  *   2) SUNUM KİPİ: program "sunum" argümanıyla (java -jar ... sunum, Baslatici) ya da
  *      -Dsunum=true ile başlatılır. Sistemin geçici klasöründe YENİ bir klasör açılır,
  *      AcilServisYonetimi.sunumVerisiOlustur onu her seferinde aynı görünen bir nöbetle doldurur ve
- *      program o klasörle çalışır. Gerçek "veri" klasörüne hiç dokunulmaz. Ana pencerenin alt
- *      çubuğunda sürekli "SUNUM KİPİ: geçici veri" yazar. Kapanırken kapat() çağrılır ve geçici
- *      klasör içindekilerle birlikte silinir: sunumda yapılan değişiklikler saklanmaz.
+ *      program o klasörle çalışır. Gerçek "veri" klasörüne hiç dokunulmaz. Giriş ekranının sol
+ *      şeridinde, ana pencerenin alt çubuğunda ve pencere başlığında sürekli "SUNUM KİPİ: geçici
+ *      veri" yazar. Kapanırken kapat() çağrılır ve geçici klasör içindekilerle birlikte silinir:
+ *      sunumda yapılan değişiklikler saklanmaz.
  *   3) EKRAN GÖRÜNTÜSÜ KİPİ: -Dekran.goruntusu=dosya.png ile başlatılır; sunum kipi gibi geçici
  *      klasörle çalışır, istenen ekranı ve durumu hazırlar, görüntüyü yazıp kapanır. Ayarların
  *      ve durum adlarının tam listesi EkranGoruntusu sınıfının başında yazılıdır.

@@ -327,6 +327,8 @@ public class TestCalistirici {
                 break;
             case 18:
                 konsolSinamalari();
+                konsolEkMenuSinamalari();
+                konsolKilitSinamalari();
                 break;
             case 19:
                 siteDuyurusuSinamalari();
@@ -2663,6 +2665,77 @@ public class TestCalistirici {
     }
 
     /**
+     * 18. grubun devamı: menünün 7-12. seçenekleri betikle sürülür. Hemşire yeniden triyaj yapar
+     * ve bir hastanın muayene olmadan ayrıldığını girer, süre hedefi listesini ve nöbet devir
+     * raporunu ister; kayıt görevlisi bir başvuruyu hatalı kayıt olarak kapatır ve şifresini değiştirir.
+     *
+     * @throws AcilServisHatasi hazırlık ya da denetim işlemi reddedilirse
+     * @throws IOException      çıktı dosyası yazılamaz ya da okunamazsa
+     */
+    private static void konsolEkMenuSinamalari() throws AcilServisHatasi, IOException {
+        File klasor = new File(testKlasoru, "konsol-ek");
+        AcilServisYonetimi hazirlik = new AcilServisYonetimi(klasor);
+        hazirlik.veriyiYukle();
+        hazirlik.girisYap("gokhan", SIFRE);
+        int noA = hazirlik.hastaKaydet(tcNo(960), "Deniz", "Aksoy", "Bel ağrısı", Basvuru.AYAKTAN).getProtokolNo();
+        int noB = hazirlik.hastaKaydet(tcNo(961), "Mert", "Ünal", "Öksürük", Basvuru.AYAKTAN).getProtokolNo();
+        hazirlik.girisYap("isil", SIFRE);
+        hazirlik.triyajYap(noA, Triyaj.SARI_2, null);
+        hazirlik.kapat();
+
+        String betik = "isil\n1234\n7\n" + noA + "\n3\nAğrısı arttı, yeniden bakıldı\n8\n" + noB + "\n-\n10\n11\n13\n"
+                + "1\ngokhan\n1234\n9\n" + noA + "\nYanlış hastaya açıldı, düzeltildi\n12\n1234\nyeni5678\nyeni5678\n0\n";
+        String cikti = konsoluCalistir(klasor, betik, "konsol-ek.txt");
+        denetle("Konsol: yeniden triyaj, ayrıldı, hatalı kayıt ve şifre değiştirme adımları sonucunu yazar",
+                cikti.contains("Yeniden triyaj kaydedildi: protokol " + noA) && cikti.contains("muayene olmadan ayrıldı")
+                        && cikti.contains("hatalı kayıt olarak kapatıldı") && cikti.contains("Şifre değiştirildi"));
+        denetle("Konsol: süre hedefi listesi boşken bunu söyler; menüde olmayan 13 için 0-12 aralığı yazılır",
+                cikti.contains("Süre hedefi aşılmış bekleyen yok") && cikti.contains("0 ile " + KonsolMenu.SON_SECENEK + " arasında"));
+        int yol = cikti.indexOf("Rapor yazıldı: ");
+        boolean raporVar = yol >= 0 && new File(cikti.substring(yol + 15, cikti.indexOf("\n", yol)).trim()).isFile();
+        denetle("Konsol: nöbet devir raporu düz metin olarak yazılır ve dosyanın tam yolu gösterilir", raporVar);
+
+        AcilServisYonetimi kontrol = new AcilServisYonetimi(klasor);
+        kontrol.veriyiYukle();
+        kontrol.girisYap("gokhan", "yeni5678");
+        Basvuru a = kontrol.basvuruBul(noA);
+        Basvuru b = kontrol.basvuruBul(noB);
+        denetle("Konsol: dosyada A hatalı kayıt (önce Sarı 1'e yeniden triyaj), B muayene olmadan ayrıldı; yeni şifre geçerli",
+                a.getDurum() == Durum.HATALI_KAYIT && a.getTriyajKodu() == Triyaj.SARI_1 && b.getDurum() == Durum.AYRILDI);
+        kontrol.kapat();
+    }
+
+    /**
+     * 18. grubun devamı: veri klasörü başka bir programda açıkken konsol, kilidin sahibini, zamanını
+     * ve dosyasını yazar; taze kilitte kapanır, eski kilidi ancak "e" yazılınca devralır.
+     *
+     * @throws AcilServisHatasi hazırlık işlemi reddedilirse
+     * @throws IOException      kilit ya da çıktı dosyası yazılamazsa
+     */
+    private static void konsolKilitSinamalari() throws AcilServisHatasi, IOException {
+        File klasor = new File(testKlasoru, "konsol-kilit");
+        AcilServisYonetimi tutan = new AcilServisYonetimi(klasor);
+        tutan.veriyiYukle();
+        String cikti1 = konsoluCalistir(klasor, "elif\n1234\n0\n", "konsol-kilit-1.txt");
+        tutan.kapat();
+        File kilit = new File(klasor, VeriKilidi.DOSYA_ADI);
+        denetle("Konsol: taze kilitte sahibi ve kilit dosyasının yolu yazılır, menü açılmaz",
+                cikti1.contains("başka bir programda açık") && cikti1.contains("Kilit dosyası: " + kilit.getAbsolutePath())
+                        && cikti1.contains("Öbür programı kapatıp") && !cikti1.contains("Seçiminiz"));
+
+        long dokuzSaatOnce = new Date().getTime() - 9 * 3600000L;
+        try (PrintWriter yazici = new PrintWriter(kilit, "UTF-8")) {
+            yazici.println("424242;ayse.nobet;" + dokuzSaatOnce);
+        }
+        String cikti2 = konsoluCalistir(klasor, "h\n", "konsol-kilit-2.txt");
+        denetle("Konsol: eski kilitte devralma sorulur; \"h\" ile kilide dokunulmadan kapanır",
+                cikti2.contains("Kilidi tutan : ayse.nobet") && cikti2.contains("Kilit devralınmadı") && kilit.exists());
+        String cikti3 = konsoluCalistir(klasor, "e\nelif\n1234\n0\n", "konsol-kilit-3.txt");
+        denetle("Konsol: \"e\" ile eski kilit devralınır, menü açılır, çıkışta kilit bırakılır",
+                cikti3.contains("Eski kilit devralındı") && cikti3.contains("Hoş geldiniz") && !kilit.exists());
+    }
+
+    /**
      * Konsol menüsünü, girdisi betikten gelecek ve çıktısı dosyaya gidecek biçimde çalıştırır.
      *
      * @param klasor   menünün veri klasörü
@@ -2871,5 +2944,13 @@ public class TestCalistirici {
         denetle("Bicim: rapor biçimi adları ve bilinmeyen zaman",
                 Bicim.raporBicimiAdi(RaporYazici.HTML).startsWith("HTML") && Bicim.raporBicimiAdi(RaporYazici.CSV).startsWith("CSV")
                         && Bicim.tarihSaatMetni(null).equals("bilinmiyor"));
+        denetle("Bicim: kısa düzey adları (Kırmızı 1 ... Yeşil, triyaj bekliyor)",
+                Bicim.kisaDuzeyAdi(Triyaj.KIRMIZI_2).equals("Kırmızı 2") && Bicim.kisaDuzeyAdi(Triyaj.YESIL).equals("Yeşil")
+                        && Bicim.kisaDuzeyAdi(Triyaj.YAPILMADI).equals("Triyaj bekliyor"));
+        File yedek = new File("/veri/korunan-yedekler/yedek-2026-12-08_14-05-09");
+        denetle("Bicim: atlanan satır uyarısı yedeğin TAM yolunu ve elle silme gerektiğini söyler",
+                Bicim.atlananSatirMetni(2, yedek).contains(yedek.getAbsolutePath())
+                        && Bicim.atlananSatirMetni(2, yedek).contains("elle silin")
+                        && Bicim.atlananSatirMetni(2, null).startsWith("Veri dosyalarında okunamayan 2 satır"));
     }
 }

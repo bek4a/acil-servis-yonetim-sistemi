@@ -31,9 +31,9 @@
         <Label styleClass="aciklama" text="Programın bu bilgisayarda doğru çalıştığını ve verilerin nerede durduğunu gösterir"/>
     </HBox>
     <HBox spacing="20.0">
-        <GridPane hgap="24.0" styleClass="kart, kart-sik" vgap="10.0" HBox.hgrow="ALWAYS">
+        <GridPane hgap="20.0" maxWidth="400.0" minWidth="400.0" styleClass="kart, kart-sik" vgap="10.0">
             <columnConstraints>
-                <ColumnConstraints minWidth="130.0"/>
+                <ColumnConstraints minWidth="120.0"/>
                 <ColumnConstraints hgrow="ALWAYS"/>
             </columnConstraints>
             <Label styleClass="alan-adi" text="Java sürümü"/>
@@ -42,9 +42,9 @@
             <Label fx:id="javafxSurumu" styleClass="sayi" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
             <Label styleClass="alan-adi" text="İşletim sistemi" GridPane.rowIndex="2"/>
             <Label fx:id="isletimSistemi" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-            <Label styleClass="alan-adi" text="Yazı tipi" GridPane.rowIndex="3"/>
-            <Label fx:id="yaziTipi" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-            <Label styleClass="alan-adi" text="Veri klasörü" GridPane.rowIndex="4"/>
+            <Label styleClass="alan-adi" text="Yazı tipi" GridPane.rowIndex="3" GridPane.valignment="TOP"/>
+            <Label fx:id="yaziTipi" maxWidth="Infinity" minHeight="-Infinity" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+            <Label styleClass="alan-adi" text="Veri klasörü" GridPane.rowIndex="4" GridPane.valignment="TOP"/>
             <Label fx:id="veriKlasoru" maxWidth="Infinity" minHeight="-Infinity" styleClass="sayi, kucuk-sayi"
                    wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
         </GridPane>

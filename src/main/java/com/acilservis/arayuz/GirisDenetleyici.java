@@ -148,7 +148,8 @@ public class GirisDenetleyici extends EkranDenetleyici {
      *   2) kullanıcı adı ve şifre alanlardan okunur; boş olan alan adıyla bildirilir,
      *   3) AcilServisYonetimi.girisYap çağrılır; çekirdek personel listesinde arar,
      *   4) bulunamazsa KayitBulunamadiHatasi gelir: mesajı kırmızıyla yazılır, şifre silinir,
-     *   5) bulunursa AnaPencereDenetleyici.sahneyeYerlestir ana pencereyi aynı sahneye koyar;
+     *   5) bulunursa yükleme uyarıları "görüldü" sayılır (bir sonraki çıkışta yeniden gösterilmez),
+     *      AnaPencereDenetleyici.sahneyeYerlestir ana pencereyi aynı sahneye koyar;
      *      menü, oturum açan personelin rolüne göre orada kurulur. Ana pencere yüklenemezse
      *      çekirdekte açılan oturum yeniden kapatılır.
      * FXML'deki onAction="#onGirisYapClick" bu metoda bağlıdır.
@@ -177,6 +178,7 @@ public class GirisDenetleyici extends EkranDenetleyici {
         try {
             // Dönen Personel nesnesi burada gerekmez; ana pencere onu getAktifPersonel ile alır.
             getYonetim().girisYap(ad, girilenSifre);
+            Oturum.setYuklemeUyarilariGoruldu(true);
             AnaPencereDenetleyici.sahneyeYerlestir(sifre.getScene());
         }
         catch (KayitBulunamadiHatasi ex) {
@@ -365,7 +367,8 @@ public class GirisDenetleyici extends EkranDenetleyici {
             uyarilar.add(mesaj);
         }
         AcilServisYonetimi yonetim = getYonetim();
-        if (yonetim == null || !yonetim.isYazmayaAcik()) {
+        // Uyarılar bir oturum açılarak görüldüyse her çıkışta yeniden gösterilmez.
+        if (yonetim == null || !yonetim.isYazmayaAcik() || Oturum.isYuklemeUyarilariGoruldu()) {
             return uyarilar;
         }
         ArrayList<String> yukleme = yonetim.getYuklemeUyarilari();

@@ -26,7 +26,11 @@ import java.util.ArrayList;
 /*
  * DOSYA  : PersonelDenetleyici.java
  * GÖREVİ : "Personel" ekranının denetleyicisidir (yönetici). Bütün personeli tabloya dizer;
- *          formdaki bilgilerle yeni doktor, hemşire ya da kayıt görevlisi ekler.
+ *          formdaki bilgilerle yeni doktor, hemşire ya da kayıt görevlisi ekler. Şifre hiçbir
+ *          yerde gösterilmez: tabloda şifre sütunu yoktur, çekirdek şifreyi saklamaz, yalnızca
+ *          tuzlu SHA-256 özetini tutar (Personel.setSifre). Ekranın şifreye tek dokunuşu, yeni
+ *          personelin ilk şifresini yapıcıya vermektir; kişi sonra kendi şifresini menüdeki
+ *          "Şifre değiştir" ile değiştirir.
  * KAVRAM : Çok biçimlilik ve dinamik bağlama -> tablo ArrayList<Personel> tutar; her satırda
  *          rolAdi() ve gorevTanimi() çağrılır. Değişkenin türü Personel'dir, ama çalışan gövde
  *          nesnenin gerçek sınıfınınkidir (Doktor, Hemsire, KayitGorevlisi). Aynı satır kodu
@@ -173,7 +177,8 @@ public class PersonelDenetleyici extends EkranDenetleyici {
      *      çekirdek yönetici yetkisini ve kullanıcı adı, sicil no, T.C. no çakışmasını
      *      denetler, listeye ekler, dosyaya yazar,
      *   4) başarılıysa tablo yenilenir, form boşaltılır, mesaj mavi yazılır; hata varsa
-     *      ilgili alan kırmızı çerçeveyle işaretlenir, mesaj kırmızı yazılır.
+     *      ilgili alan kırmızı çerçeveyle işaretlenir, imleç oraya gider, mesaj kırmızı yazılır;
+     *      kayıt başarısızsa (VeriDosyasiHatasi) "kaydedilemedi, işlem yapılmadı" yazılır.
      * FXML'deki onAction="#onEkleClick" bu metoda bağlıdır.
      */
     @FXML
@@ -198,7 +203,9 @@ public class PersonelDenetleyici extends EkranDenetleyici {
             hataGoster(ex.getMessage() + ".");
         }
         catch (VeriDosyasiHatasi ex) {
-            hataGoster("Personel dosyaya yazılamadı: " + ex.getMessage());
+            // Çekirdek eklemeyi geri sardı; tablo yeniden okunur, form olduğu gibi kalır.
+            tabloyuDoldur();
+            kayitHatasiGoster(ex);
         }
     }
 
@@ -212,6 +219,24 @@ public class PersonelDenetleyici extends EkranDenetleyici {
     protected void onTemizleClick() {
         formuTemizle();
         mesajTemizle();
+    }
+
+    /** Esc formu temizler ("Temizle" düğmesiyle aynı iş). */
+    @Override
+    public void escTusunaBasildi() {
+        onTemizleClick();
+    }
+
+    /**
+     * @return F1 penceresinde gösterilecek metin
+     */
+    @Override
+    public String yardimMetni() {
+        return "Personel ekranı yalnızca yönetici yetkisi olan personele açıktır. Tabloda bütün çalışanlar, rolleri "
+                + "ve görevleri görünür; şifreler hiçbir yerde görünmez (yalnızca tuzlu özetleri saklanır).\n\n"
+                + "Yeni personel için rolü seçin, alanları doldurun ve Enter'a ya da \"Ekle\"ye basın. Kullanıcı adı, "
+                + "sicil no ve T.C. kimlik no başka bir personelde olmamalıdır. Verilen ilk şifreyi kişi menüdeki "
+                + "\"Şifre değiştir\" ile kendisi değiştirir. Esc formu temizler.";
     }
 
     /**
@@ -354,6 +379,8 @@ public class PersonelDenetleyici extends EkranDenetleyici {
         for (int i = 0; i < adlar.length; i++) {
             if (adlar[i].equals(alanAdi)) {
                 alanIsaretle(alanlar[i], true);
+                // İmleç yanlış alana gider (geri bildirim kuralı, EkranDenetleyici).
+                alanlar[i].requestFocus();
             }
         }
     }

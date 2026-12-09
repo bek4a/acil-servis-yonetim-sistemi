@@ -42,6 +42,8 @@ import java.util.Scanner;
  *          veri.VeriYedekleyici (yalnızca klasör adı sabitleri; yolu göstermek için), Bicim.
  * NEDEN  : Kural tablosundaki gerekçe ve kaynak metni çekirdekten (TriyajKurali.getGerekce,
  *          getKaynak) olduğu gibi gelir; ekran Tebliğ'den kendi cümlesini yazmaz.
+ *
+ * EKRAN GÖRÜNTÜSÜ DURUMLARI: (boş) kurulum denetimi çalışmış; kurallar (kural tablosuna kaydırılmış)
  * NEDEN  : Denetleyiciler normalde dosyaya dokunmaz, her şeyi AcilServisYonetimi'ne yaptırır.
  *          Bu ekran istisnadır: görevi tam olarak "bu bilgisayarda dosya yazılıp okunabiliyor
  *          mu" sorusunu sınamaktır. Yine de yalnızca kendi deneme dosyasına yazar; veri
@@ -159,6 +161,20 @@ public class KurulumDenetleyici extends EkranDenetleyici {
     }
 
     /**
+     * @param durum "kurallar" ise içerik en alta (triyaj kuralları tablosuna) kaydırılır; değilse
+     *              varsayılan durum
+     */
+    @Override
+    public void ekranGoruntusuIcinHazirla(String durum) {
+        if (durum.equals("kurallar")) {
+            icerigiEnAltaKaydir(kuralTablosu);
+        }
+        else {
+            super.ekranGoruntusuIcinHazirla(durum);
+        }
+    }
+
+    /**
      * @return F1 penceresinde gösterilecek metin
      */
     @Override
@@ -206,7 +222,8 @@ public class KurulumDenetleyici extends EkranDenetleyici {
                 nitelik = "proje varsayımı";
             }
             else if (kural.isProjeYorumu()) {
-                nitelik = "proje yorumu (ölçütün ölçülebilen kısmı; kararı personel verir)";
+                // Yorumun ne olduğu kaynak sütununda çekirdeğin cümlesiyle yazar.
+                nitelik = "proje yorumu";
             }
             kuralTablosu.add(duzey, 0, i + 1);
             kuralTablosu.add(sarmaliEtiket(kural.getGerekce()), 1, i + 1);
@@ -237,7 +254,7 @@ public class KurulumDenetleyici extends EkranDenetleyici {
             ArrayList<String> satirlar = getYonetim().dosyaBilgileri();
             for (int i = 0; i < satirlar.size(); i++) {
                 Label satir = new Label(satirlar.get(i));
-                satir.getStyleClass().add("sayi");
+                satir.getStyleClass().addAll("sayi", "kucuk-sayi");
                 dosyaListesi.getChildren().add(satir);
             }
         }

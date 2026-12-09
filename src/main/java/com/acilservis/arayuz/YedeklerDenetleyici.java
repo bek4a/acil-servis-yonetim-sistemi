@@ -140,6 +140,8 @@ public class YedeklerDenetleyici extends EkranDenetleyici {
         }
         try {
             getYonetim().yedektenGeriYukle(secili);
+            // Veriler yeniden okundu: yeni yüklemenin uyarıları giriş ekranında gösterilsin.
+            Oturum.setYuklemeUyarilariGoruldu(false);
             Oturum.getAnaPencere().oturumuKapat("Yedek geri yüklendi: " + secili.getAd() + " ("
                     + Bicim.tarihSaatMetni(secili.getZaman()) + "). Önceki hal güvenlik yedeği olarak saklandı. "
                     + "Personel listesi değişmiş olabileceği için oturum kapandı; yeniden oturum açın.");
@@ -186,9 +188,12 @@ public class YedeklerDenetleyici extends EkranDenetleyici {
      */
     @Override
     public void ekranGoruntusuIcinHazirla(String durum) {
-        ekranGoruntusuIcinHazirla();
         if (durum.equals("geri-yukle-onayi")) {
+            ekranGoruntusuIcinHazirla();
             onGeriYukleClick();
+        }
+        else {
+            super.ekranGoruntusuIcinHazirla(durum);
         }
     }
 

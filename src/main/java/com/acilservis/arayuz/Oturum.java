@@ -12,7 +12,8 @@ import java.io.File;
  *          denetleyicilerine verir. Bunun yanında açılıştan kalan ve ekranların bilmesi gereken
  *          birkaç bilgiyi tutar: verilerin okunamama nedeni, veri klasörünün kilidi başka bir
  *          programdaysa o istisna, giriş ekranında bir kez gösterilecek mesaj (ör. yedekten geri
- *          yüklendikten sonra), programın hangi kipte çalıştığı (sunum kipi, ekran görüntüsü kipi)
+ *          yüklendikten sonra), yükleme uyarılarının görülüp görülmediği, programın hangi kipte
+ *          çalıştığı (sunum kipi, ekran görüntüsü kipi)
  *          ve açık olan ana pencere. Ayrıca bir klasörü bilgisayarın dosya yöneticisinde açma
  *          isteğini (rapor klasörü) JavaFX'in HostServices nesnesiyle gönderir.
  * KAVRAM : static alan ve static metot -> nesne oluşturmadan Oturum.getYonetim()
@@ -48,6 +49,12 @@ public final class Oturum {
 
     /** Giriş ekranında bir kez gösterilecek bilgi (ör. "yedek geri yüklendi"); yoksa null. */
     private static String girisMesaji;
+
+    /**
+     * Son yüklemenin uyarıları bir oturum açılarak görüldüyse true. Böylece her "Oturumu kapat"tan
+     * sonra aynı eski uyarılar yeniden gösterilmez; yedekten geri yüklenince yeniden false olur.
+     */
+    private static boolean yuklemeUyarilariGoruldu;
 
     /** Program "sunum kipinde" (geçici klasör, sunum verisi) çalışıyorsa true. */
     private static boolean sunumKipi;
@@ -119,6 +126,16 @@ public final class Oturum {
     /** @param mesaj giriş ekranında bir kez gösterilecek cümle */
     public static void setGirisMesaji(String mesaj) {
         girisMesaji = mesaj;
+    }
+
+    /** @return son yüklemenin uyarıları bir oturum açılarak görüldüyse true */
+    public static boolean isYuklemeUyarilariGoruldu() {
+        return yuklemeUyarilariGoruldu;
+    }
+
+    /** @param goruldu uyarılar görüldüyse true; yeni bir yükleme olduysa false */
+    public static void setYuklemeUyarilariGoruldu(boolean goruldu) {
+        yuklemeUyarilariGoruldu = goruldu;
     }
 
     /** @return program sunum kipinde çalışıyorsa true */

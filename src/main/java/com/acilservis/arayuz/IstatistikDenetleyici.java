@@ -293,7 +293,7 @@ public class IstatistikDenetleyici extends EkranDenetleyici {
         int acikSatir = 1;
         int kapaliSatir = 1;
         for (int durum = 0; durum < sayilar.length; durum++) {
-            Label ad = new Label(Durum.adiniVer(durum));
+            Label ad = sarmaliEtiket(Durum.adiniVer(durum));
             ad.getStyleClass().add("kucuk-yazi");
             if (durum == Durum.HATALI_KAYIT) {
                 ad.setText("Hatalı kayıt (sayılmaz)");
@@ -323,7 +323,7 @@ public class IstatistikDenetleyici extends EkranDenetleyici {
         duzeyTablosu.getChildren().clear();
         String[] basliklar = {"Düzey", "Sayı", "Triyaja kadar (dk)", "Muayeneye kadar (dk)"};
         for (int i = 0; i < basliklar.length; i++) {
-            Label baslik = new Label(basliklar[i]);
+            Label baslik = sarmaliEtiket(basliklar[i]);
             baslik.getStyleClass().add("tablo-baslik");
             // Başlığın alt çizgisi sütunun tamamı boyunca uzasın; sayı sütunlarında yazı sağa dayalı.
             baslik.setMaxWidth(Double.MAX_VALUE);
@@ -374,6 +374,17 @@ public class IstatistikDenetleyici extends EkranDenetleyici {
         }
         Label etiket = new Label(metin);
         etiket.getStyleClass().add("sayi");
+        return etiket;
+    }
+
+    /**
+     * @param metin etiketin metni
+     * @return dar alanda kesilmek yerine satıra kırılan etiket (yazı büyütülünce tablolar daralır)
+     */
+    private static Label sarmaliEtiket(String metin) {
+        Label etiket = new Label(metin);
+        etiket.setWrapText(true);
+        etiket.setMinHeight(Label.USE_PREF_SIZE);
         return etiket;
     }
 

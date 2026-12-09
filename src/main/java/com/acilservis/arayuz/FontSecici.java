@@ -17,7 +17,9 @@ import java.util.List;
  * KAVRAM : static metot ve static alan -> nesne oluşturmadan sınıf adıyla çağrılır
  *          (FontSecici.yukle())                                         Slide01 s.41-43
  * KAVRAM : final sınıf -> bu sınıftan alt sınıf türetilemez             Slide02 s.56
- * İLİŞKİ : AcilServisUygulamasi (init içinde yukle, start içinde uygula çağırır)
+ * İLİŞKİ : AcilServisUygulamasi (init içinde yukle çağırır), OlcekliKok (sahne kurulunca ve
+ *          içerik değişince uygula çağırır; aile, sahnenin kök öğesine yazılır), KurulumDenetleyici
+ *          (hangi ailenin seçildiğini gösterir).
  */
 public final class FontSecici {
 
@@ -95,6 +97,8 @@ public final class FontSecici {
     /**
      * Tek bir yazı tipi dosyasını projenin içinden okuyup JavaFX'e tanıtır.
      * Dosya bulunamazsa uygulama durmaz; sistemin kendi yazı tipi kullanılır.
+     *
+     * @param dosyaAdi fontlar klasöründeki dosyanın adı, ör. "Hind-Regular.ttf"
      */
     private static void dosyadanYukle(String dosyaAdi) {
         InputStream akis = FontSecici.class.getResourceAsStream(FONT_KLASORU + dosyaAdi);

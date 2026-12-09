@@ -9,7 +9,7 @@ module com.acilservis {
     requires javafx.controls;
     // .fxml dosyalarını yükleyen FXMLLoader
     requires javafx.fxml;
-    // Ekran görüntüsünü PNG olarak kaydetmek (ImageIO) ve ileride Swing panosu için
+    // Swing ile yazılmış bekleme panosu ve ekran görüntüsünü PNG olarak kaydetmek (ImageIO)
     requires java.desktop;
 
     // FXMLLoader, denetleyici sınıflardaki @FXML alanlarına erişebilsin diye

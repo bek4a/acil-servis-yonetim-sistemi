@@ -136,6 +136,12 @@ public class YonetimDenetleyici extends EkranDenetleyici {
                 return;
         }
         sekmeler.getSelectionModel().select(sekme);
-        acikSekme().ekranGoruntusuIcinHazirla(durum);
+        // Sekmenin adı yalnızca sekmeyi seçer; sekme varsayılan durumunu hazırlar. Sekmeye özgü
+        // durumlar (ayarlar-hatali, geri-yukle-onayi) olduğu gibi iletilir.
+        String sekmeDurumu = "";
+        if (durum.equals("ayarlar-hatali") || durum.equals("geri-yukle-onayi")) {
+            sekmeDurumu = durum;
+        }
+        acikSekme().ekranGoruntusuIcinHazirla(sekmeDurumu);
     }
 }

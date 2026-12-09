@@ -152,7 +152,7 @@ public class AyarlarDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * @param durum "ayarlar-hatali" ise sınır dışı bir eşik yazılır; değilse varsayılan durum
+     * @param durum "ayarlar-hatali" ise sınır dışı bir eşik yazılır; boşsa varsayılan durum
      */
     @Override
     public void ekranGoruntusuIcinHazirla(String durum) {
@@ -161,7 +161,7 @@ public class AyarlarDenetleyici extends EkranDenetleyici {
             onKaydetClick();
         }
         else {
-            ekranGoruntusuIcinHazirla();
+            super.ekranGoruntusuIcinHazirla(durum);
         }
     }
 

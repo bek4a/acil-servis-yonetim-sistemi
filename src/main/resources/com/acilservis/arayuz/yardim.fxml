@@ -8,8 +8,7 @@
            AltPencere bu dosyayı kendi Stage'inde açar.
   KLAVYE : Enter ve Esc pencereyi kapatır ("Kapat" hem defaultButton hem cancelButton).
   SLAYT DIŞI: GridPane ve ColumnConstraints (tuşları ve işleri sütunlarda hizalamak için; liste
-           iki yana bölünür),
-           HBox ve Region (düğmeyi sağa dayamak için).
+           iki yana bölünür), HBox ve Region (düğmeyi sağa dayamak için).
 -->
 
 <?import javafx.geometry.Insets?>
@@ -34,8 +33,8 @@
     <GridPane fx:id="kisayolTablosu" hgap="16.0" vgap="6.0">
         <columnConstraints>
             <ColumnConstraints minWidth="90.0"/>
-            <ColumnConstraints percentWidth="33.0"/>
-            <ColumnConstraints minWidth="150.0"/>
+            <ColumnConstraints minWidth="210.0"/>
+            <ColumnConstraints minWidth="-Infinity"/>
             <ColumnConstraints hgrow="ALWAYS"/>
         </columnConstraints>
     </GridPane>
