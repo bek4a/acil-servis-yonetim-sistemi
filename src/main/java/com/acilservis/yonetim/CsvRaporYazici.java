@@ -16,14 +16,16 @@ import java.io.PrintWriter;
  * İLİŞKİ : RaporYazici (üst sınıf); DosyaDeposu.BOM (dosya başı işareti).
  * NEDEN  : Ayraç noktalı virgüldür: Türkçe Windows'ta ondalık ayracı virgül olduğu için Excel
  *          liste ayracı olarak ";" bekler; virgülle ayrılmış dosya tek sütunda açılırdı.
- * NEDEN  : Dosyanın en başına UTF-8 BOM (görünmez U+FEFF işareti) yazılır. Excel BOM'suz CSV
+ * NEDEN  : SLAYT DIŞI: UTF-8 BOM (görünmez U+FEFF işareti) dosyanın en başına yazılır. Excel BOM'suz CSV
  *          dosyasını Windows'un eski Türkçe kodlamasıyla okur ve "ş, ğ, ı, İ" harflerini bozuk
  *          gösterir; BOM'u görünce dosyanın UTF-8 olduğunu anlar. (Veri dosyalarına BOM
  *          yazılmaz; okurken varsa silinir, bkz. DosyaDeposu.satirlariOku.)
  * KURAL  : Tırnaklama (RFC 4180): alanda ayraç, çift tırnak ya da satır sonu varsa alan çift
- *          tırnak içine alınır, içindeki her çift tırnak iki kez yazılır. "=", "+", "@" ile
- *          başlayan alanın başına tek tırnak konur: Excel onu formül sanıp çalıştırmasın
- *          (hastanın şikâyet metni bile olsa).
+ *          tırnak içine alınır, içindeki her çift tırnak iki kez yazılır. "=", "+", "-", "@",
+ *          sekme ya da satır başı (CR) ile başlayan alanın başına tek tırnak konur: Excel onu
+ *          formül sanıp çalıştırmasın (hastanın şikâyet metni bile olsa). Yalnızca "-" olan
+ *          alan formül olamaz, dokunulmaz; eksi sayılar da tek tırnaklı yazılır (rapor dosyasıdır,
+ *          hesap için değil).
  */
 public class CsvRaporYazici extends RaporYazici {
 
@@ -160,7 +162,7 @@ public class CsvRaporYazici extends RaporYazici {
             return "";
         }
         String deger = alan;
-        if (!deger.isEmpty() && (deger.charAt(0) == '=' || deger.charAt(0) == '+' || deger.charAt(0) == '@')) {
+        if (formulGibiBasliyorMu(deger)) {
             deger = "'" + deger;
         }
         boolean tirnakGerekir = deger.indexOf(';') >= 0 || deger.indexOf('"') >= 0
@@ -170,6 +172,23 @@ public class CsvRaporYazici extends RaporYazici {
         }
         // İçerideki her çift tırnak iki kez yazılır; sonra alan çift tırnak içine alınır.
         return "\"" + deger.replace("\"", "\"\"") + "\"";
+    }
+
+    /**
+     * Excel'in formül sayabileceği bir karakterle mi başlıyor? (bkz. dosya başındaki KURAL)
+     *
+     * @param deger alan
+     * @return ilk karakter =, +, @, sekme ya da CR ise, ya da "-" ile başlayıp devam ediyorsa true
+     */
+    private static boolean formulGibiBasliyorMu(String deger) {
+        if (deger.isEmpty()) {
+            return false;
+        }
+        char ilk = deger.charAt(0);
+        if (ilk == '-') {
+            return deger.length() > 1;
+        }
+        return ilk == '=' || ilk == '+' || ilk == '@' || ilk == '\t' || ilk == '\r';
     }
 
     /**

@@ -955,6 +955,39 @@ public class DayaniklilikSinamalari {
                 reddedildi && bellekAyni && dosyaAyni && kilit.exists()
                         && dosyaIcerigi(kilit)[1].startsWith("yabanci;"));
         kilit.delete();
+        gelecekKilitSinamalari(klasor, kilit);
+    }
+
+    /**
+     * Zamanı gelecekte olan kilidin (saat farkı) şüpheli sayılıp açıkça devralınabildiğini,
+     * küçük saat farkının taze sayıldığını ve kilidi alamayan nesnenin günlüğe yazmadığını sınar.
+     *
+     * @param klasor veri klasörü
+     * @param kilit  kilit dosyası
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      kilit dosyası yazılamazsa
+     */
+    private static void gelecekKilitSinamalari(File klasor, File kilit) throws AcilServisHatasi, IOException {
+        AcilServisYonetimi yonetim = new AcilServisYonetimi(klasor);
+        yabanciKilitYaz(kilit, System.currentTimeMillis() + 2 * 60000L);
+        VeriKilitliHatasi azIleride = yuklemeHatasi(yonetim, true);
+        File gunluk = new File(klasor, "islem-gunlugu.txt");
+        long gunlukBoyu = gunluk.length();
+        try {
+            // Yüklenemeyen nesnede personel yoktur: giriş reddedilir; eskiden bu ret günlüğe yazılırdı.
+            yonetim.girisYap("elif", "yanlis-sifre-1");
+        }
+        catch (KayitBulunamadiHatasi ex) {
+            // Beklenen.
+        }
+        denetle("Kilit: 2 dakika ilerideki kilit taze sayılır; kilidi alamayan nesne günlüğe satır eklemez",
+                azIleride != null && !azIleride.isEski() && gunluk.length() == gunlukBoyu);
+        yabanciKilitYaz(kilit, System.currentTimeMillis() + 365L * 24 * 3600000L);
+        VeriKilitliHatasi cokIleride = yuklemeHatasi(yonetim, false);
+        yonetim.veriyiYukle(true);
+        denetle("Kilit: zamanı bir yıl ilerideki kilit şüpheli (eski) sayılır, açıkça devralınır",
+                cokIleride != null && cokIleride.isEski() && yonetim.isYazmayaAcik());
+        yonetim.kapat();
     }
 
     /**

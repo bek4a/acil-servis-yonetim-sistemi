@@ -128,9 +128,10 @@ class VeriDosyalari {
         int eskiBicim = okunan.getEskiBicimSatirSayisi();
         // Atlanan satırlar bir sonraki kayıtta dosyadan silinir; elle düzeltilebilsinler diye
         // dosyalar şimdi, henüz hiçbirinin üzerine yazılmamışken yedeklenir. Eski biçimli
-        // personel dosyası da yeni biçime çevrilmeden önce aynı yolla saklanır.
+        // personel dosyası da yeni biçime çevrilmeden önce aynı yolla saklanır. Bu yedek o
+        // satırların tek kopyası olduğu için "korunan" yedektir: saklama kuralı onu silmez.
         if (getAtlananSatirSayisi() > 0 || eskiBicim > 0) {
-            int kopyalanan = veriYedekleyici.yedekle(depolar());
+            int kopyalanan = veriYedekleyici.korunanYedekle(depolar());
             islemGunlugu.yaz(getAtlananSatirSayisi() + " bozuk satır, " + eskiBicim + " eski biçimli personel "
                     + "satırı; dosyaların yedeği alındı: " + veriYedekleyici.getSonYedekKlasoru().getName()
                     + " (" + kopyalanan + " dosya)");
@@ -278,7 +279,8 @@ class VeriDosyalari {
      *   1) kilit denetlenir; yedek bir deneme okumasından geçer (yedegiDene),
      *   2) şimdiki dosyaların güvenlik yedeği alınır,
      *   3) altı veri dosyası yedektekilerle "ya hepsi ya hiçbiri" kuralıyla değiştirilir; işlem
-     *      günlüğü değiştirilmez (kimin ne zaman geri yükleme yaptığı dahil bütün iz kalmalı),
+     *      günlüğü değiştirilmez (kimin ne zaman geri yükleme yaptığı dahil bütün iz kalmalı);
+     *      değiştirilemezse 2. adımdaki güvenlik yedeği silinir ve istisna yeniden atılır,
      *   4) kilidin zamanı yenilenir.
      *
      * @param yedek       geri yüklenecek yedek
@@ -293,7 +295,14 @@ class VeriDosyalari {
         yedegiDene(yedek, yatakSayisi);
         veriYedekleyici.yedekle(depolar());
         File guvenlikYedegi = veriYedekleyici.getSonYedekKlasoru();
-        veriYedekleyici.geriYukle(yedek, veriDepolari());
+        try {
+            veriYedekleyici.geriYukle(yedek, veriDepolari());
+        }
+        catch (VeriDosyasiHatasi ex) {
+            // Geri yükleme olmadıysa diskte iz kalmasın: güvenlik yedeği de silinir (kaydet gibi).
+            veriYedekleyici.yedekKlasorunuSil(guvenlikYedegi);
+            throw ex;
+        }
         veriKilidi.yenile();
         return guvenlikYedegi;
     }

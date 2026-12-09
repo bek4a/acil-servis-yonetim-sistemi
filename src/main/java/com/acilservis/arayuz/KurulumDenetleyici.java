@@ -21,7 +21,7 @@ import java.util.Scanner;
  *          "Denetimi çalıştır" düğmesine basılınca veri klasörüne deneme dosyası yazıp geri okur.
  * KAVRAM : MVC -> görünüm kurulum.fxml, denetleyici bu sınıf            NYP_JavaFx s.8
  * KAVRAM : @FXML alanları ve olay metodu                                 NYP_JavaFx s.30-35
- * KAVRAM : File sınıfı, PrintWriter ile yazma, Scanner ile okuma         Slide03 s.43-50
+ * KAVRAM : File sınıfı, PrintWriter ile yazma, Scanner ile okuma         Slide03 s.43-46, s.48-50
  * KAVRAM : try-with-resources ve çoklu catch                             Slide03 s.49, s.18-19
  * KAVRAM : Kalıtım -> mesaj metotları EkranDenetleyici'den gelir         Slide02 s.3
  * SLAYT DIŞI: VBox; dosya satırları sayısı önceden bilinmediği için kodda eklenir.

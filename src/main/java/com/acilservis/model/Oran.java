@@ -33,10 +33,12 @@ public final class Oran extends Number implements Comparable<Oran> {
         this.payda = payda;
     }
 
+    /** @return pay */
     public int getPay() {
         return pay;
     }
 
+    /** @return payda (sıfırdan büyük) */
     public int getPayda() {
         return payda;
     }
@@ -48,21 +50,25 @@ public final class Oran extends Number implements Comparable<Oran> {
 
     // Number sınıfının dört soyut metodu:
 
+    /** @return oranın tam sayı kısmı (Number sınıfının soyut metodu) */
     @Override
     public int intValue() {
         return (int) doubleValue();
     }
 
+    /** @return oranın long olarak tam sayı kısmı (Number sınıfının soyut metodu) */
     @Override
     public long longValue() {
         return (long) doubleValue();
     }
 
+    /** @return oranın float değeri (Number sınıfının soyut metodu) */
     @Override
     public float floatValue() {
         return (float) doubleValue();
     }
 
+    /** @return pay / payda, kesirli (Number sınıfının soyut metodu) */
     @Override
     public double doubleValue() {
         // Tam sayı bölmesi kesirli kısmı atar; bu yüzden pay önce double'a çevrilir.
@@ -78,6 +84,10 @@ public final class Oran extends Number implements Comparable<Oran> {
         return Long.compare(sol, sag);
     }
 
+    /**
+     * @param diger karşılaştırılan nesne
+     * @return diger de bir Oran ise ve değerleri eşitse (1/2 ile 2/4 gibi) true
+     */
     @Override
     public boolean equals(Object diger) {
         if (diger instanceof Oran) {
@@ -86,11 +96,13 @@ public final class Oran extends Number implements Comparable<Oran> {
         return false;
     }
 
+    /** equals değere baktığı için hashCode da değerden hesaplanır (Slide04 s.24). */
     @Override
     public int hashCode() {
         return Double.hashCode(doubleValue());
     }
 
+    /** @return ör. "3/12 (%25)" */
     @Override
     public String toString() {
         return pay + "/" + payda + " (%" + yuzde() + ")";

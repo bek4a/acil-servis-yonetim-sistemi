@@ -45,7 +45,7 @@ import java.util.Scanner;
  *          gerçekleştirmesidir; sonuc() onu çalıştırıp ne olduğunu söyler   Slide05 s.23-24
  * KAVRAM : Arayüz (iç arayüz)                                            Slide04 s.17-22
  * KAVRAM : try-catch ile beklenen istisnanın gerçekten atıldığını sınama   Slide03 s.18-19
- * KAVRAM : File, PrintWriter ve Scanner ile dosya hazırlama ve okuma       Slide03 s.43-50
+ * KAVRAM : File, PrintWriter ve Scanner ile dosya hazırlama ve okuma       Slide03 s.43-46, s.48-50
  * İLİŞKİ : TestCalistirici (denetle, yeniSistem, tcNo, dosyayaYaz, satirVarMi, testKlasoru),
  *          DayaniklilikSinamalari (engelKoy, engelKaldir), AcilServisYonetimi ve model sınıfları.
  */
@@ -680,18 +680,7 @@ public class GercekHayatSinamalari {
                 b.getTriyajGecmisi().size() == 1 && ilk.getDuzey() == Triyaj.SARI_2 && ilk.getYapanSicilNo().equals("H-001")
                         && ilk.getYapanAdSoyad().equals("Işıl Şimşek") && ilk.getOnerilenDuzey() == Triyaj.YAPILMADI
                         && ilk.getVital() == olagan && ilk.getZaman() != null);
-        denetle("Triyajı yapılmış hastaya ikinci kez triyajYap reddedilir; yeniden triyaj nedensiz yapılamaz",
-                sonuc(new Deneme() {
-                    @Override
-                    public void yap() throws AcilServisHatasi {
-                        y.triyajYap(no, Triyaj.KIRMIZI_2, null);
-                    }
-                }).equals("Durum") && sonuc(new Deneme() {
-                    @Override
-                    public void yap() throws AcilServisHatasi {
-                        y.yenidenTriyajYap(no, Triyaj.KIRMIZI_2, null, "kötü");
-                    }
-                }).equals("Değişiklik nedeni"));
+        ikinciTriyajReddiSinamasi(y, no);
         VitalBulgu dusuk = dusukSaturasyon();
         y.yenidenTriyajYap(no, Triyaj.SARI_1, dusuk, "Satürasyon düştü, hekim yolda");
         TriyajKaydi ikinci = b.getSonTriyajKaydi();
@@ -714,6 +703,27 @@ public class GercekHayatSinamalari {
                 "Yeniden triyaj: protokol " + no + ", Sarı (kategori 2) -> Kırmızı (kategori 2)"));
         y.kapat();
         gecmisKayitSinamalari(klasor, no, ilk, dusuk);
+    }
+
+    /**
+     * Triyajı yapılmış hastaya ikinci kez triyajYap'ın ve nedensiz yeniden triyajın reddini sınar.
+     *
+     * @param y  hemşire oturumu açık yönetim nesnesi
+     * @param no triyajı yapılmış başvurunun protokol numarası
+     */
+    private static void ikinciTriyajReddiSinamasi(final AcilServisYonetimi y, final int no) {
+        denetle("Triyajı yapılmış hastaya ikinci kez triyajYap reddedilir; yeniden triyaj nedensiz yapılamaz",
+                sonuc(new Deneme() {
+                    @Override
+                    public void yap() throws AcilServisHatasi {
+                        y.triyajYap(no, Triyaj.KIRMIZI_2, null);
+                    }
+                }).equals("Durum") && sonuc(new Deneme() {
+                    @Override
+                    public void yap() throws AcilServisHatasi {
+                        y.yenidenTriyajYap(no, Triyaj.KIRMIZI_2, null, "kötü");
+                    }
+                }).equals("Değişiklik nedeni"));
     }
 
     /**
@@ -821,6 +831,16 @@ public class GercekHayatSinamalari {
             }
         }).equals("yetkisiz"));
         y.kapat();
+        karsilastiriciSinamasi();
+    }
+
+    /**
+     * GelisZamaniKarsilastirici'nin iki yönünü ve aynı anda gelenlerde protokol numarasına
+     * bakmasını sınar.
+     *
+     * @throws GecersizVeriHatasi sınama başvurusu kurulamazsa
+     */
+    private static void karsilastiriciSinamasi() throws GecersizVeriHatasi {
         Hasta hasta = new Hasta(TestCalistirici.TC_1, "Ayşe", "Yılmaz");
         Date dokuz = new GregorianCalendar(2026, 11, 2, 9, 0).getTime();
         Basvuru erken = new Basvuru(9301, hasta, dokuz, "Baş ağrısı", Basvuru.AYAKTAN);
@@ -879,6 +899,17 @@ public class GercekHayatSinamalari {
                 ikinci != null && h.getAlerjiNotu().equals("Penisilin / Aspirin")
                         && ayni != null && ayni.startsWith("Alerji notu zaten kayıtlı")
                         && h.getAlerjiNotu().equals("Penisilin / Aspirin"));
+        alerjiParcaSinamasi();
+        alerjiCeliskiSinamasi(h);
+    }
+
+    /**
+     * Alerji notunun parça parça karşılaştırıldığını sınar: içinde geçen ama farklı olan alerji
+     * kaybolmaz, kayıttaki notun tamamı yeniden gönderilince yalnızca yeni parça eklenir.
+     *
+     * @throws GecersizVeriHatasi hasta kurulamazsa
+     */
+    private static void alerjiParcaSinamasi() throws GecersizVeriHatasi {
         Hasta kedi = new Hasta(TestCalistirici.TC_3, "Can", "Er");
         kedi.setAlerji(Hasta.ALERJI_VAR, "Kediotu");
         String kediSonuc = kedi.alerjiBilgisiEkle(Hasta.ALERJI_VAR, "Kedi");
@@ -887,6 +918,16 @@ public class GercekHayatSinamalari {
                         + "kayıttaki not yeniden gönderilince yalnızca yeni parça eklenir",
                 kediSonuc != null && tumNot.equals("Alerji notuna eklendi: Lateks (önceki not korundu)")
                         && kedi.getAlerjiNotu().equals("Kediotu / Kedi / Lateks"));
+    }
+
+    /**
+     * Kayıtta alerji varken gelen "yok" beyanının kaydı değiştirmediğini ve "öğrenilemedi"
+     * kuralını sınar.
+     *
+     * @param h kaydında "Penisilin / Aspirin" alerjisi olan hasta
+     * @throws GecersizVeriHatasi hasta kurulamazsa
+     */
+    private static void alerjiCeliskiSinamasi(Hasta h) throws GecersizVeriHatasi {
         String celiski = h.alerjiBilgisiEkle(Hasta.ALERJI_YOK, "");
         denetle("Kayıtta alerji varken 'yok' beyanı kaydı değiştirmez, uyarı döner; 'sorulmadı' bir şey değiştirmez",
                 celiski.startsWith("UYARI") && h.getAlerjiNotu().equals("Penisilin / Aspirin")
@@ -1298,6 +1339,16 @@ public class GercekHayatSinamalari {
         denetle("Örnek veri: protokol numaraları geliş sırasıyla artar", sirali);
         String birinci = ornekOzeti(hepsi);
         y.kapat();
+        ornekVeriTohumSinamasi(birinci);
+    }
+
+    /**
+     * Aynı tohumun ikinci bir klasörde aynı örnek veriyi ürettiğini sınar.
+     *
+     * @param birinci ilk klasördeki örnek verinin özeti (ornekOzeti)
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     */
+    private static void ornekVeriTohumSinamasi(String birinci) throws AcilServisHatasi {
         AcilServisYonetimi y2 = TestCalistirici.yeniSistem("gercek-ornek-2");
         y2.girisYap("elif", SIFRE);
         new OrnekVeriUretici(ORNEK_TOHUM).sistemiDoldur(y2, ORNEK_ADET);

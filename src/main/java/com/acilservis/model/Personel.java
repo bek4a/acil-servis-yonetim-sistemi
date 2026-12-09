@@ -55,6 +55,7 @@ public abstract class Personel extends Kisi implements Raporlanabilir {
     /** Yönetici yetkisi: personel ekleyebilir, rapor alabilir. boolean alanın varsayılanı false'tur. */
     private boolean yonetici;
 
+    /** Parametresiz yapıcı: alt sınıfların parametresiz yapıcıları super() ile çağırır. */
     protected Personel() {
     }
 
@@ -109,18 +110,28 @@ public abstract class Personel extends Kisi implements Raporlanabilir {
         return sifreOzeti.equals(ozetHesapla(sifreTuzu, girilenSifre));
     }
 
+    /** @return sicil numarası */
     public String getSicilNo() {
         return sicilNo;
     }
 
+    /**
+     * @param sicilNo yeni sicil numarası
+     * @throws GecersizVeriHatasi boşsa
+     */
     public void setSicilNo(String sicilNo) throws GecersizVeriHatasi {
         this.sicilNo = bosOlamaz("Sicil no", sicilNo);
     }
 
+    /** @return oturum açarken yazılan kullanıcı adı */
     public String getKullaniciAdi() {
         return kullaniciAdi;
     }
 
+    /**
+     * @param kullaniciAdi yeni kullanıcı adı
+     * @throws GecersizVeriHatasi boşsa ya da dosya ayracı (";") içeriyorsa
+     */
     public void setKullaniciAdi(String kullaniciAdi) throws GecersizVeriHatasi {
         String temiz = bosOlamaz("Kullanıcı adı", kullaniciAdi);
         // temizle() ";" işaretini değiştirir, baştaki ve sondaki boşlukları atar. Değer
@@ -266,6 +277,7 @@ public abstract class Personel extends Kisi implements Raporlanabilir {
         return yonetici;
     }
 
+    /** @param yonetici yönetici yetkisi verilecekse true */
     public void setYonetici(boolean yonetici) {
         this.yonetici = yonetici;
     }
@@ -309,6 +321,12 @@ public abstract class Personel extends Kisi implements Raporlanabilir {
         return basliklar;
     }
 
+    /**
+     * @param alanAdi hata mesajındaki alan adı
+     * @param deger   denetlenen değer
+     * @return temizlenmiş değer
+     * @throws GecersizVeriHatasi değer boşsa
+     */
     private static String bosOlamaz(String alanAdi, String deger) throws GecersizVeriHatasi {
         if (deger == null || deger.trim().isEmpty()) {
             throw new GecersizVeriHatasi(alanAdi, deger, "boş olamaz");

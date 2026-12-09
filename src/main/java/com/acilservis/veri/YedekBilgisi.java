@@ -119,6 +119,7 @@ public final class YedekBilgisi implements Comparable<YedekBilgisi> {
         return false;
     }
 
+    /** equals klasöre baktığı için hashCode da klasörden hesaplanır (Slide04 s.24). */
     @Override
     public int hashCode() {
         return klasor.hashCode();

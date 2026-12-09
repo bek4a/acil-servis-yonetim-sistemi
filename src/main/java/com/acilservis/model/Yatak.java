@@ -19,10 +19,12 @@ public class Yatak implements Kaydedilebilir {
     /** Yatak boşsa null'dır. */
     private Basvuru basvuru;
 
+    /** Parametresiz yapıcı: 1 numaralı yatak (this(...) ile öbür yapıcıyı çağırır). */
     public Yatak() {
         this(1);
     }
 
+    /** @param yatakNo yatağın numarası (1'den başlar) */
     public Yatak(int yatakNo) {
         this.yatakNo = yatakNo;
     }
@@ -49,6 +51,7 @@ public class Yatak implements Kaydedilebilir {
         return basvuru != null;
     }
 
+    /** @return yatağın numarası */
     public int getYatakNo() {
         return yatakNo;
     }
@@ -68,6 +71,7 @@ public class Yatak implements Kaydedilebilir {
         return yatakNo + AYRAC + protokolNo;
     }
 
+    /** @return ör. "Yatak 3: Ayşe Yılmaz" ya da "Yatak 3: boş" */
     @Override
     public String toString() {
         if (isDolu()) {

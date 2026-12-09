@@ -13,20 +13,36 @@ public class KayitGorevlisi extends Personel {
     /** Görevlinin oturduğu banko numarası. */
     private int bankoNo = 1;
 
+    /** Parametresiz yapıcı: alanlar sonradan setter ile doldurulur. */
     public KayitGorevlisi() {
     }
 
+    /**
+     * Bütün alanları alan yapıcı: kişi ve personel alanlarını super(...) ile üst sınıfa verir
+     * (Slide02 s.4-17), sonra rolün kendi alanını atar.
+     *
+     * @param tcNo         T.C. kimlik numarası
+     * @param ad           ad
+     * @param soyad        soyad
+     * @param sicilNo      sicil numarası
+     * @param kullaniciAdi oturum açma adı
+     * @param sifre        şifre (saklanmaz; tuzu ve özeti saklanır)
+     * @param bankoNo      çalıştığı banko numarası
+     * @throws GecersizVeriHatasi bir değer kurala uymuyorsa
+     */
     public KayitGorevlisi(String tcNo, String ad, String soyad, String sicilNo,
                           String kullaniciAdi, String sifre, int bankoNo) throws GecersizVeriHatasi {
         super(tcNo, ad, soyad, sicilNo, kullaniciAdi, sifre);
         setBankoNo(bankoNo);
     }
 
+    /** @return "Kayıt görevlisi" */
     @Override
     public String rolAdi() {
         return "Kayıt görevlisi";
     }
 
+    /** @return kayıt görevlisinin görev tanımı (rapor ve sistem bilgisi ekranı için) */
     @Override
     public String gorevTanimi() {
         return "Başvuran hastanın kimlik bilgilerini alır ve kaydını açar.";
@@ -44,16 +60,19 @@ public class KayitGorevlisi extends Personel {
         return islem == Islem.HASTA_KAYDI || islem == Islem.AYRILMA_KAYDI || islem == Islem.HATALI_KAYIT;
     }
 
+    /** @return dosyadaki tür işareti: "KAYIT" */
     @Override
     public String turKodu() {
         return "KAYIT";
     }
 
+    /** @return dosyada rolün özel alanı: banko numarası */
     @Override
     protected String ozelAlan() {
         return String.valueOf(bankoNo);
     }
 
+    /** @return çalıştığı kayıt bankosunun numarası */
     public int getBankoNo() {
         return bankoNo;
     }

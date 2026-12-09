@@ -73,26 +73,32 @@ public final class VitalBulgu {
 
     // Yalnızca getter metotları var; setter olmadığı için nesne değişmezdir.
 
+    /** @return vücut sıcaklığı, °C */
     public double getAtes() {
         return ates;
     }
 
+    /** @return nabız, dakikada */
     public int getNabiz() {
         return nabiz;
     }
 
+    /** @return büyük tansiyon, mmHg */
     public int getSistolik() {
         return sistolik;
     }
 
+    /** @return küçük tansiyon, mmHg */
     public int getDiyastolik() {
         return diyastolik;
     }
 
+    /** @return solunum sayısı, dakikada */
     public int getSolunum() {
         return solunum;
     }
 
+    /** @return oksijen satürasyonu, yüzde */
     public int getSpo2() {
         return spo2;
     }
@@ -154,6 +160,7 @@ public final class VitalBulgu {
         }
     }
 
+    /** @return ör. "Ateş 36.8 °C, nabız 80, tansiyon 120/80, solunum 16, SpO2 %98" */
     @Override
     public String toString() {
         return "Ateş " + ates + " °C, nabız " + nabiz + ", tansiyon " + sistolik + "/" + diyastolik

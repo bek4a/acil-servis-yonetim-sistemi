@@ -111,9 +111,11 @@ import java.util.GregorianCalendar;
  *          bozuk satırlar bellekte olmadığı için bir sonraki kayıtta dosyadan da silinir.
  *          Bu yüzden bozuk satır bulunan yüklemede, ilk kayıttan ÖNCE dosyaların yedeği alınır.
  *          Eski biçimli (düz şifreli) personel dosyası da yeni biçime çevrilmeden önce yedeklenir.
+ *          Bu iki yedek "korunan-yedekler" klasörüne yazılır; "en yeni N" saklama kuralı onları
+ *          silmez (atlanan satırın tek kopyasıdır; bkz. veri.VeriYedekleyici).
  * NEDEN  : Aynı veri klasörüne iki program yazarsa biri öbürünün kaydını siler. veriyiYukle
  *          klasöre bir kilit koyar (VeriKilidi), kapat() kaldırır; arayüzler kapanırken kapat()
- *          çağırmalıdır. Bekleme panosunun normal kipi bu sınıfı değil depoları kullanır ve
+ *          çağırmalıdır. Kilidi alamamış nesne işlem günlüğüne de yazmaz (gunlugeYaz). Bekleme panosunun normal kipi bu sınıfı değil depoları kullanır ve
  *          kilide hiç dokunmaz.
  * NEDEN  : Sistem triyaj düzeyine hiçbir zaman kendisi karar vermez: öneri verir, düzeyi
  *          eğitimli personel seçer (Tebliğ madde 8/2). Süre hedefleri yalnızca Ek-4'te yazanlardır
@@ -135,7 +137,8 @@ public class AcilServisYonetimi {
     public static final String GIRIS_HATASI = "Kullanıcı adı ya da şifre hatalı";
 
     /**
-     * Öneriden daha az acil düzey seçildiğinde istenen gerekçenin en az uzunluğu (karakter).
+     * Tebliğ Ek-4 ölçütüne dayanan öneriden daha az acil düzey seçildiğinde istenen gerekçenin
+     * (ve zorunlu açıklamaların) en az uzunluğu (karakter).
      * Proje varsayımı: "x" gibi anlamsız bir girişi reddedecek kadar, kısa bir cümleye yetecek kadar.
      */
     public static final int GEREKCE_EN_AZ_UZUNLUK = 10;
@@ -294,7 +297,7 @@ public class AcilServisYonetimi {
         geriAlmaGecmisi.temizle();
 
         ilkKayitlariYap(okunan.getEskiBicimSatirSayisi());
-        islemGunlugu.yaz("Veriler yüklendi: " + hastaListesi.size() + " hasta, " + basvuruListesi.size()
+        gunlugeYaz("Veriler yüklendi: " + hastaListesi.size() + " hasta, " + basvuruListesi.size()
                 + " başvuru, " + personelListesi.size() + " personel, "
                 + getAtlananSatirSayisi() + " bozuk satır atlandı");
     }
@@ -311,7 +314,7 @@ public class AcilServisYonetimi {
         if (personelListesi.isEmpty()) {
             varsayilanPersoneliOlustur();
             veriyiKaydet();
-            islemGunlugu.yaz("İlk açılış: varsayılan personel oluşturuldu");
+            gunlugeYaz("İlk açılış: varsayılan personel oluşturuldu");
         }
         else if (eskiBicim > 0) {
             veriyiKaydet();
@@ -345,7 +348,7 @@ public class AcilServisYonetimi {
     public void kapat() {
         cikisYap();
         if (dosyalar.isKilitBende()) {
-            islemGunlugu.yaz("Program kapatıldı; veri kilidi bırakıldı");
+            gunlugeYaz("Program kapatıldı; veri kilidi bırakıldı");
         }
         dosyalar.kilidiBirak();
     }
@@ -381,7 +384,7 @@ public class AcilServisYonetimi {
      */
     private void uyariEkle(String uyari) {
         yuklemeUyarilari.add(uyari);
-        islemGunlugu.yaz(uyari);
+        gunlugeYaz(uyari);
         System.out.println(uyari);
     }
 
@@ -413,19 +416,19 @@ public class AcilServisYonetimi {
             Personel personel = personelListesi.get(i);
             if (personel.getKullaniciAdi().equals(kullaniciAdi) && personel.sifreDogruMu(sifre)) {
                 yetki.setAktifPersonel(personel);
-                islemGunlugu.yaz("Oturum açıldı (" + personel.rolAdi() + ")", personel);
+                gunlugeYaz("Oturum açıldı (" + personel.rolAdi() + ")", personel);
                 return personel;
             }
         }
         // Mesaj, adın mı şifrenin mi yanlış olduğunu söylemez; yoksa kullanıcı adları tahmin edilebilirdi.
-        islemGunlugu.yaz("Başarısız oturum açma denemesi, kullanıcı adı: " + kullaniciAdi);
+        gunlugeYaz("Başarısız oturum açma denemesi, kullanıcı adı: " + kullaniciAdi);
         throw new KayitBulunamadiHatasi(GIRIS_HATASI);
     }
 
     /** Oturumu kapatır; bundan sonra işlem yapmak için yeniden oturum açmak gerekir. */
     public void cikisYap() {
         if (yetki.getAktifPersonel() != null) {
-            islemGunlugu.yaz("Oturum kapatıldı", yetki.getAktifPersonel());
+            gunlugeYaz("Oturum kapatıldı", yetki.getAktifPersonel());
         }
         yetki.setAktifPersonel(null);
     }
@@ -487,7 +490,7 @@ public class AcilServisYonetimi {
             }
             catch (RuntimeException ex) {
                 // Kontrolsüz istisna da yakalanabilir (Slide03 s.11-13); dinleyicinin hatası işlemi bozmaz.
-                islemGunlugu.yaz("Değişiklik dinleyicisi hata verdi (işlem kaydedildi, sıradaki dinleyiciye "
+                gunlugeYaz("Değişiklik dinleyicisi hata verdi (işlem kaydedildi, sıradaki dinleyiciye "
                         + "geçildi): " + ex);
             }
         }
@@ -681,8 +684,9 @@ public class AcilServisYonetimi {
      * @throws KayitBulunamadiHatasi böyle bir başvuru yoksa
      * @throws GecersizVeriHatasi    kod geçersizse, ambulansla gelen hastaya yeşil verilirse,
      *                               triyajı zaten yapılmışsa ya da başvuru triyaj aşamasını
-     *                               geçmişse (alan adı "Durum"), seçilen düzey öneriden daha az
-     *                               acil olduğu halde gerekçe yoksa (alan adı "Gerekçe")
+     *                               geçmişse (alan adı "Durum"), seçilen düzey Ek-4 ölçütüne
+     *                               dayanan öneriden daha az acil olduğu halde gerekçe yoksa
+     *                               (alan adı "Gerekçe"; bkz. TriyajOnerisi.gerekceGerekirMi)
      * @throws VeriDosyasiHatasi     dosyaya yazılamazsa (triyaj geri sarılır)
      */
     public void triyajYap(int protokolNo, int kod, VitalBulgu vital)
@@ -691,12 +695,15 @@ public class AcilServisYonetimi {
     }
 
     /**
-     * Başvurunun İLK triyajını yapar; seçilen düzey öneriden daha az acilse kısa bir gerekçe ister.
+     * Başvurunun İLK triyajını yapar; seçilen düzey Ek-4 ölçütüne dayanan öneriden daha az
+     * acilse kısa bir gerekçe ister.
      * AKIŞ:
      *   1) yetki denetlenir, başvuru bulunur; triyajı zaten yapılmışsa durulur (düzey ancak
      *      yenidenTriyajYap ile, değişiklik nedeni yazılarak değişir),
-     *   2) ölçümden öneri hesaplanır; seçilen düzey öneriden daha az acilse gerekçe en az
-     *      GEREKCE_EN_AZ_UZUNLUK karakter olmalıdır (aynı ya da daha acil düzeyde gerekmez),
+     *   2) ölçümden öneri hesaplanır; seçilen düzey, eşiği tebliğde yazan kuralların
+     *      önerisinden daha az acilse gerekçe en az GEREKCE_EN_AZ_UZUNLUK karakter olmalıdır
+     *      (aynı ya da daha acil düzeyde, ya da öneri yalnızca proje varsayımlarından geliyorsa
+     *      gerekmez; öneriden az acil seçim TriyajKaydi'nda yine görünür),
      *   3) işlem öncesi hal saklanır; zamanı, yapanı, öneriyi ve gerekçeyi taşıyan bir
      *      TriyajKaydi kurulur ve Basvuru.triyajUygula ile başvurunun geçmişine eklenir,
      *   4) kayıt yapılır; günlük satırında öneri ve (varsa) gerekçe de yazar.
@@ -706,7 +713,7 @@ public class AcilServisYonetimi {
      * @param protokolNo başvurunun protokol numarası
      * @param kod        personelin seçtiği düzey (Triyaj sınıfındaki beş düzeyden biri)
      * @param vital      ölçülen değerler; ölçüm yapılmadıysa null (o zaman öneri de yoktur)
-     * @param gerekce    öneriden daha az acil düzey seçildiyse nedeni; gerekmiyorsa null olabilir
+     * @param gerekce    Ek-4 önerisinden daha az acil düzey seçildiyse nedeni; gerekmiyorsa null olabilir
      * @throws YetkisizIslemHatasi   oturum yoksa ya da rol triyaj yapamıyorsa
      * @throws KayitBulunamadiHatasi böyle bir başvuru yoksa
      * @throws GecersizVeriHatasi    gerekçe gerekiyor ama yoksa ya da kısaysa (alan adı "Gerekçe"),
@@ -1684,7 +1691,7 @@ public class AcilServisYonetimi {
         yetki.oturumDenetle();
         Personel aktif = yetki.getAktifPersonel();
         if (!aktif.sifreDogruMu(eskiSifre)) {
-            islemGunlugu.yaz("Başarısız şifre değiştirme denemesi (eski şifre yanlış)", aktif);
+            gunlugeYaz("Başarısız şifre değiştirme denemesi (eski şifre yanlış)", aktif);
             throw new GecersizVeriHatasi("Eski şifre", "****", "yanlış");
         }
         if (aktif.sifreDogruMu(yeniSifre)) {
@@ -1771,7 +1778,7 @@ public class AcilServisYonetimi {
         yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
         Rapor rapor = new RaporHazirlayici(this).gunlukRapor(bugunGelenVeAciklar());
         int yazilan = new MetinRaporYazici().yaz(rapor, hedef);
-        islemGunlugu.yaz("Günlük rapor yazıldı: " + hedef.getName() + " (" + yazilan + " kayıt)", yetki.getAktifPersonel());
+        gunlugeYaz("Günlük rapor yazıldı: " + hedef.getName() + " (" + yazilan + " kayıt)", yetki.getAktifPersonel());
         return yazilan;
     }
 
@@ -1864,7 +1871,7 @@ public class AcilServisYonetimi {
             sira++;
         }
         int yazilan = yazici.yaz(rapor, dosya);
-        islemGunlugu.yaz(rapor.getBaslik() + " yazıldı: " + dosya.getName() + " (" + yazilan + " kayıt)",
+        gunlugeYaz(rapor.getBaslik() + " yazıldı: " + dosya.getName() + " (" + yazilan + " kayıt)",
                 yetki.getAktifPersonel());
         return dosya;
     }
@@ -1909,7 +1916,7 @@ public class AcilServisYonetimi {
     public int yedekAl() throws YetkisizIslemHatasi, VeriDosyasiHatasi {
         yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
         int kopyalanan = dosyalar.yedekAl(ayarlar.getSaklananYedekSayisi());
-        islemGunlugu.yaz("Yedek alındı: " + kopyalanan + " dosya, "
+        gunlugeYaz("Yedek alındı: " + kopyalanan + " dosya, "
                 + dosyalar.getSonYedekKlasoru().getName(), yetki.getAktifPersonel());
         return kopyalanan;
     }
@@ -1959,7 +1966,7 @@ public class AcilServisYonetimi {
         geriYuklenenVeriyiOku(guvenlikYedegi);
         String mesaj = "Yedek geri yüklendi: " + yedek.getAd() + "; önceki hal güvenlik yedeğinde: "
                 + guvenlikYedegi.getName();
-        islemGunlugu.yaz(mesaj, yapan);
+        gunlugeYaz(mesaj, yapan);
         dosyalar.eskiYedekleriSil(ayarlar.getSaklananYedekSayisi());
         dinleyicileriCagir(mesaj);
     }
@@ -2092,12 +2099,12 @@ public class AcilServisYonetimi {
         }
         catch (VeriDosyasiHatasi ex) {
             oncesi.geriSar();
-            islemGunlugu.yaz("Kaydedilemedi, işlem geri sarıldı (" + mesaj + "): " + ex.getMessage(), yetki.getAktifPersonel());
+            gunlugeYaz("Kaydedilemedi, işlem geri sarıldı (" + mesaj + "): " + ex.getMessage(), yetki.getAktifPersonel());
             // Yeniden atma: istisna, geri sarma yapıldıktan sonra aynen çağırana gider (Slide03 s.23).
             // Dinleyiciler çağrılmaz: değişiklik olmadı.
             throw ex;
         }
-        islemGunlugu.yaz(mesaj, yetki.getAktifPersonel());
+        gunlugeYaz(mesaj, yetki.getAktifPersonel());
         dinleyicileriCagir(mesaj);
     }
 
@@ -2128,6 +2135,33 @@ public class AcilServisYonetimi {
             }
         }
         return 0;
+    }
+
+    /**
+     * İşlem günlüğüne bir satır yazar; yalnızca veri kilidi bu nesnedeyse. Kilidi alamamış
+     * (yazmaya açık olmayan) nesne, öbür yazıcının günlüğüne satır eklemez: tarayıcıdaki yeniden
+     * yazma kipinde iki programın aynı anda yazması satır kaybettirirdi. Satır o zaman yalnızca
+     * konsola yazılır.
+     *
+     * @param mesaj yazılacak açıklama
+     * @param kim   işlemi yapan personel; null ise "sistem"
+     */
+    private void gunlugeYaz(String mesaj, Personel kim) {
+        if (dosyalar.isKilitBende()) {
+            islemGunlugu.yaz(mesaj, kim);
+        }
+        else {
+            System.out.println("Günlüğe yazılmadı (veri kilidi bu programda değil): " + mesaj);
+        }
+    }
+
+    /**
+     * Aşırı yüklü kısa yol: kullanıcısı "sistem" olan satır.
+     *
+     * @param mesaj yazılacak açıklama
+     */
+    private void gunlugeYaz(String mesaj) {
+        gunlugeYaz(mesaj, null);
     }
 
     /**

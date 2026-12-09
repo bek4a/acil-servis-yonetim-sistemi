@@ -30,6 +30,7 @@ public final class Islem {
     /** Yanlışlıkla açılmış başvuruyu "hatalı kayıt" olarak kapatma. */
     public static final int HATALI_KAYIT = 7;
 
+    /** Yalnızca sabit taşır; nesnesi oluşturulmasın diye yapıcı private. */
     private Islem() {
     }
 

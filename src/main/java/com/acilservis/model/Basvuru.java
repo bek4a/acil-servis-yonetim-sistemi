@@ -770,6 +770,7 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         return basliklar;
     }
 
+    /** @return ör. "Başvuru 12: Ayşe Yılmaz, Baş ağrısı [Sarı (kategori 2), Muayene bekliyor]" */
     @Override
     public String toString() {
         return "Başvuru " + protokolNo + ": " + hasta.getAdSoyad() + ", " + sikayet
@@ -785,6 +786,7 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         return false;
     }
 
+    /** equals protokol numarasına baktığı için hashCode da protokol numarasıdır (Slide04 s.24). */
     @Override
     public int hashCode() {
         return protokolNo;
@@ -792,10 +794,12 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
 
     // ------------------------------------------------------------------ getter ve setter
 
+    /** @return protokol numarası */
     public int getProtokolNo() {
         return protokolNo;
     }
 
+    /** @return başvurunun hastası */
     public Hasta getHasta() {
         return hasta;
     }
@@ -805,6 +809,7 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         return new Date(gelisZamani.getTime());
     }
 
+    /** @return hastanın şikâyeti */
     public String getSikayet() {
         return sikayet;
     }
@@ -820,26 +825,32 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         this.sikayet = Kaydedilebilir.temizle(sikayet);
     }
 
+    /** @return Basvuru.AYAKTAN ya da Basvuru.AMBULANS */
     public int getGelisSekli() {
         return gelisSekli;
     }
 
+    /** @return şimdiki triyaj düzeyi; triyaj yapılmadıysa Triyaj.YAPILMADI */
     public int getTriyajKodu() {
         return triyajKodu;
     }
 
+    /** @return Durum sınıfındaki sabitlerden biri */
     public int getDurum() {
         return durum;
     }
 
+    /** @return son triyajdaki ölçüm; ölçüm alınmadıysa null */
     public VitalBulgu getVitalBulgu() {
         return vitalBulgu;
     }
 
+    /** @return muayene eden doktor; henüz muayeneye alınmadıysa null */
     public Doktor getDoktor() {
         return doktor;
     }
 
+    /** @return gözlem yatağının numarası; yatakta değilse 0 */
     public int getYatakNo() {
         return yatakNo;
     }

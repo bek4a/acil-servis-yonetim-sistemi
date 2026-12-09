@@ -23,7 +23,8 @@ import java.util.Scanner;
  * KAVRAM : Metin değiştirme problemi (ReplaceText) -> kaynak dosya Scanner ile satır satır
  *          okunur, hedef dosyaya PrintWriter ile yazılır; burada satırlar değiştirilmeden
  *          kopyalanır                                                         Slide03 s.51
- * KAVRAM : File sınıfı -> exists, mkdirs, listFiles, delete, getName       Slide03 s.43-46
+ * KAVRAM : File sınıfı -> exists, mkdirs, list, listFiles, delete, getName  Slide03 s.43-46
+ * KAVRAM : Aşırı yükleme -> yedekle(depolar) ve yedekle(depolar, anaKlasor)  Slide02 s.24-26
  * KAVRAM : try-with-resources içinde iki kaynak                            Slide03 s.49
  * KAVRAM : Çok biçimlilik -> DosyaDeposu[] dizisindeki her eleman farklı bir alt sınıftır;
  *          getDosya() her birinde kendi dosyasını verir                      Slide02 s.29-33
@@ -37,6 +38,14 @@ import java.util.Scanner;
  *          birincinin üzerine yazılırdı. Ek, o saniyedeki en büyük ekten bir fazladır (yalnızca
  *          "boş ad" aranmaz): eski yedekler silinince boşalan bir ad yeniden kullanılsaydı yeni
  *          yedek en eski gibi sıralanır ve hemen silinirdi.
+ * NEDEN  : Okuma sırasında bozuk satır atlandığında ya da eski biçimli personel dosyası
+ *          çevrilmeden önce alınan yedek, atlanan satırın (ya da eski dosyanın) TEK kopyasıdır:
+ *          bir sonraki kayıt o satırı veri dosyasından siler. Bu yüzden böyle yedekler ayrı bir
+ *          klasöre ("korunan-yedekler", korunanYedekle) yazılır; "en yeni N" saklama kuralı
+ *          (eskiYedekleriSil) yalnızca "yedekler" klasörüne bakar, bunlara dokunmaz. Elle
+ *          incelendikten sonra elle silinirler.
+ * NEDEN  : Bir yedek klasörü silinince "yedekler" klasörü boş kaldıysa o da silinir: başarısız
+ *          bir kayıt (günün ilk kaydı) diskte boş bir klasör bile bırakmasın.
  * NEDEN  : Geri yükleme dosyaları yedekten tek tek kopyalamaz: yarıda kalırsa bir kısmı eski
  *          bir kısmı yeni karışık bir klasör kalırdı. Bunun yerine yedekteki satırlar okunur
  *          ve olağan kayıt gibi IkiAsamaliKayit ile birlikte yerine konur.
@@ -45,6 +54,9 @@ public class VeriYedekleyici {
 
     /** Yedek klasörlerinin toplandığı alt klasörün adı. */
     public static final String YEDEK_KLASORU_ADI = "yedekler";
+
+    /** Saklama kuralının dokunmadığı yedeklerin (bkz. NEDEN) toplandığı alt klasörün adı. */
+    public static final String KORUNAN_KLASOR_ADI = "korunan-yedekler";
 
     /** Her yedek klasörünün adının başı. */
     public static final String YEDEK_ON_EKI = "yedek-";
@@ -66,6 +78,34 @@ public class VeriYedekleyici {
         return new File(veriKlasoru, YEDEK_KLASORU_ADI);
     }
 
+    /** @return saklama kuralının dokunmadığı yedeklerin klasörü (veri/korunan-yedekler) */
+    public File getKorunanYedeklerKlasoru() {
+        return new File(veriKlasoru, KORUNAN_KLASOR_ADI);
+    }
+
+    /**
+     * Olağan yedek: "yedekler" klasörüne yazılır, listelenir, en yeni N tanesi saklanır.
+     *
+     * @param depolar dosyaları yedeklenecek depolar
+     * @return kopyalanan dosya sayısı
+     * @throws VeriDosyasiHatasi yedek klasörü oluşturulamazsa ya da bir dosya kopyalanamazsa
+     */
+    public int yedekle(DosyaDeposu[] depolar) throws VeriDosyasiHatasi {
+        return yedekle(depolar, getYedeklerKlasoru());
+    }
+
+    /**
+     * Korunan yedek: "korunan-yedekler" klasörüne yazılır; saklama kuralı onu silmez (bkz. NEDEN).
+     * Okumada bozuk satır atlandığında ve eski biçimli personel dosyası çevrilmeden önce alınır.
+     *
+     * @param depolar dosyaları yedeklenecek depolar
+     * @return kopyalanan dosya sayısı
+     * @throws VeriDosyasiHatasi yedek klasörü oluşturulamazsa ya da bir dosya kopyalanamazsa
+     */
+    public int korunanYedekle(DosyaDeposu[] depolar) throws VeriDosyasiHatasi {
+        return yedekle(depolar, getKorunanYedeklerKlasoru());
+    }
+
     /**
      * Verilen depoların dosyalarını yeni bir yedek klasörüne kopyalar.
      * AKIŞ:
@@ -75,17 +115,18 @@ public class VeriYedekleyici {
      *      bir dosya kopyalanamazsa yarım yedek klasörü silinir (yarım yedek bırakılmaz),
      *   3) kopyalanan dosya sayısı döndürülür.
      *
-     * @param depolar dosyaları yedeklenecek depolar
+     * @param depolar   dosyaları yedeklenecek depolar
+     * @param anaKlasor yedek klasörünün açılacağı klasör ("yedekler" ya da "korunan-yedekler")
      * @return kopyalanan dosya sayısı
      * @throws VeriDosyasiHatasi yedek klasörü oluşturulamazsa ya da bir dosya kopyalanamazsa
      */
-    public int yedekle(DosyaDeposu[] depolar) throws VeriDosyasiHatasi {
+    private int yedekle(DosyaDeposu[] depolar, File anaKlasor) throws VeriDosyasiHatasi {
         String ad = YEDEK_ON_EKI + zamanEtiketi(new Date());
-        int enBuyukSira = ayniSaniyeninEnBuyukSirasi(ad);
+        int enBuyukSira = ayniSaniyeninEnBuyukSirasi(anaKlasor, ad);
         if (enBuyukSira > 0) {
             ad = ad + "-" + (enBuyukSira + 1);
         }
-        File yedekKlasoru = new File(getYedeklerKlasoru(), ad);
+        File yedekKlasoru = new File(anaKlasor, ad);
         if (!yedekKlasoru.mkdirs()) {
             throw new VeriDosyasiHatasi(yedekKlasoru.getName(), "yedek klasörü oluşturulamadı", null);
         }
@@ -111,12 +152,13 @@ public class VeriYedekleyici {
     /**
      * Aynı saniyenin yedeklerine bakar (ör. "yedek-2026-12-08_14-05-09" ve "...-09-3").
      *
-     * @param ad o saniyenin eksiz adı
+     * @param anaKlasor yedeklerin bulunduğu klasör
+     * @param ad        o saniyenin eksiz adı
      * @return en büyük sıra numarası (eksiz ad 1 sayılır); o saniyede yedek yoksa 0
      */
-    private int ayniSaniyeninEnBuyukSirasi(String ad) {
+    private static int ayniSaniyeninEnBuyukSirasi(File anaKlasor, String ad) {
         int enBuyuk = 0;
-        File[] klasorler = getYedeklerKlasoru().listFiles();
+        File[] klasorler = anaKlasor.listFiles();
         if (klasorler == null) {
             return 0;
         }
@@ -197,14 +239,18 @@ public class VeriYedekleyici {
 
     /**
      * Bir yedek klasörünü içindeki dosyalarla birlikte siler. Güvenlik için yalnızca
-     * "yedekler" klasörünün doğrudan içindeki, adı "yedek-" ile başlayan klasör silinir.
+     * "yedekler" ya da "korunan-yedekler" klasörünün doğrudan içindeki, adı "yedek-" ile
+     * başlayan klasör silinir. Üst klasör boş kaldıysa o da silinir (bkz. NEDEN).
      *
      * @param klasor silinecek yedek klasörü
      * @return klasör silindiyse true; kural dışı klasörse ya da silinemediyse false
      */
     public boolean yedekKlasorunuSil(File klasor) {
-        if (klasor == null || !getYedeklerKlasoru().equals(klasor.getParentFile())
-                || !klasor.getName().startsWith(YEDEK_ON_EKI)) {
+        if (klasor == null || !klasor.getName().startsWith(YEDEK_ON_EKI)) {
+            return false;
+        }
+        File ust = klasor.getParentFile();
+        if (!getYedeklerKlasoru().equals(ust) && !getKorunanYedeklerKlasoru().equals(ust)) {
             return false;
         }
         File[] dosyalar = klasor.listFiles();
@@ -217,6 +263,10 @@ public class VeriYedekleyici {
         boolean silindi = klasor.delete();
         if (silindi && klasor.equals(sonYedekKlasoru)) {
             sonYedekKlasoru = null;
+        }
+        String[] kalan = ust.list();
+        if (silindi && kalan != null && kalan.length == 0 && !ust.delete()) {
+            System.out.println("Boş yedek klasörü silinemedi: " + ust.getName());
         }
         return silindi;
     }

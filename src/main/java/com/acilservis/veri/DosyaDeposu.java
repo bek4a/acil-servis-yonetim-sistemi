@@ -22,7 +22,7 @@ import java.util.Scanner;
  *          (dosyaAdi, baslikSatiri) bir arada                               Slide04 s.4-10, NYP_4 s.10
  * KAVRAM : Dinamik bağlama -> getDosya() içinde çağrılan dosyaAdi(), nesne hangi alt
  *          sınıftansa onun metodudur                                         Slide02 s.30-33
- * KAVRAM : File sınıfı, PrintWriter ile yazma, Scanner ile okuma           Slide03 s.43-50
+ * KAVRAM : File sınıfı, PrintWriter ile yazma, Scanner ile okuma           Slide03 s.43-46, s.48-50
  * KAVRAM : try-with-resources -> dosya, iş bitince kendiliğinden kapanır    Slide03 s.49
  * KAVRAM : Java'nın istisnasını yakalayıp yerine kendi özel istisnamızı atma -> throw
  *          Slide03 s.16-17, özel istisna sınıfı s.40-41 (asıl istisnanın "neden" olarak

@@ -88,18 +88,28 @@ public abstract class Kisi implements Kaydedilebilir {
         this.tcNo = tcNo;
     }
 
+    /** @return ad */
     public String getAd() {
         return ad;
     }
 
+    /**
+     * @param ad yeni ad
+     * @throws GecersizVeriHatasi ad boşsa, iki karakterden kısaysa ya da rakam içeriyorsa
+     */
     public void setAd(String ad) throws GecersizVeriHatasi {
         this.ad = adDenetle("Ad", ad);
     }
 
+    /** @return soyad */
     public String getSoyad() {
         return soyad;
     }
 
+    /**
+     * @param soyad yeni soyad
+     * @throws GecersizVeriHatasi soyad boşsa, iki karakterden kısaysa ya da rakam içeriyorsa
+     */
     public void setSoyad(String soyad) throws GecersizVeriHatasi {
         this.soyad = adDenetle("Soyad", soyad);
     }

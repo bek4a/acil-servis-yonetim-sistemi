@@ -44,11 +44,13 @@ import java.util.Scanner;
  *          oranı), yedeklerin listelenmesi, günlük otomatik yedek, eski yedeklerin silinmesi ve
  *          geri yükleme, her seferinde aynı görünen sunum verisi.
  *          TestCalistirici 39-44. gruplar olarak çağırır; sayaçlar ve yardımcılar onundur.
- * KAVRAM : Anonim iç sınıf -> sayan dinleyici DegisiklikDinleyicisi'nin yerinde yazılan bir
- *          gerçekleştirmesidir                                           Slide05 s.23-24
- * KAVRAM : İsimli iç sınıf -> SayanDinleyici, saydığı değeri alanında tutar   Slide05 s.18-22
+ * KAVRAM : Anonim iç sınıf -> hata atan dinleyici DegisiklikDinleyicisi'nin yerinde yazılan
+ *          bir gerçekleştirmesidir                                       Slide05 s.23-24
+ * KAVRAM : İsimli sınıf -> SayanDinleyici, saydığı değeri alanında tutar. static iç içe
+ *          sınıftır: dış sınıfın nesnesine ihtiyaç duymaz (yalnızca static metotlardan
+ *          kurulur); slayttaki iç sınıftan farkı budur                  Slide05 s.18-22
  * KAVRAM : try-catch ile beklenen istisnanın gerçekten atıldığını sınama   Slide03 s.18-19
- * KAVRAM : File ve Scanner ile yazılan dosyayı okuyup denetleme          Slide03 s.43-50
+ * KAVRAM : File ve Scanner ile yazılan dosyayı okuyup denetleme          Slide03 s.43-46, s.50
  * İLİŞKİ : TestCalistirici (denetle, yeniSistem, tcNo, dosyayaYaz, klasoruSil, testKlasoru),
  *          DayaniklilikSinamalari (engelKoy, engelKaldir), yonetim ve veri paketlerinin yeni sınıfları.
  */
@@ -72,8 +74,9 @@ public class TasarimSinamalari {
     }
 
     /*
-     * İÇ SINIF: Kaç kez çağrıldığını ve son açıklamayı tutan dinleyici. İsimli sınıftır çünkü
-     * sınama, sayılan değeri dışarıdan okur (getSayi).
+     * STATIC İÇ İÇE SINIF: Kaç kez çağrıldığını ve son açıklamayı tutan dinleyici. İsimli sınıftır
+     * çünkü sınama, sayılan değeri dışarıdan okur (getSayi). static'tir: sınama metotları da
+     * static olduğu için dış sınıfın bir nesnesi yoktur.
      */
     private static class SayanDinleyici implements DegisiklikDinleyicisi {
 
@@ -275,8 +278,11 @@ public class TasarimSinamalari {
         denetle("CSV: ayraç, çift tırnak ya da satır sonu olan alan tırnaklanır, içteki tırnak ikilenir",
                 CsvRaporYazici.alanHazirla("a;b").equals("\"a;b\"") && CsvRaporYazici.alanHazirla("a\"b").equals("\"a\"\"b\"")
                         && CsvRaporYazici.alanHazirla("a\nb").equals("\"a\nb\"") && CsvRaporYazici.alanHazirla("ab").equals("ab"));
-        denetle("CSV: \"=\" ile başlayan alanın başına tek tırnak konur (Excel formül sanmasın)",
-                CsvRaporYazici.alanHazirla("=1+1").equals("'=1+1") && CsvRaporYazici.alanHazirla(null).equals(""));
+        denetle("CSV: \"=\", \"-\" ya da sekmeyle başlayan alanın başına tek tırnak konur (Excel formül sanmasın); yalnız \"-\" kalır",
+                CsvRaporYazici.alanHazirla("=1+1").equals("'=1+1") && CsvRaporYazici.alanHazirla(null).equals("")
+                        && CsvRaporYazici.alanHazirla("-2+3").equals("'-2+3")
+                        && CsvRaporYazici.alanHazirla("\tcmd").equals("'\tcmd")
+                        && CsvRaporYazici.alanHazirla("-").equals("-"));
         denetle("HTML: < > & \" kaçışlanır, & önce değiştirilir",
                 HtmlRaporYazici.kacisla("<b>a & \"c\"</b>").equals("&lt;b&gt;a &amp; &quot;c&quot;&lt;/b&gt;")
                         && HtmlRaporYazici.kacisla("&lt;").equals("&amp;lt;"));
@@ -580,6 +586,8 @@ public class TasarimSinamalari {
                         && VeriYedekleyici.addanSiraOku("yedek-elle") == 0);
         otomatikYedekSinamalari();
         geriYuklemeSinamalari();
+        basarisizGeriYuklemeSinamasi();
+        korunanYedekSinamasi();
     }
 
     /**
@@ -603,8 +611,8 @@ public class TasarimSinamalari {
         }
         DayaniklilikSinamalari.engelKaldir(engel);
         String[] basarisizdan = yedekler.list();
-        denetle("Otomatik yedek: ilk açılışta yok; kaydı yapılamayan işlemin yedeği de silinir",
-                ilkAcilistaYok && (basarisizdan == null || basarisizdan.length == 0));
+        denetle("Otomatik yedek: ilk açılışta yok; kaydı yapılamayan işlemin yedeği ve boş yedekler klasörü "
+                        + "de silinir", ilkAcilistaYok && basarisizdan == null && !yedekler.exists());
         yonetim.hastaKaydet(TestCalistirici.TC_1, "Ayşe", "Yılmaz", "Baş ağrısı", Basvuru.AYAKTAN);
         yonetim.hastaKaydet(TestCalistirici.TC_2, "Burak", "Demir", "Kesik", Basvuru.AYAKTAN);
         yonetim.girisYap("elif", SIFRE);
@@ -672,12 +680,87 @@ public class TasarimSinamalari {
                         && gunlukteVarMi(gunluk, "Başvuru açıldı: protokol " + burak.getProtokolNo()));
         TestCalistirici.klasoruSil(bozukYedek);
         yonetim.kapat();
-        AcilServisYonetimi yeniden = new AcilServisYonetimi(yonetim.getVeriKlasoru());
+        geriYuklenenDiskSinamasi(yonetim.getVeriKlasoru());
+    }
+
+    /**
+     * Geri yüklemeden sonra klasör yeniden açılınca diskte de yedekteki halin (bir hasta)
+     * bulunduğunu sınar.
+     *
+     * @param klasor geri yükleme yapılmış veri klasörü
+     * @throws AcilServisHatasi yükleme başarısız olursa
+     */
+    private static void geriYuklenenDiskSinamasi(File klasor) throws AcilServisHatasi {
+        AcilServisYonetimi yeniden = new AcilServisYonetimi(klasor);
         yeniden.veriyiYukle();
         yeniden.girisYap("elif", SIFRE);
         denetle("Geri yükleme: diskte de yedekteki hal vardır (yeniden açılınca bir hasta)",
                 yeniden.getHastaListesi().size() == 1 && yeniden.getAtlananSatirSayisi() == 0);
         yeniden.kapat();
+    }
+
+    /**
+     * Geri yükleme kayıt aşamasında başarısız olursa güvenlik yedeğinin de silindiğini, bellek
+     * ve yedek sayısının değişmediğini, dinleyicinin çağrılmadığını sınar.
+     *
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      engel klasörü yazılamazsa
+     */
+    private static void basarisizGeriYuklemeSinamasi() throws AcilServisHatasi, IOException {
+        AcilServisYonetimi yonetim = TestCalistirici.yeniSistem("yedek-geri-basarisiz");
+        yonetim.girisYap("gokhan", SIFRE);
+        yonetim.hastaKaydet(TestCalistirici.TC_1, "Ayşe", "Yılmaz", "Baş ağrısı", Basvuru.AYAKTAN);
+        yonetim.girisYap("elif", SIFRE);
+        yonetim.yedekAl();
+        YedekBilgisi ilk = yonetim.yedekleriListele().get(0);
+        yonetim.girisYap("gokhan", SIFRE);
+        yonetim.hastaKaydet(TestCalistirici.TC_2, "Burak", "Demir", "Kesik", Basvuru.AYAKTAN);
+        yonetim.girisYap("elif", SIFRE);
+        int yedekSayisi = yonetim.yedekleriListele().size();
+        SayanDinleyici sayan = new SayanDinleyici();
+        yonetim.dinleyiciEkle(sayan);
+        File engel = DayaniklilikSinamalari.engelKoy(new File(yonetim.getVeriKlasoru(), "hastalar.txt" + IkiAsamaliKayit.YENI_EKI));
+        boolean basarisiz = false;
+        try {
+            yonetim.yedektenGeriYukle(ilk);
+        }
+        catch (VeriDosyasiHatasi ex) {
+            basarisiz = true;
+        }
+        DayaniklilikSinamalari.engelKaldir(engel);
+        denetle("Başarısız geri yükleme: güvenlik yedeği silinir (yedek sayısı aynı), bellek ve oturum aynı, "
+                        + "dinleyici çağrılmaz",
+                basarisiz && yonetim.yedekleriListele().size() == yedekSayisi && yonetim.getAktifPersonel() != null
+                        && yonetim.getHastaListesi().size() == 2 && sayan.getSayi() == 0);
+        yonetim.kapat();
+    }
+
+    /**
+     * Okumada bozuk satır bulununca alınan yedeğin "korunan-yedekler" klasörüne yazıldığını ve
+     * "en yeni N" saklama kuralının onu silmediğini sınar.
+     *
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      sınama dosyası yazılamazsa
+     */
+    private static void korunanYedekSinamasi() throws AcilServisHatasi, IOException {
+        AcilServisYonetimi yonetim = TestCalistirici.yeniSistem("yedek-korunan");
+        File klasor = yonetim.getVeriKlasoru();
+        yonetim.kapat();
+        String[] bozuk = {"# başlık", "bu satır bozuk"};
+        TestCalistirici.dosyayaYaz(new File(klasor, "hastalar.txt"), bozuk);
+        AcilServisYonetimi ikinci = new AcilServisYonetimi(klasor);
+        ikinci.veriyiYukle();
+        File korunan = ikinci.getSonYedekKlasoru();
+        ikinci.girisYap("elif", SIFRE);
+        ikinci.saklananYedekSayisiniDegistir(2);
+        ikinci.yedekAl();
+        ikinci.yedekAl();
+        ikinci.yedekAl();
+        denetle("Korunan yedek: bozuk satırın kopyası korunan-yedekler'dedir; en yeni 2 kuralı onu silmez, listede yer almaz",
+                korunan != null && korunan.getParentFile().getName().equals(VeriYedekleyici.KORUNAN_KLASOR_ADI)
+                        && korunan.isDirectory() && TestCalistirici.satirVarMi(new File(korunan, "hastalar.txt"), "bu satır bozuk")
+                        && ikinci.yedekleriListele().size() == 2);
+        ikinci.kapat();
     }
 
     /**

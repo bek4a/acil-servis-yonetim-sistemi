@@ -26,13 +26,19 @@ import java.util.Scanner;
  * İLİŞKİ : yonetim.VeriDosyalari (AcilServisYonetimi adına: veriyiYukle kilidi alır, her kayıt
  *          ve geri yükleme önce denetler sonra yeniler, kapat bırakır); VeriKilitliHatasi.
  *          Bekleme panosunun normal kipi (KlasorKaynagi) kilide hiç bakmaz: yalnızca okur.
- * KURAL  : Kilit, içindeki zaman ESKIME_SAATI saatten eskiyse "eski" sayılır. Sahibi her
+ * KURAL  : Kilit, içindeki zaman ESKIME_SAATI saatten eskiyse ya da şüpheli biçimde ilerideyse
+ *          (bkz. NEDEN) "eski" sayılır. Sahibi her
  *          başarılı kayıttan sonra zamanı yeniler; program çöktüyse zaman ilerlemez ve kilit
  *          zamanla eskir. Eski kilit kendiliğinden ALINMAZ; kullanıcı açıkça devralmayı seçer
  *          (veriyiYukle(true)). Taze kilit hiçbir zaman devralınamaz.
  * NEDEN  : ESKIME_SAATI = 8 bir vardiyanın süresi olarak seçildi (proje varsayımı): çalışan
  *          bir acil serviste program sık kaydeder; sekiz saat hiç kayıt yapmayan kilit büyük
  *          olasılıkla çökmüş bir programdan kalmıştır. Yine de karar kullanıcınındır.
+ * NEDEN  : Kilidin zamanı şimdiden GELECEK_PAYI_DAKIKA dakikadan fazla ilerideyse (iki bilgisayarın
+ *          saati farklı ya da saat geri alınmış) geçen süre eksi çıkar ve kilit hiçbir zaman
+ *          eskimezdi; yalnızca elle silinerek açılabilirdi. Böyle bir kilit "şüpheli" sayılır ve
+ *          eski kilit gibi açıkça devralınabilir. Beş dakikalık pay (proje varsayımı) küçük saat
+ *          farklarının taze bir kilidi devralınabilir göstermesini önler.
  * NEDEN  : Kilit devralındıktan sonra eski sahibi hâlâ açıksa onun bir sonraki kaydı denetle()
  *          yüzünden reddedilir; iki program birbirinin kaydını silmez.
  */
@@ -43,6 +49,9 @@ public class VeriKilidi {
 
     /** Bu kadar saat yenilenmeyen kilit eski sayılır (proje varsayımı, bkz. NEDEN). */
     public static final int ESKIME_SAATI = 8;
+
+    /** Zamanı şimdiden bu kadar dakikadan fazla ileride olan kilit şüpheli (devralınabilir) sayılır (proje varsayımı). */
+    public static final int GELECEK_PAYI_DAKIKA = 5;
 
     /** Kilit dosyasının başlık satırı. */
     private static final String BASLIK = "# kimlik;kullanici;zaman";
@@ -58,8 +67,9 @@ public class VeriKilidi {
      */
     public VeriKilidi(File veriKlasoru) {
         this.dosya = new File(veriKlasoru, DOSYA_ADI);
-        // Long.toHexString: sayıyı on altılık metne çevirir; kimliğin kısa olması için.
-        this.kimlik = Long.toHexString(new Random().nextLong());
+        // Rastgele bir sayı metne çevrilir (Slide01 s.38-39); iki programın aynı sayıyı tutması
+        // milyarda bir olasılıktır.
+        this.kimlik = String.valueOf(new Random().nextInt(1000000000));
     }
 
     /**
@@ -182,10 +192,14 @@ public class VeriKilidi {
 
     /**
      * @param zaman kilidin son yenilendiği an
-     * @return zaman ESKIME_SAATI saatten eskiyse true
+     * @return zaman ESKIME_SAATI saatten eskiyse ya da şimdiden GELECEK_PAYI_DAKIKA dakikadan
+     *         fazla ilerideyse (şüpheli kilit, bkz. NEDEN) true
      */
     private static boolean eskiMi(Date zaman) {
         long gecenMilisaniye = new Date().getTime() - zaman.getTime();
+        if (gecenMilisaniye < -GELECEK_PAYI_DAKIKA * 60000L) {
+            return true;
+        }
         return gecenMilisaniye > ESKIME_SAATI * 3600000L;
     }
 
@@ -228,9 +242,11 @@ public class VeriKilidi {
         // SLAYT DIŞI: System.getProperty("user.name") işletim sistemindeki kullanıcı adını verir;
         // kilidi görenin "kim açık tutuyor" sorusunun cevabıdır.
         String kullanici = Kaydedilebilir.temizle(System.getProperty("user.name", "bilinmiyor"));
+        // SLAYT DIŞI: kodlama parametreli yapıcı (bkz. DosyaDeposu.yeniDosyayaYaz).
         try (PrintWriter yazici = new PrintWriter(dosya, "UTF-8")) {
             yazici.println(BASLIK);
             yazici.println(kimlik + Kaydedilebilir.AYRAC + kullanici + Kaydedilebilir.AYRAC + new Date().getTime());
+            // SLAYT DIŞI: checkError(); PrintWriter yazma hatasını yalnızca böyle bildirir.
             if (yazici.checkError()) {
                 throw new VeriDosyasiHatasi(DOSYA_ADI, "kilit dosyasına yazılamadı", null);
             }

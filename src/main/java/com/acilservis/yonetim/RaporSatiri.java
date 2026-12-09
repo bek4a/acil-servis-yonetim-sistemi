@@ -61,6 +61,7 @@ public final class RaporSatiri implements Raporlanabilir {
         return kopya;
     }
 
+    /** @return raporSatiri() ile aynı */
     @Override
     public String toString() {
         return raporSatiri();

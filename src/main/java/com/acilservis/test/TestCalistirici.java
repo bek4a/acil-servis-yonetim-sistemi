@@ -59,7 +59,7 @@ import java.util.Scanner;
  * KAVRAM : finally -> bir grup beklenmedik bir hatayla dursa bile geçici klasör silinir  Slide03 s.24
  * KAVRAM : ArrayList; Comparable ile sıralama (slayttaki Arrays.sort'un ArrayList için
  *          olanı Collections.sort)                                       Slide01 s.81-88, Slide04 s.27
- * KAVRAM : File, PrintWriter ve Scanner ile dosya hazırlama ve denetleme Slide03 s.43-50
+ * KAVRAM : File, PrintWriter ve Scanner ile dosya hazırlama ve denetleme Slide03 s.43-46, s.48-50
  *
  * 9-16. GRUPLAR: AcilServisYonetimi ve dosya depoları sınanır. Her çalıştırmada sistemin
  *          geçici klasöründe (java.io.tmpdir) yeni bir klasör açılır, her grup onun içinde
@@ -131,42 +131,7 @@ public class TestCalistirici {
         System.out.println("Geçici veri klasörü: " + testKlasoru.getAbsolutePath());
 
         try {
-            grubuCalistir("Dosyaya kayıt ve yeniden yükleme [T03, T13, T18]", 9);
-            grubuCalistir("Bozuk ve eksik dosyalar [T19]", 10);
-            grubuCalistir("Oturum ve yetki [T01, T02, T12]", 11);
-            grubuCalistir("Hasta kaydı ve arama [T04, T05, T06, T07, T16, T17]", 12);
-            grubuCalistir("Triyaj ve bekleme sırası [T08, T09, T10, T11]", 13);
-            grubuCalistir("Yataklar ve başvuru kapatma [T13, T14, T15]", 14);
-            grubuCalistir("Geri alma", 15);
-            grubuCalistir("Personel, rapor, yedek ve örnek veri", 16);
-            grubuCalistir("Bekleme panosu: ad gizleme, satırlar, veri kaynakları", 17);
-            grubuCalistir("Konsol menüsü (betikle girdi)", 18);
-            grubuCalistir("Site duyurusu (URL ve Scanner)", 19);
-            grubuCalistir("Site tarayıcı (web crawler)", 20);
-            grubuCalistir("Arayüz biçimlendirme (Bicim)", 21);
-            grubuCalistir("Triyaj kuralları: sınır değerleri ve kaynaklar (Ek-4)", 22);
-            grubuCalistir("Triyaj önerisi ve gerekçeli triyaj", 23);
-            grubuCalistir("Ya hepsi ya hiçbiri: geri sarma ve yarım kayıt", 24);
-            grubuCalistir("Şifre özeti ve eski personel dosyası", 25);
-            grubuCalistir("Veri kilidi (iki yazıcı)", 26);
-            grubuCalistir("İşlem günlüğü: ekleme kipi ve yeniden yazma yolu", 27);
-            grubuCalistir("Durum geçiş tablosu (10 durum x 8 geçiş)", 28);
-            grubuCalistir("Büyük veri: süre ölçümü", 29);
-            grubuCalistir("Zaman damgaları, Ek-4 süre hedefi ve uzun bekleme (yerel ayar)", 30);
-            grubuCalistir("Muayene olmadan ayrılma, tedavi reddi, hatalı kayıt", 31);
-            grubuCalistir("Yeniden triyaj ve kalıcı triyaj geçmişi", 32);
-            grubuCalistir("Hasta geçmişi (en yeni önce)", 33);
-            grubuCalistir("Alerji durumu ve yeniden gelen hastada alerji ekleme", 34);
-            grubuCalistir("Kimliği bilinmeyen hasta ve kimlik bağlama", 35);
-            grubuCalistir("Triyaj sırası ve muayene sırası", 36);
-            grubuCalistir("Örnek veri: zamanlar, aşamalar, aynı tohum", 37);
-            grubuCalistir("Eski biçimli dosyaların okunması", 38);
-            grubuCalistir("Değişiklik dinleyicisi (kaynak ve dinleyici)", 39);
-            grubuCalistir("Yönetim sınıfından ayrılan sınıflar", 40);
-            grubuCalistir("Raporlar: metin, CSV, HTML ve nöbet devri", 41);
-            grubuCalistir("İstatistik: saatlik gelişler, medyan, Kırmızı 2 hedef oranı", 42);
-            grubuCalistir("Yedekler: liste, günlük otomatik yedek, saklama sayısı, geri yükleme", 43);
-            grubuCalistir("Sunum verisi (her seferinde aynı tablo)", 44);
+            dosyaliGruplariCalistir();
         }
         finally {
             // finally: bir grup beklenmedik bir hatayla dursa bile klasör silinir (Slide03 s.24).
@@ -184,6 +149,49 @@ public class TestCalistirici {
     }
 
     /**
+     * Dosyaya yazan 9-44. grupları sırayla çalıştırır (testKlasoru hazırlandıktan sonra);
+     * main kısa kalsın diye ayrı metottur.
+     */
+    private static void dosyaliGruplariCalistir() {
+        grubuCalistir("Dosyaya kayıt ve yeniden yükleme [T03, T13, T18]", 9);
+        grubuCalistir("Bozuk ve eksik dosyalar [T19]", 10);
+        grubuCalistir("Oturum ve yetki [T01, T02, T12]", 11);
+        grubuCalistir("Hasta kaydı ve arama [T04, T05, T06, T07, T16, T17]", 12);
+        grubuCalistir("Triyaj ve bekleme sırası [T08, T09, T10, T11]", 13);
+        grubuCalistir("Yataklar ve başvuru kapatma [T13, T14, T15]", 14);
+        grubuCalistir("Geri alma", 15);
+        grubuCalistir("Personel, rapor, yedek ve örnek veri", 16);
+        grubuCalistir("Bekleme panosu: ad gizleme, satırlar, veri kaynakları", 17);
+        grubuCalistir("Konsol menüsü (betikle girdi)", 18);
+        grubuCalistir("Site duyurusu (URL ve Scanner)", 19);
+        grubuCalistir("Site tarayıcı (web crawler)", 20);
+        grubuCalistir("Arayüz biçimlendirme (Bicim)", 21);
+        grubuCalistir("Triyaj kuralları: sınır değerleri ve kaynaklar (Ek-4)", 22);
+        grubuCalistir("Triyaj önerisi ve gerekçeli triyaj", 23);
+        grubuCalistir("Ya hepsi ya hiçbiri: geri sarma ve yarım kayıt", 24);
+        grubuCalistir("Şifre özeti ve eski personel dosyası", 25);
+        grubuCalistir("Veri kilidi (iki yazıcı)", 26);
+        grubuCalistir("İşlem günlüğü: ekleme kipi ve yeniden yazma yolu", 27);
+        grubuCalistir("Durum geçiş tablosu (10 durum x 8 geçiş)", 28);
+        grubuCalistir("Büyük veri: süre ölçümü", 29);
+        grubuCalistir("Zaman damgaları, Ek-4 süre hedefi ve uzun bekleme (yerel ayar)", 30);
+        grubuCalistir("Muayene olmadan ayrılma, tedavi reddi, hatalı kayıt", 31);
+        grubuCalistir("Yeniden triyaj ve kalıcı triyaj geçmişi", 32);
+        grubuCalistir("Hasta geçmişi (en yeni önce)", 33);
+        grubuCalistir("Alerji durumu ve yeniden gelen hastada alerji ekleme", 34);
+        grubuCalistir("Kimliği bilinmeyen hasta ve kimlik bağlama", 35);
+        grubuCalistir("Triyaj sırası ve muayene sırası", 36);
+        grubuCalistir("Örnek veri: zamanlar, aşamalar, aynı tohum", 37);
+        grubuCalistir("Eski biçimli dosyaların okunması", 38);
+        grubuCalistir("Değişiklik dinleyicisi (kaynak ve dinleyici)", 39);
+        grubuCalistir("Yönetim sınıfından ayrılan sınıflar", 40);
+        grubuCalistir("Raporlar: metin, CSV, HTML ve nöbet devri", 41);
+        grubuCalistir("İstatistik: saatlik gelişler, medyan, Kırmızı 2 hedef oranı", 42);
+        grubuCalistir("Yedekler: liste, günlük otomatik yedek, saklama sayısı, geri yükleme", 43);
+        grubuCalistir("Sunum verisi (her seferinde aynı tablo)", 44);
+    }
+
+    /**
      * Verilen numaralı sınama grubunu çalıştırır ve beklenmeyen istisnaları yakalar.
      *
      * @param baslik ekrana yazılacak grup başlığı
@@ -193,101 +201,23 @@ public class TestCalistirici {
         System.out.println();
         System.out.println("--- " + baslik + " ---");
         try {
-            switch (grupNo) {
-                case 1:
-                    kimlikNoSinamalari();
-                    break;
-                case 2:
-                    hastaSinamalari();
-                    break;
-                case 3:
-                    personelSinamalari();
-                    break;
-                case 4:
-                    vitalBulguSinamalari();
-                    break;
-                case 5:
-                    basvuruSinamalari();
-                    break;
-                case 6:
-                    siralamaSinamalari();
-                    break;
-                case 7:
-                    yatakVeOranSinamalari();
-                    break;
-                case 8:
-                    kopyalamaSinamalari();
-                    break;
-                case 9:
-                    kayitVeYuklemeSinamalari();
-                    break;
-                case 10:
-                    bozukDosyaSinamalari();
-                    break;
-                case 11:
-                    oturumVeYetkiSinamalari();
-                    break;
-                case 12:
-                    hastaKaydiVeAramaSinamalari();
-                    break;
-                case 13:
-                    triyajVeSiraSinamalari();
-                    break;
-                case 14:
-                    yatakVeKapatmaSinamalari();
-                    break;
-                case 15:
-                    geriAlmaSinamalari();
-                    break;
-                case 16:
-                    yoneticiSinamalari();
-                    break;
-                case 17:
-                    panoSinamalari();
-                    break;
-                case 18:
-                    konsolSinamalari();
-                    break;
-                case 19:
-                    siteDuyurusuSinamalari();
-                    break;
-                case 20:
-                    siteTarayiciSinamalari();
-                    break;
-                case 21:
-                    bicimSinamalari();
-                    break;
-                case 22:
-                    DayaniklilikSinamalari.kuralSinirSinamalari();
-                    break;
-                case 23:
-                    DayaniklilikSinamalari.oneriVeGerekceSinamalari();
-                    break;
-                case 24:
-                    DayaniklilikSinamalari.geriSarmaSinamalari();
-                    break;
-                case 25:
-                    DayaniklilikSinamalari.sifreSinamalari();
-                    break;
-                case 26:
-                    DayaniklilikSinamalari.kilitSinamalari();
-                    break;
-                case 27:
-                    DayaniklilikSinamalari.gunlukSinamalari();
-                    break;
-                case 28:
-                    DayaniklilikSinamalari.durumMatrisiSinamalari();
-                    break;
-                case 29:
-                    DayaniklilikSinamalari.buyukVeriSinamalari();
-                    break;
-                default:
-                    if (grupNo >= 39) {
-                        tasarimGrubu(grupNo);
-                    }
-                    else {
-                        gercekHayatGrubu(grupNo);
-                    }
+            if (grupNo <= 8) {
+                modelGrubu(grupNo);
+            }
+            else if (grupNo <= 16) {
+                dosyaGrubu(grupNo);
+            }
+            else if (grupNo <= 21) {
+                arayuzGrubu(grupNo);
+            }
+            else if (grupNo <= 29) {
+                dayaniklilikGrubu(grupNo);
+            }
+            else if (grupNo <= 38) {
+                gercekHayatGrubu(grupNo);
+            }
+            else {
+                tasarimGrubu(grupNo);
             }
         }
         // Üst sınıf yakalanınca beş alt sınıfın hepsi yakalanmış olur (Slide02 s.29).
@@ -306,8 +236,150 @@ public class TestCalistirici {
     }
 
     /**
-     * 30-38. grupları (GercekHayatSinamalari) çalıştırır; grubuCalistir'daki switch uzamasın diye
-     * ayrı metottur.
+     * 1-8. grupları (model sınıfları, dosyasız) çalıştırır; grubuCalistir kısa kalsın diye ayrı metottur.
+     *
+     * @param grupNo çalıştırılacak grubun numarası (1-8)
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      sınama dosyası hazırlanamazsa
+     */
+    private static void modelGrubu(int grupNo) throws AcilServisHatasi, IOException {
+        switch (grupNo) {
+            case 1:
+                kimlikNoSinamalari();
+                break;
+            case 2:
+                hastaSinamalari();
+                break;
+            case 3:
+                personelSinamalari();
+                break;
+            case 4:
+                vitalBulguSinamalari();
+                break;
+            case 5:
+                basvuruSinamalari();
+                break;
+            case 6:
+                siralamaSinamalari();
+                break;
+            case 7:
+                yatakVeOranSinamalari();
+                break;
+            case 8:
+                kopyalamaSinamalari();
+                break;
+            default:
+                System.out.println("Tanımsız grup: " + grupNo);
+        }
+    }
+
+    /**
+     * 9-16. grupları (dosyaya yazan yönetim sınamaları) çalıştırır; grubuCalistir kısa kalsın diye ayrı metottur.
+     *
+     * @param grupNo çalıştırılacak grubun numarası (9-16)
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      sınama dosyası hazırlanamazsa
+     */
+    private static void dosyaGrubu(int grupNo) throws AcilServisHatasi, IOException {
+        switch (grupNo) {
+            case 9:
+                kayitVeYuklemeSinamalari();
+                break;
+            case 10:
+                bozukDosyaSinamalari();
+                break;
+            case 11:
+                oturumVeYetkiSinamalari();
+                break;
+            case 12:
+                hastaKaydiVeAramaSinamalari();
+                break;
+            case 13:
+                triyajVeSiraSinamalari();
+                break;
+            case 14:
+                yatakVeKapatmaSinamalari();
+                break;
+            case 15:
+                geriAlmaSinamalari();
+                break;
+            case 16:
+                yoneticiSinamalari();
+                break;
+            default:
+                System.out.println("Tanımsız grup: " + grupNo);
+        }
+    }
+
+    /**
+     * 17-21. grupları (pano, konsol, site ve biçimlendirme) çalıştırır; grubuCalistir kısa kalsın diye ayrı metottur.
+     *
+     * @param grupNo çalıştırılacak grubun numarası (17-21)
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      sınama dosyası hazırlanamazsa
+     */
+    private static void arayuzGrubu(int grupNo) throws AcilServisHatasi, IOException {
+        switch (grupNo) {
+            case 17:
+                panoSinamalari();
+                break;
+            case 18:
+                konsolSinamalari();
+                break;
+            case 19:
+                siteDuyurusuSinamalari();
+                break;
+            case 20:
+                siteTarayiciSinamalari();
+                break;
+            case 21:
+                bicimSinamalari();
+                break;
+            default:
+                System.out.println("Tanımsız grup: " + grupNo);
+        }
+    }
+
+    /**
+     * 22-29. grupları (DayaniklilikSinamalari) çalıştırır; grubuCalistir kısa kalsın diye ayrı metottur.
+     *
+     * @param grupNo çalıştırılacak grubun numarası (22-29)
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      sınama dosyası hazırlanamazsa
+     */
+    private static void dayaniklilikGrubu(int grupNo) throws AcilServisHatasi, IOException {
+        switch (grupNo) {
+            case 22:
+                DayaniklilikSinamalari.kuralSinirSinamalari();
+                break;
+            case 23:
+                DayaniklilikSinamalari.oneriVeGerekceSinamalari();
+                break;
+            case 24:
+                DayaniklilikSinamalari.geriSarmaSinamalari();
+                break;
+            case 25:
+                DayaniklilikSinamalari.sifreSinamalari();
+                break;
+            case 26:
+                DayaniklilikSinamalari.kilitSinamalari();
+                break;
+            case 27:
+                DayaniklilikSinamalari.gunlukSinamalari();
+                break;
+            case 28:
+                DayaniklilikSinamalari.durumMatrisiSinamalari();
+                break;
+            case 29:
+                DayaniklilikSinamalari.buyukVeriSinamalari();
+                break;
+            default:
+                System.out.println("Tanımsız grup: " + grupNo);
+        }
+    }
+
+    /**
+     * 30-38. grupları (GercekHayatSinamalari) çalıştırır; grubuCalistir kısa kalsın diye ayrı metottur.
      *
      * @param grupNo çalıştırılacak grubun numarası (30-38)
      * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
@@ -348,8 +420,7 @@ public class TestCalistirici {
     }
 
     /**
-     * 39-44. grupları (TasarimSinamalari) çalıştırır; grubuCalistir'daki switch uzamasın diye
-     * ayrı metottur.
+     * 39-44. grupları (TasarimSinamalari) çalıştırır; grubuCalistir kısa kalsın diye ayrı metottur.
      *
      * @param grupNo çalıştırılacak grubun numarası (39-44)
      * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse

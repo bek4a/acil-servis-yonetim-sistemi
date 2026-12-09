@@ -14,8 +14,9 @@ package com.acilservis.yonetim;
  *            actionPerformed(e)   -> veriDegisti(aciklama): olay olunca listedeki HER
  *                                    dinleyicinin bu metodu sırayla çağrılır
  * İLİŞKİ : AcilServisYonetimi (kaynak: listeyi tutar, değişiklikten sonra çağırır);
- *          arayuz.AnaPencereDenetleyici (iç sınıfla uygular). Sınamalardaki sayan dinleyici
- *          anonim iç sınıftır (Slide05 s.23-24).
+ *          arayuz.AnaPencereDenetleyici (iç sınıfla uygular). Sınamalarda sayan dinleyici
+ *          isimli bir static iç içe sınıftır (TasarimSinamalari.SayanDinleyici); hata atan
+ *          dinleyici ise anonim iç sınıftır (Slide05 s.23-24).
  * NEDEN  : Yönetim sınıfı ekranları tanımaz (çekirdek arayüzden bağımsızdır). Ekranın
  *          değişiklikten haberdar olması için yönetim sınıfının ekran sınıflarını bilmesi
  *          gerekmez; yalnızca bu arayüzü bilir. Konsol menüsü ya da başka bir arayüz de aynı

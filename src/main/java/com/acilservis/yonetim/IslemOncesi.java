@@ -28,6 +28,14 @@ import java.util.ArrayList;
  *          yapar, fazlası silinince liste eski haline döner. Listeden çıkarma yapan tek işlem
  *          (kimlik bağlama) hasta listesinin tam kopyasını ayrıca saklatır. Yataklar için
  *          yalnızca hangi başvurunun hangi yatakta olduğu saklanır (12 referans).
+ * SINIR  : Yapıcı listelerin boylarını, başvuruyu, yatakları, geri alma listesini, ayarları ve
+ *          sayaçları kendiliğinden saklar. Hasta listesinden ÇIKARMA yapan, bir personelin
+ *          şifresini ya da bir hastanın alerji bilgisini değiştiren yeni bir işlem yazan,
+ *          değişiklikten ÖNCE ilgili hastaListesiniSakla / sifreyiSakla / alerjiyiSakla
+ *          metodunu çağırmalıdır; derleyici bunu unutmayı yakalamaz.
+ * NEDEN  : İki "olmaz" durumda (yatak dolu, geçersiz değer) istisna yutulmaz, kontrolsüz
+ *          IllegalStateException atılır: geri sarma sessizce yarım kalırsa "bellek işlemden
+ *          öncekiyle aynı" sözü bozulurdu; program hatası görünür olmalıdır.
  * NEDEN  : Eskiden AcilServisYonetimi'nin iç sınıfıydı; geri sarma kodu da oradaydı. Ayrı bir
  *          sınıf olunca "işlem öncesi hal" ile "geri sarma" aynı dosyada, yan yanadır.
  */
@@ -166,7 +174,10 @@ class IslemOncesi {
                     yataklar[i].ata(yatakIcerikleri[i]);
                 }
                 catch (YatakDoluHatasi ex) {
-                    // Yatak bir satır önce boşaltıldı; buraya gelinmez.
+                    // Yatak bir satır önce boşaltıldı; buraya gelinirse bir program hatası vardır.
+                    // Yutulmaz: geri sarma yarım kalırsa bu görünür olmalı (kontrolsüz istisna,
+                    // Slide03 s.11-13).
+                    throw new IllegalStateException("Geri sarma tamamlanamadı: yatak " + (i + 1), ex);
                 }
             }
         }
@@ -207,7 +218,9 @@ class IslemOncesi {
             }
         }
         catch (GecersizVeriHatasi ex) {
-            // Değerler aynı nesnelerden okundu, kurala uyarlar; buraya gelinmez.
+            // Değerler aynı nesnelerden okundu, kurala uyarlar; buraya gelinirse bir program hatası
+            // vardır. Yutulmaz: geri sarma yarım kalırsa görünür olmalı (Slide03 s.11-13).
+            throw new IllegalStateException("Geri sarma tamamlanamadı: şifre ya da alerji", ex);
         }
     }
 }

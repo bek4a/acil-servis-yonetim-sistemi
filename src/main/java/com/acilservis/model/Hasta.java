@@ -104,6 +104,7 @@ public class Hasta extends Kisi {
         return TUR_KODU;
     }
 
+    /** @return kan grubu (Hasta.KAN_GRUPLARI dizisinden bir değer) */
     public String getKanGrubu() {
         return kanGrubu;
     }

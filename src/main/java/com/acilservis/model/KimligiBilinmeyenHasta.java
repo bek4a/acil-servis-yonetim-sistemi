@@ -19,7 +19,8 @@ import com.acilservis.istisna.GecersizVeriHatasi;
  *          getAdSoyad, yasHesapla, equals, hashCode, toString           Slide02 s.21-23
  * KAVRAM : static sayaç -> geçici numaralar bütün nesnelerce paylaşılan tek sayaçtan
  *          verilir (Basvuru'nun protokol sayacı gibi)                     Slide01 s.41-43
- * KAVRAM : equals ve hashCode birlikte override edilir                  Slide02 s.41-42
+ * KAVRAM : equals override etme                                        Slide02 s.41-42
+ *          hashCode da equals ile uyumlu override edilir                 Slide04 s.24
  * İLİŞKİ : Hasta (üst sınıf); HastaDeposu tür işaretine ("KB") bakarak bu sınıftan nesne kurar.
  * NEDEN  : Kisi.equals T.C. numarasına bakar; bu hastanın T.C. numarası yoktur (null) ve
  *          Kisi.equals onu kendisine bile eşit saymazdı (listede contains, remove çalışmazdı).
