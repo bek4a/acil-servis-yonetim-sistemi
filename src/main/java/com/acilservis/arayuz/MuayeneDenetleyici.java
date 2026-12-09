@@ -16,22 +16,27 @@ import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextArea;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
 
 /*
  * DOSYA  : MuayeneDenetleyici.java
- * GÖREVİ : "Muayene" ekranının denetleyicisidir. Doktor muayene sırasındaki (muayeneSirasi)
- *          ilk hastayı çağırır; kendi muayenesindeki ve gözlemdeki hastalardan birini seçer.
+ * GÖREVİ : "Muayene" ekranının denetleyicisidir. Muayene sırasının (muayeneSirasi) ilk üç hastasını
+ *          düzey ve beklemesiyle gösterir; doktor sıradaki hastayı çağırır, kendi muayenesindeki ve
+ *          gözlemdeki hastalardan birini seçer.
  *          Hastanın başvuru kartı (alerji bandı, gelişten triyaja ve muayeneye geçen süre, Ek-4 süre
  *          hedefi, hasta geçmişi) BasvuruKartiDenetleyici'dedir. Doktor tanı notunu yazar ve karar
  *          verir: gözleme al (ilk boş yatak ya da seçilen yatak), taburcu, sevk, servise yatış
@@ -49,7 +54,11 @@ import java.util.ArrayList;
  * KAVRAM : Anonim iç sınıf dinleyici -> listede seçim, Enter tuşu, zamanlayıcı  Slide05 s.23-24, s.33-36
  * KAVRAM : instanceof ve tür dönüşümü -> açılan ekranın denetleyicisi BeklemeDenetleyici mi  Slide02 s.34-37
  * SLAYT DIŞI: ListView, ComboBox, TextArea ve fx:include (nedeni muayene.fxml'de), ChangeListener
- *          (nedeni BeklemeDenetleyici'de), KeyEvent (Enter tuşu), initialize() (nedeni EkranDenetleyici'de).
+ *          (nedeni BeklemeDenetleyici'de), KeyEvent (Enter tuşu), Tooltip, Pos, Priority ve
+ *          Control.USE_PREF_SIZE (sıra satırında ipucu ve hizalama; süre kesilmesin, ad kısalsın),
+ *          initialize() (nedeni EkranDenetleyici'de).
+ * KİMLİK : Liste ve sıra satırlarında kısa ad (TakipMetinleri.tabloAdi; kimliği bilinmeyen hastada
+ *          geçici numara); yaklaşık yaş, cinsiyet ve ayırt edici not kartta ve ipucunda yazar.
  * İLİŞKİ : muayene.fxml (görünüm), BasvuruKartiDenetleyici (kart), AcilServisYonetimi
  *          (muayeneSirasi, hedefiAsanBekleyenler, siradakiHastayiCagir, listele, yatakAta,
  *          basvuruKapat, tedaviReddiKaydet, geriAl, getYataklar), OtomatikYenileme, Bicim,
@@ -70,6 +79,15 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
 
     /** Yatak seçiminin ilk seçeneği: çekirdek ilk boş yatağı kendisi bulur. */
     private static final String ILK_BOS_YATAK = "İlk boş yatak";
+
+    /** Muayene sırası kartında gösterilen en çok hasta sayısı (sıranın tamamı Bekleme listesinde). */
+    private static final int SIRADA_GOSTERILEN = 3;
+
+    @FXML
+    private Label siraSayisi;
+
+    @FXML
+    private VBox siraSatirlari;
 
     @FXML
     private Label siraBilgisi;
@@ -449,8 +467,9 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
     @Override
     public String yardimMetni() {
         return "\"Sıradaki hastayı çağır\" (Alt + S) muayene sırasının ilk hastasını size verir: önce triyaj "
-                + "düzeyi, sonra geliş zamanı. Sıranın tamamı Bekleme listesindedir (\"Sırayı gör\"). Süre hedefi "
-                + "aşılan bekleyen varsa sıranın yanında SÜRE HEDEFİ AŞILDI işareti görünür.\n\n"
+                + "düzeyi, sonra geliş zamanı. Kartta sıranın ilk üç hastası düzeyi ve gelişten bu yana beklemesiyle "
+                + "görünür; tamamı Bekleme listesindedir (\"Sırayı gör\"). Süre hedefi aşılan bekleyen varsa kartta "
+                + "SÜRE HEDEFİ AŞILDI işareti görünür.\n\n"
                 + "Soldaki listede muayenenizdeki ve gözlemdeki hastalar vardır; ok tuşlarıyla seçin, Enter imleci "
                 + "tanı notuna götürür. Kartta bilinen alerji varsa en üstte UYARI bandı çıkar. Gelişten triyaja ve "
                 + "muayeneye geçen süre, süre hedefi (Tebliğ Ek-4; gelişten ölçülür, proje yorumu) ve hastanın "
@@ -592,32 +611,69 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * Muayene sırasında kaç hastanın beklediğini, sıradakini ve süre hedefi aşılan bekleyen
-     * sayısını yazar.
+     * Muayene sırasının kartını yazar: kaç hasta bekliyor, ilk SIRADA_GOSTERILEN hasta (sıra, düzey,
+     * ad, bekleme), süre hedefi aşılan bekleyen sayısı.
+     * AKIŞ:
+     *   1) eski çağrı mesajı silinir (yeni sırayla çelişmesin; çağırma metodu kendi mesajını sonra yazar),
+     *   2) muayeneSirasi ve hedefiAsanBekleyenler çekirdekten alınır,
+     *   3) ilk hastaların satırları siraSatiriOlustur ile eklenir; kalanlar ve boş sıra bir cümleyle söylenir.
      */
     private void siraBilgisiniYaz() {
-        // Sıra değişince eski çağrı mesajı yeni bilgiyle çelişmesin diye silinir; çağırma metodu
-        // kendi mesajını bundan sonra yazar.
         cagriMesajiYaz("", false);
+        siraSatirlari.getChildren().clear();
         try {
             // muayeneSirasi sıralı döndürür; ilk eleman "Sıradaki hastayı çağır"ın vereceği hastadır.
             ArrayList<Basvuru> sira = getYonetim().muayeneSirasi();
-            int asanSayisi = getYonetim().hedefiAsanBekleyenler().size();
+            ArrayList<Basvuru> asanlar = getYonetim().hedefiAsanBekleyenler();
+            siraSayisi.setText(sira.size() + " hasta");
+            for (int i = 0; i < sira.size() && i < SIRADA_GOSTERILEN; i++) {
+                siraSatirlari.getChildren().add(siraSatiriOlustur(i + 1, sira.get(i)));
+            }
+            String bilgi = "";
             if (sira.isEmpty()) {
-                siraBilgisi.setText("Muayene bekleyen hasta yok");
+                bilgi = "Muayene bekleyen hasta yok. Triyajı yapılan hastalar sıraya girince çağrılabilir.";
             }
-            else {
-                Basvuru ilk = sira.get(0);
-                siraBilgisi.setText(sira.size() + " hasta bekliyor. Sıradaki: " + TakipMetinleri.tabloAdi(ilk.getHasta())
-                        + " (" + Bicim.kisaDuzeyAdi(ilk.getTriyajKodu()) + ", " + Bicim.dakikaMetni(ilk.beklemeDakikasi())
-                        + "'dır bekliyor)");
+            else if (sira.size() > SIRADA_GOSTERILEN) {
+                bilgi = "ve " + (sira.size() - SIRADA_GOSTERILEN) + " hasta daha (tamamı \"Sırayı gör\" ile)";
             }
-            gosterGizle(hedefIsareti, asanSayisi > 0);
-            hedefIsareti.setText("SÜRE HEDEFİ AŞILDI" + Bicim.AYRAC + asanSayisi + " hasta");
+            siraBilgisi.setText(bilgi);
+            gosterGizle(siraBilgisi, !bilgi.isEmpty());
+            gosterGizle(hedefIsareti, !asanlar.isEmpty());
+            hedefIsareti.setText("SÜRE HEDEFİ AŞILDI" + Bicim.AYRAC + asanlar.size() + " hasta");
+            hedefIsareti.setTooltip(new Tooltip("Kırmızı 1: " + Triyaj.hedefMetni(Triyaj.KIRMIZI_1) + "; Kırmızı 2: "
+                    + Triyaj.hedefMetni(Triyaj.KIRMIZI_2) + ". " + TakipMetinleri.GELISTEN_OLCULUR));
         }
         catch (YetkisizIslemHatasi ex) {
             siraBilgisi.setText(ex.getMessage());
         }
+    }
+
+    /**
+     * Muayene sırası kartının bir satırını kurar: "1  [Kırmızı 2]  Ilgaz Kurt   41 dk" (süre gelişten
+     * bu yana bekleme). Düzey her zaman yazılı adıyla birlikte renklidir. Adın ipucunda kimlik özeti
+     * (kimliği bilinmeyen hastada geçici numara, yaklaşık yaş, cinsiyet, not) ve şikâyet yazar.
+     *
+     * @param yer     sıradaki yeri (1'den başlar)
+     * @param basvuru satırdaki başvuru
+     * @return satır kutusu
+     */
+    private HBox siraSatiriOlustur(int yer, Basvuru basvuru) {
+        Label sira = new Label(String.valueOf(yer));
+        sira.getStyleClass().addAll("sayi", "sira-no");
+        Label duzey = new Label(Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu()));
+        duzey.getStyleClass().addAll("triyaj-etiket", Bicim.triyajSinifi(basvuru.getTriyajKodu()));
+        duzey.setMinWidth(Control.USE_PREF_SIZE);
+        Label ad = new Label(TakipMetinleri.tabloAdi(basvuru.getHasta()));
+        ad.setMaxWidth(Double.MAX_VALUE);
+        ad.setTooltip(new Tooltip(Bicim.kimlikOzeti(basvuru.getHasta()) + Bicim.AYRAC + basvuru.getSikayet()));
+        HBox.setHgrow(ad, Priority.ALWAYS);
+        Label sure = new Label(Bicim.dakikaMetni(basvuru.beklemeDakikasi()));
+        sure.getStyleClass().add("sayi");
+        sure.setMinWidth(Control.USE_PREF_SIZE);
+        HBox satir = new HBox(6, sira, duzey, ad, sure);
+        satir.setAlignment(Pos.CENTER_LEFT);
+        satir.getStyleClass().add("sira-satiri");
+        return satir;
     }
 
     /**
@@ -812,10 +868,16 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * Ekran görüntüsü için: muayene sırasında bilinen alerjisi olan ilk hasta öne alınamayacağı
-     * için sıra boyunca çağrılır; alerjisi olan hasta çağrılınca durulur.
+     * Ekran görüntüsü için: doktorun listesinde bilinen alerjisi olan hasta varsa o seçilir; yoksa
+     * (sıra öne alınamayacağı için) sıradaki hastalar çağrılır, alerjisi olan çağrılınca durulur.
      */
     private void alerjisiOlaniCagir() {
+        for (int i = 0; i < hastalarim.size(); i++) {
+            if (Bicim.alerjiBandiGerekirMi(hastalarim.get(i).getHasta())) {
+                hastaListesi.getSelectionModel().select(i);
+                return;
+            }
+        }
         for (int deneme = 0; deneme < 10; deneme++) {
             onSiradakiHastayiCagirClick();
             if (seciliBasvuru == null || Bicim.alerjiBandiGerekirMi(seciliBasvuru.getHasta())) {

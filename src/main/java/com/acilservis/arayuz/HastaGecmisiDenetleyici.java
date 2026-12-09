@@ -79,7 +79,8 @@ public class HastaGecmisiDenetleyici {
      * Bir başvurunun iki satırlık metni. "\n" satır sonudur; liste hücresi iki satır gösterir.
      *
      * @param basvuru yazılacak başvuru
-     * @return ör. "08.12.2026 12:05 · Protokol 3 · Taburcu\nKarın ağrısı · Sarı 2 · çıkış 08.12.2026 13:55 · Gastroenterit"
+     * @return ör. "08.12.2026 12:05 · Protokol 3 · Taburcu\nKarın ağrısı · Sarı 2 · çıkış 08.12.2026 13:55
+     *         · Gastroenterit"
      */
     private static String satir(Basvuru basvuru) {
         String ust = Bicim.tarihSaatMetni(basvuru.getGelisZamani()) + Bicim.AYRAC + "Protokol "

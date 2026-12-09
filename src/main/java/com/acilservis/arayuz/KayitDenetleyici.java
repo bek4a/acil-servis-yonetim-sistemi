@@ -316,9 +316,7 @@ public class KayitDenetleyici extends EkranDenetleyici {
      */
     @FXML
     protected void onKimligiBilinmeyenClick() {
-        Personel aktif = getYonetim().getAktifPersonel();
-        boolean triyajYetkisi = aktif != null && aktif.yapabilirMi(Islem.TRIYAJ);
-        KimligiBilinmeyenDenetleyici pencere = KimligiBilinmeyenDenetleyici.ac(sahipOge(), triyajYetkisi);
+        KimligiBilinmeyenDenetleyici pencere = KimligiBilinmeyenDenetleyici.ac(sahipOge(), triyajYetkisiVarMi());
         if (pencere == null || pencere.getKaydedilen() == null) {
             return;
         }
@@ -339,13 +337,27 @@ public class KayitDenetleyici extends EkranDenetleyici {
      * Kayıtlı hastanın kimlik bilgilerini forma yazıp kilitler; kayıtlı alerji bilgisini ve geçmiş
      * özetini salt okunur kutuya yazar. Alerji alanları boş kalır (yeni bilgi içindir). Hastanın
      * kapanmamış başvurusu varsa yeni başvurunun açılamayacağı kırmızıyla yazılır. Arama kartı da
-     * bunu çağırır.
+     * bunu çağırır. Kimliği bilinmeyen hasta (ad aramasında "Kimliği Bilinmeyen" kaydı da çıkar)
+     * forma yazılmaz: onun başvurusunda "Kimlik bağla" açılır.
      *
      * @param hasta forma aktarılacak hasta
      */
     public void hastayiFormaAktar(Hasta hasta) {
         isaretleriKaldir();
         gosterGizle(kayitUyarisi, false);
+        if (!hasta.kimligiBiliniyorMu()) {
+            // Geçici numarayla normal kayıt açılmaz (çekirdek reddeder); doğru yol kimlik bağlamaktır.
+            try {
+                kimlikBaglamayiAc(hasta);
+            }
+            catch (KayitBulunamadiHatasi ex) {
+                hataGoster(ex.getMessage() + ".");
+            }
+            catch (YetkisizIslemHatasi ex) {
+                hataGoster(ex.getMessage() + ".");
+            }
+            return;
+        }
         kayitliHasta = hasta;
         tcNo.setText(hasta.getTcNo());
         ad.setText(hasta.getAd());
@@ -396,7 +408,8 @@ public class KayitDenetleyici extends EkranDenetleyici {
                 + "öğrenilen yeni alerji kayda EKLENİR.\n\n"
                 + "Alerji durumu zorunludur: hastaya sorun ve dört seçenekten birini işaretleyin (sorulamadıysa "
                 + "\"Sorulmadı\"). Not yalnızca \"Alerjisi var\" seçilince yazılır. Kayıttan sonra alerji bilgisinde "
-                + "bir çelişki varsa formun altında koyu \"UYARI\" bandı çıkar; hekime ve triyaj hemşiresine bildirin.\n\n"
+                + "bir çelişki varsa formun üstünde koyu \"UYARI\" bandı çıkar; hekime ve triyaj hemşiresine "
+                + "bildirin.\n\n"
                 + "Kimliği öğrenilemeyen hasta için üstteki \"Kimliği bilinmeyen hasta\" düğmesini kullanın; hasta "
                 + "\"KB-0001\" gibi geçici bir numara alır. Kimliği öğrenilince bu numarayı T.C. alanına yazıp arayın "
                 + "ya da alttaki listeden seçin: \"Kimlik bağla\" açılır. Kimlik bağlama geri alınamaz.\n\n"
@@ -430,7 +443,8 @@ public class KayitDenetleyici extends EkranDenetleyici {
             onKaydetClick();
         }
         else if (durum.startsWith("kimligi-bilinmeyen")) {
-            KimligiBilinmeyenDenetleyici pencere = KimligiBilinmeyenDenetleyici.ac(sahipOge(), true);
+            // "Triyaja geç" gerçek kullanımdaki gibi yalnızca triyaj yetkisi olan rolde görünür.
+            KimligiBilinmeyenDenetleyici pencere = KimligiBilinmeyenDenetleyici.ac(sahipOge(), triyajYetkisiVarMi());
             if (pencere != null) {
                 pencere.ornekDoldur(durum.endsWith("kaydedildi"));
             }
@@ -528,7 +542,8 @@ public class KayitDenetleyici extends EkranDenetleyici {
      * @throws KayitBulunamadiHatasi bu numarayla kayıt yoksa
      */
     private void geciciNumarayiAc(String numara) throws YetkisizIslemHatasi, KayitBulunamadiHatasi {
-        String duzgun = KimligiBilinmeyenHasta.numaraUret(KimligiBilinmeyenHasta.numaraSirasi(numara.trim().toUpperCase()));
+        int sira = KimligiBilinmeyenHasta.numaraSirasi(numara.trim().toUpperCase());
+        String duzgun = KimligiBilinmeyenHasta.numaraUret(sira);
         Hasta hasta = getYonetim().hastaAra(duzgun);
         if (hasta.kimligiBiliniyorMu()) {
             hastayiFormaAktar(hasta);
@@ -536,9 +551,22 @@ public class KayitDenetleyici extends EkranDenetleyici {
                     + "bilgileri forma getirildi.");
             return;
         }
+        kimlikBaglamayiAc(hasta);
+    }
+
+    /**
+     * Kimliği bilinmeyen hastanın başvurusunda "Kimlik bağla" penceresini açar; pencere kapanınca
+     * açık başvurular yenilenir ve sonuç yazılır.
+     *
+     * @param hasta kimliği bilinmeyen hasta (geçici numarayla ya da ad aramasıyla bulunmuş)
+     * @throws YetkisizIslemHatasi   oturum açılmamışsa
+     * @throws KayitBulunamadiHatasi hastanın başvurusu yoksa
+     */
+    private void kimlikBaglamayiAc(Hasta hasta) throws YetkisizIslemHatasi, KayitBulunamadiHatasi {
+        String numara = hasta.kimlikAnahtari();
         ArrayList<Basvuru> gecmis = getYonetim().hastaGecmisi(hasta);
         if (gecmis.isEmpty()) {
-            throw new KayitBulunamadiHatasi(duzgun + " numarasıyla açılmış başvuru bulunamadı");
+            throw new KayitBulunamadiHatasi(numara + " numarasıyla açılmış başvuru bulunamadı");
         }
         // Geçmiş en yeni önce gelir; kimliği bilinmeyen hastanın tek başvurusu vardır.
         Basvuru basvuru = gecmis.get(0);
@@ -549,8 +577,8 @@ public class KayitDenetleyici extends EkranDenetleyici {
             basariGoster(KimlikBaglaDenetleyici.basariMetni(basvuru.getProtokolNo(), pencere.getBaglananHasta()));
         }
         else {
-            basariGoster(duzgun + " kimliği bilinmeyen hastanın geçici numarası; normal kayıt açılmaz. Kimlik "
-                    + "bağlanmadı.");
+            basariGoster(numara + " kimliği bilinmeyen hastanın geçici numarası; bu numarayla normal kayıt "
+                    + "açılmaz. Kimlik bağlanmadı.");
         }
     }
 
@@ -644,17 +672,17 @@ public class KayitDenetleyici extends EkranDenetleyici {
 
     /** Not alanını yalnızca "Alerjisi var" seçiliyken açar; kapanınca yazılan not silinir. */
     private void alerjiNotuAlaniniGuncelle() {
-        boolean var = alerjiVar.isSelected();
-        alerjiNotu.setDisable(!var);
-        if (!var) {
+        boolean alerjisiVar = alerjiVar.isSelected();
+        alerjiNotu.setDisable(!alerjisiVar);
+        if (!alerjisiVar) {
             alerjiNotu.clear();
             alanIsaretle(alerjiNotu, false);
         }
         String ipucu = "Önce \"Alerjisi var\"ı seçin";
-        if (var && kayitliHasta != null) {
+        if (alerjisiVar && kayitliHasta != null) {
             ipucu = "Yeni öğrenilen alerji; kayıtlı nota eklenir (ör. Aspirin)";
         }
-        else if (var) {
+        else if (alerjisiVar) {
             ipucu = "Neye alerjisi var? (ör. Penisilin)";
         }
         alerjiNotu.setPromptText(ipucu);
@@ -755,6 +783,17 @@ public class KayitDenetleyici extends EkranDenetleyici {
             }
         }
         return -1;
+    }
+
+    /**
+     * Kimliği bilinmeyen hasta kaydından sonra "Triyaja geç" önerilsin mi? Triyaj ekranını yalnızca
+     * triyaj yapabilen rol açar; kararı rolün yapabilirMi gövdesi verir (çok biçimlilik).
+     *
+     * @return oturumdaki personel triyaj yapabiliyorsa true
+     */
+    private boolean triyajYetkisiVarMi() {
+        Personel aktif = getYonetim().getAktifPersonel();
+        return aktif != null && aktif.yapabilirMi(Islem.TRIYAJ);
     }
 
     /** @return seçili geliş şekli: Basvuru.AMBULANS ya da Basvuru.AYAKTAN */

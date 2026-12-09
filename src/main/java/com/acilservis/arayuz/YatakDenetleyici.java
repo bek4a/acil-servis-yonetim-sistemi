@@ -1,5 +1,6 @@
 package com.acilservis.arayuz;
 
+import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
@@ -60,6 +61,7 @@ import java.util.Date;
  * EKRAN GÖRÜNTÜSÜ DURUMLARI (-Dekran.adi=yatak -Dekran.durum=...):
  *   (boş)  ilk boş yatak seçili, yerleştirme listesinden ilk hasta seçili
  *   dolu   kimliği bilinmeyen hastanın yatağı seçili (yoksa ilk dolu yatak)
+ *   alerji bilinen alerjisi olan hasta yatırılmış, yatağı seçili (doktor oturumu: -Dekran.kullanici=elif)
  */
 public class YatakDenetleyici extends EkranDenetleyici {
 
@@ -289,8 +291,43 @@ public class YatakDenetleyici extends EkranDenetleyici {
             }
             yatakSec(secilecek);
         }
+        else if (durum.equals("alerji")) {
+            alerjiliHastayiYatir();
+        }
         else {
             super.ekranGoruntusuIcinHazirla(durum);
+        }
+    }
+
+    /**
+     * Ekran görüntüsü için: bilinen alerjisi olan bir hastayı ilk boş yatağa yatırır ve o yatağı
+     * seçer (dolu kartta "ALERJİ" işareti, sağda alerji bandı görünsün). Muayenede böyle hasta yoksa
+     * sıradaki hastalar çağrılır; bu yüzden durum doktor oturumuyla çekilir (-Dekran.kullanici=elif).
+     * Ekran görüntüsü geçici bir sunum klasöründe alınır; gerçek veri değişmez.
+     */
+    private void alerjiliHastayiYatir() {
+        try {
+            Basvuru alerjili = null;
+            for (int deneme = 0; deneme < 10 && alerjili == null; deneme++) {
+                ArrayList<Basvuru> muayenedekiler = getYonetim().listele(Durum.MUAYENEDE);
+                for (int i = 0; i < muayenedekiler.size(); i++) {
+                    if (Bicim.alerjiBandiGerekirMi(muayenedekiler.get(i).getHasta())) {
+                        alerjili = muayenedekiler.get(i);
+                    }
+                }
+                if (alerjili == null) {
+                    getYonetim().siradakiHastayiCagir();
+                }
+            }
+            if (alerjili != null) {
+                int yatakNo = getYonetim().yatakAta(alerjili.getProtokolNo());
+                ekraniYenile();
+                yatakSec(yatakNo);
+            }
+        }
+        catch (AcilServisHatasi ex) {
+            // Yalnızca ekran görüntüsü kipinde çalışır; hangi türden olursa olsun mesaj yazılır.
+            hataGoster(ex.getMessage() + ".");
         }
     }
 
@@ -544,8 +581,11 @@ public class YatakDenetleyici extends EkranDenetleyici {
         Date gozlem = basvuru.getGozlemZamani();
         if (gozlem != null) {
             long dakika = (new Date().getTime() - gozlem.getTime()) / TakipMetinleri.DAKIKA_MS;
-            bilgi = bilgi + Bicim.AYRAC + "yatağa alındı " + Bicim.saatDakikaMetni(gozlem) + " ("
-                    + Bicim.dakikaMetni(dakika) + " önce)";
+            String once = Bicim.dakikaMetni(dakika) + " önce";
+            if (dakika < 1) {
+                once = "az önce";
+            }
+            bilgi = bilgi + Bicim.AYRAC + "yatağa alındı " + Bicim.saatDakikaMetni(gozlem) + " (" + once + ")";
         }
         if (!Bicim.alerjiBandiGerekirMi(hasta)) {
             bilgi = bilgi + ". " + Bicim.alerjiOzeti(hasta);

@@ -106,7 +106,8 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
             for (int i = 0; i < basvurular.size(); i++) {
                 liste.getItems().add(KayitTriyajYardimcisi.basvuruSatiri(basvurular.get(i), true));
             }
-            basvuruSayisi.setText(basvurular.size() + " başvuru · önce triyajı yapılanlar düzey sırasıyla, sonra triyaj bekleyenler");
+            basvuruSayisi.setText(basvurular.size() + " başvuru · önce triyajı yapılanlar düzey sırasıyla, sonra "
+                    + "triyaj bekleyenler");
         }
         catch (YetkisizIslemHatasi ex) {
             basvurular = new ArrayList<Basvuru>();

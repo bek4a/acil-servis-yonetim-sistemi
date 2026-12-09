@@ -19,7 +19,8 @@
            ekranda kullanmak için fx:include (bir FXML dosyasını başka birinin içine almak; Scene
            Builder'da "Include FXML"). Sütunlar sıralanamaz (sortable="false"): tablonun sırası
            çekirdeğin verdiği sıradır, başlığa tıklayınca bozulmamalıdır. Sütun genişlikleri
-           CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN ile tablonun enine yayılır.
+           CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN ile tablonun enine yayılır. Hasta ve Şikâyet
+           hücrelerine sığmayan metin, fareyle üstüne gelince ipucunda tam görünür.
 -->
 
 <?import javafx.geometry.Insets?>
@@ -98,21 +99,21 @@
             <columns>
                 <TableColumn fx:id="siraSutunu" minWidth="44.0" prefWidth="50.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Sıra"/>
-                <TableColumn fx:id="protokolSutunu" minWidth="82.0" prefWidth="84.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="protokolSutunu" minWidth="76.0" prefWidth="80.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Protokol"/>
-                <TableColumn fx:id="hastaSutunu" minWidth="140.0" prefWidth="180.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="hastaSutunu" minWidth="170.0" prefWidth="196.0" reorderable="false" sortable="false"
                              text="Hasta"/>
-                <TableColumn fx:id="sikayetSutunu" minWidth="96.0" prefWidth="140.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="sikayetSutunu" minWidth="96.0" prefWidth="120.0" reorderable="false" sortable="false"
                              text="Şikâyet"/>
                 <TableColumn fx:id="triyajSutunu" minWidth="108.0" prefWidth="116.0" reorderable="false" sortable="false"
                              text="Triyaj"/>
-                <TableColumn fx:id="durumSutunu" minWidth="140.0" prefWidth="144.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="durumSutunu" minWidth="136.0" prefWidth="140.0" reorderable="false" sortable="false"
                              text="Durum"/>
-                <TableColumn fx:id="beklemeSutunu" minWidth="108.0" prefWidth="112.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="beklemeSutunu" minWidth="110.0" prefWidth="112.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Bekleme"/>
                 <TableColumn fx:id="uyariSutunu" minWidth="222.0" prefWidth="230.0" reorderable="false" sortable="false"
                              text="Uyarı"/>
-                <TableColumn fx:id="doktorSutunu" minWidth="90.0" prefWidth="110.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="doktorSutunu" minWidth="90.0" prefWidth="104.0" reorderable="false" sortable="false"
                              text="Doktor"/>
                 <TableColumn fx:id="yatakSutunu" minWidth="62.0" prefWidth="66.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Yatak"/>

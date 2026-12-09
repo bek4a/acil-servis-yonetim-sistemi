@@ -340,7 +340,8 @@ public final class KayitTriyajYardimcisi {
         return Bicim.kimlikOzeti(basvuru.getHasta()) + "\nProtokol " + basvuru.getProtokolNo() + Bicim.AYRAC
                 + "geliş " + Bicim.saatDakikaMetni(basvuru.getGelisZamani()) + " ("
                 + Bicim.dakikaMetni(basvuru.beklemeDakikasi()) + ")" + Bicim.AYRAC
-                + Bicim.gelisSekliAdi(basvuru.getGelisSekli()) + Bicim.AYRAC + Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu())
+                + Bicim.gelisSekliAdi(basvuru.getGelisSekli()) + Bicim.AYRAC
+                + Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu())
                 + Bicim.AYRAC + Durum.adiniVer(basvuru.getDurum());
     }
 

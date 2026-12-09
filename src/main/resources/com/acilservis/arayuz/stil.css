@@ -1131,7 +1131,8 @@
 /* Bu bölümün sınıfları: kayit.fxml, hasta-ara.fxml, acik-basvurular.fxml, kimlik-bagla.fxml,
    kimligi-bilinmeyen.fxml, hasta-gecmisi.fxml, triyaj.fxml, triyaj-formu.fxml, triyaj-gecmisi.fxml
    ve kodda eklenenler (KayitDenetleyici: "isaret-dolu", "kritik-uyari"; TriyajFormuDenetleyici:
-   "kural-satiri", "kural-duzeyi"; TriyajGecmisiDenetleyici: "gecmis-satiri", "gecmis-ust-satir").
+   "kural-satiri", "kural-duzeyi", "hatali" düzey satırında; TriyajGecmisiDenetleyici: "gecmis-satiri",
+   "gecmis-ust-satir").
    Yeni renk yoktur: yalnızca paletin lacivert, mavi ve buz mavisi tonları. */
 
 /* Kayıtlı hastanın salt okunur bilgileri (kimlik, geçmiş özeti, kayıtlı alerji): sayfa tonunda
@@ -1268,6 +1269,24 @@
     -fx-padding: 4 0 4 10;
 }
 
+/* Düzey seçilmeden kaydedilince: beş düğmelik satırın çevresi hata renginde. Genel ".hatali"
+   kuralı ilk düğmenin zeminini boyardı ve kırmızı düzeyle karışırdı; düğme olduğu gibi kalır. */
+.duzey-satiri {
+    -fx-padding: 4;
+    -fx-border-color: transparent;
+    -fx-border-width: 2;
+    -fx-border-radius: 12;
+}
+
+.duzey-satiri.hatali {
+    -fx-border-color: #C62828;
+}
+
+.duzey-dugme.hatali, .duzey-dugme.hatali:focused {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+}
+
 /* Triyaj geçmişinin bir kaydı */
 .gecmis-satiri {
     -fx-padding: 8 0 8 0;
@@ -1349,6 +1368,21 @@
 /* Özet: sayaç kartı tek satır (ad solda, sayı sağda); iç boşluk daha dar, ekran 1280x800'e sığsın */
 .sayac-icerik.sayac-sik {
     -fx-padding: 8 16 10 16;
+}
+
+/* Muayene: muayene sırası kartının satırları (sıra no, düzey, ad, bekleme); düzey etiketi ince */
+.sira-satiri {
+    -fx-font-size: 13px;
+    -fx-padding: 2 0 2 0;
+}
+
+.sira-satiri .triyaj-etiket {
+    -fx-padding: 1 7 1 7;
+    -fx-font-size: 11px;
+}
+
+.sira-no {
+    -fx-min-width: 14;
 }
 
 /* Bekleme listesi: uyarı sütunundaki aşım ("+31 dk"); seçili (mavi) satırda beyaz */

@@ -92,6 +92,9 @@ public class TriyajFormuDenetleyici {
     private ToggleGroup duzeyGrubu;
 
     @FXML
+    private HBox duzeySatiri;
+
+    @FXML
     private ToggleButton kirmizi1Dugmesi;
 
     @FXML
@@ -173,7 +176,8 @@ public class TriyajFormuDenetleyici {
         }
         duzeyGrubu.selectedToggleProperty().addListener(new ChangeListener<Toggle>() {
             /**
-             * AKIŞ: düzey seçimi değişince gerekceAlaniniGuncelle gerekçe alanını açar ya da kapatır.
+             * AKIŞ: düzey seçimi değişince "düzey seçilmedi" işareti kalkar, gerekceAlaniniGuncelle
+             * gerekçe alanını açar ya da kapatır.
              *
              * @param deger  değişen özellik (seçili düğme)
              * @param eskisi önceki seçili düğme
@@ -181,6 +185,7 @@ public class TriyajFormuDenetleyici {
              */
             @Override
             public void changed(ObservableValue<? extends Toggle> deger, Toggle eskisi, Toggle yenisi) {
+                duzeyIsaretiniKaldir();
                 gerekceAlaniniGuncelle();
             }
         });
@@ -252,8 +257,8 @@ public class TriyajFormuDenetleyici {
     }
 
     /**
-     * Çekirdeğin bildirdiği alan adına karşılık gelen kontrolü verir ve işaretler (imleci ekran
-     * götürür).
+     * Çekirdeğin bildirdiği alan adına karşılık gelen kontrolü verir (çağıran onu işaretler ve imleci
+     * oraya götürür). Tansiyonda iki alan, düzey seçilmediyse düğme satırı da burada işaretlenir.
      *
      * @param alanAdi GecersizVeriHatasi.getAlanAdi() değeri ya da "Triyaj düzeyi"
      * @return alan; adı formda bir alana karşılık gelmiyorsa ("Durum" gibi) null
@@ -274,6 +279,9 @@ public class TriyajFormuDenetleyici {
             return gerekce;
         }
         if ("Triyaj düzeyi".equals(alanAdi)) {
+            // Seçilmeyen şey tek bir düğme değil, beş düğmelik satırdır: satır işaretlenir, imleç ilk düğmeye.
+            duzeySatiri.getStyleClass().remove("hatali");
+            duzeySatiri.getStyleClass().add("hatali");
             return kirmizi1Dugmesi;
         }
         return null;
@@ -285,6 +293,12 @@ public class TriyajFormuDenetleyici {
             EkranDenetleyici.alanIsaretle(vitalAlanlari[i], false);
         }
         EkranDenetleyici.alanIsaretle(gerekce, false);
+        duzeyIsaretiniKaldir();
+    }
+
+    /** "Triyaj düzeyi seçilmedi" işaretini (düğme satırının kırmızı çevresi) kaldırır. */
+    private void duzeyIsaretiniKaldir() {
+        duzeySatiri.getStyleClass().remove("hatali");
         EkranDenetleyici.alanIsaretle(kirmizi1Dugmesi, false);
     }
 
@@ -411,7 +425,8 @@ public class TriyajFormuDenetleyici {
      */
     private void gerekceAlaniniGuncelle() {
         int kod = seciliDuzey();
-        boolean gerekli = sonOneri != null && Triyaj.gecerliMi(kod) && AcilServisYonetimi.gerekceGerekirMi(kod, sonVital);
+        boolean gerekli = sonOneri != null && Triyaj.gecerliMi(kod)
+                && AcilServisYonetimi.gerekceGerekirMi(kod, sonVital);
         String not = "";
         if (gerekli) {
             gerekceNedeni.setText(KayitTriyajYardimcisi.gerekceNedeni(sonOneri, kod));

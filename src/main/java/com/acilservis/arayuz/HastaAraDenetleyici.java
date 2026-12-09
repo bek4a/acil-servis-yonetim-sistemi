@@ -99,7 +99,8 @@ public class HastaAraDenetleyici {
      * AKIŞ: "Forma aktar" düğmesine basılınca
      *   1) listede seçili satırın sırası alınır; seçim yoksa uyarılır,
      *   2) aynı sıradaki Hasta nesnesi bulunanHastalar listesinden alınır,
-     *   3) KayitDenetleyici.hastayiFormaAktar bilgileri forma yazar ve kilitler.
+     *   3) KayitDenetleyici.hastayiFormaAktar bilgileri forma yazar ve kilitler (kimliği bilinmeyen
+     *      hastada forma yazmaz, "Kimlik bağla" penceresini açar).
      * FXML'deki onAction="#onFormaAktarClick" bu metoda bağlıdır.
      */
     @FXML
@@ -158,10 +159,15 @@ public class HastaAraDenetleyici {
      * Arama listesinde bir hastanın satırını hazırlar.
      *
      * @param hasta listelenecek hasta
-     * @return iki satırlık metin: üstte ad soyad, altta "T.C. 12345678901 · 34 yaş"
+     * @return iki satırlık metin: üstte ad soyad, altta "T.C. 12345678901 · 34 yaş"; kimliği bilinmeyen
+     *         hastada üstte "Kimliği bilinmiyor · KB-0001", altta yaklaşık yaş ve notlar
      */
     private static String aramaSatiri(Hasta hasta) {
         // "\n" satır sonudur; liste hücresi metni iki satır halinde gösterir.
+        if (!hasta.kimligiBiliniyorMu()) {
+            // Kimliği bilinmeyen hastanın yaşı tahmindir: alt satırda "yaklaşık 45 yaş · Erkek · ..." yazar.
+            return KayitTriyajYardimcisi.kisaKimlik(hasta) + "\n" + Bicim.kimligiBilinmeyenNotu(hasta);
+        }
         String satir = KayitTriyajYardimcisi.kisaKimlik(hasta) + "\n" + Bicim.kimlikNoMetni(hasta);
         int yas = hasta.yasHesapla();
         // yasHesapla, doğum tarihi bilinmiyorsa -1 döndürür; o zaman yaş yazılmaz.

@@ -549,7 +549,8 @@ public class TriyajDenetleyici extends EkranDenetleyici {
         if (sira >= 0 && sira < bekleyenler.size()) {
             yeni = bekleyenler.get(sira);
         }
-        boolean ayniHasta = yeni != null && seciliBasvuru != null && yeni.getProtokolNo() == seciliBasvuru.getProtokolNo();
+        boolean ayniHasta = yeni != null && seciliBasvuru != null
+                && yeni.getProtokolNo() == seciliBasvuru.getProtokolNo();
         seciliBasvuru = yeni;
         boolean yeniden = yenidenTriyajSekmesi.isSelected();
         gosterGizle(secimYok, yeni == null);

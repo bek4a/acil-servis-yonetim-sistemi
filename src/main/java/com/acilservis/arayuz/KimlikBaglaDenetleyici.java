@@ -5,6 +5,7 @@ import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
 import com.acilservis.istisna.YetkisizIslemHatasi;
 import com.acilservis.model.Basvuru;
+import com.acilservis.model.Durum;
 import com.acilservis.model.Hasta;
 import com.acilservis.model.Kisi;
 import javafx.fxml.FXML;
@@ -89,7 +90,7 @@ public class KimlikBaglaDenetleyici {
      * kipinde beklemez).
      * AKIŞ:
      *   1) AltPencere kimlik-bagla.fxml'i yükler; bu sınıfın bir nesnesi oluşur,
-     *   2) başvurunun protokol numarası ve geçici kimliği (Bicim.kimlikOzeti) yazılır,
+     *   2) başvurunun protokol numarası, durumu ve geçici kimliği (Bicim.kimlikOzeti) yazılır,
      *   3) pencere gösterilir; kimlik bağlanınca onBaglaClick pencereyi kapatır.
      *
      * @param sahipOge pencerenin üstünde açılacağı ekrandaki bir öğe
@@ -101,8 +102,8 @@ public class KimlikBaglaDenetleyici {
             AltPencere pencere = new AltPencere("kimlik-bagla.fxml", "Kimlik bağla", sahipOge);
             KimlikBaglaDenetleyici denetleyici = (KimlikBaglaDenetleyici) pencere.getDenetleyici();
             denetleyici.basvuru = basvuru;
-            denetleyici.basvuruBilgisi.setText("Protokol " + basvuru.getProtokolNo() + Bicim.AYRAC
-                    + Bicim.kimlikOzeti(basvuru.getHasta()));
+            denetleyici.basvuruBilgisi.setText("Protokol " + basvuru.getProtokolNo() + " ("
+                    + Durum.adiniVer(basvuru.getDurum()) + ")" + Bicim.AYRAC + Bicim.kimlikOzeti(basvuru.getHasta()));
             denetleyici.tcNo.requestFocus();
             pencere.goster();
             return denetleyici;

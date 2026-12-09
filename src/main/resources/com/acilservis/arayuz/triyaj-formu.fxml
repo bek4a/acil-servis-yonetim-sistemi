@@ -92,7 +92,8 @@
             <Label minWidth="-Infinity" styleClass="kart-baslik" text="Triyaj düzeyi"/>
             <Label styleClass="ipucu" text="Sağlık Bakanlığı renk kodlaması: üç renk, beş düzey; seçimi siz yaparsınız"/>
         </HBox>
-        <HBox spacing="6.0">
+        <!-- Düzey seçilmeden kaydedilirse satırın çevresi kırmızı çizilir (stil.css: duzey-satiri) -->
+        <HBox fx:id="duzeySatiri" spacing="6.0" styleClass="duzey-satiri">
             <ToggleButton fx:id="kirmizi1Dugmesi" maxWidth="Infinity" mnemonicParsing="false"
                           styleClass="duzey-dugme, duzey-kirmizi" text="Kırmızı&#10;kategori 1" HBox.hgrow="ALWAYS">
                 <toggleGroup>

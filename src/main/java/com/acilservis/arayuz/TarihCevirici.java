@@ -107,7 +107,8 @@ public class TarihCevirici extends StringConverter<LocalDate> {
         }
         LocalDate tarih = fromString(metin);
         if (tarih == null && !metin.isEmpty()) {
-            throw new GecersizVeriHatasi("Doğum tarihi", metin, "gg.aa.yyyy biçiminde gerçek bir tarih olmalı (ör. 14.03.1985)");
+            throw new GecersizVeriHatasi("Doğum tarihi", metin,
+                    "gg.aa.yyyy biçiminde gerçek bir tarih olmalı (ör. 14.03.1985)");
         }
         if (tarih == null) {
             return null;

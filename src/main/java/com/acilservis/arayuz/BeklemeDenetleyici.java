@@ -1,5 +1,6 @@
 package com.acilservis.arayuz;
 
+import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
@@ -17,6 +18,7 @@ import javafx.beans.value.ObservableValue;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
@@ -24,6 +26,7 @@ import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
@@ -48,7 +51,8 @@ import java.util.Date;
  * KAVRAM : Aşırı yüklenmiş metotlar -> listele() ve listele(durum)       Slide02 s.24-26, NYP_Hafta3.1 s.2-5
  * KAVRAM : Tek dinleyiciyle olay kaynağını saptama -> beş görünüm düğmesi aynı metoda bağlıdır;
  *          hangisine basıldığı olay.getSource() ile anlaşılır          Slide05 s.25
- * KAVRAM : İç sınıf -> HucreDegeri, TriyajHucresi, UyariHucresi yalnızca bu ekranda kullanılır  Slide05 s.18-22
+ * KAVRAM : İç sınıf -> HucreDegeri, HucreUretici ve üç hücre sınıfı yalnızca bu ekranda
+ *          kullanılır                                                    Slide05 s.18-22
  * KAVRAM : Anonim iç sınıf dinleyici -> tabloda seçim, Enter tuşu, zamanlayıcı  Slide05 s.23-24, s.33-36
  * KAVRAM : Override -> hücre sınıfları üst sınıfın updateItem metodunu yeniden yazar  Slide02 s.21-23
  * KAVRAM : switch-case -> hücre metni sütun numarasına, liste görünüme göre seçilir  NYP-hafta1 s.15-16
@@ -57,7 +61,11 @@ import java.util.Date;
  *          ChangeListener. TableView her hücre için "bu satırın bu sütununda ne yazsın" diye bir
  *          Callback nesnesine sorar; cevap ObservableValue türünde olmalıdır, SimpleStringProperty
  *          bir String'i bu türe sarar. ToggleButton, ComboBox ve fx:include (nedeni bekleme.fxml'de),
- *          KeyEvent (Enter tuşu), initialize() (nedeni EkranDenetleyici'de).
+ *          KeyEvent (Enter tuşu), Tooltip ve Pos (hücre içi ipucu ve hizalama), initialize() (nedeni
+ *          EkranDenetleyici'de).
+ * KİMLİK : Tabloda hastanın kısa adı yazar (TakipMetinleri.tabloAdi; kimliği bilinmeyen hastada
+ *          "KB-0001 · kimliği bilinmiyor"); sütun dar olduğu için yaklaşık yaş, cinsiyet ve ayırt
+ *          edici not hücrenin ipucunda (Bicim.kimlikOzeti) ve altta açılan hasta kartında yazar.
  * İLİŞKİ : bekleme.fxml (görünüm), BasvuruKartiDenetleyici (kart), AcilServisYonetimi (listeler,
  *          muayeneOlmadanAyrildi, hataliKayitKapat, geriAl), OtomatikYenileme (zamanlayıcı),
  *          TakipMetinleri ve Bicim (metinler), OzetDenetleyici (gorunumSec ile buraya yönlendirir).
@@ -69,7 +77,7 @@ import java.util.Date;
  * EKRAN GÖRÜNTÜSÜ DURUMLARI (-Dekran.adi=bekleme -Dekran.durum=...):
  *   (boş)   muayene sırası, ilk satır seçili (süre hedefi aşılmış Kırmızı 2 hasta)
  *   kart    aynısı, sayfa aşağı kaydırılmış (hasta kartı ve kapanış düğmeleri görünür)
- *   hedef   süre hedefi aşılanlar          uzun      uzun bekleyenler
+ *   hedef   süre hedefi aşılanlar          uzun      uzun bekleyenler (liste boşsa eşik 60 dk yapılır)
  *   triyaj  triyaj sırası                  tum       bütün açık başvurular, kimliği bilinmeyen hasta seçili
  *   ayrildi-penceresi, hatali-kayit-penceresi   kapanış pencereleri açık
  *   gecmis  geçmişi olan hastanın geçmiş penceresi açık
@@ -102,6 +110,9 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
 
     /** Değeri bilinmeyen ya da olmayan alanlarda gösterilen işaret. */
     private static final String YOK = "—";
+
+    /** Ekran görüntüsünün "uzun" durumunda kullanılan uzun bekleme eşiği, dakika. */
+    private static final int ORNEK_ESIK_DAKIKA = 60;
 
     @FXML
     private Label sonYenileme;
@@ -452,6 +463,9 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
      */
     @Override
     public void ekranGoruntusuIcinHazirla(String durum) {
+        if (durum.equals("uzun")) {
+            uzunOrnegiHazirla();
+        }
         if (durum.equals("hedef") || durum.equals("uzun") || durum.equals("triyaj")) {
             int[] karsilik = {GORUNUM_HEDEF, GORUNUM_UZUN, GORUNUM_TRIYAJ};
             String[] adlar = {"hedef", "uzun", "triyaj"};
@@ -494,7 +508,7 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
 
     /**
      * Her sütuna hücre metnini veren bir HucreDegeri nesnesi verir; triyaj ve uyarı sütunlarına
-     * ayrıca etiket çizen hücre üreticileri verilir.
+     * etiket çizen, hasta ve şikâyet sütunlarına ipuçlu hücre üreten HucreUretici verilir.
      */
     private void sutunlariHazirla() {
         siraSutunu.setCellValueFactory(new HucreDegeri(SUTUN_SIRA));
@@ -509,27 +523,11 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
         // Uyarı sütununun metni yoktur; hücre kendi satırındaki başvuruya bakıp işaret çizer.
         uyariSutunu.setCellValueFactory(new HucreDegeri(-1));
 
-        // Anonim iç sınıflar (Slide05 s.23-24): tablo yeni bir hücreye ihtiyaç duydukça call çağrılır.
-        triyajSutunu.setCellFactory(new Callback<TableColumn<Basvuru, String>, TableCell<Basvuru, String>>() {
-            /**
-             * @param sutun hücrenin ait olduğu sütun (triyaj sütunu)
-             * @return triyaj düzeyini renkli etiketle gösteren yeni hücre
-             */
-            @Override
-            public TableCell<Basvuru, String> call(TableColumn<Basvuru, String> sutun) {
-                return new TriyajHucresi();
-            }
-        });
-        uyariSutunu.setCellFactory(new Callback<TableColumn<Basvuru, String>, TableCell<Basvuru, String>>() {
-            /**
-             * @param sutun hücrenin ait olduğu sütun (uyarı sütunu)
-             * @return süre hedefi ve uzun bekleme işaretlerini gösteren yeni hücre
-             */
-            @Override
-            public TableCell<Basvuru, String> call(TableColumn<Basvuru, String> sutun) {
-                return new UyariHucresi();
-            }
-        });
+        // Hücreyi çizen nesneyi HucreUretici verir: tablo yeni bir hücreye ihtiyaç duydukça call çağrılır.
+        triyajSutunu.setCellFactory(new HucreUretici(SUTUN_TRIYAJ));
+        uyariSutunu.setCellFactory(new HucreUretici(-1));
+        hastaSutunu.setCellFactory(new HucreUretici(SUTUN_HASTA));
+        sikayetSutunu.setCellFactory(new HucreUretici(SUTUN_SIKAYET));
     }
 
     /**
@@ -749,7 +747,7 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
             case GORUNUM_UZUN:
                 gorunumAciklamasi.setText("Henüz muayeneye alınmamış ve gelişinden bu yana eşikten uzun bekleyenler, "
                         + "en uzun bekleyen üstte. " + esik + ".");
-                bosTablo.setText("Eşikten uzun bekleyen yok.");
+                bosTablo.setText("Eşikten uzun bekleyen yok. Eşiği yönetici Yönetim > Ayarlar'da değiştirebilir.");
                 break;
             case GORUNUM_TRIYAJ:
                 gorunumAciklamasi.setText("Kaydı açılmış, triyajı yapılmamış hastalar, geliş sırasıyla. Düzey almadan "
@@ -843,6 +841,23 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
         ayrinti.getScene().getRoot().applyCss();
         ayrinti.getScene().getRoot().layout();
         icerigiEnAltaKaydir(ayrinti);
+    }
+
+    /**
+     * Ekran görüntüsü için: sunum verisinde eşikten uzun bekleyen yoksa eşik ORNEK_ESIK_DAKIKA'ya
+     * indirilir (yönetici oturumunda, AcilServisYonetimi.uzunBeklemeEsiginiDegistir ile). Ekran
+     * görüntüsü her seferinde geçici bir sunum klasöründe alınır; gerçek veri değişmez.
+     */
+    private void uzunOrnegiHazirla() {
+        try {
+            if (getYonetim().uzunBekleyenler().isEmpty()) {
+                getYonetim().uzunBeklemeEsiginiDegistir(ORNEK_ESIK_DAKIKA);
+            }
+        }
+        catch (AcilServisHatasi ex) {
+            // Yalnızca ekran görüntüsü kipinde çalışır; hangi türden olursa olsun mesaj yazılır.
+            hataGoster(ex.getMessage() + ".");
+        }
     }
 
     /** Tablonun ilk satırını seçer (ekran görüntüsü için). */
@@ -975,6 +990,79 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
     }
 
     /*
+     * İÇ SINIF: Bir sütunun hücrelerini üretir. TableView yeni bir hücreye ihtiyaç duydukça call
+     * metodunu çağırır; hangi hücre sınıfının verileceği yapıcıda verilen sütun numarasıyla
+     * belirlenir. Dört sütun için dört ayrı anonim sınıf yazmak yerine tek adlı iç sınıf.
+     * SLAYT DIŞI: Callback arayüzü; TableView'in hücre nesnesini isteme biçimi.
+     */
+    private class HucreUretici implements Callback<TableColumn<Basvuru, String>, TableCell<Basvuru, String>> {
+
+        /** Hücresi üretilecek sütun (SUTUN_TRIYAJ, SUTUN_HASTA, SUTUN_SIKAYET; -1 uyarı sütunu). */
+        private int sutun;
+
+        /**
+         * @param sutun hücresi üretilecek sütunun numarası
+         */
+        HucreUretici(int sutun) {
+            this.sutun = sutun;
+        }
+
+        /**
+         * @param tabloSutunu hücrenin ait olduğu sütun
+         * @return sütuna uygun yeni hücre
+         */
+        @Override
+        public TableCell<Basvuru, String> call(TableColumn<Basvuru, String> tabloSutunu) {
+            if (sutun == SUTUN_TRIYAJ) {
+                return new TriyajHucresi();
+            }
+            if (sutun == -1) {
+                return new UyariHucresi();
+            }
+            return new MetinHucresi(sutun == SUTUN_HASTA);
+        }
+    }
+
+    /*
+     * İÇ SINIF: Hasta ve şikâyet sütunlarının hücresi. Metni yazar; dar sütuna sığmayan metnin
+     * tamamı fareyle üstüne gelince ipucunda görünür. Hasta sütununun ipucu Bicim.kimlikOzeti'dir:
+     * kimliği bilinmeyen hastada geçici numara, yaklaşık yaş, cinsiyet ve ayırt edici not.
+     * SLAYT DIŞI: Tooltip (nedeni EkranDenetleyici'de).
+     */
+    private class MetinHucresi extends TableCell<Basvuru, String> {
+
+        /** true ise ipucu hastanın kimlik özetidir; false ise hücrenin kendi metni. */
+        private boolean hastaSutunu;
+
+        /**
+         * @param hastaSutunu hücre hasta sütunundaysa true
+         */
+        MetinHucresi(boolean hastaSutunu) {
+            this.hastaSutunu = hastaSutunu;
+        }
+
+        /**
+         * @param metin hücrenin metni (HucreDegeri'nden gelir)
+         * @param bos   hücre boş bir satıra aitse true
+         */
+        @Override
+        protected void updateItem(String metin, boolean bos) {
+            super.updateItem(metin, bos);
+            if (bos || metin == null || getTableRow() == null || getTableRow().getItem() == null) {
+                setText(null);
+                setTooltip(null);
+                return;
+            }
+            setText(metin);
+            String ipucu = metin;
+            if (hastaSutunu) {
+                ipucu = Bicim.kimlikOzeti(getTableRow().getItem().getHasta());
+            }
+            setTooltip(new Tooltip(ipucu));
+        }
+    }
+
+    /*
      * İÇ SINIF: Triyaj sütununun hücresi. Düzeyin adını, rengini taşıyan bir etiket içinde
      * gösterir; renk hiçbir zaman yazısız kullanılmaz.
      * KAVRAM: Kalıtım ve override -> TableCell'den türer, updateItem'ı yeniden yazar; önce
@@ -1030,7 +1118,9 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
                 Label isaret = isaretOlustur("SÜRE HEDEFİ AŞILDI", TakipMetinleri.hedefAsimMetni(basvuru, simdi));
                 Label asim = new Label(TakipMetinleri.asimArtiMetni(TakipMetinleri.hedefAsimDakikasi(basvuru, simdi)));
                 asim.getStyleClass().addAll("sayi", "uyari-asim");
-                setGraphic(new HBox(8, isaret, asim));
+                HBox kutu = new HBox(8, isaret, asim);
+                kutu.setAlignment(Pos.CENTER_LEFT);
+                setGraphic(kutu);
             }
             else if (uzunBekleyenler.contains(basvuru)) {
                 setGraphic(isaretOlustur("UZUN BEKLEME",

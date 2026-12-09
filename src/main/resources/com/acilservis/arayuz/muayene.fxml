@@ -2,8 +2,8 @@
 
 <!--
   DOSYA  : muayene.fxml
-  GÖREVİ : "Muayene" ekranının görünümü (doktor). Solda muayene sırasının durumu (kaç hasta,
-           sıradaki kim, süre hedefi aşılan var mı), "Sıradaki hastayı çağır" düğmesi ve altında
+  GÖREVİ : "Muayene" ekranının görünümü (doktor). Solda muayene sırası (kaç hasta, ilk üç hasta
+           düzeyi ve beklemesiyle, süre hedefi aşılan var mı), "Sıradaki hastayı çağır" düğmesi ve altında
            doktorun muayenedeki ve gözlemdeki hastaları; sağda seçilen hastanın başvuru kartı
            (alerji bandı, süreler, süre hedefi, geçmiş), tanı notu ve kararlar: gözleme alma,
            taburcu, sevk, servise yatış, tedavi reddi ve son değişikliği geri alma.
@@ -43,15 +43,19 @@
     <HBox spacing="20.0">
         <!-- Sol: muayene sırası (kaç hasta, sıradaki kim, süre hedefi aşılan var mı; çağırma düğmesi) ve
              doktorun hastaları. Çağırma düğmesi, çağrılan hastanın gireceği listenin hemen üstündedir. -->
-        <VBox minWidth="290.0" prefWidth="290.0" spacing="14.0">
+        <VBox minWidth="300.0" prefWidth="300.0" spacing="14.0">
             <VBox spacing="8.0" styleClass="kart, kart-sik">
                 <HBox alignment="BASELINE_LEFT" spacing="8.0">
                     <Label minWidth="-Infinity" styleClass="kart-baslik" text="Muayene sırası"/>
+                    <Label fx:id="siraSayisi" styleClass="ipucu"/>
                     <Region HBox.hgrow="ALWAYS"/>
                     <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onSirayiGorClick"
                             styleClass="baglanti-dugme" text="Sırayı gör"/>
                 </HBox>
-                <Label fx:id="siraBilgisi" maxWidth="Infinity" styleClass="ozet-satiri" wrapText="true"/>
+                <!-- Sıranın ilk hastaları (muayeneSirasi): sıra, düzey, ad, bekleme; satırları kod ekler.
+                     1. satır "Sıradaki hastayı çağır"ın vereceği hastadır. -->
+                <VBox fx:id="siraSatirlari" spacing="4.0"/>
+                <Label fx:id="siraBilgisi" maxWidth="Infinity" styleClass="ipucu" wrapText="true"/>
                 <Label fx:id="hedefIsareti" managed="false" minWidth="-Infinity" styleClass="isaret" visible="false"/>
                 <Button maxWidth="Infinity" onAction="#onSiradakiHastayiCagirClick" styleClass="birincil-dugme"
                         text="_Sıradaki hastayı çağır"/>
