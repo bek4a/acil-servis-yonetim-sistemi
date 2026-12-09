@@ -7,8 +7,12 @@
            Kodda eklenen sınıflar: "secili" (menü ve yatak kartı), "hata" (sonuç etiketi),
            "hatali" (alan), "triyaj-..." (Bicim.triyajSinifi), "yatak-kart", "dolu", "bos",
            "yatak-dolu-etiketi", "yatak-bos-etiketi" (YatakDenetleyici), "kucuk-sayi",
-           "kucuk-yazi" (YonetimDenetleyici). Tablo sütunlarına FXML'de verilen "sayi-sutun" ve
-           "sarmali" sınıfları o sütunun hücrelerine de geçer.
+           "kucuk-yazi" (Kurulum ve Yedekler), "isaret" (EkranDenetleyici.isaretOlustur),
+           "istatistik-cubugu", "cubuk-sayisi", "cubuk-saati" (IstatistikDenetleyici), "tus-etiketi"
+           (yardım penceresi), "uyari-satiri" (giriş ekranının uyarı bandı). Tablo sütunlarına
+           FXML'de verilen "sayi-sutun" ve "sarmali" sınıfları o sütunun hücrelerine de geçer.
+  BÖLÜMLER: dosyanın sonunda iki ek bölüm vardır; kayıt-triyaj ve bekleme-muayene-özet-yatak
+           ekranlarına özgü kurallar yalnızca oraya, kendi bölümüne yazılır.
 
   PALET  : lacivert    #1B365D  yan menü, başlıklar, ana metin
            mavi        #005A9C  ana düğmeler, seçili öğe, başarı mesajı
@@ -22,6 +26,9 @@
            yazı). Renkler yalnızca anlam taşır ve her zaman düzeyin yazılı adıyla birlikte
            kullanılır; renk tek başına bilgi vermez.
   HATA   : #C62828
+  UYARI  : alerji, aşılan süre hedefi, kimliği bilinmeyen hasta gibi uyarılar YENİ bir renk
+           almaz ve triyaj rengiyle karışmaz: lacivert çerçeveli, büyük harfli sözcüklü işaret
+           (".isaret") ya da sol kenarı kalın lacivert çizgili bant (".uyari-bandi").
 
   Yazı tipi ailesi burada verilmez: FontSecici sınıfı çalışma anında kök öğeye yazar.
   Yalnızca sayılar, kodlar, T.C. numaraları ve saat için "sayi" sınıfı Overpass Mono kullanır.
@@ -32,8 +39,9 @@
            paletimize uyar; her kontrol için ayrı kural yazmak gerekmez.
 */
 
-/* ---------- Kök: oturum açma ekranı ve ana pencere (id="kok"), içerik ekranları (.ekran) ---------- */
-#kok, .ekran {
+/* ---------- Kök: oturum açma ekranı ve ana pencere (id="kok"), içerik ekranları (.ekran),
+   alt pencereler (.alt-pencere) ---------- */
+#kok, .ekran, .alt-pencere {
     -fx-background-color: #F5F9FC;
     -fx-font-size: 15px;
     -fx-accent: #005A9C;
@@ -849,3 +857,278 @@
 .kucuk-yazi {
     -fx-font-size: 14px;
 }
+
+/* ==================================================================================
+   ARAYÜZ GELİŞTİRMESİ: kabuk, ortak parçalar, yönetim tarafı
+   ================================================================================== */
+
+/* ---------- Alt pencereler (onay, gerekçe, yardım, şifre, nöbet devir raporu) ---------- */
+.alt-pencere {
+    -fx-background-color: white;
+    -fx-padding: 24 28 22 28;
+}
+
+/* ---------- Ana pencerenin alt çubuğu (sunum işareti, kısayol ipucu) ---------- */
+.alt-cubuk {
+    -fx-background-color: white;
+    -fx-border-color: #A0E0EF transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+    -fx-padding: 6 40 6 40;
+    -fx-min-height: 34;
+}
+
+/* İçerik alanının (ve giriş ekranının) kaydırma çubuğu: hazır temanın gri çubuğu yerine buz mavisi */
+.icerik-alani > .scroll-bar {
+    -fx-background-color: #F5F9FC;
+}
+
+.icerik-alani > .scroll-bar .thumb {
+    -fx-background-color: #A0E0EF;
+    -fx-background-radius: 6;
+}
+
+.icerik-alani > .scroll-bar .increment-button, .icerik-alani > .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 5 0 5;
+}
+
+.icerik-alani > .scroll-bar .increment-arrow, .icerik-alani > .scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+/* Sol menüdeki ekran listesinin kaydırma kutusu: menü zemininde görünmez kalır */
+.menu-kaydirma, .menu-kaydirma > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.menu-kaydirma .scroll-bar {
+    -fx-background-color: transparent;
+}
+
+.menu-kaydirma .scroll-bar .thumb {
+    -fx-background-color: #4F6E99;
+    -fx-background-radius: 6;
+}
+
+/* Okların düğmeleri görünmez; çubuk yalnızca ince bir şerit olarak kalır */
+.menu-kaydirma .scroll-bar .increment-button, .menu-kaydirma .scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0 3 0 3;
+}
+
+.menu-kaydirma .scroll-bar .increment-arrow, .menu-kaydirma .scroll-bar .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
+
+/* Menünün "İŞLEMLER" bölümü: başlık ve düğmeler ekran düğmelerinden daha sık; ekran listesine
+   yer kalsın (sekiz ekranlı menü 1280x800'de kaydırmasız sığar) */
+.menu-baslik.menu-baslik-islem {
+    -fx-padding: 14 0 2 12;
+}
+
+.menu-dugme.menu-islem {
+    -fx-font-size: 14px;
+    -fx-padding: 5 14 5 14;
+    -fx-text-fill: #E3F4F9;
+}
+
+/* ---------- Uyarı işareti ve bandı (triyaj rengi taşımaz) ---------- */
+/* İşaret: "SÜRE HEDEFİ AŞILDI", "ALERJİ", "KİMLİĞİ BİLİNMİYOR", "öneriden az acil" ... */
+.isaret {
+    -fx-background-color: white;
+    -fx-text-fill: #1B365D;
+    -fx-border-color: #1B365D;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-padding: 2 8 2 8;
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+}
+
+/* Lacivert zemin üzerindeki işaret (giriş ekranının sol şeridi): çerçeve buz mavisi */
+.isaret.isaret-koyu {
+    -fx-border-color: #A0E0EF;
+}
+
+/* Bant: başında bir işaret, altında açıklama satırları; sol kenar kalın lacivert */
+.uyari-bandi {
+    -fx-background-color: white;
+    -fx-border-color: #A0E0EF #A0E0EF #A0E0EF #1B365D;
+    -fx-border-width: 1.5 1.5 1.5 6;
+    -fx-background-radius: 0 8 8 0;
+    -fx-border-radius: 0 8 8 0;
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 8;
+}
+
+.uyari-satiri {
+    -fx-text-fill: #1B365D;
+    -fx-font-size: 14px;
+}
+
+/* Dosya yolu gibi uzun, seçilip kopyalanacak metin: zemin açık, kenar ince */
+.yol-kutusu {
+    -fx-background-color: #F5F9FC;
+    -fx-border-color: #A0E0EF;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-padding: 6 10 6 10;
+}
+
+/* Yardım penceresindeki tuş adı */
+.tus-etiketi {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #005A9C;
+}
+
+/* ---------- Sekmeler (Yönetim ekranı) ----------
+   Hazır temanın gri sekme başlıkları yerine: sekme adları lacivert, seçili sekme mavi ve
+   altı kalın mavi çizgili; içerik sayfa zemininde. */
+.sekmeler > .tab-header-area > .tab-header-background {
+    -fx-background-color: #F5F9FC;
+    -fx-border-color: transparent transparent #A0E0EF transparent;
+    -fx-border-width: 0 0 1.5 0;
+}
+
+.sekmeler > .tab-header-area {
+    -fx-padding: 0;
+}
+
+.sekmeler > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 3 0;
+    -fx-padding: 8 18 8 18;
+    -fx-cursor: hand;
+}
+
+.sekmeler > .tab-header-area > .headers-region > .tab > .tab-container > .tab-label {
+    -fx-text-fill: #1B365D;
+    -fx-font-size: 15px;
+}
+
+.sekmeler > .tab-header-area > .headers-region > .tab:selected {
+    -fx-border-color: transparent transparent #005A9C transparent;
+}
+
+.sekmeler > .tab-header-area > .headers-region > .tab:selected > .tab-container > .tab-label {
+    -fx-text-fill: #005A9C;
+    -fx-font-weight: bold;
+}
+
+.sekmeler > .tab-header-area > .headers-region > .tab:hover {
+    -fx-background-color: #E3F4F9;
+}
+
+/* Klavyeyle odaklanan sekme: hazır temanın kesikli çerçevesi yerine ince mavi çerçeve */
+.sekmeler > .tab-header-area > .headers-region > .tab:selected .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+.sekmeler:focused > .tab-header-area > .headers-region > .tab:selected {
+    -fx-background-color: #E3F4F9;
+}
+
+.sekmeler > .tab-content-area {
+    -fx-background-color: #F5F9FC;
+    -fx-padding: 0;
+}
+
+/* Sekmenin içeriği: üstte sekme başlığıyla arasında boşluk */
+.sekme-icerik {
+    -fx-padding: 18 0 4 0;
+}
+
+/* ---------- İstatistik ekranı ---------- */
+/* Aralık seçimi: bitişik üç düğme; seçili olan mavi zeminli */
+.aralik-secimi > .toggle-button {
+    -fx-background-color: #005A9C, white;
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 0;
+    -fx-text-fill: #005A9C;
+    -fx-font-weight: bold;
+    -fx-padding: 9 16 9 16;
+    -fx-cursor: hand;
+}
+
+.aralik-secimi > .toggle-button:hover {
+    -fx-background-color: #005A9C, #E3F4F9;
+}
+
+.aralik-secimi > .toggle-button:selected {
+    -fx-background-color: #005A9C;
+    -fx-text-fill: white;
+}
+
+.aralik-secimi > .toggle-button:focused {
+    -fx-background-color: #60C1E5, #005A9C, white;
+    -fx-background-insets: -2, 0, 1.5;
+}
+
+.aralik-secimi > .toggle-button:selected:focused {
+    -fx-background-color: #60C1E5, #005A9C;
+    -fx-background-insets: -2, 0;
+}
+
+.aralik-secimi > .toggle-button:first-child {
+    -fx-background-radius: 8 0 0 8;
+}
+
+.aralik-secimi > .toggle-button:last-child {
+    -fx-background-radius: 0 8 8 0;
+}
+
+/* Saatlik geliş çubuğu: mavi (triyaj rengi değil), üst köşeleri yuvarlak */
+.istatistik-cubugu {
+    -fx-background-color: #005A9C;
+    -fx-background-radius: 4 4 0 0;
+    -fx-min-width: 14;
+    -fx-pref-width: 24;
+    -fx-max-width: 26;
+}
+
+.cubuk-sayisi {
+    -fx-font-size: 12px;
+    -fx-text-fill: #1B365D;
+}
+
+.cubuk-saati {
+    -fx-font-size: 12px;
+    -fx-text-fill: #4D6280;
+    -fx-border-color: #A0E0EF transparent transparent transparent;
+    -fx-border-width: 1.5 0 0 0;
+    -fx-padding: 2 0 0 0;
+}
+
+/* İstatistik ekranının özet kartı: Özet ekranının sayaç kartından daha sık */
+.istatistik-sayac {
+    -fx-padding: 12 18 12 18;
+    -fx-spacing: 2;
+}
+
+/* İstatistik tablolarındaki düzey etiketi biraz daha ince: yedi satır ekrana sığsın */
+.istatistik-tablo .triyaj-etiket {
+    -fx-padding: 1 8 1 8;
+}
+
+.istatistik-tablo .tablo-baslik {
+    -fx-padding: 0 0 6 0;
+}
+
+/* Kırmızı 2 oranının altındaki kaynak notu */
+.kaynak-notu {
+    -fx-font-size: 12px;
+}
+
+/* ==== KAYIT VE TRİYAJ EKRANLARI (ek) ==== */
+
+
+/* ==== BEKLEME, MUAYENE, ÖZET, YATAK EKRANLARI (ek) ==== */
+

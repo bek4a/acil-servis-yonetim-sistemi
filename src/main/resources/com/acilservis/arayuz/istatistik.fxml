@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : istatistik.fxml
+  GÖREVİ : "İstatistik" ekranının görünümü (her rol). Üstte başlık, seçili aralığın metni ve
+           aralık seçimi (Son 8 saat, Son 24 saat, Bugün, Yenile). Altında dört özet kartı
+           (gelen başvuru, hatalı kayıt, Kırmızı 2 oranı, gözlem yatakları), saatlere göre
+           gelişler kartı (24 çubuk kodda çizilir) ve iki tablo kartı: triyaj düzeyine göre
+           (sayı ve gelişten triyaja / muayeneye kadar geçen süre) ile sonuca göre. Hata mesajı
+           (sonuc) başlığın altında, aralık metninin altında görünür.
+  İLİŞKİ : fx:controller ile IstatistikDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+           Çubuklar ve tablo satırları kodda eklenir.
+  KLAVYE : Aralık düğmeleri Tab ile seçilir, Boşluk ile basılır; F5 yeniler.
+  SLAYT DIŞI: ToggleButton ve ToggleGroup (üç aralıktan yalnızca biri seçili görünür; RadioButton
+           gibi çalışır ama düğme görünümündedir), GridPane, ColumnConstraints, HBox, Region.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="1032.0" styleClass="ekran" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.IstatistikDenetleyici">
+    <fx:define>
+        <ToggleGroup fx:id="aralikGrubu"/>
+    </fx:define>
+
+    <HBox alignment="CENTER_LEFT" spacing="16.0">
+        <Label minWidth="-Infinity" styleClass="baslik" text="İstatistik"/>
+        <VBox HBox.hgrow="ALWAYS">
+            <Label fx:id="aralikMetni" maxWidth="Infinity" styleClass="ipucu" wrapText="true"/>
+            <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+        </VBox>
+        <HBox alignment="CENTER_LEFT" minWidth="-Infinity" styleClass="aralik-secimi">
+            <ToggleButton fx:id="son8Saat" mnemonicParsing="false" onAction="#onAralikClick" text="Son 8 saat"
+                          toggleGroup="$aralikGrubu"/>
+            <ToggleButton fx:id="son24Saat" mnemonicParsing="false" onAction="#onAralikClick" text="Son 24 saat"
+                          toggleGroup="$aralikGrubu"/>
+            <ToggleButton fx:id="bugun" mnemonicParsing="false" onAction="#onAralikClick" text="Bugün"
+                          toggleGroup="$aralikGrubu"/>
+        </HBox>
+        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onAralikClick" styleClass="ikincil-dugme"
+                text="Yenile"/>
+    </HBox>
+
+    <!-- Özet kartları -->
+    <HBox spacing="16.0">
+        <VBox styleClass="sayac-kart, istatistik-sayac" HBox.hgrow="ALWAYS">
+            <Label styleClass="sayac-adi" text="Gelen başvuru"/>
+            <Label fx:id="gelisSayisi" styleClass="sayi, orta-sayi"/>
+            <Label fx:id="gelisAyrintisi" styleClass="ipucu"/>
+        </VBox>
+        <VBox styleClass="sayac-kart, istatistik-sayac" HBox.hgrow="ALWAYS">
+            <Label styleClass="sayac-adi" text="Hatalı kayıt"/>
+            <Label fx:id="hataliSayisi" styleClass="sayi, orta-sayi"/>
+            <Label styleClass="ipucu" text="Gelişlere sayılmadı"/>
+        </VBox>
+        <VBox minWidth="330.0" styleClass="sayac-kart, istatistik-sayac" HBox.hgrow="ALWAYS">
+            <Label styleClass="sayac-adi" text="Kırmızı 2: 10 dakika içinde muayene"/>
+            <HBox alignment="BASELINE_LEFT" spacing="12.0">
+                <Label fx:id="k2Orani" minWidth="-Infinity" styleClass="sayi, orta-sayi"/>
+                <Label fx:id="k2Ayrintisi" styleClass="ipucu"/>
+            </HBox>
+            <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu, kaynak-notu" wrapText="true"
+                   text="Tebliğ Ek-4: 10 dakika içinde; gelişten ölçmek proje yorumu"/>
+        </VBox>
+        <VBox styleClass="sayac-kart, istatistik-sayac" HBox.hgrow="ALWAYS">
+            <Label styleClass="sayac-adi" text="Gözlem yatakları"/>
+            <Label fx:id="doluluk" styleClass="sayi, orta-sayi"/>
+            <Label styleClass="ipucu" text="Şu anki doluluk"/>
+        </VBox>
+    </HBox>
+
+    <!-- Saatlere göre gelişler -->
+    <VBox spacing="8.0" styleClass="kart, kart-sik">
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Saatlere göre gelişler"/>
+            <Label styleClass="ipucu" text="Her çubuk bir saat (00 = 00:00-00:59); aralık bir günden uzunsa aynı saatler toplanır"/>
+        </HBox>
+        <HBox fx:id="saatCubuklari" alignment="BOTTOM_LEFT" minHeight="80.0" spacing="4.0"/>
+        <Label fx:id="bosGelisMesaji" alignment="CENTER" managed="false" maxWidth="Infinity" minHeight="80.0"
+               styleClass="bos-liste" visible="false" wrapText="true"
+               text="Bu aralıkta gelen başvuru yok. Daha geniş bir aralık seçin (Son 24 saat); yeni başvurular Hasta kayıt ekranından açılır."/>
+    </VBox>
+
+    <!-- Tablolar -->
+    <HBox spacing="16.0">
+        <VBox spacing="8.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
+            <HBox alignment="BASELINE_LEFT" spacing="12.0">
+                <Label minWidth="-Infinity" styleClass="kart-baslik" text="Triyaj düzeyine göre"/>
+                <Label styleClass="ipucu" text="Süreler gelişten, dakika: medyan / ortalama; — : süresi bilinen yok"/>
+            </HBox>
+            <GridPane fx:id="duzeyTablosu" hgap="16.0" styleClass="istatistik-tablo" vgap="2.0">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="120.0"/>
+                    <ColumnConstraints halignment="RIGHT" minWidth="44.0"/>
+                    <ColumnConstraints halignment="RIGHT" hgrow="ALWAYS"/>
+                    <ColumnConstraints halignment="RIGHT" hgrow="ALWAYS"/>
+                </columnConstraints>
+            </GridPane>
+        </VBox>
+        <VBox minWidth="420.0" prefWidth="420.0" spacing="8.0" styleClass="kart, kart-sik">
+            <Label styleClass="kart-baslik" text="Sonuca göre"/>
+            <GridPane fx:id="sonucTablosu" hgap="10.0" vgap="0.0">
+                <columnConstraints>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                    <ColumnConstraints halignment="RIGHT" minWidth="28.0"/>
+                    <ColumnConstraints hgrow="ALWAYS"/>
+                    <ColumnConstraints halignment="RIGHT" minWidth="28.0"/>
+                </columnConstraints>
+            </GridPane>
+        </VBox>
+    </HBox>
+</VBox>

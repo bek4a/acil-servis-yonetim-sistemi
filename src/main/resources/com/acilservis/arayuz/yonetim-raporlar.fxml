@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : yonetim-raporlar.fxml
+  GÖREVİ : Yönetim ekranının "Raporlar" sekmesi. Solda "Günlük rapor" kartı: biçim seçimi,
+           "Günlük raporu yaz", sonuç ve dosyanın yolu. Sağda "Nöbet devir raporu" kartı (her rol
+           yazabilir; pencereyi açar). Altta raporlar klasörünün yolu ve "Klasörü aç".
+  İLİŞKİ : fx:controller ile RaporlarDenetleyici'ye bağlıdır; yonetim.fxml bu dosyayı fx:include ile
+           "Raporlar" sekmesine alır.
+  KLAVYE : Seçenekler arasında ok tuşlarıyla, düğmeler arasında Tab ile gezilir.
+  SLAYT DIŞI: RadioButton ve ToggleGroup (biçimlerden yalnızca biri seçilebilsin diye), HBox, Region.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="16.0" styleClass="sekme-icerik" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.RaporlarDenetleyici">
+    <fx:define>
+        <ToggleGroup fx:id="bicimGrubu"/>
+    </fx:define>
+    <HBox spacing="20.0">
+        <VBox spacing="8.0" styleClass="kart" HBox.hgrow="ALWAYS">
+            <Label styleClass="kart-baslik" text="Günlük rapor"/>
+            <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+                   text="Bugün gelen ve hâlâ açık başvurular, bütün personel ve özet sayılar. Yalnızca yönetici yazabilir."/>
+            <Label styleClass="alan-adi" text="Biçim">
+                <VBox.margin>
+                    <Insets top="8.0"/>
+                </VBox.margin>
+            </Label>
+            <RadioButton fx:id="metinSecimi" mnemonicParsing="false" text="Düz metin" toggleGroup="$bicimGrubu"/>
+            <RadioButton fx:id="csvSecimi" mnemonicParsing="false" text="CSV" toggleGroup="$bicimGrubu"/>
+            <RadioButton fx:id="htmlSecimi" mnemonicParsing="false" selected="true" text="HTML"
+                         toggleGroup="$bicimGrubu"/>
+            <HBox alignment="CENTER_LEFT">
+                <VBox.margin>
+                    <Insets top="8.0"/>
+                </VBox.margin>
+                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onGunlukRaporClick"
+                        styleClass="birincil-dugme" text="Günlük raporu yaz"/>
+            </HBox>
+            <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+            <Label fx:id="dosyaYolu" maxWidth="Infinity" minHeight="-Infinity" styleClass="sayi, kucuk-sayi, yol-kutusu"
+                   wrapText="true"/>
+        </VBox>
+        <VBox maxWidth="360.0" minWidth="360.0" prefWidth="360.0" spacing="10.0" styleClass="kart">
+            <Label styleClass="kart-baslik" text="Nöbet devir raporu"/>
+            <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+                   text="Açık başvurular, süre hedefi aşılanlar, dolu yataklar ve alerji uyarıları. Her rol menüdeki düğmeyle ya da Ctrl&#160;+&#160;D ile de yazabilir. Biçim ve nöbet süresi (varsayılan 8 saat, proje varsayımı) açılan pencerede seçilir."/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onNobetRaporuClick"
+                    styleClass="ikincil-dugme" text="Nöbet devir raporu…"/>
+        </VBox>
+    </HBox>
+    <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="bilgi-kutu">
+        <Label minWidth="-Infinity" styleClass="alan-adi" text="Raporlar klasörü"/>
+        <Label fx:id="raporKlasoru" maxWidth="Infinity" minHeight="-Infinity" styleClass="sayi, kucuk-sayi"
+               wrapText="true" HBox.hgrow="ALWAYS"/>
+        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onKlasoruAcClick"
+                styleClass="ikincil-dugme" text="Klasörü aç"/>
+    </HBox>
+</VBox>

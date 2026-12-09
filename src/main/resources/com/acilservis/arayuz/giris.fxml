@@ -4,23 +4,36 @@
   DOSYA  : giris.fxml
   GÖREVİ : Oturum açma ekranının görünümü (MVC'deki View). Uygulama bu ekranla açılır.
            Labdaki "Oturum Açma Sayfası" örneğinin (NYP_JavaFx s.13-36) büyütülmüş halidir:
-           kullanıcı adı, şifre, "Giriş yap" düğmesi ve altında sonuç etiketi.
+           kullanıcı adı, şifre, "Giriş yap" düğmesi ve altında sonuç etiketi. Ayrıca:
+           - uyarı bandı (uyariBandi): yükleme uyarıları, atlanan satırlar, geri yükleme bilgisi;
+             formun ÜSTÜNDE durur, oturum açmayı engellemez; uyarı yoksa gizlidir,
+           - kilit kartı (kilitKarti): veri klasörü başka bir programda açıksa formun yerine
+             görünür: kilidi tutan, zamanı, kilit dosyasının yolu, "Yalnızca çık" ve (kilit
+             eskiyse) "Kilidi devral",
+           - sol şeritte "SUNUM KİPİ: geçici veri" işareti (yalnızca sunum kipinde).
   İLİŞKİ : fx:controller ile GirisDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
            fx:id verilen her öğe denetleyicide aynı adlı @FXML alanına karşılık gelir;
            "sonuc" etiketi üst sınıf EkranDenetleyici'deki alana bağlanır.
-  SLAYT DIŞI: BorderPane, PasswordField, Region. Slayttaki AnchorPane'de öğeler sabit
-           koordinatla yerleşir, pencere büyüyünce kaymaz; BorderPane solda marka şeridini,
-           ortada formu pencere boyutuna göre yerleştirir. Şifre slaytta TextField ile
-           yazılıyordu; PasswordField yazılanı nokta olarak gösterir. Region, menüdeki
-           sürüm yazısını en alta itmek için boş bir dolgudur.
+  KLAVYE : Enter "Giriş yap"ı (defaultButton) çalıştırır, Esc formu temizler (onKeyPressed).
+           Kilit kartında taze kilitte Enter "Yalnızca çık"ı çalıştırır.
+  SLAYT DIŞI: BorderPane, PasswordField, Region, ScrollPane, GridPane. Slayttaki AnchorPane'de
+           öğeler sabit koordinatla yerleşir, pencere büyüyünce kaymaz; BorderPane solda marka
+           şeridini, ortada formu pencere boyutuna göre yerleştirir. Şifre slaytta TextField ile
+           yazılıyordu; PasswordField yazılanı nokta olarak gösterir. Region boş dolgudur.
+           ScrollPane: uyarılar uzunsa ya da yazı büyütülmüşse orta alan kaydırılır, kesilmez.
+           GridPane: kilit kartındaki ad-değer çiftlerini iki sütunda hizalar.
 -->
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
@@ -41,45 +54,96 @@
                 </VBox.margin>
             </Label>
             <Region VBox.vgrow="ALWAYS"/>
+            <Label fx:id="sunumIsareti" managed="false" styleClass="isaret, isaret-koyu"
+                   text="SUNUM KİPİ: geçici veri" visible="false"/>
             <Label styleClass="surum" text="Sürüm 0.1.0"/>
         </VBox>
     </left>
     <center>
-        <VBox alignment="CENTER" spacing="18.0">
-            <padding>
-                <Insets bottom="32.0" left="48.0" right="48.0" top="32.0"/>
-            </padding>
-            <VBox maxWidth="440.0" styleClass="giris-karti">
-                <Label styleClass="baslik" text="Oturum aç"/>
-                <Label styleClass="ipucu" text="Kullanıcı adınızı ve şifrenizi yazın."/>
-                <Label fx:id="uyari" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="uyari-kutu" visible="false"
-                       wrapText="true">
-                    <VBox.margin>
-                        <Insets top="8.0"/>
-                    </VBox.margin>
-                </Label>
-                <Label styleClass="alan-adi" text="Kullanıcı adı">
-                    <VBox.margin>
-                        <Insets top="16.0"/>
-                    </VBox.margin>
-                </Label>
-                <TextField fx:id="kullaniciAdi" promptText="ör. isil"/>
-                <Label styleClass="alan-adi" text="Şifre">
-                    <VBox.margin>
-                        <Insets top="8.0"/>
-                    </VBox.margin>
-                </Label>
-                <PasswordField fx:id="sifre"/>
-                <Button defaultButton="true" maxWidth="Infinity" mnemonicParsing="false" onAction="#onGirisYapClick"
-                        styleClass="birincil-dugme" text="Giriş yap">
-                    <VBox.margin>
-                        <Insets top="18.0"/>
-                    </VBox.margin>
-                </Button>
-                <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
+        <ScrollPane fitToHeight="true" fitToWidth="true" styleClass="icerik-alani">
+            <VBox alignment="CENTER" spacing="14.0">
+                <padding>
+                    <Insets bottom="20.0" left="40.0" right="40.0" top="20.0"/>
+                </padding>
+
+                <!-- Uyarı bandı: çerçeveli, "UYARI" sözcüklü; triyaj rengi taşımaz -->
+                <VBox fx:id="uyariBandi" managed="false" maxWidth="720.0" spacing="6.0" styleClass="uyari-bandi"
+                      visible="false">
+                    <Label fx:id="uyariBasligi" styleClass="isaret" text="UYARI"/>
+                    <VBox fx:id="uyariSatirlari" spacing="8.0"/>
+                </VBox>
+
+                <!-- Oturum açma formu -->
+                <VBox fx:id="girisKarti" maxWidth="440.0" onKeyPressed="#onTusaBasildi" styleClass="giris-karti">
+                    <Label styleClass="baslik" text="Oturum aç"/>
+                    <Label styleClass="ipucu" text="Kullanıcı adınızı ve şifrenizi yazın."/>
+                    <Label styleClass="alan-adi" text="Kullanıcı adı">
+                        <VBox.margin>
+                            <Insets top="16.0"/>
+                        </VBox.margin>
+                    </Label>
+                    <TextField fx:id="kullaniciAdi" promptText="ör. isil"/>
+                    <Label styleClass="alan-adi" text="Şifre">
+                        <VBox.margin>
+                            <Insets top="8.0"/>
+                        </VBox.margin>
+                    </Label>
+                    <PasswordField fx:id="sifre"/>
+                    <Button defaultButton="true" maxWidth="Infinity" mnemonicParsing="false" onAction="#onGirisYapClick"
+                            styleClass="birincil-dugme" text="Giriş yap">
+                        <VBox.margin>
+                            <Insets top="18.0"/>
+                        </VBox.margin>
+                    </Button>
+                    <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+                </VBox>
+
+                <!-- Kilit kartı: veri klasörü başka bir programda açıksa formun yerine -->
+                <VBox fx:id="kilitKarti" managed="false" maxWidth="600.0" styleClass="giris-karti" visible="false">
+                    <Label styleClass="isaret" text="VERİ KLASÖRÜ KİLİTLİ"/>
+                    <Label styleClass="baslik" text="Başka bir program açık" wrapText="true">
+                        <VBox.margin>
+                            <Insets top="6.0"/>
+                        </VBox.margin>
+                    </Label>
+                    <Label maxWidth="Infinity" minHeight="-Infinity" wrapText="true"
+                           text="Veri klasörü şu anda başka bir programda yazmak için açık. Bu program hiçbir dosyaya yazmadan açıldı; oturum açılamaz."/>
+                    <GridPane hgap="16.0" vgap="8.0">
+                        <VBox.margin>
+                            <Insets top="10.0"/>
+                        </VBox.margin>
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="130.0"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label styleClass="alan-adi" text="Kilidi tutan"/>
+                        <Label fx:id="kilitSahibi" styleClass="sayi" GridPane.columnIndex="1"/>
+                        <Label styleClass="alan-adi" text="Son yenileme" GridPane.rowIndex="1"/>
+                        <Label fx:id="kilitZamani" styleClass="sayi" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label styleClass="alan-adi" text="Kilit dosyası" GridPane.rowIndex="2"/>
+                        <Label fx:id="kilitDosyasi" maxWidth="Infinity" minHeight="-Infinity" styleClass="sayi, kucuk-sayi"
+                               wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                    </GridPane>
+                    <Label fx:id="kilitNotu" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true">
+                        <VBox.margin>
+                            <Insets top="8.0"/>
+                        </VBox.margin>
+                    </Label>
+                    <HBox alignment="CENTER_LEFT" spacing="12.0">
+                        <VBox.margin>
+                            <Insets top="14.0"/>
+                        </VBox.margin>
+                        <Button fx:id="yalnizcaCikDugmesi" minWidth="-Infinity" mnemonicParsing="false"
+                                onAction="#onYalnizcaCikClick" styleClass="birincil-dugme" text="Yalnızca çık"/>
+                        <Button fx:id="kilidiDevralDugmesi" minWidth="-Infinity" mnemonicParsing="false"
+                                onAction="#onKilidiDevralClick" styleClass="ikincil-dugme" text="Kilidi devral"/>
+                    </HBox>
+                    <Label fx:id="kilitSonucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+                </VBox>
+
+                <Label maxWidth="440.0" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+                       text="Deneme hesapları: elif (doktor, yönetici), isil (hemşire), gokhan (kayıt görevlisi); şifre hepsinde 1234. Bu sürümdeki bütün hasta ve personel bilgileri uydurmadır."/>
             </VBox>
-            <Label maxWidth="440.0" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
-                   text="Deneme hesapları: elif (doktor, yönetici), isil (hemşire), gokhan (kayıt görevlisi); şifre hepsinde 1234. Bu sürümdeki bütün hasta ve personel bilgileri uydurmadır."/>
-        </VBox>
+        </ScrollPane>
     </center>
 </BorderPane>

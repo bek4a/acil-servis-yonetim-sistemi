@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : yonetim-ayarlar.fxml
+  GÖREVİ : Yönetim ekranının "Ayarlar" sekmesi: iki yerel ayar (uzun bekleme eşiği, saklanan
+           yedek sayısı), her birinin yanında "yerel ayar / proje varsayımı" işareti ve sınırları
+           anlatan ipucu, "Ayarları kaydet" düğmesi ve sonuç etiketi. Altında değiştirilemeyen
+           sayıların (süre hedefleri, gerekçe uzunluğu, nöbet süresi, kilit eskime süresi) kaynaklı
+           listesi (satırlar kodda eklenir).
+  İLİŞKİ : fx:controller ile AyarlarDenetleyici'ye bağlıdır; yonetim.fxml bu dosyayı fx:include ile
+           "Ayarlar" sekmesine alır.
+  KLAVYE : İki alanda da Enter kaydeder (alanların onAction'ı); Esc değerleri geri alır.
+  SLAYT DIŞI: GridPane ve ColumnConstraints (ad, alan ve ipucunu sütunlarda hizalamak için), HBox.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="16.0" styleClass="sekme-icerik" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.AyarlarDenetleyici">
+    <VBox spacing="14.0" styleClass="kart">
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Yerel ayarlar"/>
+            <Label minWidth="-Infinity" styleClass="isaret" text="YEREL AYAR / PROJE VARSAYIMI"/>
+        </HBox>
+        <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+               text="Bu iki sayı Tebliğ'de yoktur; acil servisin kendi seçimidir. Değişiklik ayarlar.txt dosyasına kaydedilir ve işlem günlüğüne yazılır."/>
+        <GridPane hgap="20.0" vgap="18.0">
+            <VBox.margin>
+                <Insets top="6.0"/>
+            </VBox.margin>
+            <columnConstraints>
+                <ColumnConstraints minWidth="230.0"/>
+                <ColumnConstraints minWidth="110.0" prefWidth="110.0"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label styleClass="alan-adi" text="Uzun bekleme eşiği (dakika)"/>
+            <TextField fx:id="uzunBeklemeEsigi" onAction="#onKaydetClick" styleClass="sayi" GridPane.columnIndex="1"/>
+            <Label fx:id="esikIpucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+                   GridPane.columnIndex="2"/>
+            <Label styleClass="alan-adi" text="Saklanan yedek sayısı" GridPane.rowIndex="1"/>
+            <TextField fx:id="yedekSayisi" onAction="#onKaydetClick" styleClass="sayi" GridPane.columnIndex="1"
+                       GridPane.rowIndex="1"/>
+            <Label fx:id="yedekIpucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+                   GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+        </GridPane>
+        <HBox alignment="CENTER_LEFT" spacing="16.0">
+            <VBox.margin>
+                <Insets top="8.0"/>
+            </VBox.margin>
+            <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onKaydetClick" styleClass="birincil-dugme"
+                    text="Ayarları kaydet"/>
+            <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"
+                   HBox.hgrow="ALWAYS"/>
+        </HBox>
+    </VBox>
+
+    <!-- Değiştirilemeyen sayılar: nereden geldikleri yazılı -->
+    <VBox spacing="10.0" styleClass="kart, kart-sik">
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Değiştirilemeyen sayılar"/>
+            <Label styleClass="ipucu" text="Bilgi için: programda sabit olan sayılar ve kaynakları"/>
+        </HBox>
+        <GridPane fx:id="sabitTablosu" hgap="20.0" vgap="6.0">
+            <columnConstraints>
+                <ColumnConstraints minWidth="230.0"/>
+                <ColumnConstraints minWidth="250.0"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+        </GridPane>
+    </VBox>
+</VBox>

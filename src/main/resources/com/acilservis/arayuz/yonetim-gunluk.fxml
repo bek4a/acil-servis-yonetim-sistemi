@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : yonetim-gunluk.fxml
+  GÖREVİ : Yönetim ekranının "İşlem günlüğü" sekmesi: kayıt sayısı, "Yenile" düğmesi ve günlük
+           listesi (en yeni kayıt en üstte), altında sonuç etiketi.
+  İLİŞKİ : fx:controller ile GunlukDenetleyici'ye bağlıdır; yonetim.fxml bu dosyayı fx:include ile
+           "İşlem günlüğü" sekmesine alır. Satırlar kodda eklenir.
+  KLAVYE : Listede ok tuşları ve Page Up / Page Down ile gezilir.
+  SLAYT DIŞI: ListView (günlük satırları çok olduğu ve kaydırılarak okunduğu için), HBox, Region.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="16.0" styleClass="sekme-icerik" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.GunlukDenetleyici">
+    <VBox spacing="10.0" styleClass="kart, kart-sik">
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="İşlem günlüğü"/>
+            <Label fx:id="gunlukSayisi" styleClass="ipucu"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onYenileClick"
+                    styleClass="ikincil-dugme" text="Yenile"/>
+        </HBox>
+        <ListView fx:id="gunlukListesi" fixedCellSize="70.0" prefHeight="400.0">
+            <placeholder>
+                <Label styleClass="bos-liste" wrapText="true"
+                       text="Günlükte kayıt yok. Oturum açma, kayıt ve triyaj gibi işlemler yapıldıkça burada görünür."/>
+            </placeholder>
+        </ListView>
+        <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+    </VBox>
+</VBox>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : gerekce-penceresi.fxml
+  GÖREVİ : Gerekçe (neden, açıklama, not) isteyen pencerenin görünümü: başlık, açıklama, alanın
+           adı ve en az uzunluğu, çok satırlı metin alanı, kalan karakter ipucu, hata mesajı,
+           "Vazgeç" ve onay düğmesi. Bütün ekranlar gerekçeyi aynı pencereyle sorar
+           (EkranDenetleyici.gerekceIste): yeniden triyajın değişiklik nedeni, hatalı kaydın
+           nedeni, tedavi reddinin açıklaması, muayene olmadan ayrılmanın notu ...
+  İLİŞKİ : fx:controller ile GerekcePenceresiDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+  KLAVYE : Metin alanında Enter onay düğmesini çalıştırır (yeni satır için Shift + Enter);
+           Esc pencereyi kapatır (Vazgeç).
+  SLAYT DIŞI: TextArea (çok satırlı metin alanı), HBox ve Region.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="560.0" spacing="10.0" styleClass="alt-pencere" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.GerekcePenceresiDenetleyici">
+    <Label fx:id="baslik" styleClass="bolum-baslik" wrapText="true"/>
+    <Label fx:id="aciklama" maxWidth="Infinity" minHeight="-Infinity" wrapText="true"/>
+    <Label fx:id="alanAdi" styleClass="alan-adi">
+        <VBox.margin>
+            <Insets top="6.0"/>
+        </VBox.margin>
+    </Label>
+    <TextArea fx:id="gerekce" prefRowCount="3" wrapText="true"/>
+    <Label fx:id="ipucu" styleClass="ipucu"/>
+    <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+    <HBox alignment="CENTER_RIGHT" spacing="12.0">
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button cancelButton="true" minWidth="-Infinity" mnemonicParsing="false" onAction="#onVazgecClick"
+                styleClass="ikincil-dugme" text="Vazgeç"/>
+        <Button fx:id="onayDugmesi" defaultButton="true" minWidth="-Infinity" mnemonicParsing="false"
+                onAction="#onOnaylaClick" styleClass="birincil-dugme" text="Kaydet"/>
+    </HBox>
+</VBox>

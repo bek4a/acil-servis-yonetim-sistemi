@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : nobet-raporu.fxml
+  GÖREVİ : "Nöbet devir raporu" penceresinin görünümü: raporun içeriğini anlatan cümle, biçim
+           seçimi (düz metin, CSV, HTML), nöbet süresi (saat), sonuç ve dosya yolu, "Klasörü aç",
+           "Kapat" ve "Raporu yaz" düğmeleri. Seçeneklerin yazıları denetleyicide Bicim'den gelir.
+  İLİŞKİ : fx:controller ile NobetRaporuDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+  KLAVYE : Enter "Raporu yaz"ı (defaultButton), Esc "Kapat"ı (cancelButton) çalıştırır; seçenekler
+           arasında ok tuşlarıyla gezilir.
+  SLAYT DIŞI: RadioButton ve ToggleGroup (üç biçimden yalnızca biri seçilebilsin diye; grup
+           fx:define içinde bir kez tanımlanır, düğmeler toggleGroup="$bicimGrubu" ile ona bağlanır),
+           HBox ve Region.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="560.0" spacing="6.0" styleClass="alt-pencere" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.NobetRaporuDenetleyici">
+    <fx:define>
+        <ToggleGroup fx:id="bicimGrubu"/>
+    </fx:define>
+    <Label styleClass="bolum-baslik" text="Nöbet devir raporu"/>
+    <Label maxWidth="Infinity" minHeight="-Infinity" wrapText="true"
+           text="Açık başvurular ve bekleme süreleri, süre hedefi aşılanlar, dolu yataklar, alerji uyarısı olanlar, kimliği bilinmeyenler ve nöbetin sayıları tek dosyada. Her rol yazabilir."/>
+    <Label styleClass="alan-adi" text="Biçim">
+        <VBox.margin>
+            <Insets top="12.0"/>
+        </VBox.margin>
+    </Label>
+    <RadioButton fx:id="metinSecimi" mnemonicParsing="false" text="Düz metin" toggleGroup="$bicimGrubu"/>
+    <RadioButton fx:id="csvSecimi" mnemonicParsing="false" text="CSV" toggleGroup="$bicimGrubu"/>
+    <RadioButton fx:id="htmlSecimi" mnemonicParsing="false" selected="true" text="HTML" toggleGroup="$bicimGrubu"/>
+    <Label styleClass="alan-adi" text="Nöbet süresi (saat)">
+        <VBox.margin>
+            <Insets top="12.0"/>
+        </VBox.margin>
+    </Label>
+    <HBox alignment="CENTER_LEFT" spacing="12.0">
+        <TextField fx:id="nobetSaati" minWidth="80.0" onAction="#onYazClick" prefWidth="80.0" styleClass="sayi"/>
+        <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true" HBox.hgrow="ALWAYS"
+               text="1 ile 48 arası. Varsayılan 8 saat bir proje varsayımıdır. Raporun özet sayıları bu süreyi kapsar; hatalı kayıtlar gelenler sayısına girmez."/>
+    </HBox>
+    <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true">
+        <VBox.margin>
+            <Insets top="8.0"/>
+        </VBox.margin>
+    </Label>
+    <Label fx:id="dosyaYolu" maxWidth="Infinity" minHeight="-Infinity" styleClass="sayi, kucuk-sayi, yol-kutusu"
+           wrapText="true"/>
+    <HBox alignment="CENTER_RIGHT" spacing="12.0">
+        <VBox.margin>
+            <Insets top="10.0"/>
+        </VBox.margin>
+        <Button fx:id="klasoruAcDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onKlasoruAcClick"
+                styleClass="ikincil-dugme" text="Klasörü aç"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button cancelButton="true" minWidth="-Infinity" mnemonicParsing="false" onAction="#onKapatClick"
+                styleClass="ikincil-dugme" text="Kapat"/>
+        <Button defaultButton="true" minWidth="-Infinity" mnemonicParsing="false" onAction="#onYazClick"
+                styleClass="birincil-dugme" text="Raporu yaz"/>
+    </HBox>
+</VBox>

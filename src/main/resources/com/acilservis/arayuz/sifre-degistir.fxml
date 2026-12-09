@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : sifre-degistir.fxml
+  GÖREVİ : "Şifre değiştir" penceresinin görünümü: oturum açmış kişinin adı, eski şifre, yeni
+           şifre, yeni şifre (tekrar), kural ipucu, sonuç etiketi, "Vazgeç" ve "Şifreyi değiştir".
+  İLİŞKİ : fx:controller ile SifreDegistirDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+  KLAVYE : Alanlar yukarıdan aşağı Tab ile gezilir; Enter "Şifreyi değiştir"i (defaultButton),
+           Esc "Vazgeç"i (cancelButton) çalıştırır.
+  SLAYT DIŞI: PasswordField, HBox ve Region.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="480.0" spacing="6.0" styleClass="alt-pencere" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.SifreDegistirDenetleyici">
+    <Label styleClass="bolum-baslik" text="Şifre değiştir"/>
+    <Label fx:id="kullaniciBilgisi" styleClass="ipucu"/>
+    <Label styleClass="alan-adi" text="Eski şifre">
+        <VBox.margin>
+            <Insets top="12.0"/>
+        </VBox.margin>
+    </Label>
+    <PasswordField fx:id="eskiSifre"/>
+    <Label styleClass="alan-adi" text="Yeni şifre">
+        <VBox.margin>
+            <Insets top="8.0"/>
+        </VBox.margin>
+    </Label>
+    <PasswordField fx:id="yeniSifre"/>
+    <Label styleClass="alan-adi" text="Yeni şifre (tekrar)">
+        <VBox.margin>
+            <Insets top="8.0"/>
+        </VBox.margin>
+    </Label>
+    <PasswordField fx:id="yeniSifreTekrar"/>
+    <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+           text="En az 4 karakter; noktalı virgül (;) ve baştaki ya da sondaki boşluk olmadan. Şifre dosyaya açık yazılmaz, yalnızca tuzlu özeti saklanır."/>
+    <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+    <HBox alignment="CENTER_RIGHT" spacing="12.0">
+        <VBox.margin>
+            <Insets top="8.0"/>
+        </VBox.margin>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button cancelButton="true" minWidth="-Infinity" mnemonicParsing="false" onAction="#onVazgecClick"
+                styleClass="ikincil-dugme" text="Vazgeç"/>
+        <Button defaultButton="true" minWidth="-Infinity" mnemonicParsing="false" onAction="#onDegistirClick"
+                styleClass="birincil-dugme" text="Şifreyi değiştir"/>
+    </HBox>
+</VBox>

@@ -4,12 +4,15 @@
   DOSYA  : kurulum.fxml
   GÖREVİ : "Sistem bilgisi" ekranının görünümü (MVC'deki View). Projenin ilk "kurulum
            denetimi" ekranıdır; artık ana penceredeki içerik alanına yüklenir ve menüde
-           yalnızca yönetici yetkisi olan personele görünür. Java, JavaFX, işletim sistemi,
-           yazı tipi ve veri klasörü bilgisini, veri dosyalarının boyutlarını gösterir;
-           düğmeyle veri klasörüne deneme dosyası yazılıp geri okunur.
+           yalnızca yönetici yetkisi olan personele görünür. Kartlar:
+           1) Java, JavaFX, işletim sistemi, yazı tipi, veri klasörü,
+           2) veri dosyaları (boyut ve son değişiklik) ve kurulum denetimi düğmesi,
+           3) yedekler: otomatik günlük yedek, yedek klasörü, korunan yedekler klasörü,
+           4) triyaj öneri kuralları tablosu (düzey, gerekçe, kaynak, niteliği) ve ağrı skoru notu.
   İLİŞKİ : fx:controller ile KurulumDenetleyici sınıfına, stylesheets ile stil.css dosyasına bağlıdır.
            fx:id verilen her öğe, denetleyicide aynı adlı @FXML alanına karşılık gelir.
-  SLAYT DIŞI: GridPane ve ColumnConstraints; etiketleri ve değerleri iki sütunda hizalamak için.
+           Dosya satırları ve kural satırları kodda eklenir.
+  SLAYT DIŞI: GridPane ve ColumnConstraints; etiketleri ve değerleri sütunlarda hizalamak için.
 -->
 
 <?import javafx.geometry.Insets?>
@@ -25,43 +28,85 @@
       fx:controller="com.acilservis.arayuz.KurulumDenetleyici">
     <HBox alignment="BASELINE_LEFT" spacing="16.0">
         <Label minWidth="-Infinity" styleClass="baslik" text="Sistem bilgisi"/>
-        <Label styleClass="aciklama" text="Programın bu bilgisayarda doğru çalıştığını gösterir"/>
+        <Label styleClass="aciklama" text="Programın bu bilgisayarda doğru çalıştığını ve verilerin nerede durduğunu gösterir"/>
     </HBox>
-    <GridPane hgap="24.0" styleClass="kart, kart-sik" vgap="10.0">
-        <columnConstraints>
-            <ColumnConstraints minWidth="180.0"/>
-            <ColumnConstraints hgrow="ALWAYS"/>
-        </columnConstraints>
-        <Label styleClass="alan-adi" text="Java sürümü"/>
-        <Label fx:id="javaSurumu" styleClass="sayi" GridPane.columnIndex="1"/>
-        <Label styleClass="alan-adi" text="JavaFX sürümü" GridPane.rowIndex="1"/>
-        <Label fx:id="javafxSurumu" styleClass="sayi" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-        <Label styleClass="alan-adi" text="İşletim sistemi" GridPane.rowIndex="2"/>
-        <Label fx:id="isletimSistemi" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-        <Label styleClass="alan-adi" text="Yazı tipi" GridPane.rowIndex="3"/>
-        <Label fx:id="yaziTipi" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-        <Label styleClass="alan-adi" text="Veri klasörü" GridPane.rowIndex="4"/>
-        <Label fx:id="veriKlasoru" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
-    </GridPane>
-    <VBox spacing="6.0" styleClass="kart, kart-sik">
-        <Label styleClass="kart-baslik" text="Veri dosyaları">
-            <VBox.margin>
-                <Insets bottom="4.0"/>
-            </VBox.margin>
-        </Label>
-        <VBox fx:id="dosyaListesi" spacing="6.0"/>
+    <HBox spacing="20.0">
+        <GridPane hgap="24.0" styleClass="kart, kart-sik" vgap="10.0" HBox.hgrow="ALWAYS">
+            <columnConstraints>
+                <ColumnConstraints minWidth="130.0"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label styleClass="alan-adi" text="Java sürümü"/>
+            <Label fx:id="javaSurumu" styleClass="sayi" GridPane.columnIndex="1"/>
+            <Label styleClass="alan-adi" text="JavaFX sürümü" GridPane.rowIndex="1"/>
+            <Label fx:id="javafxSurumu" styleClass="sayi" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            <Label styleClass="alan-adi" text="İşletim sistemi" GridPane.rowIndex="2"/>
+            <Label fx:id="isletimSistemi" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+            <Label styleClass="alan-adi" text="Yazı tipi" GridPane.rowIndex="3"/>
+            <Label fx:id="yaziTipi" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+            <Label styleClass="alan-adi" text="Veri klasörü" GridPane.rowIndex="4"/>
+            <Label fx:id="veriKlasoru" maxWidth="Infinity" minHeight="-Infinity" styleClass="sayi, kucuk-sayi"
+                   wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+        </GridPane>
+        <VBox spacing="6.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
+            <Label styleClass="kart-baslik" text="Veri dosyaları">
+                <VBox.margin>
+                    <Insets bottom="4.0"/>
+                </VBox.margin>
+            </Label>
+            <VBox fx:id="dosyaListesi" spacing="4.0"/>
+            <!-- Kurulum denetimi: öbür ekranlardaki gibi düğme ve sonuç etiketi -->
+            <HBox alignment="CENTER_LEFT" spacing="16.0">
+                <VBox.margin>
+                    <Insets top="10.0"/>
+                </VBox.margin>
+                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onDenetleClick"
+                        styleClass="birincil-dugme" text="Denetimi çalıştır"/>
+                <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+                       HBox.hgrow="ALWAYS"
+                       text="Veri klasörüne bir deneme dosyası yazılıp geri okunur; veri dosyalarına dokunulmaz."/>
+            </HBox>
+            <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+        </VBox>
+    </HBox>
+
+    <!-- Yedekler -->
+    <VBox spacing="10.0" styleClass="kart, kart-sik">
+        <Label styleClass="kart-baslik" text="Yedekler"/>
+        <Label fx:id="otomatikYedekNotu" maxWidth="Infinity" minHeight="-Infinity" wrapText="true"/>
+        <GridPane hgap="16.0" vgap="6.0">
+            <columnConstraints>
+                <ColumnConstraints minWidth="150.0"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label styleClass="alan-adi" text="Yedek klasörü"/>
+            <Label fx:id="yedekKlasoru" maxWidth="Infinity" minHeight="-Infinity" styleClass="sayi, kucuk-sayi"
+                   wrapText="true" GridPane.columnIndex="1"/>
+            <Label styleClass="alan-adi" text="Korunan yedekler" GridPane.rowIndex="1"/>
+            <Label fx:id="korunanKlasor" maxWidth="Infinity" minHeight="-Infinity" styleClass="sayi, kucuk-sayi"
+                   wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        </GridPane>
     </VBox>
-    <!-- Kurulum denetimi: öbür ekranlardaki gibi düğme ve sonuç etiketi kendi kartında -->
+
+    <!-- Triyaj öneri kuralları -->
     <VBox spacing="10.0" styleClass="kart, kart-sik">
         <HBox alignment="BASELINE_LEFT" spacing="12.0">
-            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Kurulum denetimi"/>
-            <Label styleClass="ipucu" wrapText="true"
-                   text="Veri klasörüne bir deneme dosyası yazılıp geri okunur; veri dosyalarına dokunulmaz."/>
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Triyaj öneri kuralları"/>
+            <Label styleClass="ipucu" text="Sistem yalnızca öneri verir; düzeyi eğitimli personel seçer."/>
         </HBox>
-        <HBox alignment="CENTER_LEFT" spacing="16.0">
-            <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onDenetleClick" styleClass="birincil-dugme"
-                    text="Denetimi çalıştır"/>
-            <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true" HBox.hgrow="ALWAYS"/>
-        </HBox>
+        <GridPane fx:id="kuralTablosu" hgap="16.0" vgap="8.0">
+            <columnConstraints>
+                <ColumnConstraints minWidth="100.0" prefWidth="100.0"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="44.0"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="28.0"/>
+                <ColumnConstraints hgrow="ALWAYS" percentWidth="17.0"/>
+            </columnConstraints>
+        </GridPane>
+        <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+               text="Tebliğ Ek-4'teki Sarı kategori 2 ölçütü &quot;subjektif ağrı skoru maksimum skorun % 80'i olan hastalar&quot; kodlanmadı: sistem ağrı skorunu ölçmez, bu ölçütü personel değerlendirir.">
+            <VBox.margin>
+                <Insets top="4.0"/>
+            </VBox.margin>
+        </Label>
     </VBox>
 </VBox>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : onay-penceresi.fxml
+  GÖREVİ : Geri alınamayan ya da bir başvuruyu kapatan işlemden önce açılan onay penceresinin
+           görünümü: başlık, ne olacağını anlatan açıklama, "Vazgeç" ve onay düğmesi. Başlık,
+           açıklama ve onay düğmesinin yazısı denetleyicide doldurulur; her ekran aynı pencereyi
+           kullanır (EkranDenetleyici.onayIste).
+  İLİŞKİ : fx:controller ile OnayPenceresiDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+           AltPencere bu dosyayı kendi Stage'inde açar.
+  KLAVYE : Enter onay düğmesini (defaultButton), Esc "Vazgeç"i (cancelButton) çalıştırır.
+  SLAYT DIŞI: HBox ve Region (düğmeleri sağa dayamak için boşluk).
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="520.0" spacing="14.0" styleClass="alt-pencere" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.OnayPenceresiDenetleyici">
+    <Label fx:id="baslik" styleClass="bolum-baslik" wrapText="true"/>
+    <Label fx:id="aciklama" maxWidth="Infinity" minHeight="-Infinity" wrapText="true"/>
+    <HBox alignment="CENTER_RIGHT" spacing="12.0">
+        <VBox.margin>
+            <Insets top="10.0"/>
+        </VBox.margin>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="vazgecDugmesi" cancelButton="true" minWidth="-Infinity" mnemonicParsing="false"
+                onAction="#onVazgecClick" styleClass="ikincil-dugme" text="Vazgeç"/>
+        <Button fx:id="onayDugmesi" defaultButton="true" minWidth="-Infinity" mnemonicParsing="false"
+                onAction="#onOnaylaClick" styleClass="birincil-dugme" text="Onayla"/>
+    </HBox>
+</VBox>

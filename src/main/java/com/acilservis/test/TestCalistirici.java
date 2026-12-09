@@ -14,6 +14,7 @@ import com.acilservis.model.Hasta;
 import com.acilservis.model.Hemsire;
 import com.acilservis.model.Islem;
 import com.acilservis.model.KayitGorevlisi;
+import com.acilservis.model.KimligiBilinmeyenHasta;
 import com.acilservis.model.Kisi;
 import com.acilservis.model.Oran;
 import com.acilservis.model.Personel;
@@ -37,6 +38,7 @@ import com.acilservis.veri.VeriYedekleyici;
 import com.acilservis.veri.YatakDeposu;
 import com.acilservis.yonetim.AcilServisYonetimi;
 import com.acilservis.yonetim.OrnekVeriUretici;
+import com.acilservis.yonetim.RaporYazici;
 
 import java.io.File;
 import java.io.IOException;
@@ -2827,5 +2829,47 @@ public class TestCalistirici {
                 Bicim.alerjiMetni(hasta).equals("Bilinen alerji yok"));
         hasta.setAlerjiNotu("Penisilin");
         denetle("Bicim: alerji notu varsa olduğu gibi yazılır", Bicim.alerjiMetni(hasta).equals("Penisilin"));
+        denetle("Bicim: alerjisi olan hastada tek metin \"ALERJİ: ...\" ve uyarı bandı gerekir",
+                Bicim.alerjiOzeti(hasta).equals("ALERJİ: Penisilin") && Bicim.alerjiBandiGerekirMi(hasta));
+        hasta.setAlerji(Hasta.ALERJI_YOK, "");
+        denetle("Bicim: bilinen alerjisi yoksa uyarı bandı gerekmez", !Bicim.alerjiBandiGerekirMi(hasta));
+        kimlikVeSureBicimiSinamalari(hasta);
+    }
+
+    /**
+     * 21. grubun devamı: ekranların ortak kullandığı kimlik, süre, boyut ve hata metinleri.
+     * Kimliği bilinmeyen hasta hiçbir ekranda "T.C. null" olarak görünmemeli; bilinmeyen süre
+     * "bilinmiyor" yazmalı.
+     *
+     * @param hasta kimliği bilinen bir hasta (T.C. no TC_1, adı Çağrı Öztürk)
+     * @throws GecersizVeriHatasi geçerli sanılan bir değer reddedilirse (sınama kalır)
+     */
+    private static void kimlikVeSureBicimiSinamalari(Hasta hasta) throws GecersizVeriHatasi {
+        KimligiBilinmeyenHasta kb = new KimligiBilinmeyenHasta("KB-0007", 40, "Erkek", "Mavi mont");
+        denetle("Bicim: kimlik özeti, bilinen hastada ad ve T.C. no",
+                Bicim.kimlikOzeti(hasta).equals("Çağrı Öztürk · T.C. " + TC_1));
+        denetle("Bicim: kimliği bilinmeyen hastada geçici no, yaklaşık yaş, cinsiyet ve ayırt edici not (\"null\" yok)",
+                Bicim.kimlikOzeti(kb).equals("Kimliği bilinmiyor · KB-0007 · yaklaşık 40 yaş · Erkek · Mavi mont")
+                        && !Bicim.kimlikOzeti(kb).contains("null"));
+        denetle("Bicim: kimlik numarası metni (T.C. / geçici no) ve kimliği bilinen hastada boş not",
+                Bicim.kimlikNoMetni(kb).equals("Geçici no KB-0007") && Bicim.kimligiBilinmeyenNotu(hasta).isEmpty());
+        KimligiBilinmeyenHasta notsuz = new KimligiBilinmeyenHasta("KB-0008", 25, "", "");
+        denetle("Bicim: boş notlar yazılmaz; yaş-kan metninde \"yaklaşık\" yazar",
+                Bicim.kimligiBilinmeyenNotu(notsuz).equals("yaklaşık 25 yaş")
+                        && Bicim.yasKanMetni(notsuz).startsWith("yaklaşık 25 yaş, "));
+        denetle("Bicim: süre metni (SURE_YOK -> bilinmiyor, 45 dk, 2 sa, 2 sa 15 dk)",
+                Bicim.dakikaMetni(Basvuru.SURE_YOK).equals("bilinmiyor") && Bicim.dakikaMetni(45).equals("45 dk")
+                        && Bicim.dakikaMetni(120).equals("2 sa") && Bicim.dakikaMetni(135).equals("2 sa 15 dk")
+                        && Bicim.dakikaMetni(0).equals("0 dk"));
+        denetle("Bicim: boyut metni (bayt, KB, MB; ondalık virgülle)",
+                Bicim.boyutMetni(512).equals("512 bayt") && Bicim.boyutMetni(4300).equals("4,2 KB")
+                        && Bicim.boyutMetni(1363149).equals("1,3 MB"));
+        denetle("Bicim: kaydedilemedi cümlesi işlemin yapılmadığını söyler",
+                Bicim.kaydedilemediMetni("hastalar.txt: disk dolu")
+                        .equals("Kaydedilemedi, işlem yapılmadı (hastalar.txt: disk dolu). Liste yenilendi.")
+                        && Bicim.kaydedilemediMetni(null).equals("Kaydedilemedi, işlem yapılmadı. Liste yenilendi."));
+        denetle("Bicim: rapor biçimi adları ve bilinmeyen zaman",
+                Bicim.raporBicimiAdi(RaporYazici.HTML).startsWith("HTML") && Bicim.raporBicimiAdi(RaporYazici.CSV).startsWith("CSV")
+                        && Bicim.tarihSaatMetni(null).equals("bilinmiyor"));
     }
 }

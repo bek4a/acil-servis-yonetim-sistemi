@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : yardim.fxml
+  GÖREVİ : Yardım penceresinin (F1) görünümü: başlık, açık ekranın yardım metni, kısayol
+           tablosu ve "Kapat" düğmesi. Metin ve tablo denetleyicide doldurulur.
+  İLİŞKİ : fx:controller ile YardimPenceresiDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+           AltPencere bu dosyayı kendi Stage'inde açar.
+  KLAVYE : Enter ve Esc pencereyi kapatır ("Kapat" hem defaultButton hem cancelButton).
+  SLAYT DIŞI: GridPane ve ColumnConstraints (tuşları ve işleri sütunlarda hizalamak için; liste
+           iki yana bölünür),
+           HBox ve Region (düğmeyi sağa dayamak için).
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="860.0" spacing="12.0" styleClass="alt-pencere" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.YardimPenceresiDenetleyici">
+    <Label fx:id="baslik" styleClass="bolum-baslik" text="Yardım"/>
+    <Label fx:id="ekranMetni" maxWidth="Infinity" minHeight="-Infinity" wrapText="true"/>
+    <Label styleClass="kart-baslik" text="Klavye kısayolları">
+        <VBox.margin>
+            <Insets top="8.0"/>
+        </VBox.margin>
+    </Label>
+    <GridPane fx:id="kisayolTablosu" hgap="16.0" vgap="6.0">
+        <columnConstraints>
+            <ColumnConstraints minWidth="90.0"/>
+            <ColumnConstraints percentWidth="33.0"/>
+            <ColumnConstraints minWidth="150.0"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+    </GridPane>
+    <HBox alignment="CENTER_RIGHT">
+        <VBox.margin>
+            <Insets top="8.0"/>
+        </VBox.margin>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button cancelButton="true" defaultButton="true" minWidth="-Infinity" mnemonicParsing="false"
+                onAction="#onKapatClick" styleClass="birincil-dugme" text="Kapat"/>
+    </HBox>
+</VBox>

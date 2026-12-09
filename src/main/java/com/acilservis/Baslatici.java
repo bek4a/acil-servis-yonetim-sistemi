@@ -9,6 +9,10 @@ import com.acilservis.pano.BeklemePanosu;
  *          satırı argümanına bakar ve üç arayüzden birini açar:
  *            1) Argüman yok (ya da tanınmayan bir argüman): JavaFX uygulaması.
  *                 java -jar acil-servis-0.1.0-tek.jar
+ *               "sunum": JavaFX uygulaması SUNUM KİPİNDE; gerçek "veri" klasörü yerine her
+ *               açılışta yeni bir geçici klasör, sabit sunum verisiyle doldurulur ve kapanışta
+ *               silinir (ayrıntı AcilServisUygulamasi'nın başında). -Dsunum=true da aynısını yapar.
+ *                 java -jar acil-servis-0.1.0-tek.jar sunum
  *            2) "pano": Swing ile yazılmış bekleme salonu panosu.
  *                 java -jar acil-servis-0.1.0-tek.jar pano                 (normal kip, "veri" klasörü)
  *                 java -jar acil-servis-0.1.0-tek.jar pano D:\acil\veri    (normal kip, başka klasör)
@@ -16,7 +20,8 @@ import com.acilservis.pano.BeklemePanosu;
  *                 java -jar acil-servis-0.1.0-tek.jar pano tanitim /files/acil-veri
  *            3) "konsol": metin menülü sürüm.
  *                 java -jar acil-servis-0.1.0-tek.jar konsol [veri-klasörü]
- *          "pano" ve "konsol"dan sonraki argümanlar olduğu gibi o arayüze verilir.
+ *          "pano" ve "konsol"dan sonraki argümanlar olduğu gibi o arayüze verilir; JavaFX
+ *          uygulamasına bütün argümanlar ("sunum" dahil) olduğu gibi verilir.
  *          IntelliJ'de argüman, Run -> Edit Configurations -> Program arguments alanına yazılır.
  * NEDEN  : JAR dosyasının ana sınıfı doğrudan Application'dan türeyen bir sınıf
  *          olursa Java, JavaFX'i "modül" olarak arar ve tek JAR içinde bulamayınca
@@ -33,6 +38,11 @@ public class Baslatici {
     public static final String PANO = "pano";
     /** Konsol menüsünü açan ilk argüman. */
     public static final String KONSOL = "konsol";
+    /**
+     * JavaFX uygulamasını sunum kipinde açan argüman; AcilServisUygulamasi.SUNUM ile aynıdır ve
+     * argümana uygulama kendisi bakar (burada yalnızca belgelemek için durur).
+     */
+    public static final String SUNUM = "sunum";
 
     /**
      * Programın başladığı yer: ilk argümana göre işi bir arayüze devreder.
@@ -47,6 +57,7 @@ public class Baslatici {
             KonsolMenu.main(kalanArgumanlar(args));
         }
         else {
+            // "sunum" argümanı da buraya düşer; uygulama getParameters() ile kendisi okur.
             AcilServisUygulamasi.main(args);
         }
     }

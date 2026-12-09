@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : yonetim-ornek.fxml
+  GÖREVİ : Yönetim ekranının "Örnek veri ve duyuru" sekmesi: solda örnek veri kartı (başvuru
+           sayısı, "Örnek veri üret", sonuç), sağda site duyurusu kartı ("Duyuruları denetle",
+           duyuru metni, sonuç).
+  İLİŞKİ : fx:controller ile OrnekVeriDenetleyici'ye bağlıdır; yonetim.fxml bu dosyayı fx:include
+           ile alır. "sonuc" etiketi üst sınıf EkranDenetleyici'deki alana bağlanır.
+  KLAVYE : Başvuru sayısı alanında Enter "Örnek veri üret"i çalıştırır (alanın onAction'ı); Esc
+           alanı varsayılana döndürür.
+  SLAYT DIŞI: HBox.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="16.0" styleClass="sekme-icerik" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.OrnekVeriDenetleyici">
+    <HBox spacing="20.0">
+        <VBox spacing="10.0" styleClass="kart" HBox.hgrow="ALWAYS">
+            <Label styleClass="kart-baslik" text="Örnek veri"/>
+            <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+                   text="Gösterim için uydurma hasta ve başvuru ekler; her seferinde farklıdır. Yalnızca yönetici doktor kullanabilir."/>
+            <VBox spacing="4.0">
+                <Label styleClass="alan-adi" text="Başvuru sayısı (1-50)"/>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <TextField fx:id="ornekSayisi" onAction="#onOrnekVeriClick" prefWidth="80.0" styleClass="sayi"
+                               text="10"/>
+                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onOrnekVeriClick"
+                            styleClass="birincil-dugme" text="Örnek veri üret"/>
+                </HBox>
+            </VBox>
+            <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+        </VBox>
+        <VBox spacing="10.0" styleClass="kart" HBox.hgrow="ALWAYS">
+            <Label styleClass="kart-baslik" text="Site duyurusu"/>
+            <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+                   text="Projenin web sitesindeki duyuru dosyası okunur. Site yanıt vermezse en çok birkaç saniye beklenir."/>
+            <HBox>
+                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onDuyuruDenetleClick"
+                        styleClass="ikincil-dugme" text="Duyuruları denetle"/>
+            </HBox>
+            <Label fx:id="duyuruMetni" maxWidth="Infinity" minHeight="-Infinity" wrapText="true"/>
+            <Label fx:id="duyuruSonucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+        </VBox>
+    </HBox>
+</VBox>
