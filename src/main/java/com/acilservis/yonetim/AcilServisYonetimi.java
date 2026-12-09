@@ -82,9 +82,11 @@ import java.util.Locale;
  * KAVRAM : Yakalayıp geri sardıktan sonra aynı istisnayı yeniden atma (throw ex)  Slide03 s.23
  * KAVRAM : finally -> yükleme yarıda kalırsa veri kilidi bırakılır         Slide03 s.24
  * KAVRAM : File sınıfının length() ve lastModified() metotları            Slide03 s.43-46
- * İLİŞKİ : model paketi (Hasta, KimligiBilinmeyenHasta, Basvuru, TriyajKaydi, Ayarlar ...), veri
- *          paketi, triyaj paketi, istisna paketi ve yukarıdaki haritadaki yardımcı sınıflar.
- *          Arayüz yalnızca bu sınıfı tanır; yardımcıların çoğu paket görünürlüğündedir.
+ * İLİŞKİ : haritadaki yardımcı sınıflar (VeriDosyalari, YetkiDenetcisi, IslemOncesi,
+ *          GeriAlmaGecmisi, RaporHazirlayici, IstatistikHesaplayici, TriyajDegerlendirici,
+ *          DegisiklikDinleyicisi), model paketi (Hasta, KimligiBilinmeyenHasta, Basvuru,
+ *          TriyajKaydi, Ayarlar ...), istisna paketi. Arayüz yalnızca bu sınıfı tanır;
+ *          yardımcıların çoğu paket görünürlüğündedir.
  * NEDEN  : Yetki denetimi, kaydetme ve günlüğe yazma her işlemde tekrarlanır. Bu adımlar
  *          ekran denetleyicilerine dağılsaydı birinde unutulabilirdi; burada tek yerdedir.
  *          AKIŞ (veriyi değiştiren her işlemde aynı sıra):
