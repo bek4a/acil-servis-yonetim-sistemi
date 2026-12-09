@@ -31,10 +31,12 @@ import javafx.scene.layout.GridPane;
  *          (getUzunBeklemeEsigiDakika, uzunBeklemeEsiginiDegistir, getSaklananYedekSayisi,
  *          saklananYedekSayisiniDegistir, GEREKCE_EN_AZ_UZUNLUK, VARSAYILAN_NOBET_SAATI),
  *          model.Ayarlar (sınır sabitleri), model.Triyaj (hedefMetni), veri.VeriKilidi (ESKIME_SAATI).
- * NEDEN  : İki değer çekirdekte iki ayrı işlemle kaydedilir. Biri kaydedilip öbürü reddedilmesin
- *          diye ikisi de önce burada okunur ve sınırları denetlenir; ikisi de uygunsa çekirdeğe
- *          verilir. Sınırları çekirdek de denetler (asıl kural oradadır); ekran aynı sabitleri
- *          (Ayarlar.UZUN_BEKLEME_EN_AZ ...) kullanır, kendi sayısını yazmaz.
+ * NEDEN  : Sınır (ör. 10-1440 dakika) bir iş kuralıdır ve yalnızca çekirdekte (model.Ayarlar)
+ *          denetlenir; ekran yalnızca yazılanın tam sayı olup olmadığına bakar. İki değer çekirdekte
+ *          iki ayrı işlemle kaydedildiği için eşik kaydedilip yedek sayısı reddedilebilir; o zaman
+ *          ekran "işlem yapılmadı" demez, eşiğin kaydedildiğini ve yedek sayısının değişmediğini
+ *          açıkça yazar. İpuçlarındaki sınırlar da çekirdeğin sabitlerinden (Ayarlar.UZUN_BEKLEME_EN_AZ
+ *          ...) okunur; ekran kendi sayısını yazmaz.
  *
  * EKRAN GÖRÜNTÜSÜ DURUMLARI: ayarlar (eşik 90 dk olarak kaydedilmiş), ayarlar-hatali (eşik "5")
  */
@@ -74,30 +76,31 @@ public class AyarlarDenetleyici extends EkranDenetleyici {
 
     /**
      * AKIŞ: "Ayarları kaydet" düğmesine (ya da bir alanda Enter'a) basılınca
-     *   1) işaretler kaldırılır; iki alan sırayla Integer.parseInt ile okunur ve sınırları
-     *      denetlenir; İLK yanlış alan işaretlenir, imleç oraya gider,
-     *   2) iki değer de uygunsa yalnızca değişen değer çekirdeğe verilir:
-     *      AcilServisYonetimi.uzunBeklemeEsiginiDegistir / saklananYedekSayisiniDegistir yetkiyi
-     *      denetler, ayarlar.txt'ye kaydeder, işlem günlüğüne yazar,
+     *   1) işaretler kaldırılır; iki alanın tam sayı olup olmadığına sırayla bakılır (tamSayiMi);
+     *      tam sayı olmayan İLK alan işaretlenir, imleç oraya gider (sınırları ekran değil çekirdek
+     *      denetler); sonra iki alan Integer.parseInt ile okunur,
+     *   2) yalnızca değişen değer çekirdeğe verilir: AcilServisYonetimi.uzunBeklemeEsiginiDegistir /
+     *      saklananYedekSayisiniDegistir yetkiyi ve sınırı denetler, ayarlar.txt'ye kaydeder, işlem
+     *      günlüğüne yazar; eşiğin kaydedilip kaydedilmediği esikKaydedildi'de tutulur,
      *   3) başarı mavi yazılır; GecersizVeriHatasi'nda çekirdeğin bildirdiği alan işaretlenir,
-     *      VeriDosyasiHatasi'nda "kaydedilemedi, işlem yapılmadı" yazılır ve alanlar eski değerlere döner.
+     *      VeriDosyasiHatasi'nda kaydetHatasiniYaz ne kaydedildiğini, ne kaydedilmediğini söyler.
      * FXML'de düğmenin ve iki alanın onAction="#onKaydetClick" özelliği bu metoda bağlıdır.
      */
     @FXML
     protected void onKaydetClick() {
         alanIsaretle(uzunBeklemeEsigi, false);
         alanIsaretle(yedekSayisi, false);
-        int esik = sayiOku(uzunBeklemeEsigi, "Uzun bekleme eşiği", Ayarlar.UZUN_BEKLEME_EN_AZ, Ayarlar.UZUN_BEKLEME_EN_COK);
-        if (esik < 0) {
+        // || kısa devre yapar: ilk alan yanlışsa ikincisine bakılmaz, imleç ilk yanlış alanda kalır.
+        if (!tamSayiMi(uzunBeklemeEsigi, "Uzun bekleme eşiği") || !tamSayiMi(yedekSayisi, "Saklanan yedek sayısı")) {
             return;
         }
-        int sayi = sayiOku(yedekSayisi, "Saklanan yedek sayısı", Ayarlar.YEDEK_SAYISI_EN_AZ, Ayarlar.YEDEK_SAYISI_EN_COK);
-        if (sayi < 0) {
-            return;
-        }
+        int esik = Integer.parseInt(uzunBeklemeEsigi.getText().trim());
+        int sayi = Integer.parseInt(yedekSayisi.getText().trim());
+        boolean esikKaydedildi = false;
         try {
             if (esik != getYonetim().getUzunBeklemeEsigiDakika()) {
                 getYonetim().uzunBeklemeEsiginiDegistir(esik);
+                esikKaydedildi = true;
             }
             if (sayi != getYonetim().getSaklananYedekSayisi()) {
                 getYonetim().saklananYedekSayisiniDegistir(sayi);
@@ -109,15 +112,45 @@ public class AyarlarDenetleyici extends EkranDenetleyici {
             if (ex.getAlanAdi().equals("Saklanan yedek sayısı")) {
                 alan = yedekSayisi;
             }
-            alanHatasiGoster(alan, ex.getMessage() + ".");
+            alanHatasiGoster(alan, kismiKayitOneki(esikKaydedildi, esik) + ex.getMessage() + ".");
         }
         catch (YetkisizIslemHatasi ex) {
             hataGoster(ex.getMessage() + ".");
         }
         catch (VeriDosyasiHatasi ex) {
-            degerleriYaz();
+            kaydetHatasiniYaz(esikKaydedildi, esik, ex);
+        }
+    }
+
+    /**
+     * Yedek sayısı kaydedilirken çıkan kayıt hatasını doğru cümleyle yazar. Eşik ondan önce
+     * kaydedildiyse "işlem yapılmadı" demek yanlış olurdu: eşik dosyada yeni değerindedir.
+     *
+     * @param esikKaydedildi uzun bekleme eşiği bu tıklamada kaydedildiyse true
+     * @param esik           kaydedilen eşik, dakika
+     * @param ex             çekirdeğin attığı kayıt hatası
+     */
+    private void kaydetHatasiniYaz(boolean esikKaydedildi, int esik, VeriDosyasiHatasi ex) {
+        degerleriYaz();
+        if (esikKaydedildi) {
+            hataGoster(kismiKayitOneki(true, esik) + "Saklanan yedek sayısı kaydedilemedi, değişmedi ("
+                    + ex.getMessage() + ").");
+        }
+        else {
             hataGoster(Bicim.kaydedilemediMetni(ex.getMessage()));
         }
+    }
+
+    /**
+     * @param esikKaydedildi uzun bekleme eşiği bu tıklamada kaydedildiyse true
+     * @param esik           kaydedilen eşik, dakika
+     * @return eşik kaydedildiyse "Uzun bekleme eşiği kaydedildi (90 dk). "; değilse boş metin
+     */
+    private static String kismiKayitOneki(boolean esikKaydedildi, int esik) {
+        if (esikKaydedildi) {
+            return "Uzun bekleme eşiği kaydedildi (" + esik + " dk). ";
+        }
+        return "";
     }
 
     /** Veri değişince alanlar çekirdekteki değerlere döner (yazılmakta olan değer silinir). */
@@ -183,7 +216,7 @@ public class AyarlarDenetleyici extends EkranDenetleyici {
         String[][] satirlar = {
                 {"Kırmızı 1 süre hedefi", Triyaj.hedefMetni(Triyaj.KIRMIZI_1), "Tebliğ Ek-4; gelişten ölçmek proje yorumu"},
                 {"Kırmızı 2 süre hedefi", Triyaj.hedefMetni(Triyaj.KIRMIZI_2), "Tebliğ Ek-4; gelişten ölçmek proje yorumu"},
-                {"Sarı ve yeşil süre hedefi", Triyaj.hedefMetni(Triyaj.SARI_1), "Tebliğ Ek-4 dakika vermez"},
+                {"Sarı ve yeşil süre hedefi", Triyaj.hedefMetni(Triyaj.SARI_1), ""},
                 {"Gerekçe en az uzunluğu", AcilServisYonetimi.GEREKCE_EN_AZ_UZUNLUK + " karakter", "proje varsayımı"},
                 {"Nöbet süresi (varsayılan)", AcilServisYonetimi.VARSAYILAN_NOBET_SAATI + " saat (1-"
                         + AcilServisYonetimi.EN_UZUN_NOBET_SAATI + ")", "proje varsayımı"},
@@ -203,27 +236,22 @@ public class AyarlarDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * Alandaki tam sayıyı okur ve sınırlarını denetler; uymazsa alanı işaretleyip söyler.
+     * Alandaki metnin tam sayı olup olmadığına bakar; değilse alanı işaretleyip söyler. Sınırı (ör.
+     * 10-1440) burada denetlenmez: o kural çekirdekte (Ayarlar) bir kez yazılıdır ve onKaydetClick
+     * çekirdeğin GecersizVeriHatasi'nı alan adıyla gösterir.
      *
-     * @param alan  okunacak alan
-     * @param ad    alanın adı (mesajda)
-     * @param enAz  izin verilen en küçük değer
-     * @param enCok izin verilen en büyük değer
-     * @return okunan sayı; sayı değilse ya da sınır dışındaysa -1
+     * @param alan bakılacak alan
+     * @param ad   alanın adı (mesajda)
+     * @return metin bir tam sayıysa true
      */
-    private int sayiOku(TextField alan, String ad, int enAz, int enCok) {
-        int deger;
+    private boolean tamSayiMi(TextField alan, String ad) {
         try {
-            deger = Integer.parseInt(alan.getText().trim());
+            Integer.parseInt(alan.getText().trim());
+            return true;
         }
         catch (NumberFormatException ex) {
             alanHatasiGoster(alan, ad + " geçersiz: tam sayı olmalı.");
-            return -1;
+            return false;
         }
-        if (deger < enAz || deger > enCok) {
-            alanHatasiGoster(alan, ad + " " + enAz + " ile " + enCok + " arasında olmalı (yazılan: " + deger + ").");
-            return -1;
-        }
-        return deger;
     }
 }

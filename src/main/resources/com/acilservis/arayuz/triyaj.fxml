@@ -12,9 +12,10 @@
   KLAVYE : Listede ok tuşlarıyla hasta seçilir, Tab ile forma geçilir. Enter "Triyajı kaydet"i
            (defaultButton) çalıştırır; Esc formu temizler. Alt + T / Alt + Y sekmeler, Alt + K kaydet,
            Alt + B kimliği bilinmeyen hasta, Alt + L yenile.
-  SLAYT DIŞI: ListView, ToggleButton, ToggleGroup, GridPane, HBox, Region, fx:include. Bekleyen
-           hastalar bir liste olduğu için ListView; iki sekmeden yalnızca biri seçilebildiği için
-           ToggleGroup içinde ToggleButton; kart bilgilerini hizalamak için GridPane.
+  SLAYT DIŞI: ListView, ToggleButton, ToggleGroup, GridPane, ColumnConstraints, HBox, Region,
+           fx:include. Bekleyen hastalar bir liste olduğu için ListView; iki sekmeden yalnızca biri
+           seçilebildiği için ToggleGroup içinde ToggleButton; kart bilgilerini hizalamak için GridPane,
+           sütun genişliği için ColumnConstraints.
 -->
 
 <?import javafx.scene.control.Button?>

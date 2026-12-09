@@ -23,6 +23,11 @@ import java.util.ArrayList;
  * SLAYT DIŞI: initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : yonetim-ornek.fxml (görünüm), YonetimDenetleyici, OrnekVeriUretici (sistemiDoldur),
  *          SiteDuyurusu ve WebOkuyucu (site paketi).
+ * NEDEN  : Arayüz çekirdeğe yalnızca AcilServisYonetimi üzerinden ulaşır; bu sekme iki istisnadır:
+ *          OrnekVeriUretici (örnek hasta üretimi) ve SiteDuyurusu (web'den duyuru okuma) çekirdeğin
+ *          iş kuralı değil gösterim ve sınama araçlarıdır, hasta kaydına ya da kurala dokunmazlar;
+ *          bu yüzden doğrudan çağrılırlar. Örnek hastalar yine AcilServisYonetimi'nin metotlarıyla
+ *          (yetki ve kayıt kurallarıyla) eklenir.
  * NEDEN  : Duyuru ayrı bir iş parçacığında okunmaz; ders iş parçacıklarını kapsamıyor.
  *          Bunun yerine WebOkuyucu bağlanma ve okuma için kısa bir zaman aşımı koyar; site
  *          yanıt vermezse pencere en çok bu süre kadar bekler, sonra sonuç etiketine

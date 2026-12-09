@@ -7,6 +7,7 @@ import com.acilservis.model.Oran;
 import com.acilservis.model.Triyaj;
 import com.acilservis.yonetim.IstatistikHesaplayici;
 import com.acilservis.yonetim.SureIstatistigi;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -37,6 +38,8 @@ import java.util.GregorianCalendar;
  * KAVRAM : null denetimi -> kirmizi2HedefOrani() değerlendirilecek hasta yoksa null döner  Slide01 s.28-31
  * KAVRAM : GregorianCalendar ile günün başlangıcı                      Slide04 s.12-16
  * KAVRAM : Çoklu catch                                                  Slide03 s.18-19
+ * KAVRAM : Olay kaynağı ve instanceof -> aralık düğmesine yeniden basılınca seçili kalsın diye
+ *          basılan düğme olay.getSource() ile bulunur                    Slide05 s.25, Slide02 s.37
  * SLAYT DIŞI: ToggleButton ve ToggleGroup (aralık seçimi; nedeni istatistik.fxml'de), GridPane,
  *          Region ve Pos (çubuklar ve tablolar kodda kurulur), initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : istatistik.fxml (görünüm), AcilServisYonetimi (sonSaatlerinIstatistigi, istatistik),
@@ -111,13 +114,22 @@ public class IstatistikDenetleyici extends EkranDenetleyici {
 
     /**
      * AKIŞ: aralık düğmelerinden birine (Son 8 saat, Son 24 saat, Bugün) ya da "Yenile"ye basılınca
-     * yenile() çekirdekten seçilen aralık için YENİ bir IstatistikHesaplayici ister ve bütün
-     * kartları yeniden doldurur.
+     *   1) basılan düğme olay.getSource() ile bulunur (Slide05 s.25); zaten seçili bir aralık
+     *      düğmesine yeniden basıldıysa ToggleGroup seçimi kaldırmıştır: düğme yeniden seçilir
+     *      (bir aralık her zaman seçilidir; yoksa ekran sessizce "Son 24 saat"e geçerdi),
+     *   2) yenile() çekirdekten seçilen aralık için YENİ bir IstatistikHesaplayici ister ve bütün
+     *      kartları yeniden doldurur.
      * FXML'deki üç ToggleButton'ın ve "Yenile" düğmesinin onAction="#onAralikClick" özelliği bu
      * metoda bağlıdır.
+     *
+     * @param olay JavaFX'in verdiği düğme olayı; getSource() basılan düğmedir
      */
     @FXML
-    protected void onAralikClick() {
+    protected void onAralikClick(ActionEvent olay) {
+        // instanceof: kaynak bir aralık düğmesiyse dönüşüm güvenlidir ("Yenile" sıradan Button'dır).
+        if (olay.getSource() instanceof ToggleButton) {
+            ((ToggleButton) olay.getSource()).setSelected(true);
+        }
         yenile();
     }
 

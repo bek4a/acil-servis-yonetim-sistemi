@@ -12,7 +12,8 @@
            İçerik alanına ozet.fxml, kayit.fxml, triyaj.fxml ... gibi ekran dosyaları yüklenir.
            Üst çubuktaki "sonIslem" etiketi, kaydedilen son değişikliği gösterir.
   KLAVYE : Kısayollar (Ctrl + 1 ... 9, F1, F5, Ctrl + D) denetleyicideki KisayolDinleyicisi'ndedir.
-  SLAYT DIŞI: BorderPane, HBox, Region, ScrollPane. Sol menü, üst çubuk ve içerik alanı
+  SLAYT DIŞI: BorderPane, HBox, Region, ScrollPane, Tooltip. Tooltip menü düğmesinin üstüne gelince
+           kısayolunu gösterir. Sol menü, üst çubuk ve içerik alanı
            pencere büyüyüp küçüldükçe yerinde kalmalı; slayttaki AnchorPane'in sabit
            koordinatları bunu sağlamaz. ScrollPane, uzun bir ekran küçük pencereye
            sığmadığında kaydırma çubuğu çıkarır; menüdeki ekran listesi de yazı büyütülünce
@@ -33,9 +34,9 @@
             xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="com.acilservis.arayuz.AnaPencereDenetleyici">
     <left>
-        <VBox minWidth="200.0" prefWidth="200.0" spacing="4.0" styleClass="yan-menu">
+        <VBox minWidth="200.0" prefWidth="200.0" spacing="2.0" styleClass="yan-menu">
             <padding>
-                <Insets bottom="14.0" left="16.0" right="16.0" top="26.0"/>
+                <Insets bottom="8.0" left="16.0" right="16.0" top="22.0"/>
             </padding>
             <Label styleClass="marka-ust" text="ACİL SERVİS">
                 <VBox.margin>
@@ -50,7 +51,7 @@
             <Label styleClass="menu-baslik" text="EKRANLAR"/>
             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" minHeight="0.0"
                         styleClass="menu-kaydirma" VBox.vgrow="ALWAYS">
-                <VBox fx:id="menuKutusu" spacing="4.0"/>
+                <VBox fx:id="menuKutusu" spacing="2.0"/>
             </ScrollPane>
             <Label styleClass="menu-baslik, menu-baslik-islem" text="İŞLEMLER"/>
             <Button mnemonicParsing="false" onAction="#onNobetRaporuClick" styleClass="menu-dugme, menu-islem"
@@ -67,11 +68,6 @@
                     <Tooltip text="Açık ekranın yardımı ve kısayollar (F1)"/>
                 </tooltip>
             </Button>
-            <Label styleClass="surum" text="Sürüm 0.1.0">
-                <VBox.margin>
-                    <Insets left="12.0" top="6.0"/>
-                </VBox.margin>
-            </Label>
         </VBox>
     </left>
     <center>
@@ -91,10 +87,12 @@
             </HBox>
             <ScrollPane fx:id="icerikAlani" fitToWidth="true" styleClass="icerik-alani"
                         VBox.vgrow="ALWAYS"/>
-            <!-- Alt çubuk: sunum kipi işareti (yalnızca sunum kipinde) ve kısayol ipucu -->
+            <!-- Alt çubuk: sunum kipi işareti (yalnızca sunum kipinde), sürüm ve kısayol ipucu. Sürüm
+                 menünün altında değil burada durur: menüde sekiz ekran %125 yazıyla da sığsın. -->
             <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="alt-cubuk">
                 <Label fx:id="sunumIsareti" managed="false" minWidth="-Infinity" styleClass="isaret"
                        text="SUNUM KİPİ: geçici veri" visible="false"/>
+                <Label minWidth="-Infinity" styleClass="ipucu" text="Sürüm 0.1.0"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label fx:id="kisayolIpucu" styleClass="ipucu"/>
             </HBox>

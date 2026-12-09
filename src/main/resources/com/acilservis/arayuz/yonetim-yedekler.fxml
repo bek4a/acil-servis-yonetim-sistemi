@@ -10,7 +10,8 @@
   KLAVYE : Tabloda ok tuşlarıyla yedek seçilir; düğmelere Tab ile gelinir, Boşluk ile basılır.
   SLAYT DIŞI: TableView ve TableColumn (yedekler sütunlu bir liste; başlıkları ve hizası tabloyla
            kendiliğinden gelir; sütunlar CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN ile tablonun enine
-           yayılır), GridPane, HBox.
+           yayılır), GridPane ve ColumnConstraints (klasör yollarını ad-değer sütunlarında hizalar),
+           HBox.
 -->
 
 <?import javafx.geometry.Insets?>

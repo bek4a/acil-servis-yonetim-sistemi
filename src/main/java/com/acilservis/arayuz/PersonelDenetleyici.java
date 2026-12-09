@@ -249,7 +249,9 @@ public class PersonelDenetleyici extends EkranDenetleyici {
         ozelAlaniGoster();
         ad.setText("Deniz");
         soyad.setText("Kara");
-        // Uydurma numara: ilk dokuz hane elle seçildi, denetim haneleri hesaplatıldı.
+        // Uydurma numara: ilk dokuz hane elle seçildi, denetim haneleri hesaplatıldı. Yalnızca ekran
+        // görüntüsü kipinde çalışır; OrnekVeriUretici iş kuralı değil, örnek veri aracıdır (bkz.
+        // OrnekVeriDenetleyici'deki NEDEN).
         tcNo.setText(OrnekVeriUretici.tcNoTamamla("440000003"));
         sicilNo.setText("H-002");
         kullaniciAdi.setText("deniz");

@@ -13,7 +13,9 @@
            bağlıdır; hangisine basıldığını metot olayın kaynağından anlar.
   KLAVYE : Listede ok tuşları hasta seçer, Enter imleci tanı notuna götürür. Düğmelerin altı
            çizili harfi Alt ile basılır (ör. Alt + S sıradaki hastayı çağırır).
-  SLAYT DIŞI: ListView, ComboBox, TextArea, GridPane, ColumnConstraints, HBox, Region, fx:include.
+  SLAYT DIŞI: ListView, ComboBox, TextArea, GridPane, ColumnConstraints, HBox, Region, FlowPane, fx:include.
+           FlowPane karar düğmelerini ve sıra kartının başlığını dizer: dar pencerede (1024 piksel,
+           %125 yazı) sığmayan öğe alt satıra iner, hiçbiri kesilmez.
            Hastalar bir liste olduğu için ListView; yatak sabit seçeneklerden seçildiği için
            ComboBox; tanı notu birden çok satır olabildiği için TextArea; aynı kartı iki ekranda
            kullanmak için fx:include (nedeni bekleme.fxml'de).
@@ -26,6 +28,7 @@
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -43,15 +46,15 @@
     <HBox spacing="20.0">
         <!-- Sol: muayene sırası (kaç hasta, sıradaki kim, süre hedefi aşılan var mı; çağırma düğmesi) ve
              doktorun hastaları. Çağırma düğmesi, çağrılan hastanın gireceği listenin hemen üstündedir. -->
-        <VBox minWidth="300.0" prefWidth="300.0" spacing="14.0">
+        <VBox minWidth="256.0" prefWidth="320.0" spacing="14.0">
             <VBox spacing="8.0" styleClass="kart, kart-sik">
-                <HBox alignment="BASELINE_LEFT" spacing="8.0">
+                <!-- FlowPane: dar sütunda (%125 yazı) "Sırayı gör" alt satıra iner -->
+                <FlowPane alignment="BASELINE_LEFT" hgap="8.0" vgap="4.0">
                     <Label minWidth="-Infinity" styleClass="kart-baslik" text="Muayene sırası"/>
-                    <Label fx:id="siraSayisi" styleClass="ipucu"/>
-                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="siraSayisi" minWidth="-Infinity" styleClass="ipucu"/>
                     <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onSirayiGorClick"
                             styleClass="baglanti-dugme" text="Sırayı gör"/>
-                </HBox>
+                </FlowPane>
                 <!-- Sıranın ilk hastaları (muayeneSirasi): sıra, düzey, ad, bekleme; satırları kod ekler.
                      1. satır "Sıradaki hastayı çağır"ın vereceği hastadır. -->
                 <VBox fx:id="siraSatirlari" spacing="4.0"/>
@@ -103,13 +106,13 @@
                     <Label styleClass="alan-adi" text="Gözlem" GridPane.rowIndex="1"/>
                     <HBox fx:id="gozlemSatiri" alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1"
                           GridPane.rowIndex="1">
-                        <ComboBox fx:id="yatakSecimi" minWidth="150.0" prefWidth="170.0"/>
+                        <ComboBox fx:id="yatakSecimi" minWidth="124.0" prefWidth="170.0"/>
                         <Button fx:id="gozlemeAlDugmesi" minWidth="-Infinity" onAction="#onGozlemeAlClick"
                                 styleClass="ikincil-dugme" text="_Gözleme al"/>
                         <Label fx:id="bosYatakBilgisi" styleClass="ipucu"/>
                     </HBox>
                     <Label styleClass="alan-adi" text="Çıkış" GridPane.rowIndex="2"/>
-                    <HBox fx:id="kararSatiri" alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1"
+                    <FlowPane fx:id="kararSatiri" alignment="CENTER_LEFT" hgap="10.0" vgap="8.0" GridPane.columnIndex="1"
                           GridPane.rowIndex="2">
                         <Button fx:id="taburcuDugmesi" minWidth="-Infinity" onAction="#onKararClick"
                                 styleClass="birincil-dugme" text="_Taburcu et"/>
@@ -119,7 +122,7 @@
                                 styleClass="ikincil-dugme" text="Servise _yatır"/>
                         <Button fx:id="retDugmesi" minWidth="-Infinity" onAction="#onTedaviReddiClick"
                                 styleClass="ikincil-dugme" text="Tedaviyi _reddetti"/>
-                    </HBox>
+                    </FlowPane>
                 </GridPane>
             </VBox>
             <!-- Alt satır: sonuç mesajı ve geri alma; geri alma çoğunlukla bir mesajı gördükten sonra istenir -->

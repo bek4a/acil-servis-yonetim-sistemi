@@ -359,12 +359,17 @@ public class AnaPencereDenetleyici {
      *   2) kullanıcı eski şifreyi ve yeni şifreyi (iki kez) yazar; pencere
      *      AcilServisYonetimi.sifreDegistir'i çağırır,
      *   3) şifre değiştiyse pencere kapanır; çekirdek değişikliği kaydedince değişiklik dinleyicisi
-     *      üst çubuğa "Son işlem: Şifre değiştirildi" yazar.
+     *      üst çubukta "Son işlem saat: Şifre değiştirildi" gösterir,
+     *   4) pencere isDegisti() ile true derse açık ekranın sonuç etiketine mavi "Şifreniz
+     *      değiştirildi" yazılır (EkranDenetleyici.basariGoster; geri bildirim kuralı).
      * FXML'deki onAction="#onSifreDegistirClick" bu metoda bağlıdır.
      */
     @FXML
     protected void onSifreDegistirClick() {
-        SifreDegistirDenetleyici.ac(saat);
+        SifreDegistirDenetleyici pencere = SifreDegistirDenetleyici.ac(saat);
+        if (pencere != null && pencere.isDegisti() && acikEkran != null) {
+            acikEkran.basariGoster("Şifreniz değiştirildi. Bir sonraki girişte yeni şifrenizi kullanın.");
+        }
     }
 
     /**

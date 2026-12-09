@@ -13,6 +13,7 @@
            fx:id verilen her öğe, denetleyicide aynı adlı @FXML alanına karşılık gelir.
            Dosya satırları ve kural satırları kodda eklenir.
   SLAYT DIŞI: GridPane ve ColumnConstraints; etiketleri ve değerleri sütunlarda hizalamak için.
+           HBox; düğmeleri yan yana dizmek için.
 -->
 
 <?import javafx.geometry.Insets?>

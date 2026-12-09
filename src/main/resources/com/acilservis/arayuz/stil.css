@@ -57,7 +57,7 @@
 
 /* İçerik ekranlarının iç boşluğu: içerik alanında bütün ekranlar aynı kenardan başlar */
 .ekran {
-    -fx-padding: 24 32 24 32;
+    -fx-padding: 22 32 14 32;
     -fx-spacing: 16;
 }
 
@@ -77,18 +77,13 @@
     -fx-font-size: 16px;
 }
 
-.surum {
-    -fx-text-fill: #A0E0EF;
-    -fx-font-size: 12px;
-}
-
 /* Menü başlıkları ve düğmeleri: en kalabalık menü (sekiz ekran ve üç işlem) %125 yazı boyutunda da
    (sanal yükseklik 640) kaydırmasız sığsın diye boşluklar ölçülü tutulur */
 .menu-baslik {
     -fx-text-fill: #A0E0EF;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-padding: 20 0 6 12;
+    -fx-padding: 14 0 4 12;
 }
 
 .menu-dugme {
@@ -96,7 +91,7 @@
     -fx-background-radius: 8;
     -fx-text-fill: white;
     -fx-font-size: 15px;
-    -fx-padding: 8 14 8 14;
+    -fx-padding: 6 14 6 14;
     -fx-alignment: center-left;
     -fx-max-width: infinity;
     -fx-cursor: hand;
@@ -919,14 +914,14 @@
 }
 
 /* Menünün "İŞLEMLER" bölümü: başlık ve düğmeler ekran düğmelerinden daha sık; ekran listesine
-   yer kalsın (sekiz ekranlı menü 1280x800'de kaydırmasız sığar) */
+   yer kalsın (sekiz ekranlı menü 1280x800'de ve %125 yazı boyutunda kaydırmasız sığar) */
 .menu-baslik.menu-baslik-islem {
-    -fx-padding: 14 0 2 12;
+    -fx-padding: 8 0 2 12;
 }
 
 .menu-dugme.menu-islem {
     -fx-font-size: 14px;
-    -fx-padding: 5 14 5 14;
+    -fx-padding: 3 14 3 14;
     -fx-text-fill: #E3F4F9;
 }
 
@@ -1360,11 +1355,26 @@
     -fx-padding: 1 6 1 6;
 }
 
+/* Özet: bölümler arası boşluk biraz daha dar; ekran 1280x800'e kaydırmasız sığsın. (FXML'deki
+   spacing değeri .ekran kuralındaki -fx-spacing'in altında kalır; CSS önce gelir.) */
+.ozet-ekrani {
+    -fx-spacing: 12;
+}
+
+/* Özet: kartların yan iç boşluğu biraz daha dar (dar pencerede tablo ve uyarı kartları yan yana sığsın) */
+.ozet-ekrani .kart-sik {
+    -fx-padding: 16 18 16 18;
+}
+
 /* Özet: sayaç kartı (ad üstte, sayı altında); iç boşluk dar: altı kart 1024 piksellik pencereye de
    yan yana sığar, ekran 1280x800'e kaydırmasız sığar */
 .sayac-icerik.sayac-sik {
-    -fx-padding: 8 14 6 14;
+    -fx-padding: 7 14 4 14;
     -fx-spacing: 0;
+}
+
+.sayac-sik .buyuk-sayi {
+    -fx-font-size: 28px;
 }
 
 /* Muayene: muayene sırası kartının satırları (sıra no, düzey, ad, bekleme); düzey etiketi ince */

@@ -16,12 +16,13 @@
            "sonuc" etiketi üst sınıf EkranDenetleyici'deki alana bağlanır.
   KLAVYE : Enter "Giriş yap"ı (defaultButton) çalıştırır, Esc formu temizler (onKeyPressed).
            Kilit kartında taze kilitte Enter "Yalnızca çık"ı çalıştırır.
-  SLAYT DIŞI: BorderPane, PasswordField, Region, ScrollPane, GridPane. Slayttaki AnchorPane'de
+  SLAYT DIŞI: BorderPane, HBox, PasswordField, Region, ScrollPane, GridPane, ColumnConstraints. Slayttaki AnchorPane'de
            öğeler sabit koordinatla yerleşir, pencere büyüyünce kaymaz; BorderPane solda marka
            şeridini, ortada formu pencere boyutuna göre yerleştirir. Şifre slaytta TextField ile
            yazılıyordu; PasswordField yazılanı nokta olarak gösterir. Region boş dolgudur.
            ScrollPane: uyarılar uzunsa ya da yazı büyütülmüşse orta alan kaydırılır, kesilmez.
-           GridPane: kilit kartındaki ad-değer çiftlerini iki sütunda hizalar.
+           GridPane: kilit kartındaki ad-değer çiftlerini iki sütunda hizalar; ColumnConstraints
+           sütunun genişliğini verir. HBox düğmeleri yan yana dizer.
 -->
 
 <?import javafx.geometry.Insets?>
@@ -141,8 +142,8 @@
                     <Label fx:id="kilitSonucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
                 </VBox>
 
-                <Label maxWidth="440.0" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
-                       text="Deneme hesapları: elif (doktor, yönetici), isil (hemşire), gokhan (kayıt görevlisi); şifre hepsinde 1234. Bu sürümdeki bütün hasta ve personel bilgileri uydurmadır."/>
+                <!-- Hesap bilgisi: metni GirisDenetleyici.hesapBilgisiniYaz kipe göre yazar -->
+                <Label fx:id="hesapBilgisi" maxWidth="440.0" minHeight="-Infinity" styleClass="ipucu" wrapText="true"/>
             </VBox>
         </ScrollPane>
     </center>

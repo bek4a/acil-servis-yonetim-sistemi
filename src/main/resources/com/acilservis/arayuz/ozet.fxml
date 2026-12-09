@@ -12,24 +12,28 @@
               (taburcu, sevk, yatış, muayene olmadan ayrılan, tedaviyi reddeden, hatalı kayıt).
   İLİŞKİ : fx:controller ile OzetDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. Uyarı
            kartlarındaki hasta satırları ve muayene sırası tablosunun satırları kodda eklenir.
-  SLAYT DIŞI: HBox, GridPane, ColumnConstraints, Region, ProgressBar. Kartları yan yana ve
+  SLAYT DIŞI: HBox, GridPane, ColumnConstraints, Region, ProgressBar, Tooltip (bağlantının tam adı),
+           FlowPane (uyarı kartının başlığı: sığmayan öğe bir alt satıra iner). Kartları yan yana ve
            eşit genişlikte dizmek, tabloyu sütunlara hizalamak ve doluluğu çubukla göstermek
            için. Slayttaki AnchorPane'in sabit koordinatları pencere boyutuna uymaz.
   NEDEN  : En küçük genişlikler (minWidth) toplamı 1024 piksellik pencereye (ya da %125 yazıyla
-           1280'e) sığacak kadar küçük tutulur; geniş pencerede kartlar ve sütunlar büyür.
+           1280'e) sığacak kadar küçük tutulur; geniş pencerede kartlar ve sütunlar büyür. Dar
+           pencerede uzun ad "..." ile kısalır; hiçbir şey pencerenin dışına taşmaz.
 -->
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressBar?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefWidth="1032.0" spacing="10.0" styleClass="ekran" stylesheets="@stil.css"
+<VBox prefWidth="1032.0" styleClass="ekran, ozet-ekrani" stylesheets="@stil.css"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acilservis.arayuz.OzetDenetleyici">
 
@@ -48,7 +52,7 @@
     </HBox>
 
     <!-- 1) Sırada bekleyenler: triyaj bekleyenler ve beş triyaj düzeyi (renk şeridi + yazılı ad) -->
-    <VBox spacing="8.0">
+    <VBox spacing="6.0">
         <HBox alignment="BASELINE_LEFT" spacing="12.0">
             <Label minWidth="-Infinity" styleClass="bolum-baslik" text="Sırada bekleyenler"/>
             <Label styleClass="ipucu" text="Triyaj bekleyenler ve muayene sırasındakiler, triyaj düzeyine göre"/>
@@ -100,7 +104,7 @@
     </VBox>
 
     <!-- 2) Muayene sırasının başı (solda) ve iki uyarı kartı (sağda) -->
-    <HBox spacing="20.0">
+    <HBox spacing="16.0">
         <VBox spacing="8.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
             <HBox alignment="BASELINE_LEFT" spacing="12.0">
                 <Label minWidth="-Infinity" styleClass="kart-baslik" text="Muayene sırası"/>
@@ -110,12 +114,12 @@
             </HBox>
             <GridPane fx:id="siraTablosu" styleClass="sik-tablo">
                 <columnConstraints>
-                    <ColumnConstraints minWidth="40.0" prefWidth="44.0"/>
-                    <ColumnConstraints minWidth="92.0" prefWidth="104.0"/>
-                    <ColumnConstraints minWidth="74.0" prefWidth="78.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="70.0" prefWidth="150.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="60.0" prefWidth="130.0"/>
-                    <ColumnConstraints minWidth="86.0" prefWidth="110.0"/>
+                    <ColumnConstraints minWidth="46.0" prefWidth="50.0"/>
+                    <ColumnConstraints minWidth="90.0" prefWidth="104.0"/>
+                    <ColumnConstraints minWidth="72.0" prefWidth="78.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="54.0" prefWidth="150.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="68.0" prefWidth="130.0"/>
+                    <ColumnConstraints minWidth="80.0" prefWidth="110.0"/>
                 </columnConstraints>
             </GridPane>
             <Label fx:id="bosSira" managed="false" maxWidth="Infinity" styleClass="bos-liste" visible="false"
@@ -130,28 +134,38 @@
             </HBox>
         </VBox>
 
-        <VBox minWidth="240.0" prefWidth="340.0" spacing="12.0">
+        <VBox minWidth="250.0" prefWidth="340.0" spacing="10.0">
             <!-- Ek-4 süre hedefi aşılan bekleyenler -->
             <VBox spacing="4.0" styleClass="kart, kart-sik">
-                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <!-- FlowPane: geniş kartta işaret, sayı ve bağlantı tek satırda; dar kartta bağlantı alta iner -->
+                <FlowPane alignment="CENTER_LEFT" hgap="12.0" vgap="2.0">
                     <Label minWidth="-Infinity" styleClass="isaret" text="SÜRE HEDEFİ AŞILDI"/>
                     <Label fx:id="hedefSayisi" minWidth="-Infinity" styleClass="sayi, uyari-sayisi" text="0"/>
-                </HBox>
+                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onHedefListesiClick"
+                            styleClass="baglanti-dugme" text="Listede göster">
+                        <tooltip>
+                            <Tooltip text="Süre hedefi aşılanları Bekleme listesinde göster"/>
+                        </tooltip>
+                    </Button>
+                </FlowPane>
                 <VBox fx:id="hedefSatirlari" spacing="2.0"/>
                 <Label fx:id="hedefNotu" maxWidth="Infinity" styleClass="ipucu" wrapText="true"/>
-                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onHedefListesiClick"
-                        styleClass="baglanti-dugme" text="Bekleme listesinde göster"/>
             </VBox>
             <!-- Yerel ayardaki eşikten uzun bekleyenler -->
             <VBox spacing="4.0" styleClass="kart, kart-sik" VBox.vgrow="ALWAYS">
-                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                <!-- FlowPane: geniş kartta işaret, sayı ve bağlantı tek satırda; dar kartta bağlantı alta iner -->
+                <FlowPane alignment="CENTER_LEFT" hgap="12.0" vgap="2.0">
                     <Label minWidth="-Infinity" styleClass="isaret" text="UZUN BEKLEME"/>
                     <Label fx:id="uzunSayisi" minWidth="-Infinity" styleClass="sayi, uyari-sayisi" text="0"/>
-                </HBox>
+                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onUzunListesiClick"
+                            styleClass="baglanti-dugme" text="Listede göster">
+                        <tooltip>
+                            <Tooltip text="Uzun bekleyenleri Bekleme listesinde göster"/>
+                        </tooltip>
+                    </Button>
+                </FlowPane>
                 <VBox fx:id="uzunSatirlari" spacing="2.0"/>
                 <Label fx:id="esikNotu" maxWidth="Infinity" styleClass="ipucu" wrapText="true"/>
-                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onUzunListesiClick"
-                        styleClass="baglanti-dugme" text="Bekleme listesinde göster"/>
             </VBox>
         </VBox>
     </HBox>

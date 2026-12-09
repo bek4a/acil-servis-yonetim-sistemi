@@ -26,6 +26,7 @@ import javafx.scene.control.TextArea;
 import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -53,7 +54,7 @@ import java.util.ArrayList;
  * KAVRAM : equals -> listede aynı başvuruyu bulmak için indexOf, Basvuru.equals'ı kullanır  Slide02 s.41-42
  * KAVRAM : Anonim iç sınıf dinleyici -> listede seçim, Enter tuşu, zamanlayıcı  Slide05 s.23-24, s.33-36
  * KAVRAM : instanceof ve tür dönüşümü -> açılan ekranın denetleyicisi BeklemeDenetleyici mi  Slide02 s.34-36, s.37
- * SLAYT DIŞI: ListView, ComboBox, TextArea ve fx:include (nedeni muayene.fxml'de), ChangeListener
+ * SLAYT DIŞI: ListView, ComboBox, TextArea, FlowPane ve fx:include (nedeni muayene.fxml'de), ChangeListener
  *          (nedeni BeklemeDenetleyici'de), KeyEvent (Enter tuşu), Tooltip, Pos, Priority ve
  *          Control.USE_PREF_SIZE (sıra satırında ipucu ve hizalama; süre kesilmesin, ad kısalsın),
  *          initialize() (nedeni EkranDenetleyici'de).
@@ -131,7 +132,7 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
     private Label bosYatakBilgisi;
 
     @FXML
-    private HBox kararSatiri;
+    private FlowPane kararSatiri;
 
     @FXML
     private Button taburcuDugmesi;
@@ -697,8 +698,8 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
         ad.setMaxWidth(Double.MAX_VALUE);
         ad.setTooltip(new Tooltip(Bicim.kimlikOzeti(basvuru.getHasta()) + Bicim.AYRAC + basvuru.getSikayet()));
         HBox.setHgrow(ad, Priority.ALWAYS);
+        // Süre ("1 sa 9 dk") düz yazıyla; eşit aralıklı yazı tipi sözcükleri dağıtırdı.
         Label sure = new Label(Bicim.dakikaMetni(basvuru.beklemeDakikasi()));
-        sure.getStyleClass().add("sayi");
         sure.setMinWidth(Control.USE_PREF_SIZE);
         HBox satir = new HBox(6, sira, duzey, ad, sure);
         satir.setAlignment(Pos.CENTER_LEFT);

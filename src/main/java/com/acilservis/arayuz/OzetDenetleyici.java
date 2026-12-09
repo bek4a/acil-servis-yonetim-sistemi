@@ -228,8 +228,8 @@ public class OzetDenetleyici extends EkranDenetleyici {
                 + "saniyede bir çekirdekten yeniden alınır.\n\n"
                 + "SÜRE HEDEFİ AŞILDI kartı, Tebliğ Ek-4'teki hedefi (Kırmızı 1 hiç bekletilmeden, Kırmızı 2 10 "
                 + "dakika içinde) aşmış bekleyenleri gösterir; süre gelişten ölçülür (proje yorumu). UZUN BEKLEME "
-                + "kartındaki eşik bir yerel ayardır (proje varsayımı; Tebliğ'de yoktur). Kartlardaki \"Bekleme listesinde "
-                + "göster\" bağlantısı Bekleme listesini o görünümle açar.\n\n"
+                + "kartındaki eşik bir yerel ayardır (proje varsayımı; Tebliğ'de yoktur). Kartlardaki \"Listede göster\" "
+                + "bağlantısı Bekleme listesini o görünümle açar.\n\n"
                 + "Muayene sırası tablosu doktorun çağıracağı ilk beş hastadır; triyaj bekleyenler düzey almadan bu "
                 + "sıraya girmez, onlar tablonun altında ayrıca sayılır. \"Son 24 saat\" kartı gelen başvuruları ve "
                 + "kapanışları gösterir; hatalı kayıtlar gelenlere sayılmaz.";

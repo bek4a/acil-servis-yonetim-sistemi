@@ -1,6 +1,7 @@
 package com.acilservis.arayuz;
 
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.TabPane;
 
 /*
@@ -81,6 +82,33 @@ public class YonetimDenetleyici extends EkranDenetleyici {
         ayarlarController.yenile();
         yedeklerController.yenile();
         gunlukController.yenile();
+    }
+
+    /**
+     * Sekmeli ekranın kendi sonuç etiketi yoktur (her sekmenin vardır): ana pencerenin verdiği başarı
+     * mesajı (ör. "Şifreniz değiştirildi") açık sekmenin etiketine yazılır.
+     *
+     * @param mesaj kullanıcıya gösterilecek cümle
+     */
+    @Override
+    protected void basariGoster(String mesaj) {
+        acikSekme().basariGoster(mesaj);
+    }
+
+    /**
+     * @param mesaj kullanıcıya gösterilecek hata cümlesi; açık sekmenin etiketine yazılır
+     */
+    @Override
+    protected void hataGoster(String mesaj) {
+        acikSekme().hataGoster(mesaj);
+    }
+
+    /**
+     * @return alt pencerelerin sahibi: açık sekmenin sonuç etiketi (bu ekranın kendi etiketi yoktur)
+     */
+    @Override
+    protected Node sahipOge() {
+        return acikSekme().sahipOge();
     }
 
     /** Esc açık sekmenin formunu temizler. */

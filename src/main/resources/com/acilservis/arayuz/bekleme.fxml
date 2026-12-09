@@ -12,15 +12,16 @@
            satırları ve hücre içerikleri denetleyicide doldurulur.
   KLAVYE : Tabloda ok tuşları satır seçer, Enter seçili hastanın geçmişini açar; Esc görünümü
            "Muayene sırası"na döndürür. Düğmelerin altı çizili harfi Alt ile basılır.
-  SLAYT DIŞI: TableView, TableColumn, ComboBox, ToggleButton, ToggleGroup, HBox, Region,
-           fx:include. Başvurular sütunları olan bir tablo olduğu için TableView; görünüm
+  SLAYT DIŞI: TableView, TableColumn, ComboBox, ToggleButton, ToggleGroup, HBox, Region, FlowPane,
+           fx:include. FlowPane görünüm düğmelerini dar pencerede iki satıra kırar. Başvurular sütunları olan bir tablo olduğu için TableView; görünüm
            seçimi bitişik, yalnızca biri seçilebilen düğmelerle (ToggleButton + ToggleGroup);
            süzgeç seçenekleri sabit bir listeden seçildiği için ComboBox; aynı hasta kartını iki
            ekranda kullanmak için fx:include (bir FXML dosyasını başka birinin içine almak; Scene
            Builder'da "Include FXML"). Sütunlar sıralanamaz (sortable="false"): tablonun sırası
            çekirdeğin verdiği sıradır, başlığa tıklayınca bozulmamalıdır. Sütun genişlikleri
            CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN ile tablonun enine yayılır. Hasta ve Şikâyet
-           hücrelerine sığmayan metin, fareyle üstüne gelince ipucunda tam görünür.
+           hücrelerine sığmayan metin, fareyle üstüne gelince ipucunda tam görünür. Sütunların en
+           küçük genişlikleri toplamı 1024 piksellik pencerede (ya da %125 yazıyla 1280'de) tabloya sığar.
 -->
 
 <?import javafx.geometry.Insets?>
@@ -31,6 +32,7 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
@@ -68,7 +70,9 @@
 
     <!-- Tablo kartı: görünüm seçimi, açıklama ve süzgeçler, tablo -->
     <VBox spacing="10.0" styleClass="kart, kart-sik">
-        <HBox alignment="CENTER_LEFT" spacing="0.0" styleClass="aralik-secimi">
+        <!-- FlowPane: düğmeler geniş pencerede tek satırda; dar pencerede (1024 piksel, %125 yazı) sığmayan
+             düğme alt satıra iner, hiçbiri kesilmez -->
+        <FlowPane alignment="CENTER_LEFT" vgap="6.0" styleClass="aralik-secimi">
             <ToggleButton fx:id="muayeneDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGorunumClick"
                           selected="true" text="Muayene sırası" toggleGroup="$gorunumGrubu"/>
             <ToggleButton fx:id="hedefDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGorunumClick"
@@ -79,7 +83,7 @@
                           text="Triyaj sırası" toggleGroup="$gorunumGrubu"/>
             <ToggleButton fx:id="tumDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGorunumClick"
                           text="Tüm açık başvurular" toggleGroup="$gorunumGrubu"/>
-        </HBox>
+        </FlowPane>
         <HBox alignment="CENTER_LEFT" spacing="12.0">
             <Label fx:id="gorunumAciklamasi" maxWidth="Infinity" styleClass="ipucu" wrapText="true"
                    HBox.hgrow="ALWAYS"/>
@@ -97,25 +101,25 @@
         </HBox>
         <TableView fx:id="basvuruTablosu" fixedCellSize="38.0" minHeight="160.0" minWidth="300.0" prefHeight="232.0">
             <columns>
-                <TableColumn fx:id="siraSutunu" minWidth="44.0" prefWidth="50.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="siraSutunu" minWidth="48.0" prefWidth="50.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Sıra"/>
-                <TableColumn fx:id="protokolSutunu" minWidth="76.0" prefWidth="80.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="protokolSutunu" minWidth="84.0" prefWidth="80.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Protokol"/>
-                <TableColumn fx:id="hastaSutunu" minWidth="170.0" prefWidth="196.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="hastaSutunu" minWidth="90.0" prefWidth="196.0" reorderable="false" sortable="false"
                              text="Hasta"/>
-                <TableColumn fx:id="sikayetSutunu" minWidth="96.0" prefWidth="120.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="sikayetSutunu" minWidth="64.0" prefWidth="120.0" reorderable="false" sortable="false"
                              text="Şikâyet"/>
-                <TableColumn fx:id="triyajSutunu" minWidth="108.0" prefWidth="116.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="triyajSutunu" minWidth="96.0" prefWidth="116.0" reorderable="false" sortable="false"
                              text="Triyaj"/>
-                <TableColumn fx:id="durumSutunu" minWidth="136.0" prefWidth="140.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="durumSutunu" minWidth="92.0" prefWidth="140.0" reorderable="false" sortable="false"
                              text="Durum"/>
-                <TableColumn fx:id="beklemeSutunu" minWidth="110.0" prefWidth="112.0" reorderable="false" sortable="false"
-                             styleClass="sayi-sutun" text="Bekleme"/>
-                <TableColumn fx:id="uyariSutunu" minWidth="222.0" prefWidth="230.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="beklemeSutunu" minWidth="80.0" prefWidth="112.0" reorderable="false" sortable="false"
+                             text="Bekleme"/>
+                <TableColumn fx:id="uyariSutunu" minWidth="200.0" prefWidth="230.0" reorderable="false" sortable="false"
                              text="Uyarı"/>
-                <TableColumn fx:id="doktorSutunu" minWidth="90.0" prefWidth="104.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="doktorSutunu" minWidth="76.0" prefWidth="104.0" reorderable="false" sortable="false"
                              text="Doktor"/>
-                <TableColumn fx:id="yatakSutunu" minWidth="62.0" prefWidth="66.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="yatakSutunu" minWidth="58.0" prefWidth="66.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Yatak"/>
             </columns>
             <columnResizePolicy>

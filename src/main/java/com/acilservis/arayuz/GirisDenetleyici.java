@@ -84,9 +84,13 @@ public class GirisDenetleyici extends EkranDenetleyici {
     @FXML
     private VBox uyariBandi;
 
-    /** Banttaki başlık, ör. "YÜKLEME UYARISI (2)". */
+    /** Banttaki başlık: tek uyarıda "UYARI", birden çokta "UYARI (2)". */
     @FXML
     private Label uyariBasligi;
+
+    /** Formun altındaki hesap bilgisi (kipe göre metni hesapBilgisiniYaz yazar). */
+    @FXML
+    private Label hesapBilgisi;
 
     /** Bandın satırları (her uyarı bir etiket) bu kutuya eklenir. */
     @FXML
@@ -139,6 +143,25 @@ public class GirisDenetleyici extends EkranDenetleyici {
             kilitKartiniDoldur(kilit);
         }
         uyarilariGoster(uyarilariTopla());
+        hesapBilgisiniYaz();
+    }
+
+    /**
+     * Formun altındaki hesap bilgisini yazar. Sunum ve ekran görüntüsü kiplerinde veri her
+     * seferinde yeni kurulur, deneme hesaplarının şifresi kesin olarak bilinir ve yazılır. Gerçek
+     * veri klasöründe şifre değiştirilmiş olabilir: ekran kayıtlı bir şifreyi bilmez ve göstermez;
+     * yalnızca ilk açılışın şifresi ve değiştirilmesi gerektiği söylenir.
+     */
+    private void hesapBilgisiniYaz() {
+        if (Oturum.isSunumKipi() || Oturum.isEkranGoruntusuKipi()) {
+            hesapBilgisi.setText("Deneme hesapları: elif (doktor, yönetici), isil (hemşire), gokhan (kayıt "
+                    + "görevlisi); şifre hepsinde 1234. Bu sürümdeki bütün hasta ve personel bilgileri uydurmadır.");
+        }
+        else {
+            hesapBilgisi.setText("İlk açılışta elif, isil ve gokhan hesapları 1234 şifresiyle oluşturulur; bu "
+                    + "şifreyi oturum açtıktan sonra menüdeki \"Şifre değiştir\" ile değiştirin. Bütün hasta ve "
+                    + "personel bilgileri uydurmadır.");
+        }
     }
 
     /**

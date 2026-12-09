@@ -45,13 +45,17 @@ public class SifreDegistirDenetleyici {
     @FXML
     private Label sonuc;
 
+    /** Şifre bu pencerede değiştirildiyse true; ana pencere buna bakıp başarı mesajı yazar. */
+    private boolean degisti = false;
+
     /**
      * Şifre değiştirme penceresini açar. Normalde kullanıcı kapatana kadar bekler; ekran görüntüsü
      * kipinde beklemeden döner (örnek hata göstermek için denetleyici döndürülür).
      * AKIŞ:
      *   1) AltPencere sifre-degistir.fxml'i yükler; bu sınıfın bir nesnesi oluşur,
      *   2) pencerenin üstüne oturum açmış kişinin adı yazılır,
-     *   3) pencere gösterilir; şifre değişince onDegistirClick pencereyi kapatır.
+     *   3) pencere gösterilir; şifre değişince onDegistirClick pencereyi kapatır, ac() döner;
+     *      çağıran isDegisti() ile sonucu öğrenir.
      *
      * @param sahipOge pencerenin üstünde açılacağı ana penceredeki bir öğe
      * @return pencerenin denetleyicisi; pencere açılamadıysa null
@@ -81,7 +85,8 @@ public class SifreDegistirDenetleyici {
      *      denetleyip tuzlu özet olarak saklar ve kaydeder,
      *   4) GecersizVeriHatasi gelirse alan adına göre alan işaretlenir; VeriDosyasiHatasi gelirse
      *      "kaydedilemedi, işlem yapılmadı" yazılır (eski şifre geçerli kalır),
-     *   5) başarılıysa pencere kapanır; ana pencerenin üst çubuğu "Şifre değiştirildi" yazar.
+     *   5) başarılıysa degisti true olur ve pencere kapanır; ana pencere açık ekranın sonuç
+     *      etiketine mavi "Şifreniz değiştirildi" yazar (üst çubuktaki "Son işlem" de değişir).
      * FXML'deki onAction="#onDegistirClick" bu metoda bağlıdır.
      */
     @FXML
@@ -98,6 +103,7 @@ public class SifreDegistirDenetleyici {
         }
         try {
             Oturum.getYonetim().sifreDegistir(eskiSifre.getText(), yeniSifre.getText());
+            degisti = true;
             sonuc.getScene().getWindow().hide();
         }
         catch (GecersizVeriHatasi ex) {
@@ -115,6 +121,11 @@ public class SifreDegistirDenetleyici {
                     + " Eski şifreniz geçerli.", true);
         }
         AltPencere.boyutunuUydur(sonuc);
+    }
+
+    /** @return şifre bu pencerede değiştirildiyse true */
+    public boolean isDegisti() {
+        return degisti;
     }
 
     /**
