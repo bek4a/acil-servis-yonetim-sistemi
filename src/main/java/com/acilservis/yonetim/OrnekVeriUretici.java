@@ -220,8 +220,9 @@ public class OrnekVeriUretici {
 
     /**
      * Örnek veride kullanılacak triyaj düzeyini seçer: ölçümden gelen öneri; öneri yoksa
-     * (ölçümler hiçbir kurala uymuyorsa) Yeşil. Ambulansla gelen hastaya yeşil verilmez,
-     * Sarı kategori 2 seçilir (Tebliğ madde 8/5). Gerçek kullanımda düzeyi personel seçer;
+     * (ölçümler hiçbir kurala uymuyorsa) Yeşil. Ambulansla gelen hasta kırmızı ya da sarı
+     * alana alınır, yeşil verilmez (Tebliğ madde 8/5); örnek veride bu durumda Sarı kategori 2
+     * seçilir (proje varsayımı: madde 8/5 kategori söylemez). Gerçek kullanımda düzeyi personel seçer;
      * bu metot yalnızca uydurma veri içindir.
      * static: nesnenin alanlarını kullanmaz; PanoTanitimi de nesne oluşturmadan çağırır.
      *

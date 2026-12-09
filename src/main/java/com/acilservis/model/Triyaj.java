@@ -70,8 +70,8 @@ public final class Triyaj {
     }
 
     /**
-     * Düzeyin Ek-4'teki süre hedefini verir: hasta gelişinden en geç kaç dakika içinde
-     * değerlendirilmeye (muayeneye) alınmalı.
+     * Düzeyin Ek-4'teki süre hedefini (dakika) verir. Ek-4 sürenin hangi andan ölçüleceğini
+     * yazmaz; sürenin gelişten muayeneye kadar ölçülmesi proje yorumudur (bkz. dosya başı NEDEN).
      * KAYNAK: Tebliğ Ek-4, Kırmızı kategori 1 "hiç bekletilmeden kırmızı alana alınır" -> 0;
      *         Tebliğ Ek-4, Kırmızı kategori 2 "10 dakika içerisinde değerlendirilip tedavi
      *         edilmesi gerekli durumlar" -> 10. Sarı ve Yeşil için Ek-4 dakika vermez.

@@ -26,13 +26,22 @@ import com.acilservis.model.VitalBulgu;
  *          değerlerle ilgilidir; başvurunun başka bir bilgisine gerek yoktur. Parametre az
  *          olunca her kural tek satırla sınanabilir. İleride yaşa ya da şikâyete bakan bir
  *          kural gerekirse imza o zaman genişletilir.
- * NEDEN  : Ek-4'te bulunmayan bir eşik kullanan kuralın kaynak metninde "proje varsayımı"
- *          yazar; isProjeVarsayimi() buna bakar. Böylece ekran ve rapor, hangi gerekçenin
- *          tebliğden, hangisinin projenin kendi seçiminden geldiğini ayırabilir.
+ * NEDEN  : Projede iki ayrı ad kullanılır ve ikisi karıştırılmaz:
+ *          - "proje varsayımı": tebliğde YAZMAYAN bir sayı (ör. Sarı 2'deki "anormal nabız"
+ *            için 60 ve 100). Böyle kurallar isProjeVarsayimi() metodunu true döndürecek
+ *            biçimde override eder.
+ *          - "proje yorumu": sayı tebliğdendir ama metnin OKUNUŞU projenindir (ör. iki eşiği
+ *            ayıran virgülün "veya" sayılması, bir ölçütün yalnızca ölçülebilen kısmına
+ *            bakılması). Böyle kurallar isProjeYorumu() metodunu override eder.
+ *          Üst sınıfta ikisi de false döner; alt sınıf kendi durumunu söyler (dinamik bağlama,
+ *          Slide02 s.30-33). Bilgi metne gömülmez: kaynak metni değişse de sonuç değişmez.
+ *          Ekran ve rapor bu iki metotla gerekçenin tebliğden mi, projenin seçiminden mi
+ *          geldiğini gösterir; gerekçe zorunluluğu da yalnızca proje varsayımı OLMAYAN
+ *          kurallara bakar (bkz. TriyajOnerisi.gerekceGerekirMi).
  */
 public abstract class TriyajKurali implements Comparable<TriyajKurali> {
 
-    /** Ek-4'te bulunmayan eşiklerin kaynak metninde geçen ifade. */
+    /** Ek-4'te bulunmayan eşikleri kullanan kuralların gerekçe ve kaynak metninde geçen ifade. */
     public static final String PROJE_VARSAYIMI = "proje varsayımı";
 
     /** Kuralın önerdiği düzey (Triyaj sınıfındaki sabitlerden biri). */
@@ -85,9 +94,24 @@ public abstract class TriyajKurali implements Comparable<TriyajKurali> {
         return kaynak;
     }
 
-    /** @return eşik Ek-4'te yoksa (kaynak metninde "proje varsayımı" geçiyorsa) true */
+    /**
+     * Kuralın eşiği tebliğde yazıyor mu? Üst sınıf "yazıyor" der; eşiği tebliğde olmayan
+     * kurallar bu metodu override edip true döndürür.
+     *
+     * @return eşik Ek-4'te yoksa (proje varsayımıysa) true; burada false
+     */
     public boolean isProjeVarsayimi() {
-        return kaynak.contains(PROJE_VARSAYIMI);
+        return false;
+    }
+
+    /**
+     * Eşik tebliğden olduğu hâlde metnin okunuşu projenin mi? Üst sınıf "hayır" der; okunuşu
+     * projenin olan kurallar bu metodu override edip true döndürür.
+     *
+     * @return tebliğ metninin okunuşu proje yorumuysa true; burada false
+     */
+    public boolean isProjeYorumu() {
+        return false;
     }
 
     /**
@@ -101,7 +125,7 @@ public abstract class TriyajKurali implements Comparable<TriyajKurali> {
         return Integer.compare(this.duzey, diger.duzey);
     }
 
-    /** @return ör. "Kırmızı (kategori 2): Kalp hızı<50 veya >150 olması [Tebliğ Ek-4, Kırmızı kategori 2]" */
+    /** @return ör. "Kırmızı (kategori 1): Solunum sayısı < 10/dakika [Tebliğ Ek-4, Kırmızı kategori 1]" */
     @Override
     public String toString() {
         return Triyaj.adiniVer(duzey) + ": " + gerekce + " [" + kaynak + "]";

@@ -136,7 +136,8 @@ public abstract class DosyaDeposu {
      * @throws VeriDosyasiHatasi dosya yazılamaz ya da yerine konamazsa
      */
     protected void satirlariYaz(ArrayList<String> satirlar) throws VeriDosyasiHatasi {
-        IkiAsamaliKayit kayit = new IkiAsamaliKayit(veriKlasoru);
+        // Tek dosya: onaysız (bkz. IkiAsamaliKayit, TEK DOSYA); "kayit.onay"a dokunmaz.
+        IkiAsamaliKayit kayit = new IkiAsamaliKayit(veriKlasoru, false);
         kayit.ekle(this, satirlar);
         kayit.tamamla();
     }

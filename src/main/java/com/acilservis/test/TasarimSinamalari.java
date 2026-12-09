@@ -384,8 +384,9 @@ public class TasarimSinamalari {
                 html.contains("ALERJİ: Penisilin") && html.contains("<td>KB-") && html.contains("Kesik, &quot;derin&quot; &lt;el&gt;")
                         && !html.contains("<el>"));
         denetle("Nöbet devri: özet; gelen başvuru, Kırmızı 2 hedef oranı (Tebliğ Ek-4), nöbet süresi proje varsayımı",
-                html.contains("<td>Gelen başvuru</td><td>3 (ambulansla 1, ayaktan 2)</td>")
-                        && html.contains("10 dakika içinde muayene (Tebliğ Ek-4)") && html.contains("8 saat (proje varsayımı)"));
+                html.contains("<td>Gelen başvuru</td><td>3 (ambulansla 1, ayaktan 2; hatalı kayıtlar hariç)</td>")
+                        && html.contains("gelişten 10 dakika içinde muayene (hedef Tebliğ Ek-4; gelişten ölçmek proje yorumu)")
+                        && html.contains("8 saat (proje varsayımı)"));
         String csv = icerik(yonetim.nobetDevirRaporuYaz(RaporYazici.CSV));
         // Kayıtta ";" virgüle çevrilir (dosya ayracı); tırnak kalır ve CSV'de alan tırnaklanır.
         denetle("Nöbet devri (CSV): şikâyetteki tırnak, tırnaklı alanda ikilenerek bozulmadan saklanır",

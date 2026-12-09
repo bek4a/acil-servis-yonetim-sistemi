@@ -284,8 +284,9 @@ public class PanoTanitimi implements VeriKaynagi {
      *      bir kopya kurulur (dosyadan okurken kullanılan yapıcıyla),
      *   3) yönetici doktor oturumuyla ornekBasvuruEkle çağrılır,
      *   4) istenirse hemşire oturumuyla ölçüm alınır, triyajOner'in önerisi uygulanır; öneri
-     *      yoksa (ölçümler hiçbir kurala uymuyorsa) örnek veri için Yeşil seçilir, ambulansla
-     *      gelen hastaya ise yeşil verilmez, Sarı kategori 2 seçilir (Tebliğ madde 8/5).
+     *      yoksa (ölçümler hiçbir kurala uymuyorsa) örnek veri için Yeşil seçilir; ambulansla
+     *      gelen hasta kırmızı ya da sarı alana alınır, yeşil verilmez (Tebliğ madde 8/5), örnek
+     *      veride bu durumda Sarı kategori 2 seçilir (proje varsayımı: madde kategori söylemez).
      *
      * @param dakikaOnce     hastanın kaç dakika önce geldiği (0: şimdi)
      * @param triyajYapilsin false ise başvuru triyaj bekliyor olarak kalır

@@ -39,6 +39,8 @@ import java.util.Scanner;
  *          güvenilir (masaüstü: hızlı yol); okunmazsa günlük her satırda okunup yeniden
  *          yazılır (yavaş ama doğru yol). Birkaç bin satırlık günlük birkaç yüz KB'dır;
  *          yeniden yazmak her işlemde zaten yeniden yazılan veri dosyalarıyla aynı ölçüdedir.
+ *          Yeniden yazma tek dosyalık iki aşamalı kayıttır (DosyaDeposu.satirlariYaz): onay
+ *          dosyası yazmaz, veri dosyalarının "kayit.onay" dosyasına dokunmaz.
  */
 public class IslemGunlugu extends DosyaDeposu {
 
@@ -183,6 +185,8 @@ public class IslemGunlugu extends DosyaDeposu {
             try (PrintWriter yazici = new PrintWriter(deneme, "UTF-8")) {
                 yazici.println("1");
             }
+            // SLAYT DIŞI: ekleme kipi (bkz. sonaEkle); burada yalnızca bu ortamda güvenilir olup
+            // olmadığını denemek için kullanılır.
             try (PrintWriter yazici = new PrintWriter(
                     new OutputStreamWriter(new FileOutputStream(deneme, true), "UTF-8"))) {
                 yazici.println("2");

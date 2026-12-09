@@ -526,9 +526,11 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
      * muayeneye alınmadıysa verilen ana (açıksa) ya da çıkışa (kapandıysa) kadar.
      * Hedefi olmayan düzeyde (Sarı, Yeşil, triyaj yapılmamış) hiçbir zaman aşılmaz. Eski
      * kayıtta hasta muayene edilmiş ama muayene zamanı yazılmamışsa süre bilinmez: false.
+     * Karşılaştırma milisaniyeyle yapılır: tam dakikaya kesilseydi 10 dk 59 sn bekleyen
+     * Kırmızı 2 hasta "aşılmadı" sayılır, fiilî sınır 11 dakika olurdu.
      *
      * @param simdi açık başvuruda sürenin hesaplanacağı an
-     * @return geçen dakika hedeften büyükse true
+     * @return geçen süre hedeften (hedef dakika x 60 000 ms) uzunsa true
      */
     public boolean hedefAsildiMi(Date simdi) {
         int hedef = hedefDakikasi();
@@ -545,7 +547,23 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         if (bitis == null) {
             bitis = simdi;
         }
-        return dakikaFarki(gelisZamani, bitis) > hedef;
+        return bitis.getTime() - gelisZamani.getTime() > hedef * 60000L;
+    }
+
+    /**
+     * Hasta, düzeyinin Ek-4 süre hedefi içinde muayeneye alındı mı? (İstatistikteki Kırmızı 2
+     * oranının payı.) hedefAsildiMi gibi milisaniyeyle karşılaştırır: 10 dk 0 sn içeride,
+     * 10 dk 1 sn dışarıdadır.
+     *
+     * @return hedefi olan bir düzeyde muayene zamanı biliniyor ve gelişten en geç hedef
+     *         dakika sonra ise true; hedef yoksa ya da muayene zamanı bilinmiyorsa false
+     */
+    public boolean hedefIcindeMuayeneEdildiMi() {
+        int hedef = hedefDakikasi();
+        if (hedef == Triyaj.HEDEF_YOK || muayeneZamani == null) {
+            return false;
+        }
+        return muayeneZamani.getTime() - gelisZamani.getTime() <= hedef * 60000L;
     }
 
     /**

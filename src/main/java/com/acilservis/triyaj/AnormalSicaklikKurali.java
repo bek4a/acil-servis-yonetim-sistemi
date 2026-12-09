@@ -7,14 +7,15 @@ import com.acilservis.model.VitalBulgu;
  * DOSYA  : AnormalSicaklikKurali.java
  * GÖREVİ : Vücut sıcaklığı anormal: 38,0 °C ve üstü ya da 35,0 °C'nin altı (proje varsayımı).
  *          Sarı kategori 2 önerir.
- * KAVRAM : Soyut metodu override etme                              Slide04 s.4-10, Slide02 s.21-23
+ * KAVRAM : Soyut metodu ve üst sınıfın metodunu override etme       Slide04 s.4-10, Slide02 s.21-23
  * İLİŞKİ : TriyajKurali (üst sınıf), TriyajDegerlendirici (kullanır)
  * KAYNAK : Tebliğ Ek-4, Sarı kategori 2: "(Solunum sayısı, nabız, kan basıncı, oksijen
  *          saturasyonu, vücut sıcaklığı anormal olan hastalar ...)". Ek-4 "anormal"in sınırını
  *          sayıyla vermez.
  * NEDEN  : Aşağıdaki eşikler PROJE VARSAYIMIDIR (yetişkin için yaygın olağan aralık alındı);
- *          tebliğde yazmaz. Kaynak metninde de "proje varsayımı" yazar; ekran bunu ayrıca
- *          belirtebilir (isProjeVarsayimi). Düzeyi her zaman personel seçer.
+ *          tebliğde yazmaz. Gerekçe ve kaynak metninde de "proje varsayımı" yazar; ekran bunu
+ *          ayrıca belirtebilir: sınıf isProjeVarsayimi() metodunu true döndürecek biçimde
+ *          override eder. Düzeyi her zaman personel seçer.
  */
 public class AnormalSicaklikKurali extends TriyajKurali {
 
@@ -36,5 +37,11 @@ public class AnormalSicaklikKurali extends TriyajKurali {
     @Override
     public boolean uyarMi(VitalBulgu vital) {
         return vital.getAtes() >= ATES_ESIGI || vital.getAtes() < DUSUK_ESIK;
+    }
+
+    /** @return true: eşik Ek-4'te yazmaz, proje varsayımıdır (üst sınıfın false'unu override eder) */
+    @Override
+    public boolean isProjeVarsayimi() {
+        return true;
     }
 }

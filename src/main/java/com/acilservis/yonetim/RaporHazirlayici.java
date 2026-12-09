@@ -279,7 +279,7 @@ class RaporHazirlayici {
         rapor.ozetEkle("Nöbet aralığı", IslemGunlugu.zamanMetni(ist.getBaslangic()) + " - "
                 + IslemGunlugu.zamanMetni(simdi));
         rapor.ozetEkle("Gelen başvuru", ist.getGelisSayisi() + " (ambulansla " + ist.ambulansSayisi()
-                + ", ayaktan " + ist.ayaktanSayisi() + ")");
+                + ", ayaktan " + ist.ayaktanSayisi() + "; hatalı kayıtlar hariç)");
         int[] duzeyler = ist.duzeyeGoreSayilar();
         for (int kod = Triyaj.KIRMIZI_1; kod <= Triyaj.YESIL; kod++) {
             rapor.ozetEkle("Gelenlerden " + Triyaj.adiniVer(kod), String.valueOf(duzeyler[kod]));
@@ -296,7 +296,8 @@ class RaporHazirlayici {
         if (oran != null) {
             oranMetni = oran.toString();
         }
-        rapor.ozetEkle("Kırmızı 2'de 10 dakika içinde muayene (Tebliğ Ek-4)", oranMetni);
+        rapor.ozetEkle("Kırmızı 2'de gelişten 10 dakika içinde muayene (hedef Tebliğ Ek-4; gelişten ölçmek proje yorumu)",
+                oranMetni);
         rapor.ozetEkle("Yatak doluluğu", ist.yatakDolulugu().toString());
         rapor.ozetEkle("Uzun bekleyen (yerel ayar / proje varsayımı, " + yonetim.getUzunBeklemeEsigiDakika()
                 + " dk üstü)", String.valueOf(yonetim.uzunBekleyenler().size()));

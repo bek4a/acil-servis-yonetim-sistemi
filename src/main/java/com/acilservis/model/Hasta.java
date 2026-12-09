@@ -205,16 +205,20 @@ public class Hasta extends Kisi {
      * Kayıtlı hastanın yeni başvurusunda verilen alerji bilgisini kayda katar. Hiçbir bilgi
      * sessizce atılmaz ve izsiz silinmez.
      * AKIŞ:
-     *   1) yeni bilgi "sorulmadı" ise ya da kayıttakiyle aynıysa değişiklik yoktur (null döner),
+     *   1) yeni bilgi "sorulmadı" ise ya da durum kayıttakiyle aynıysa ("var" dışında)
+     *      değişiklik yoktur (null döner),
      *   2) yeni bilgi "alerjisi var" ise: kayıtta da varsa yeni not eskisinin sonuna eklenir;
-     *      kayıtta yoksa durum "var" olur (önceki durum dönen cümlede yazar),
+     *      not, kayıttaki parçalardan biriyle (Türkçe küçük harfle) AYNIYSA eklenmez ama yine
+     *      cümle döner ("zaten kayıtlı"), böylece bildirilen bilgi günlükte iz bırakır; kayıtta
+     *      alerji yoksa durum "var" olur (önceki durum dönen cümlede yazar),
      *   3) yeni bilgi "yok" ama kayıtta alerji varsa kayıt DEĞİŞTİRİLMEZ, çelişki bildirilir,
      *   4) yeni bilgi "yok" ya da "öğrenilemedi" ise yalnızca daha az bilgi taşıyan kaydın
      *      ("sorulmadı", "öğrenilemedi") yerine geçer.
      *
      * @param yeniDurum kayıtta verilen alerji durumu
      * @param yeniNot   kayıtta verilen alerji notu
-     * @return ne olduğunu anlatan cümle (günlüğe yazılır); değişiklik yoksa null
+     * @return ne olduğunu anlatan cümle (günlüğe yazılır); "sorulmadı" ya da aynı durum
+     *         bildirildiyse null
      * @throws GecersizVeriHatasi durum tanımsızsa ya da "var" seçilip not boşsa
      */
     public String alerjiBilgisiEkle(int yeniDurum, String yeniNot) throws GecersizVeriHatasi {
@@ -230,12 +234,13 @@ public class Hasta extends Kisi {
                 setAlerji(ALERJI_VAR, temiz);
                 return "Alerji bilgisi eklendi: " + temiz + " (önceki kayıt: " + onceki + ")";
             }
-            // Aynı alerji (büyük-küçük harf farkıyla) zaten yazılıysa ikinci kez eklenmez.
-            if (alerjiNotu.toLowerCase().contains(temiz.toLowerCase())) {
-                return null;
+            // Yalnızca kayıtta olmayan parçalar eklenir; hepsi yazılıysa bildirildiği yine söylenir.
+            String eksik = kayittaOlmayanParcalar(temiz);
+            if (eksik.isEmpty()) {
+                return "Alerji notu zaten kayıtlı: " + temiz + " (değişiklik yok)";
             }
-            setAlerji(ALERJI_VAR, alerjiNotu + NOT_AYRACI + temiz);
-            return "Alerji notuna eklendi: " + temiz + " (önceki not korundu)";
+            setAlerji(ALERJI_VAR, alerjiNotu + NOT_AYRACI + eksik);
+            return "Alerji notuna eklendi: " + eksik + " (önceki not korundu)";
         }
         if (alerjiDurumu == ALERJI_VAR) {
             return "UYARI: kayıtta alerji var (" + alerjiNotu + ") ama bu başvuruda \""
@@ -246,6 +251,36 @@ public class Hasta extends Kisi {
             return "Alerji durumu güncellendi: " + onceki + " -> " + alerjiDurumuAdi(yeniDurum);
         }
         return null;
+    }
+
+    /**
+     * Yeni notun NOT_AYRACI (" / ") ile ayrılmış parçalarından kayıtta OLMAYANLARI verir.
+     * Parçalar bütün olarak karşılaştırılır (equals): "Kedi", "Kediotu" parçasının içinde geçse
+     * de aynı alerji sayılmaz. Karşılaştırma Türkçe küçük harfle yapılır (Kaydedilebilir.kucukHarfe).
+     * Ekran kayıttaki notun tamamını ("Penisilin / Aspirin") yeniden gönderse de bir şey eklenmez.
+     *
+     * @param yeniNot temizlenmiş yeni alerji notu
+     * @return kayıtta olmayan parçalar " / " ile birleşik; hepsi kayıtlıysa boş metin
+     */
+    private String kayittaOlmayanParcalar(String yeniNot) {
+        // split'e verilen " / " düzenli ifadede özel karakter içermez; metin olduğu gibi aranır.
+        String[] kayitli = alerjiNotu.split(NOT_AYRACI);
+        String[] yeniler = yeniNot.split(NOT_AYRACI);
+        String eksik = "";
+        for (int i = 0; i < yeniler.length; i++) {
+            String parca = yeniler[i].trim();
+            boolean var = parca.isEmpty();
+            for (int j = 0; j < kayitli.length && !var; j++) {
+                var = Kaydedilebilir.kucukHarfe(kayitli[j]).equals(Kaydedilebilir.kucukHarfe(parca));
+            }
+            if (!var && eksik.isEmpty()) {
+                eksik = parca;
+            }
+            else if (!var) {
+                eksik = eksik + NOT_AYRACI + parca;
+            }
+        }
+        return eksik;
     }
 
     /**

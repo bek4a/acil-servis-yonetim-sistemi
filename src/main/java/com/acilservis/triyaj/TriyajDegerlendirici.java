@@ -20,6 +20,11 @@ import java.util.ArrayList;
  *          gerekçe vermiyordu. Şimdi her ölçüt kendi sınıfındadır ve kaynağını taşır. Yeni bir
  *          kural eklemek için bir sınıf yazılır ve ek4Degerlendiricisi() içine bir kuralEkle
  *          satırı eklenir; başka hiçbir yer değişmez.
+ * NEDEN  : Ek-4 Sarı kategori 2 tanımında sayıyla verilmiş bir ölçüt daha vardır: "subjektif
+ *          ağrı skoru maksimum skorun % 80'i olan hastalar". Sistem ağrı skorunu ölçmez
+ *          (VitalBulgu'da böyle bir alan yoktur, ekran da sormaz); bu yüzden bu ölçüt kural
+ *          olarak yazılmadı, personel değerlendirir. Ağrı skoru bir gün ölçülürse VitalBulgu'ya
+ *          alan, buraya da bir AgriSkoruKurali ve bir kuralEkle satırı eklenir.
  */
 public class TriyajDegerlendirici {
 

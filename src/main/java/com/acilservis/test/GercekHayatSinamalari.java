@@ -14,12 +14,15 @@ import com.acilservis.model.Hemsire;
 import com.acilservis.model.Islem;
 import com.acilservis.model.KayitGorevlisi;
 import com.acilservis.model.KimligiBilinmeyenHasta;
+import com.acilservis.model.Oran;
 import com.acilservis.model.Triyaj;
 import com.acilservis.model.TriyajKaydi;
 import com.acilservis.model.VitalBulgu;
+import com.acilservis.model.Yatak;
 import com.acilservis.pano.PanoVerisi;
 import com.acilservis.veri.IkiAsamaliKayit;
 import com.acilservis.yonetim.AcilServisYonetimi;
+import com.acilservis.yonetim.IstatistikHesaplayici;
 import com.acilservis.yonetim.OrnekVeriUretici;
 
 import java.io.File;
@@ -238,6 +241,7 @@ public class GercekHayatSinamalari {
      */
     static void zamanSinamalari() throws AcilServisHatasi, IOException {
         hedefSinamalari();
+        saniyeSinirSinamalari();
         zamanDamgasiSinamalari();
         bekleyenListeSinamalari();
     }
@@ -280,6 +284,50 @@ public class GercekHayatSinamalari {
         eski.kayitliDurumuYukle(Triyaj.KIRMIZI_2, Durum.MUAYENEDE, null, doktor, 0, "", null);
         denetle("Eski kayıt (muayene zamanı yazılmamış): süre bilinmediği için aşım denmez",
                 !eski.hedefAsildiMi(dk(gelis, 300)) && eski.muayeneyeKadarDakika() == Basvuru.SURE_YOK);
+    }
+
+    /**
+     * Süre hedefinin tam dakikaya kesilmeden, milisaniyeyle karşılaştırıldığını sınar
+     * (10 dk 59 sn bekleyen Kırmızı 2 hedefi aşmıştır); istatistikteki Kırmızı 2 oranının da
+     * aynı sınırı kullandığını ve "Hatalı kayıt" olarak kapatılan başvuruyu saymadığını sınar.
+     *
+     * @throws GecersizVeriHatasi sınama başvurusu kurulamazsa
+     */
+    private static void saniyeSinirSinamalari() throws GecersizVeriHatasi {
+        Date gelis = new GregorianCalendar(2026, 11, 2, 10, 0).getTime();
+        Hasta hasta = new Hasta(TestCalistirici.TC_1, "Ayşe", "Yılmaz");
+        Basvuru k2 = new Basvuru(9111, hasta, gelis, "Nefes darlığı", Basvuru.AYAKTAN);
+        k2.triyajUygula(new TriyajKaydi(9111, dk(gelis, 1), Triyaj.KIRMIZI_2, 0, null, "", "", ""));
+        long t = gelis.getTime();
+        denetle("Kırmızı 2: 10:00 aşılmamış; 10:01 ve 10:59 aşılmış (tam dakikaya kesilmez)",
+                !k2.hedefAsildiMi(new Date(t + 600000L)) && k2.hedefAsildiMi(new Date(t + 601000L))
+                        && k2.hedefAsildiMi(new Date(t + 659000L)));
+        Basvuru k1 = new Basvuru(9112, hasta, gelis, "Bilinç kaybı", Basvuru.AMBULANS);
+        k1.triyajUygula(new TriyajKaydi(9112, gelis, Triyaj.KIRMIZI_1, 0, null, "", "", ""));
+        denetle("Kırmızı 1: 59 saniye bekleme \"hiç bekletilmeden\" sayılmaz",
+                k1.hedefAsildiMi(new Date(t + 59000L)));
+        Doktor doktor = sinamaDoktoru();
+        Basvuru tam = new Basvuru(9113, hasta, gelis, "Nefes darlığı", Basvuru.AYAKTAN);
+        tam.triyajUygula(new TriyajKaydi(9113, dk(gelis, 1), Triyaj.KIRMIZI_2, 0, null, "", "", ""));
+        tam.muayeneyeAl(doktor, new Date(t + 600000L));
+        Basvuru gec = new Basvuru(9114, hasta, gelis, "Nefes darlığı", Basvuru.AYAKTAN);
+        gec.triyajUygula(new TriyajKaydi(9114, dk(gelis, 1), Triyaj.KIRMIZI_2, 0, null, "", "", ""));
+        gec.muayeneyeAl(doktor, new Date(t + 659000L));
+        Basvuru hatali = new Basvuru(9115, hasta, gelis, "Yanlış açıldı", Basvuru.AYAKTAN);
+        hatali.triyajUygula(new TriyajKaydi(9115, dk(gelis, 1), Triyaj.KIRMIZI_2, 0, null, "", "", ""));
+        hatali.hataliKayitOlarakKapat("Yanlış hastaya açıldı", dk(gelis, 30));
+        ArrayList<Basvuru> liste = new ArrayList<Basvuru>();
+        liste.add(tam);
+        liste.add(gec);
+        liste.add(hatali);
+        IstatistikHesaplayici ist = new IstatistikHesaplayici(liste, new Yatak[0], gelis, dk(gelis, 60));
+        Oran oran = ist.kirmizi2HedefOrani();
+        denetle("İstatistik: 10:00'da muayene içeride, 10:59'da dışarıda (oran 1/2); hatalı kayıt gelişe ve "
+                        + "orana girmez, sonuçlarda görünür",
+                tam.hedefIcindeMuayeneEdildiMi() && !gec.hedefIcindeMuayeneEdildiMi() && oran != null
+                        && oran.getPay() == 1 && oran.getPayda() == 2 && ist.getGelisSayisi() == 2
+                        && ist.getHataliKayitSayisi() == 1 && ist.sonucaGoreSayilar()[Durum.HATALI_KAYIT] == 1
+                        && ist.duzeyeGoreSayilar()[Triyaj.KIRMIZI_2] == 2);
     }
 
     /**
@@ -825,9 +873,20 @@ public class GercekHayatSinamalari {
                 h.getAlerjiDurumu() == Hasta.ALERJI_VAR && h.getAlerjiNotu().equals("Penisilin")
                         && eklendi.contains("Bilinen alerji yok") && h.alerjiUyarisi().equals("ALERJİ: Penisilin"));
         String ikinci = h.alerjiBilgisiEkle(Hasta.ALERJI_VAR, "Aspirin");
-        denetle("İkinci alerji eskisinin üzerine yazılmaz, sonuna eklenir; aynısı ikinci kez eklenmez",
+        String ayni = h.alerjiBilgisiEkle(Hasta.ALERJI_VAR, "PENİSİLİN");
+        denetle("İkinci alerji eskisinin üzerine yazılmaz, sonuna eklenir; aynısı (Türkçe büyük harfle de) "
+                        + "ikinci kez eklenmez ama \"zaten kayıtlı\" cümlesi döner",
                 ikinci != null && h.getAlerjiNotu().equals("Penisilin / Aspirin")
-                        && h.alerjiBilgisiEkle(Hasta.ALERJI_VAR, "penisilin") == null);
+                        && ayni != null && ayni.startsWith("Alerji notu zaten kayıtlı")
+                        && h.getAlerjiNotu().equals("Penisilin / Aspirin"));
+        Hasta kedi = new Hasta(TestCalistirici.TC_3, "Can", "Er");
+        kedi.setAlerji(Hasta.ALERJI_VAR, "Kediotu");
+        String kediSonuc = kedi.alerjiBilgisiEkle(Hasta.ALERJI_VAR, "Kedi");
+        String tumNot = kedi.alerjiBilgisiEkle(Hasta.ALERJI_VAR, "kediotu / KEDİ / Lateks");
+        denetle("Notun içinde geçen ama farklı olan alerji (\"Kediotu\" varken \"Kedi\") kaybolmaz, eklenir; "
+                        + "kayıttaki not yeniden gönderilince yalnızca yeni parça eklenir",
+                kediSonuc != null && tumNot.equals("Alerji notuna eklendi: Lateks (önceki not korundu)")
+                        && kedi.getAlerjiNotu().equals("Kediotu / Kedi / Lateks"));
         String celiski = h.alerjiBilgisiEkle(Hasta.ALERJI_YOK, "");
         denetle("Kayıtta alerji varken 'yok' beyanı kaydı değiştirmez, uyarı döner; 'sorulmadı' bir şey değiştirmez",
                 celiski.startsWith("UYARI") && h.getAlerjiNotu().equals("Penisilin / Aspirin")
@@ -982,6 +1041,7 @@ public class GercekHayatSinamalari {
         PanoVerisi pano = new PanoVerisi(y.listele(), y.getYataklar(), new Date());
         denetle("Panoda geçici numara görünür; ad parçası ('Kimliği') görünmez",
                 pano.protokolIleBul(kbBasvuru.getProtokolNo()).getMaskeliAd().equals(kbHasta.getGeciciNo()));
+        kbNormalKayitSinamasi(y, kbHasta);
         y.kapat();
         AcilServisYonetimi ikinci = yenidenAc(klasor, "isil");
         Hasta okunan = ikinci.hastaAra(kbHasta.getGeciciNo());
@@ -992,6 +1052,30 @@ public class GercekHayatSinamalari {
                         && ikinci.basvuruBul(kbBasvuru.getProtokolNo()).getHasta() == okunan);
         ikinci.kapat();
         return klasor;
+    }
+
+    /**
+     * Geçici numarayla normal hasta kaydı açılamadığını sınar (açılsaydı aynı kişi iki kayda
+     * bölünürdü).
+     *
+     * @param y      oturum açılabilir yönetim nesnesi
+     * @param kbHasta kayıtlı kimliği bilinmeyen hasta
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     */
+    private static void kbNormalKayitSinamasi(AcilServisYonetimi y, KimligiBilinmeyenHasta kbHasta)
+            throws AcilServisHatasi {
+        y.girisYap("gokhan", SIFRE);
+        int basvuruSayisi = y.listele().size();
+        String mesaj = "";
+        try {
+            y.hastaKaydet(kbHasta.getGeciciNo(), "Kimliği", "Bilinmeyen", "Tekrar geldi", Basvuru.AYAKTAN);
+        }
+        catch (GecersizVeriHatasi ex) {
+            mesaj = ex.getAlanAdi() + ": " + ex.getMessage();
+        }
+        denetle("Geçici numarayla (KB-...) normal hasta kaydı reddedilir, başvuru açılmaz",
+                mesaj.startsWith("T.C. kimlik no") && mesaj.contains("geçici numarayla")
+                        && y.listele().size() == basvuruSayisi);
     }
 
     /**

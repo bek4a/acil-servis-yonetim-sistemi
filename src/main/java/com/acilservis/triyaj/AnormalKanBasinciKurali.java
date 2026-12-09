@@ -8,14 +8,15 @@ import com.acilservis.model.VitalBulgu;
  * GÖREVİ : Kan basıncı anormal: büyük tansiyon 90'ın altı ya da 140'ın üstü, veya küçük tansiyon
  *          90'ın üstü (proje varsayımı).
  *          Sarı kategori 2 önerir.
- * KAVRAM : Soyut metodu override etme                              Slide04 s.4-10, Slide02 s.21-23
+ * KAVRAM : Soyut metodu ve üst sınıfın metodunu override etme       Slide04 s.4-10, Slide02 s.21-23
  * İLİŞKİ : TriyajKurali (üst sınıf), TriyajDegerlendirici (kullanır)
  * KAYNAK : Tebliğ Ek-4, Sarı kategori 2: "(Solunum sayısı, nabız, kan basıncı, oksijen
  *          saturasyonu, vücut sıcaklığı anormal olan hastalar ...)". Ek-4 "anormal"in sınırını
  *          sayıyla vermez.
  * NEDEN  : Aşağıdaki eşikler PROJE VARSAYIMIDIR (yetişkin için yaygın olağan aralık alındı);
- *          tebliğde yazmaz. Kaynak metninde de "proje varsayımı" yazar; ekran bunu ayrıca
- *          belirtebilir (isProjeVarsayimi). Düzeyi her zaman personel seçer.
+ *          tebliğde yazmaz. Gerekçe ve kaynak metninde de "proje varsayımı" yazar; ekran bunu
+ *          ayrıca belirtebilir: sınıf isProjeVarsayimi() metodunu true döndürecek biçimde
+ *          override eder. Düzeyi her zaman personel seçer.
  */
 public class AnormalKanBasinciKurali extends TriyajKurali {
 
@@ -42,5 +43,11 @@ public class AnormalKanBasinciKurali extends TriyajKurali {
     public boolean uyarMi(VitalBulgu vital) {
         return vital.getSistolik() < SISTOLIK_ALT_ESIK || vital.getSistolik() > SISTOLIK_UST_ESIK
                 || vital.getDiyastolik() > DIYASTOLIK_UST_ESIK;
+    }
+
+    /** @return true: eşik Ek-4'te yazmaz, proje varsayımıdır (üst sınıfın false'unu override eder) */
+    @Override
+    public boolean isProjeVarsayimi() {
+        return true;
     }
 }

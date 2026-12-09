@@ -17,7 +17,8 @@ import java.util.Collections;
  *          için olanıdır; TriyajKurali.compareTo'ya göre dizer       Slide04 s.27
  * KAVRAM : ArrayList                                               Slide01 s.81-88
  * İLİŞKİ : TriyajDegerlendirici üretir; AcilServisYonetimi.triyajOnerisiVer dışarı verir;
- *          triyaj ekranı önerilen düzeyi ve gerekçe satırlarını gösterir.
+ *          triyaj ekranı önerilen düzeyi ve gerekçe satırlarını gösterir. Gerekçe zorunluluğu
+ *          (gerekceGerekirMi) yalnızca eşiği tebliğde yazan kuralların önerisine bakar.
  * NEDEN  : Sıralama yapıcıda yapılır: nesnenin "en acil önce" kuralı, onu kim oluşturursa
  *          oluştursun sağlanır. Collections.sort eşit düzeyleri yer değiştirmez; aynı düzeydeki
  *          kurallar değerlendiriciye eklendikleri sırada kalır.
@@ -32,6 +33,8 @@ public final class TriyajOnerisi {
 
     /** Önerilen düzey; öneri yoksa Triyaj.YAPILMADI. */
     private final int onerilenDuzey;
+    /** Yalnızca eşiği tebliğde yazan (proje varsayımı olmayan) kuralların en acili; yoksa YAPILMADI. */
+    private final int ek4OnerilenDuzey;
     /** Ölçüm verildiyse true. */
     private final boolean olcumVar;
     /** Eşleşen kurallar, en acil önce. Referans final; içerik yalnızca yapıcıda doldurulur. */
@@ -41,7 +44,9 @@ public final class TriyajOnerisi {
      * AKIŞ:
      *   1) gelen liste kopyalanır (dışarıdaki liste sonradan değişse de bu nesne değişmez),
      *   2) kopya en acilden başlayarak sıralanır,
-     *   3) önerilen düzey ilk kuralın düzeyidir; liste boşsa öneri yoktur.
+     *   3) önerilen düzey ilk kuralın düzeyidir; liste boşsa öneri yoktur,
+     *   4) Ek-4 önerisi, proje varsayımı OLMAYAN ilk kuralın düzeyidir (liste sıralı olduğu
+     *      için ilk bulunan en acilidir).
      *
      * @param eslesenler ölçüte uyan kurallar (sırası önemli değil); boş olabilir
      * @param olcumVar   ölçüm verildiyse true
@@ -60,11 +65,26 @@ public final class TriyajOnerisi {
         else {
             this.onerilenDuzey = kopya.get(0).getDuzey();
         }
+        int ek4 = Triyaj.YAPILMADI;
+        for (int i = 0; i < kopya.size() && ek4 == Triyaj.YAPILMADI; i++) {
+            if (!kopya.get(i).isProjeVarsayimi()) {
+                ek4 = kopya.get(i).getDuzey();
+            }
+        }
+        this.ek4OnerilenDuzey = ek4;
     }
 
     /** @return önerilen düzey; öneri yoksa Triyaj.YAPILMADI */
     public int getOnerilenDuzey() {
         return onerilenDuzey;
+    }
+
+    /**
+     * @return eşiği tebliğde yazan kurallardan gelen en acil düzey; bu kurallardan hiçbiri
+     *         eşleşmediyse (yalnızca proje varsayımları eşleştiyse ya da hiçbiri) Triyaj.YAPILMADI
+     */
+    public int getEk4OnerilenDuzey() {
+        return ek4OnerilenDuzey;
     }
 
     /** @return en az bir kural eşleştiyse true */
@@ -88,7 +108,7 @@ public final class TriyajOnerisi {
 
     /**
      * @return her eşleşen kural için bir satır, en acil önce, ör.
-     *         "Kırmızı (kategori 2): Kalp hızı<50 veya >150 olması [Tebliğ Ek-4, Kırmızı kategori 2]"
+     *         "Kırmızı (kategori 1): Solunum sayısı < 10/dakika [Tebliğ Ek-4, Kırmızı kategori 1]"
      */
     public ArrayList<String> gerekceler() {
         ArrayList<String> satirlar = new ArrayList<String>();
@@ -99,14 +119,18 @@ public final class TriyajOnerisi {
     }
 
     /**
-     * Seçilen düzey öneriden daha az acilse personelin kısa bir gerekçe yazması gerekir.
+     * Seçilen düzey, eşiği TEBLİĞDE yazan kuralların önerisinden daha az acilse personelin kısa
+     * bir gerekçe yazması gerekir. Yalnızca proje varsayımı kurallarından gelen öneri (ör.
+     * nabız 101 -> Sarı 2) gerekçe istemez: tebliğde olmayan bir eşiğe karşı yazılı savunma
+     * istenmez; öneri yine ekranda gösterilir ve TriyajKaydi'na "öneriden az acil" diye yazılır.
      * Düzey kodu büyüdükçe aciliyet azalır (1 = Kırmızı kategori 1, 5 = Yeşil).
      *
      * @param secilenDuzey personelin seçtiği düzey
-     * @return öneri varsa ve seçilen düzey öneriden daha az acilse true
+     * @return Ek-4 önerisi varsa ve seçilen düzey ondan daha az acilse true
      */
     public boolean gerekceGerekirMi(int secilenDuzey) {
-        return oneriVarMi() && Triyaj.gecerliMi(secilenDuzey) && secilenDuzey > onerilenDuzey;
+        return ek4OnerilenDuzey != Triyaj.YAPILMADI && Triyaj.gecerliMi(secilenDuzey)
+                && secilenDuzey > ek4OnerilenDuzey;
     }
 
     /** @return ör. "Öneri: Kırmızı (kategori 2)"; öneri yoksa nedenini söyleyen cümle */

@@ -1,5 +1,7 @@
 package com.acilservis.model;
 
+import java.util.Locale;
+
 /*
  * DOSYA  : Kaydedilebilir.java
  * GÖREVİ : Dosyaya tek satır olarak yazılabilen her sınıfın uyması gereken sözleşmedir.
@@ -8,7 +10,11 @@ package com.acilservis.model;
  * KAVRAM : Arayüz (interface) tanımlama                                 Slide04 s.17-19, JavaInterface s.4
  * KAVRAM : Arayüzde sabit -> yazmasak da public static final sayılır    Slide04 s.22
  * KAVRAM : Arayüzde static metot (Java 8 ve sonrası)                    JavaInterface s.4
- * İLİŞKİ : Kisi (ve bütün alt sınıfları), Basvuru ve Yatak bu arayüzü uygular.
+ * İLİŞKİ : Kisi (ve bütün alt sınıfları), Basvuru ve Yatak bu arayüzü uygular. temizle ve
+ *          kucukHarfe yardımcılarını Hasta, yonetim paketindeki sınıflar ve depolar kullanır.
+ * NEDEN  : Türkçe küçük harfe çevirme (kucukHarfe) tek yerde yazılır: alerji notu karşılaştırması
+ *          ile ad-soyad araması aynı kuralı kullanmalıdır; iki ayrı yazılınca biri Locale'i
+ *          unutuyordu ve "PENİSİLİN" ile "penisilin" farklı sayılıyordu.
  */
 public interface Kaydedilebilir {
 
@@ -38,5 +44,20 @@ public interface Kaydedilebilir {
             return "";
         }
         return metin.replace(AYRAC, ",").replace("\r", " ").replace("\n", " ").trim();
+    }
+
+    /**
+     * Metni Türkçe kurallarıyla küçük harfe çevirir ve baştaki, sondaki boşlukları atar.
+     * SLAYT DIŞI: Locale. Türkçe olmayan kurallarla "I" harfi "ı" değil "i" olur, "İ" ise iki
+     * karaktere dönüşür; "IŞIK" araması "ışık" adını, "PENİSİLİN" notu "penisilin"i bulamazdı.
+     *
+     * @param metin çevrilecek metin; null olabilir
+     * @return küçük harfli metin; null gelirse boş metin
+     */
+    static String kucukHarfe(String metin) {
+        if (metin == null) {
+            return "";
+        }
+        return metin.trim().toLowerCase(Locale.forLanguageTag("tr-TR"));
     }
 }

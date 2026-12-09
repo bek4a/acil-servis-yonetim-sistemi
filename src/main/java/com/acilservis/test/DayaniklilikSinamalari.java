@@ -37,6 +37,7 @@ import com.acilservis.yonetim.OrnekVeriUretici;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.Scanner;
@@ -192,7 +193,7 @@ public class DayaniklilikSinamalari {
                 kaynaklarDogru);
         denetle("Kural: gerekçeler Ek-4'teki ifadeyle aynı",
                 new SolunumSayisiKurali().getGerekce().equals("Solunum sayısı < 10/dakika")
-                        && new KalpHiziKurali().getGerekce().endsWith("Kalp hızı<50 veya >150 olması")
+                        && new KalpHiziKurali().getGerekce().contains("\"Kalp hızı<50 veya >150 olması\"")
                         && new KanBasinciKurali().getGerekce().startsWith("Diastolik>110 mmHg, Sistolik>180 mmHg")
                         && new PulseoksimetriKurali().getGerekce()
                         .contains("pulseoksimetri değerinin<%90'nın altında"));
@@ -261,6 +262,46 @@ public class DayaniklilikSinamalari {
                 yuksekTansiyon.getOnerilenDuzey() == Triyaj.SARI_1 && yuksekTansiyon.getEslesenKurallar().size() == 2
                         && !yuksekTansiyon.getEslesenKurallar().get(0).isProjeVarsayimi());
         gerekceSinamalari();
+        varsayimVeYorumSinamalari();
+    }
+
+    /**
+     * Proje varsayımı ve proje yorumu bilgisinin metinden değil override edilen metottan
+     * geldiğini; yalnızca proje varsayımı kurallarından gelen önerinin gerekçe istemediğini sınar.
+     *
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     */
+    private static void varsayimVeYorumSinamalari() throws AcilServisHatasi {
+        TriyajKurali metinliKural = new TriyajKurali(Triyaj.SARI_2, "Sınama", "Sınama (proje varsayımı)") {
+            @Override
+            public boolean uyarMi(VitalBulgu olcum) {
+                return false;
+            }
+        };
+        denetle("Kural: kaynak metninde \"proje varsayımı\" geçmesi sonucu değiştirmez (bilgi override'dan gelir)",
+                !metinliKural.isProjeVarsayimi() && !metinliKural.isProjeYorumu());
+        denetle("Kural: kalp hızı, pulseoksimetri ve kan basıncı proje yorumu; solunum sayısı değil; "
+                + "anormal nabız proje varsayımı",
+                new KalpHiziKurali().isProjeYorumu() && new PulseoksimetriKurali().isProjeYorumu()
+                        && new KanBasinciKurali().isProjeYorumu() && !new SolunumSayisiKurali().isProjeYorumu()
+                        && new AnormalNabizKurali().isProjeVarsayimi() && !new KalpHiziKurali().isProjeVarsayimi()
+                        && new PulseoksimetriKurali().getGerekce().startsWith("Pulseoksimetri %90'ın altında"));
+        VitalBulgu nabiz101 = vital(36.8, 101, 125, 80, 16, 98);
+        TriyajOnerisi oneri = AcilServisYonetimi.triyajOnerisiVer(nabiz101);
+        denetle("Gerekçe: yalnızca proje varsayımından gelen öneride (nabız 101 -> Sarı 2) Yeşil gerekçe istemez",
+                oneri.getOnerilenDuzey() == Triyaj.SARI_2 && oneri.getEk4OnerilenDuzey() == Triyaj.YAPILMADI
+                        && !AcilServisYonetimi.gerekceGerekirMi(Triyaj.YESIL, nabiz101));
+        VitalBulgu nabiz155 = vital(ATES, 155, SISTOLIK, DIYASTOLIK, SOLUNUM, SPO2);
+        denetle("Gerekçe: Ek-4 kuralı da eşleşince (nabız 155) Ek-4 önerisi Kırmızı 2'dir",
+                AcilServisYonetimi.triyajOnerisiVer(nabiz155).getEk4OnerilenDuzey() == Triyaj.KIRMIZI_2);
+        AcilServisYonetimi yonetim = TestCalistirici.yeniSistem("triyaj-varsayim");
+        yonetim.girisYap("gokhan", TestCalistirici.SIFRE);
+        Basvuru d = yonetim.hastaKaydet(TestCalistirici.tcNo(303), "Nehir", "Ak", "Baş ağrısı", Basvuru.AYAKTAN);
+        yonetim.girisYap("isil", TestCalistirici.SIFRE);
+        yonetim.triyajYap(d.getProtokolNo(), Triyaj.YESIL, nabiz101);
+        denetle("Gerekçe: üç parametreli triyajYap ile Yeşil kaydedilir, kayıt \"öneriden az acil\" der",
+                d.getTriyajKodu() == Triyaj.YESIL && d.getSonTriyajKaydi().isOnerininAltinda());
+        yonetim.kapat();
     }
 
     /**
@@ -510,6 +551,46 @@ public class DayaniklilikSinamalari {
         hastaSayisi = yukleVeSay(klasor, "onay dosyası yoktu");
         denetle("Kurtarma: onay dosyası yoksa yarım dosyalar silinir, eski hal geri konur (1 hasta)",
                 hastaSayisi == 1 && artikYok(klasor) && new File(klasor, "hastalar.txt").exists());
+        kurtarmaKenarSinamalari(klasor, hastaYeni, basvuruYeni);
+    }
+
+    /**
+     * Kurtarma kuralının kenar durumları: onay varken .yeni'si olmayan deponun tek kopyası
+     * (.eski) silinmez, geri konur; onayda adı olmayan .yeni ileri bitirilmez; tek dosyalık
+     * kayıt başka bir kayıttan kalmış onay dosyasını silmez.
+     *
+     * @param klasor      eski hali (1 hasta) yüklü veri klasörü
+     * @param hastaYeni   hastalar.txt'nin yeni içeriği (2 hasta)
+     * @param basvuruYeni basvurular.txt'nin yeni içeriği
+     * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
+     * @throws IOException      sınama dosyası yazılamazsa
+     */
+    private static void kurtarmaKenarSinamalari(File klasor, String[] hastaYeni, String[] basvuruYeni)
+            throws AcilServisHatasi, IOException {
+        File hastalar = new File(klasor, "hastalar.txt");
+        File basvurular = new File(klasor, "basvurular.txt");
+        File onay = new File(klasor, IkiAsamaliKayit.ONAY_DOSYASI_ADI);
+        String[] basvuruOnce = dosyaIcerigi(basvurular);
+        hastalar.renameTo(new File(klasor, "hastalar.txt" + IkiAsamaliKayit.ESKI_EKI));
+        String[] onayMetni = {"# sınama", "hastalar.txt", "basvurular.txt"};
+        TestCalistirici.dosyayaYaz(onay, onayMetni);
+        int sayi = yukleVeSay(klasor, "onay dosyası vardı");
+        denetle("Kurtarma: onay var, .yeni yok, .eski var, asıl yok -> .eski geri konur, hasta kaybolmaz (1 hasta)",
+                sayi == 1 && hastalar.exists() && artikYok(klasor));
+
+        String[] yalnizHasta = {"# sınama", "hastalar.txt"};
+        TestCalistirici.dosyayaYaz(onay, yalnizHasta);
+        TestCalistirici.dosyayaYaz(new File(klasor, "hastalar.txt" + IkiAsamaliKayit.YENI_EKI), hastaYeni);
+        TestCalistirici.dosyayaYaz(new File(klasor, "basvurular.txt" + IkiAsamaliKayit.YENI_EKI), basvuruYeni);
+        sayi = yukleVeSay(klasor, "onay dosyası vardı");
+        denetle("Kurtarma: yalnızca onayda adı yazan dosya ileri bitirilir; adı olmayanın .yeni'si silinir",
+                sayi == 2 && Arrays.equals(dosyaIcerigi(basvurular), basvuruOnce) && artikYok(klasor));
+
+        TestCalistirici.dosyayaYaz(onay, onayMetni);
+        new HastaDeposu(klasor).kaydet(new ArrayList<Hasta>());
+        boolean onayKaldi = onay.exists();
+        onay.delete();
+        denetle("Tek dosyalık kayıt (onaysız) başka kayıttan kalmış kayit.onay'ı silmez", onayKaldi);
     }
 
     /**

@@ -30,7 +30,10 @@ import java.util.GregorianCalendar;
  * KAVRAM : Sınıf tasarımı, sorumlulukları ayırmak -> tek işi olan sınıf     Slide04 s.39-40
  * İLİŞKİ : AcilServisYonetimi (istatistik ve sonSaatlerinIstatistigi ile oluşturur),
  *          RaporHazirlayici (nöbet devir raporunun özetinde kullanır); model.Basvuru (süreler),
- *          model.Triyaj (hedefDakika), model.Oran, SureIstatistigi.
+ *          model.Triyaj (düzey kodları), model.Oran, SureIstatistigi.
+ * NEDEN  : "Hatalı kayıt" olarak kapatılan başvuru yanlışlıkla açılmıştır, gerçek bir geliş
+ *          değildir: saatlik gelişlere, düzey ve süre sayılarına, Kırmızı 2 oranına girmez;
+ *          yalnızca sonuca göre sayılarda ve getHataliKayitSayisi'nde görünür.
  * NEDEN  : Süreler Basvuru.triyajaKadarDakika ve muayeneyeKadarDakika'dan alınır; bilinmeyen
  *          süre (SURE_YOK: triyaj ya da muayene olmadı, eski kayıtta zaman yok) hesaba girmez.
  *          Süre gelişten ölçülür (Ek-4 başlangıç anını yazmaz; en temkinli okuma: proje yorumu).
@@ -42,8 +45,10 @@ public final class IstatistikHesaplayici {
 
     private final Date baslangic;
     private final Date bitis;
-    /** Aralıkta gelen başvurular (kopya liste). */
+    /** Aralıkta gelen GERÇEK başvurular (kopya liste; "Hatalı kayıt" olarak kapatılanlar hariç). */
     private final ArrayList<Basvuru> basvurular;
+    /** Aralıkta açılıp "Hatalı kayıt" olarak kapatılan başvuru sayısı. */
+    private final int hataliKayitSayisi;
     private final int doluYatak;
     private final int toplamYatak;
     /** Nesnenin oluşturulduğu an; "henüz muayene bekleyen hedefi aştı mı" bu ana göre hesaplanır. */
@@ -66,12 +71,21 @@ public final class IstatistikHesaplayici {
         this.baslangic = new Date(baslangic.getTime());
         this.bitis = new Date(bitis.getTime());
         this.basvurular = new ArrayList<Basvuru>();
+        int hatali = 0;
         for (int i = 0; i < tumBasvurular.size(); i++) {
             Date gelis = tumBasvurular.get(i).getGelisZamani();
-            if (!gelis.before(baslangic) && gelis.before(bitis)) {
+            if (gelis.before(baslangic) || !gelis.before(bitis)) {
+                continue;
+            }
+            // Yanlışlıkla açılmış başvuru gerçek bir geliş değildir: yalnızca sayılır.
+            if (tumBasvurular.get(i).getDurum() == Durum.HATALI_KAYIT) {
+                hatali++;
+            }
+            else {
                 basvurular.add(tumBasvurular.get(i));
             }
         }
+        this.hataliKayitSayisi = hatali;
         int dolu = 0;
         for (int i = 0; i < yataklar.length; i++) {
             if (yataklar[i].isDolu()) {
@@ -92,9 +106,14 @@ public final class IstatistikHesaplayici {
         return new Date(bitis.getTime());
     }
 
-    /** @return aralıkta gelen başvuru sayısı */
+    /** @return aralıkta gelen gerçek başvuru sayısı ("Hatalı kayıt" olarak kapatılanlar hariç) */
     public int getGelisSayisi() {
         return basvurular.size();
+    }
+
+    /** @return aralıkta açılıp "Hatalı kayıt" olarak kapatılan başvuru sayısı */
+    public int getHataliKayitSayisi() {
+        return hataliKayitSayisi;
     }
 
     /**
@@ -125,13 +144,16 @@ public final class IstatistikHesaplayici {
 
     /**
      * @return Durum.DURUM_SAYISI elemanlı dizi: [durum] = şu an o durumda olan başvuru sayısı
-     *         (açıklar dahil; kapalı durumların her biri bir sonuçtur: taburcu, sevk ...)
+     *         (açıklar dahil; kapalı durumların her biri bir sonuçtur: taburcu, sevk ...;
+     *         [Durum.HATALI_KAYIT] = getHataliKayitSayisi())
      */
     public int[] sonucaGoreSayilar() {
         int[] sayilar = new int[Durum.DURUM_SAYISI];
         for (int i = 0; i < basvurular.size(); i++) {
             sayilar[basvurular.get(i).getDurum()]++;
         }
+        // Hatalı kayıtlar gelişlere girmez ama bir kapanış türü olarak burada görünür.
+        sayilar[Durum.HATALI_KAYIT] = hataliKayitSayisi;
         return sayilar;
     }
 
@@ -202,17 +224,16 @@ public final class IstatistikHesaplayici {
 
     /**
      * Kırmızı kategori 2 hastalarda Ek-4'ün "10 dakika içerisinde" hedefine uyanların sayısı:
-     * gelişinden en geç 10 dakika sonra muayeneye alınanlar.
+     * gelişinden en geç 10 dakika (600 000 ms) sonra muayeneye alınanlar.
      *
      * @return hedef içinde muayeneye alınan Kırmızı 2 başvuru sayısı
      */
     public int kirmizi2HedefIcindeSayisi() {
-        int hedef = Triyaj.hedefDakika(Triyaj.KIRMIZI_2);
         int sayi = 0;
         for (int i = 0; i < basvurular.size(); i++) {
             Basvuru basvuru = basvurular.get(i);
-            long sure = basvuru.muayeneyeKadarDakika();
-            if (basvuru.getTriyajKodu() == Triyaj.KIRMIZI_2 && sure != Basvuru.SURE_YOK && sure <= hedef) {
+            // Milisaniyeyle karşılaştırılır: 10 dk 59 sn "10 dakika içinde" sayılmaz.
+            if (basvuru.getTriyajKodu() == Triyaj.KIRMIZI_2 && basvuru.hedefIcindeMuayeneEdildiMi()) {
                 sayi++;
             }
         }

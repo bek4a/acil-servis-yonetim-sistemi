@@ -25,9 +25,9 @@ public class Ayarlar implements Cloneable {
      * diye seçildi.
      */
     public static final int VARSAYILAN_UZUN_BEKLEME_DAKIKASI = 120;
-    /** Eşiğin alabileceği en küçük değer, dakika (proje kararı). */
+    /** Eşiğin alabileceği en küçük değer, dakika (proje varsayımı). */
     public static final int UZUN_BEKLEME_EN_AZ = 10;
-    /** Eşiğin alabileceği en büyük değer, dakika: bir gün (proje kararı). */
+    /** Eşiğin alabileceği en büyük değer, dakika: bir gün (proje varsayımı). */
     public static final int UZUN_BEKLEME_EN_COK = 1440;
 
     /** Dosyadaki anahtar adı. */
@@ -40,7 +40,7 @@ public class Ayarlar implements Cloneable {
     public static final int VARSAYILAN_YEDEK_SAYISI = 10;
     /** En az iki: geri yüklemeden önce alınan güvenlik yedeği ile geri yüklenen yedek birlikte kalabilsin. */
     public static final int YEDEK_SAYISI_EN_AZ = 2;
-    /** En çok yüz yedek (proje kararı; disk dolmasın). */
+    /** En çok yüz yedek (proje varsayımı; disk dolmasın). */
     public static final int YEDEK_SAYISI_EN_COK = 100;
 
     /** Dosyadaki anahtar adı. */
