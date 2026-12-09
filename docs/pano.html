@@ -216,7 +216,7 @@
           <li><a href="./#yolculuk">Hastanın yolu</a></li>
           <li><a href="./#triyaj">Triyaj</a></li>
           <li><a href="./#ekranlar">Ekranlar</a></li>
-          <li><a href="./#calistirma">Çalıştırma</a></li>
+          <li><a href="./#indir">İndir</a></li>
         </ul>
       </nav>
       <a class="serit-dugme" href="pano.html" aria-current="page">Canlı pano</a>
@@ -231,7 +231,8 @@
           <h1 id="baslik">Bekleme salonu panosu, canlı</h1>
           <p class="giris">Acil servisin bekleme salonundaki duvar ekranı. Projede Swing ile yazılan
             pano burada, tarayıcının içinde çalışan bir Java ortamında açılır. Kaydı, triyajı ve
-            çağırmayı uygulamanın asıl çekirdeği yapar; ekrandaki her şey uydurma veridir.</p>
+            çağırmayı masaüstü uygulamasının çekirdeği yapar: yetki denetimi, iki aşamalı kayıt,
+            veri kilidi ve işlem günlüğü burada da çalışır. Ekrandaki her şey uydurma veridir.</p>
         </div>
         <a class="geri" href="./"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Proje tanıtımına dön</a>
       </div>
@@ -294,15 +295,18 @@
             <li><strong>Hasta ekleyin.</strong> Alttaki <em>Ad Soyad</em> alanına uydurma bir ad ve soyad
               yazıp <span class="dugme-adi ana">Hasta ekle</span> düğmesine ya da <kbd>Enter</kbd> tuşuna basın. Hasta kayıt
               görevlisi hesabıyla kaydedilir, hemşire hesabıyla rastgele bir triyaj düzeyi alır ve sıraya girer.
-              Ad ve soyad arasında boşluk olmalı; kurala uymayan ad kırmızı bir uyarıyla geri çevrilir.</li>
+              Ad ile soyad arasında boşluk olmalı; tek sözcüklü ad “ad ile soyadın arasında boşluk olmalı”
+              uyarısıyla geri çevrilir.</li>
             <li><span class="dugme-adi">Örnek hasta ekle</span> uydurma bir hasta ve ölçümler (ateş, nabız,
-              tansiyon, solunum, SpO2) üretir; triyaj düzeyi bu ölçümlerden gelen öneriyle verilir.</li>
+              tansiyon, solunum, SpO2) üretir. Düzey, uygulamanın triyaj kurallarından gelen öneridir; hiçbir kural
+              uymazsa örnek veri Yeşil seçer, ambulansla gelen hastaya Sarı 2.</li>
             <li><span class="dugme-adi">Sıradakini çağır (F2)</span> sıranın başındaki hastayı doktor hesabıyla
               muayeneye çağırır; hasta listeden düşer. Sıra önce triyaj düzeyine, düzeyler eşitse geliş zamanına göredir.</li>
             <li>Listede bir satıra tıklayın: sağdaki <em>Seçili hasta</em> kartında protokolü, durumu, sırası,
               geliş saati ve bekleme süresi görünür.</li>
-            <li><span class="dugme-adi">Sıfırla</span> tanıtımı ilk haline döndürür; veri dosyaları silinir ve
-              örnek hastalar yeniden eklenir. Protokol numaraları baştan başlamaz, kaldığı yerden sürer.</li>
+            <li><span class="dugme-adi">Sıfırla</span> tanıtımı ilk haline döndürür: altı veri dosyası ve işlem
+              günlüğü silinir, örnek hastalar yeniden eklenir; yedek klasörüne dokunulmaz. Protokol numaraları
+              baştan başlamaz, kaldığı yerden sürer.</li>
           </ol>
           <p style="margin-top:14px;color:var(--metin-soluk)">Pano herkesin gördüğü bir ekran olduğu için adlar
             baş harfleri dışında gizlenir (ör. <span class="mono">A*** Y***</span>); T.C. kimlik numarası ve
@@ -329,6 +333,11 @@
             <p>Tanıtımın dosyaları tarayıcınızın kendi deposunda, <code>/files/acil-veri</code> klasöründe tutulur.
               Sayfayı yenileseniz de kalır; hiçbir sunucuya gönderilmez, başka ziyaretçiler görmez.
               Tarayıcı verilerini silerseniz ya da gizli pencere kullanırsanız tanıtım baştan başlar.</p>
+            <p>Masaüstündeki gibi her işlem önce <code>.yeni</code> dosyalarına yazılıp sonra yerine taşınır, işlem
+              günlüğüne geçer; günün ilk kaydından önce <code>yedekler</code> klasörüne yedek alınır.</p>
+            <p>Sayfa kapanınca Java da birden durur ve veri kilidini bırakamaz; pano bir sonraki açılışta önceki
+              sayfadan kalan kilidi kaldırır. Panoyu aynı tarayıcıda iki sekmede açarsanız yalnızca son açılan sekme
+              kaydedebilir; eskisi “veri kilidi artık bu programda değil” der.</p>
             <p>Bütün hasta ve personel bilgileri uydurmadır. Lütfen gerçek bir kişinin adını yazmayın.</p>
           </div>
 
