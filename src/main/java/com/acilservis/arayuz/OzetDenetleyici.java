@@ -11,6 +11,7 @@ import com.acilservis.yonetim.IstatistikHesaplayici;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Control;
 import javafx.scene.control.Label;
@@ -44,7 +45,7 @@ import java.util.Date;
  * KAVRAM : toString -> Oran nesnesi "7/12 (%58)" biçiminde yazılır       Slide02 s.27-28
  * KAVRAM : instanceof ve tür dönüşümü -> açılan ekranın denetleyicisi BeklemeDenetleyici mi  Slide02 s.34-36, s.37
  * KAVRAM : Anonim iç sınıf dinleyici -> zamanlayıcı                      Slide05 s.23-24
- * SLAYT DIŞI: GridPane, HBox ve ProgressBar (nedeni ozet.fxml'de); Priority ve Control.USE_PREF_SIZE
+ * SLAYT DIŞI: GridPane, HBox ve ProgressBar (nedeni ozet.fxml'de); Pos, Priority ve Control.USE_PREF_SIZE
  *          (kart satırında adın genişleyip sürenin kesilmemesi için); Tooltip (satırın üstüne
  *          gelince Tebliğ hedefinin tam cümlesi; kart 1280x800'e sığsın diye satırda kısa yazılır). Tablo satırları kodda eklenir
  *          çünkü sayıları her yenilemede değişir. initialize() (nedeni EkranDenetleyici'de).
@@ -132,6 +133,9 @@ public class OzetDenetleyici extends EkranDenetleyici {
 
     @FXML
     private Label ortalamaBekleme;
+
+    @FXML
+    private Label ortalamaNotu;
 
     @FXML
     private Label gelenSayisi;
@@ -224,8 +228,8 @@ public class OzetDenetleyici extends EkranDenetleyici {
                 + "saniyede bir çekirdekten yeniden alınır.\n\n"
                 + "SÜRE HEDEFİ AŞILDI kartı, Tebliğ Ek-4'teki hedefi (Kırmızı 1 hiç bekletilmeden, Kırmızı 2 10 "
                 + "dakika içinde) aşmış bekleyenleri gösterir; süre gelişten ölçülür (proje yorumu). UZUN BEKLEME "
-                + "kartındaki eşik bir yerel ayardır (proje varsayımı; Tebliğde yoktur). Kartlardaki bağlantı "
-                + "Bekleme listesini o görünümle açar.\n\n"
+                + "kartındaki eşik bir yerel ayardır (proje varsayımı; Tebliğ'de yoktur). Kartlardaki \"Bekleme listesinde "
+                + "göster\" bağlantısı Bekleme listesini o görünümle açar.\n\n"
                 + "Muayene sırası tablosu doktorun çağıracağı ilk beş hastadır; triyaj bekleyenler düzey almadan bu "
                 + "sıraya girmez, onlar tablonun altında ayrıca sayılır. \"Son 24 saat\" kartı gelen başvuruları ve "
                 + "kapanışları gösterir; hatalı kayıtlar gelenlere sayılmaz.";
@@ -324,8 +328,9 @@ public class OzetDenetleyici extends EkranDenetleyici {
         ad.getStyleClass().add("ozet-satiri");
         ad.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(ad, Priority.ALWAYS);
+        // Süre ("1 sa 9 dk") düz yazıyla: eşit aralıklı yazı tipi sözcükleri dağıtırdı.
         Label sureEtiketi = new Label(sure);
-        sureEtiketi.getStyleClass().addAll("sayi", "ozet-satiri");
+        sureEtiketi.getStyleClass().add("ozet-satiri");
         sureEtiketi.setMinWidth(Control.USE_PREF_SIZE);
         return new HBox(8, ad, sureEtiketi);
     }
@@ -395,8 +400,8 @@ public class OzetDenetleyici extends EkranDenetleyici {
         duzey.getStyleClass().addAll("triyaj-etiket", Bicim.triyajSinifi(basvuru.getTriyajKodu()));
         Label protokol = new Label(String.valueOf(basvuru.getProtokolNo()));
         protokol.getStyleClass().add("sayi");
+        // Süre düz yazıyla; "sayi" (eşit aralıklı) yalnızca sıra ve protokol numarasında.
         Label bekleme = new Label(Bicim.dakikaMetni(basvuru.beklemeDakikasi()));
-        bekleme.getStyleClass().add("sayi");
 
         hucreEkle(yer, 0, satir);
         hucreEkle(duzey, 1, satir);
@@ -425,7 +430,8 @@ public class OzetDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * Yatak doluluğunu ve ortalama beklemeyi yazar.
+     * Yatak doluluğunu ve ortalama beklemeyi yazar; açık başvuru yoksa ortalamanın yerine
+     * "Bekleyen yok" yazılır.
      *
      * @param yonetim yönetim nesnesi
      * @throws YetkisizIslemHatasi oturum açılmamışsa
@@ -442,7 +448,15 @@ public class OzetDenetleyici extends EkranDenetleyici {
         else {
             bosYatak.setText(bos + " yatak boş");
         }
-        ortalamaBekleme.setText(Bicim.dakikaMetni(yonetim.ortalamaBeklemeDakikasi()));
+        // Açık başvuru yoksa ortalama "0 dk" yazılmaz: hastalar hiç beklemedi gibi okunurdu.
+        if (yonetim.listele().isEmpty()) {
+            ortalamaBekleme.setText("Bekleyen yok");
+            ortalamaNotu.setText("Açık başvuru yok");
+        }
+        else {
+            ortalamaBekleme.setText(Bicim.dakikaMetni(yonetim.ortalamaBeklemeDakikasi()));
+            ortalamaNotu.setText("Açık başvurular, gelişten beri");
+        }
     }
 
     /**
@@ -455,13 +469,15 @@ public class OzetDenetleyici extends EkranDenetleyici {
         gelenSayisi.setText(istatistik.getGelisSayisi() + " başvuru geldi (hatalı kayıtlar hariç)");
         int[] sonuclar = istatistik.sonucaGoreSayilar();
         kapanisTablosu.getChildren().clear();
+        // Üç sütun, iki satır: kart dar pencerede de sığsın. i. kapanış (i % 3). sütunda, (i / 3). satırda.
         for (int i = 0; i < KAPANISLAR.length; i++) {
             Label ad = new Label(KAPANIS_ADLARI[i]);
             ad.getStyleClass().add("ipucu");
             Label sayi = new Label(String.valueOf(sonuclar[KAPANISLAR[i]]));
             sayi.getStyleClass().addAll("sayi", "ozet-satiri");
-            kapanisTablosu.add(ad, i, 0);
-            kapanisTablosu.add(sayi, i, 1);
+            HBox hucre = new HBox(6, ad, sayi);
+            hucre.setAlignment(Pos.BASELINE_LEFT);
+            kapanisTablosu.add(hucre, i % 3, i / 3);
         }
     }
 

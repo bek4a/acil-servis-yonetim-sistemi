@@ -82,11 +82,13 @@
     -fx-font-size: 12px;
 }
 
+/* Menü başlıkları ve düğmeleri: en kalabalık menü (sekiz ekran ve üç işlem) %125 yazı boyutunda da
+   (sanal yükseklik 640) kaydırmasız sığsın diye boşluklar ölçülü tutulur */
 .menu-baslik {
     -fx-text-fill: #A0E0EF;
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-padding: 28 0 6 12;
+    -fx-padding: 20 0 6 12;
 }
 
 .menu-dugme {
@@ -94,7 +96,7 @@
     -fx-background-radius: 8;
     -fx-text-fill: white;
     -fx-font-size: 15px;
-    -fx-padding: 11 14 11 14;
+    -fx-padding: 8 14 8 14;
     -fx-alignment: center-left;
     -fx-max-width: infinity;
     -fx-cursor: hand;
@@ -410,14 +412,6 @@
 
 .sonuc.hata {
     -fx-text-fill: #C62828;
-}
-
-.uyari-kutu {
-    -fx-background-color: white;
-    -fx-text-fill: #C62828;
-    -fx-border-color: #C62828;
-    -fx-border-width: 0 0 0 4;
-    -fx-padding: 10 14 10 14;
 }
 
 .bilgi-kutu {
@@ -1366,9 +1360,11 @@
     -fx-padding: 1 6 1 6;
 }
 
-/* Özet: sayaç kartı tek satır (ad solda, sayı sağda); iç boşluk daha dar, ekran 1280x800'e sığsın */
+/* Özet: sayaç kartı (ad üstte, sayı altında); iç boşluk dar: altı kart 1024 piksellik pencereye de
+   yan yana sığar, ekran 1280x800'e kaydırmasız sığar */
 .sayac-icerik.sayac-sik {
-    -fx-padding: 8 16 10 16;
+    -fx-padding: 8 14 6 14;
+    -fx-spacing: 0;
 }
 
 /* Muayene: muayene sırası kartının satırları (sıra no, düzey, ad, bekleme); düzey etiketi ince */

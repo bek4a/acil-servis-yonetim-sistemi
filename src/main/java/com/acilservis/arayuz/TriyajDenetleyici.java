@@ -301,8 +301,8 @@ public class TriyajDenetleyici extends EkranDenetleyici {
     public String yardimMetni() {
         return "Soldaki \"İlk triyaj\" listesi triyaj bekleyen hastaları geliş sırasıyla gösterir (önce gelen "
                 + "önce). Hastayı seçin, ölçümleri yazın: \"Sistemin önerisi\" kartı her tuşta güncellenir ve "
-                + "önerinin her gerekçesini kaynağıyla gösterir. \"PROJE VARSAYIMI\" işaretli kuralın eşiği tebliğde "
-                + "yazmaz; \"PROJE YORUMU\" işaretli kuralda sayı tebliğdendir ama ölçütün yalnızca ölçülebilen "
+                + "önerinin her gerekçesini kaynağıyla gösterir. \"PROJE VARSAYIMI\" işaretli kuralın eşiği Tebliğ'de "
+                + "yazmaz; \"PROJE YORUMU\" işaretli kuralda sayı Tebliğ'dendir ama ölçütün yalnızca ölçülebilen "
                 + "kısmına bakılır, kararı personel verir.\n\n"
                 + "Sistem yalnızca öneri verir; hiçbir düzey kendiliğinden seçilmez. Düzeyi siz seçersiniz. Seçtiğiniz "
                 + "düzey Tebliğ Ek-4 ölçütüne dayanan öneriden daha az acilse \"Gerekçe\" alanı açılır ve nedeni "

@@ -51,12 +51,14 @@ public final class KayitTriyajYardimcisi {
             + "almış triyaj personeli hastayı görerek seçer (Tebliğ madde 8/2). Hiçbir düzey kendiliğinden "
             + "seçilmez.";
 
-    /** Proje yorumu olan kuralın yanında yazan açıklama (çekirdek raporundaki ifade). */
-    public static final String PROJE_YORUMU_ACIKLAMASI =
-            "proje yorumu (ölçütün ölçülebilen kısmı; kararı personel verir)";
+    /**
+     * "PROJE YORUMU" işaretinin anlamı (işaretin yanında yazar; adı tekrar etmez). Çekirdek raporundaki
+     * "proje yorumu (ölçütün ölçülebilen kısmı; kararı personel verir)" ifadesinin işaretten sonraki kısmı.
+     */
+    public static final String PROJE_YORUMU_ACIKLAMASI = "Ek-4 ölçütünün ölçülebilen kısmı; kararı personel verir";
 
-    /** Proje varsayımı olan kuralın yanında yazan açıklama. */
-    public static final String PROJE_VARSAYIMI_ACIKLAMASI = "proje varsayımı (bu eşik tebliğde yazmaz)";
+    /** "PROJE VARSAYIMI" işaretinin anlamı (işaretin yanında yazar; adı tekrar etmez). */
+    public static final String PROJE_VARSAYIMI_ACIKLAMASI = "bu eşik Tebliğ'de yazmaz";
 
     /** Yalnızca static metot taşıdığı için nesnesi oluşturulmaz. */
     private KayitTriyajYardimcisi() {
@@ -175,7 +177,7 @@ public final class KayitTriyajYardimcisi {
      * isProjeYorumu); metne bakılmaz.
      *
      * @param kural eşleşen kural
-     * @return "PROJE VARSAYIMI", "PROJE YORUMU" ya da eşik ve okunuş tebliğdense boş metin
+     * @return "PROJE VARSAYIMI", "PROJE YORUMU" ya da eşik ve okunuş Tebliğ'dense boş metin
      */
     public static String kuralIsareti(TriyajKurali kural) {
         if (kural.isProjeVarsayimi()) {
@@ -207,7 +209,7 @@ public final class KayitTriyajYardimcisi {
      * onların anlamı yazılır.
      *
      * @param kurallar eşleşen kurallar
-     * @return ör. "PROJE YORUMU: proje yorumu (ölçütün ölçülebilen kısmı; kararı personel verir)."; hiçbir
+     * @return ör. "PROJE YORUMU: Ek-4 ölçütünün ölçülebilen kısmı; kararı personel verir."; hiçbir
      *         kural işaretli değilse boş metin
      */
     public static String isaretAciklamasi(ArrayList<TriyajKurali> kurallar) {

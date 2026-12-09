@@ -35,7 +35,7 @@
     <left>
         <VBox minWidth="200.0" prefWidth="200.0" spacing="4.0" styleClass="yan-menu">
             <padding>
-                <Insets bottom="16.0" left="16.0" right="16.0" top="32.0"/>
+                <Insets bottom="14.0" left="16.0" right="16.0" top="26.0"/>
             </padding>
             <Label styleClass="marka-ust" text="ACİL SERVİS">
                 <VBox.margin>

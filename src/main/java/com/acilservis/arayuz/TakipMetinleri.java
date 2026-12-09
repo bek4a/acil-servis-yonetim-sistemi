@@ -158,14 +158,14 @@ public final class TakipMetinleri {
 
     /**
      * @param esikDakika AcilServisYonetimi.getUzunBeklemeEsigiDakika()
-     * @return ör. "Eşik 2 sa (120 dk): yerel ayar / proje varsayımı, Tebliğde böyle bir süre yok"
+     * @return ör. "Eşik 2 sa (120 dk): yerel ayar / proje varsayımı, Tebliğ'de böyle bir süre yok"
      */
     public static String uzunBeklemeEsigiMetni(int esikDakika) {
         String esik = esikDakika + " dk";
         if (esikDakika >= 60) {
             esik = Bicim.dakikaMetni(esikDakika) + " (" + esikDakika + " dk)";
         }
-        return "Eşik " + esik + ": yerel ayar / proje varsayımı, Tebliğde böyle bir süre yok";
+        return "Eşik " + esik + ": yerel ayar / proje varsayımı, Tebliğ'de böyle bir süre yok";
     }
 
     /**
