@@ -910,6 +910,9 @@ public class DayaniklilikSinamalari {
         }
         denetle("Kilit: kapatılmış nesne kayıt yapamaz; işlem geri sarılır",
                 kapaliyken && ilk.getHastaListesi().isEmpty());
+        denetle("Kilit: canRead/canWrite; izinli klasörde eksik yok, olmayan klasörde okuma ve yazma eksik",
+                VeriKilidi.izinEksigi(klasor) == null && VeriKilidi.izinEksigi(new File(klasor, "olmayan"))
+                        .startsWith("veri klasöründe okuma ve yazma izni yok"));
         eskiKilitSinamalari(klasor, kilit);
     }
 

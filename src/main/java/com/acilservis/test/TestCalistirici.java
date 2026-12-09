@@ -43,6 +43,7 @@ import com.acilservis.yonetim.RaporYazici;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.util.ArrayList;
@@ -75,7 +76,8 @@ import java.util.Scanner;
  *          Hepsi aynı geçici klasörde çalışır; internete çıkılmaz.
  * 21. GRUP: JavaFX ekranlarının kullandığı, JavaFX'e bağlı olmayan biçimlendirme sınıfı
  *          (arayuz.Bicim): ondalığın virgülle yazılması, iki satırlık düzey adı, hasta kartı
- *          metinleri. Ekranların kendisi pencere gerektirdiği için burada sınanmaz.
+ *          metinleri; giris.fxml'deki tek satır içi stil. Ekranların kendisi pencere gerektirdiği
+ *          için burada sınanmaz.
  *          KayitTriyajEkranSinamalari: kayıt ve triyaj ekranlarının yardımcısı (KayitTriyajYardimcisi).
  * 22-29. GRUPLAR (DayaniklilikSinamalari): triyaj kurallarının sınır değerleri, gerekçeli
  *          triyaj, kaydı yarıda kesilen işlemin geri sarılması ve yarım kaydın açılışta
@@ -3024,7 +3026,34 @@ public class TestCalistirici {
                 Bicim.alerjiOzeti(hasta).equals("ALERJİ: Penisilin") && Bicim.alerjiBandiGerekirMi(hasta));
         hasta.setAlerji(Hasta.ALERJI_YOK, "");
         denetle("Bicim: bilinen alerjisi yoksa uyarı bandı gerekmez", !Bicim.alerjiBandiGerekirMi(hasta));
+        // Satır içi stil labdaki yolu göstermek için yalnızca bir kez kullanılır; öbürleri stil.css'tedir.
+        String giris = kaynakIcerigi("giris.fxml");
+        denetle("FXML: giris.fxml'de tek satır içi stil (açıklamanın satır aralığı); kayit.fxml'de hiç yok",
+                giris.split("style=\"", -1).length == 2 && giris.contains("style=\"-fx-line-spacing: 4;\"")
+                        && !kaynakIcerigi("kayit.fxml").contains("style=\""));
         kimlikVeSureBicimiSinamalari(hasta);
+    }
+
+    /**
+     * Arayüz paketindeki bir kaynak dosyayı (FXML) metin olarak okur.
+     * SLAYT DIŞI: Class.getResourceAsStream; kaynak dosya JAR'ın içinde de olabilir, File ile açılamaz.
+     *
+     * @param ad dosya adı, ör. "giris.fxml"
+     * @return dosyanın içeriği; bulunamazsa boş metin
+     */
+    private static String kaynakIcerigi(String ad) {
+        InputStream akis = Bicim.class.getResourceAsStream(ad);
+        if (akis == null) {
+            return "";
+        }
+        String icerik = "";
+        // try-with-resources: Scanner (ve altındaki akış) iş bitince kapanır (Slide03 s.48-50).
+        try (Scanner okuyucu = new Scanner(akis, "UTF-8")) {
+            while (okuyucu.hasNextLine()) {
+                icerik = icerik + okuyucu.nextLine() + "\n";
+            }
+        }
+        return icerik;
     }
 
     /**

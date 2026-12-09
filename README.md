@@ -242,7 +242,7 @@ sistemin geçici klasöründe her seferinde yeni bir klasör kullanır (`Geçici
 iş bitince onu siler; gerçek `veri` klasörüne dokunulmaz. Son satır toplamı verir; bugün:
 
 ```
-TOPLAM: 683 geçti, 0 kaldı
+TOPLAM: 688 geçti, 0 kaldı
 ```
 
 Bir sınama kalırsa program 1 çıkış koduyla biter.
@@ -282,7 +282,7 @@ Bir sınama kalırsa program 1 çıkış koduyla biter.
 | `Comparable` / `Comparator` | `Basvuru.compareTo`, `GelisZamaniKarsilastirici` |
 | `Cloneable` | `Basvuru.clone` (geri alma), `Ayarlar` |
 | Özel istisnalar | `istisna` paketi (`AcilServisHatasi` ve altı alt sınıfı; adları "...Hatasi") |
-| Hata ayıklama | `GecersizVeriHatasi` hatalı alanın adını taşır (ekran o alanı işaretler); `TestCalistirici` 683 sınamayı bir komutla çalıştırır, bozulan davranışı adıyla "KALDI" diye yazar; `veri/islem-gunlugu.txt` kimin neyi ne zaman yaptığını tutar. IntelliJ'de gösterim: `TriyajDegerlendirici.degerlendir` içine kesme noktası (breakpoint) koyup `TestCalistirici`'yi **Debug** ile çalıştırın, kuralların tek tek denendiğini adım adım izleyin |
+| Hata ayıklama | `GecersizVeriHatasi` hatalı alanın adını taşır (ekran o alanı işaretler); `TestCalistirici` 688 sınamayı bir komutla çalıştırır, bozulan davranışı adıyla "KALDI" diye yazar; `veri/islem-gunlugu.txt` kimin neyi ne zaman yaptığını tutar. IntelliJ'de gösterim: `TriyajDegerlendirici.degerlendir` içine kesme noktası (breakpoint) koyup `TestCalistirici`'yi **Debug** ile çalıştırın, kuralların tek tek denendiğini adım adım izleyin |
 | Dosya ile kalıcılık | `veri` paketi (`PrintWriter` ile yazma, `Scanner` ile okuma), `IkiAsamaliKayit` (`renameTo`, `delete`), `KurulumDenetimi` |
 | `static`, `final`, değişmez sınıf | `Triyaj`, `Durum`, `Islem`, `VitalBulgu`, `TriyajKaydi` |
 | Dizi, `ArrayList` | `Yatak[]`, `IstatistikHesaplayici` (`int[24]`), `Hasta` (`Arrays.asList`), `KimlikBaglayici` (`set`) |

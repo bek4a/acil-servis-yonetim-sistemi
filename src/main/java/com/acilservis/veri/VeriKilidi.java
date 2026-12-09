@@ -145,9 +145,9 @@ public class VeriKilidi {
      * Veri klasörünün okuma ve yazma iznine bakar (File.canRead, File.canWrite; Slide03 s.44-45).
      * Böylece "veri klasörüne yazılamıyor" mesajı "izin olmayabilir" diye tahmin etmek yerine
      * hangi iznin eksik olduğunu söyler.
-     * NEDEN: Windows klasörlerde çoğu zaman yalnızca "salt okunur" işaretine bakar ve izni
-     * olmayan klasöre de true diyebilir; o durumda yeniKilitOlustur'daki createNewFile hatası
-     * yine yakalanır, bu denetim onun yerine geçmez, önüne geçer.
+     * NEDEN: canWrite izni her sistemde göremez (Windows'ta klasörde çoğu zaman yalnızca "salt
+     * okunur" işaretine bakar, Linux'ta yönetici her yere yazabilir); o durumda createNewFile'ın
+     * hatası yine yakalanır. Bu denetim onun yerine geçmez, ondan önce gelir.
      *
      * @param klasor veri klasörü
      * @return eksik izni anlatan metin; iki izin de varsa null

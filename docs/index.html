@@ -549,7 +549,7 @@
           <li><span class="rakam">3</span><span class="aciklama">arayüz, tek çekirdek: JavaFX, Swing panosu, konsol</span></li>
           <li><span class="rakam">9</span><span class="aciklama">triyaj kuralı: 4’ü Ek-4’ten, 5’i proje varsayımı</span></li>
           <li><span class="rakam">10</span><span class="aciklama">başvuru durumu; kural dışı geçiş reddedilir</span></li>
-          <li><span class="rakam">683</span><span class="aciklama">konsol sınaması, hepsi geçiyor</span></li>
+          <li><span class="rakam">688</span><span class="aciklama">konsol sınaması, hepsi geçiyor</span></li>
         </ul>
       </div>
     </div>
@@ -1481,7 +1481,7 @@
             <tr><th scope="row">Arayüz</th><td><code>Kaydedilebilir</code> (parametre türü olarak: <code>DosyaDeposu.satirEkle</code>), <code>Raporlanabilir</code> (<code>Personel</code>, <code>Basvuru</code>, <code>RaporSatiri</code>), panonun <code>VeriKaynagi</code>’sı ve değişiklik dinleyicisi <code>DegisiklikDinleyicisi</code>.</td></tr>
             <tr><th scope="row"><code>Comparable</code>, <code>Comparator</code></th><td><code>Basvuru.compareTo</code> muayene sırasını kurar; <code>TriyajKurali</code>, <code>YedekBilgisi</code> ve <code>Oran</code> da karşılaştırılabilir. İkinci sıralama için <code>GelisZamaniKarsilastirici</code>.</td></tr>
             <tr><th scope="row"><code>Cloneable</code>, derin kopya</th><td><code>Basvuru.clone()</code> geri alma için değişiklikten önceki hali kopyalar; tarihler ve triyaj geçmişi ayrıca kopyalanır. <code>Ayarlar</code> da kopyalanabilir.</td></tr>
-            <tr><th scope="row">Hata ayıklama</th><td><code>GecersizVeriHatasi</code> hatalı alanın adını taşır, ekran o alanı işaretler; <code>TestCalistirici</code> 683 sınamayı tek komutla çalıştırır ve bozulan davranışı adıyla “KALDI” diye yazar; <code>islem-gunlugu.txt</code> kimin neyi ne zaman yaptığını tutar. IntelliJ’de <code>TriyajDegerlendirici.degerlendir</code> içine bir kesme noktası (breakpoint) konup sınamalar Debug ile çalıştırılarak kurallar adım adım izlenir.</td></tr>
+            <tr><th scope="row">Hata ayıklama</th><td><code>GecersizVeriHatasi</code> hatalı alanın adını taşır, ekran o alanı işaretler; <code>TestCalistirici</code> 688 sınamayı tek komutla çalıştırır ve bozulan davranışı adıyla “KALDI” diye yazar; <code>islem-gunlugu.txt</code> kimin neyi ne zaman yaptığını tutar. IntelliJ’de <code>TriyajDegerlendirici.degerlendir</code> içine bir kesme noktası (breakpoint) konup sınamalar Debug ile çalıştırılarak kurallar adım adım izlenir.</td></tr>
             <tr><th scope="row">Özel istisnalar</th><td><code>AcilServisHatasi</code> ve altı alt sınıfı; <code>VeriKilitliHatasi</code>, <code>VeriDosyasiHatasi</code>’ndan türer. <code>throws</code>, <code>throw</code>, özelden genele çoklu <code>catch</code>.</td></tr>
             <tr><th scope="row">Dosya ile kalıcılık</th><td><code>veri</code> paketi: <code>PrintWriter</code> ile yazma, <code>Scanner</code> ile okuma, <code>try</code>-with-resources; <code>IkiAsamaliKayit</code>’ta <code>File.renameTo</code> ve <code>delete</code>, her sonucuna bakılarak.</td></tr>
             <tr><th scope="row"><code>static</code>, <code>final</code>, değişmez sınıf</th><td><code>Triyaj</code>, <code>Durum</code>, <code>Islem</code> sabitleri; paylaşılan protokol sayacı; değişmez <code>VitalBulgu</code>, <code>TriyajKaydi</code>, <code>TriyajOnerisi</code>, <code>SureIstatistigi</code>.</td></tr>
