@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : hasta-gecmisi.fxml
+  GÖREVİ : "Hasta geçmişi" penceresinin görünümü: hastanın kimliği, geçmiş özeti ve bütün
+           başvurularının listesi (en yeni önce), "Kapat" düğmesi.
+  İLİŞKİ : fx:controller ile HastaGecmisiDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+           AltPencere bu dosyayı kendi Stage'inde açar.
+  KLAVYE : Listede ok tuşlarıyla gezilir; Enter ve Esc pencereyi kapatır.
+  SLAYT DIŞI: ListView, HBox, Region.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="680.0" spacing="10.0" styleClass="alt-pencere" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.HastaGecmisiDenetleyici">
+    <Label styleClass="bolum-baslik" text="Hasta geçmişi"/>
+    <Label fx:id="hastaBilgisi" maxWidth="Infinity" minHeight="-Infinity" styleClass="kucuk-yazi" wrapText="true"/>
+    <Label fx:id="ozet" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"/>
+    <ListView fx:id="basvurular" fixedCellSize="64.0" prefHeight="300.0">
+        <placeholder>
+            <Label styleClass="bos-liste" text="Bu hastanın kayıtlı başvurusu yok."/>
+        </placeholder>
+    </ListView>
+    <HBox alignment="CENTER_RIGHT">
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button cancelButton="true" defaultButton="true" minWidth="-Infinity" onAction="#onKapatClick"
+                styleClass="birincil-dugme" text="Kapat"/>
+    </HBox>
+</VBox>

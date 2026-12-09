@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : triyaj-formu.fxml
+  GÖREVİ : Triyaj ekranının sağındaki form: (1) altı vital bulgu alanı, (2) "Sistemin önerisi"
+           kartı (öneri, her eşleşen kuralın gerekçesi ve kaynağı, proje varsayımı / proje yorumu
+           işareti, "yalnızca öneri" cümlesi), (3) beş triyaj düzeyi, ambulans kuralı ve yalnızca
+           gerektiğinde görünen "Gerekçe" alanı. Kartın gerekçe satırları kodda eklenir.
+  İLİŞKİ : triyaj.fxml bu dosyayı fx:include ile alır. fx:controller ile TriyajFormuDenetleyici'ye
+           bağlıdır. "Triyajı kaydet" düğmesi bu dosyada değil triyaj.fxml'dedir (kaydetme işi
+           TriyajDenetleyici'nindir).
+  KLAVYE : Alanlar soldan sağa, yukarıdan aşağı Tab ile gezilir; düzey düğmeleri Tab ile seçilir,
+           boşluk tuşu işaretler. Metin alanlarında Enter ekranın varsayılan düğmesini ("Triyajı
+           kaydet") çalıştırır.
+  SLAYT DIŞI: ToggleButton ve ToggleGroup (düzeylerden yalnızca biri seçilebilir; rengiyle ve
+           adıyla görünür), GridPane, ColumnConstraints, HBox.
+-->
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="16.0" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.TriyajFormuDenetleyici">
+
+    <!-- (1) Vital bulgular -->
+    <VBox spacing="12.0" styleClass="kart, kart-sik">
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Vital bulgular"/>
+            <Label styleClass="ipucu" text="Gözlemle triyajda altısı da boş bırakılır; ondalıkta virgül ya da nokta"/>
+        </HBox>
+        <GridPane hgap="16.0" vgap="12.0">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" percentWidth="33.3"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" percentWidth="33.3"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" percentWidth="33.3"/>
+            </columnConstraints>
+            <VBox spacing="2.0">
+                <Label styleClass="alan-adi" text="Ateş (°C)"/>
+                <TextField fx:id="ates" promptText="ör. 36,8" styleClass="sayi"/>
+            </VBox>
+            <VBox spacing="2.0" GridPane.columnIndex="1">
+                <Label styleClass="alan-adi" text="Nabız (/dk)"/>
+                <TextField fx:id="nabiz" promptText="ör. 82" styleClass="sayi"/>
+            </VBox>
+            <VBox spacing="2.0" GridPane.columnIndex="2">
+                <Label styleClass="alan-adi" text="Solunum (/dk)"/>
+                <TextField fx:id="solunum" promptText="ör. 16" styleClass="sayi"/>
+            </VBox>
+            <VBox spacing="2.0" GridPane.rowIndex="1">
+                <Label styleClass="alan-adi" text="Büyük tansiyon"/>
+                <TextField fx:id="sistolik" promptText="ör. 120 mmHg" styleClass="sayi"/>
+            </VBox>
+            <VBox spacing="2.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                <Label styleClass="alan-adi" text="Küçük tansiyon"/>
+                <TextField fx:id="diyastolik" promptText="ör. 80 mmHg" styleClass="sayi"/>
+            </VBox>
+            <VBox spacing="2.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
+                <Label styleClass="alan-adi" text="SpO2 (%)"/>
+                <TextField fx:id="spo2" promptText="ör. 98" styleClass="sayi"/>
+            </VBox>
+        </GridPane>
+    </VBox>
+
+    <!-- (2) Sistemin önerisi: yazdıkça güncellenir -->
+    <VBox spacing="10.0" styleClass="kart, kart-sik">
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Sistemin önerisi"/>
+            <Label fx:id="oneriEtiketi" minWidth="-Infinity" styleClass="triyaj-etiket, triyaj-yok" text="Öneri yok"/>
+            <Label fx:id="oneriOzeti" maxWidth="Infinity" styleClass="kucuk-yazi" wrapText="true" HBox.hgrow="ALWAYS"/>
+        </HBox>
+        <Label fx:id="oneriDurumu" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu"
+               visible="false" wrapText="true"/>
+        <!-- Her eşleşen kural için bir satır (TriyajFormuDenetleyici.kuralSatiri), en acil önce -->
+        <VBox fx:id="gerekceSatirlari" spacing="10.0"/>
+        <Label fx:id="yalnizcaOneri" maxWidth="Infinity" minHeight="-Infinity" styleClass="yalnizca-oneri"
+               wrapText="true"/>
+    </VBox>
+
+    <!-- (3) Triyaj düzeyi: seçimi personel yapar; hiçbiri önceden seçilmez -->
+    <VBox spacing="10.0" styleClass="kart, kart-sik">
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Triyaj düzeyi"/>
+            <Label styleClass="ipucu" text="Sağlık Bakanlığı renk kodlaması: üç renk, beş düzey; seçimi siz yaparsınız"/>
+        </HBox>
+        <HBox spacing="6.0">
+            <ToggleButton fx:id="kirmizi1Dugmesi" maxWidth="Infinity" mnemonicParsing="false"
+                          styleClass="duzey-dugme, duzey-kirmizi" text="Kırmızı&#10;kategori 1" HBox.hgrow="ALWAYS">
+                <toggleGroup>
+                    <ToggleGroup fx:id="duzeyGrubu"/>
+                </toggleGroup>
+            </ToggleButton>
+            <ToggleButton fx:id="kirmizi2Dugmesi" maxWidth="Infinity" mnemonicParsing="false"
+                          styleClass="duzey-dugme, duzey-kirmizi" text="Kırmızı&#10;kategori 2" toggleGroup="$duzeyGrubu"
+                          HBox.hgrow="ALWAYS"/>
+            <ToggleButton fx:id="sari1Dugmesi" maxWidth="Infinity" mnemonicParsing="false"
+                          styleClass="duzey-dugme, duzey-sari" text="Sarı&#10;kategori 1" toggleGroup="$duzeyGrubu"
+                          HBox.hgrow="ALWAYS"/>
+            <ToggleButton fx:id="sari2Dugmesi" maxWidth="Infinity" mnemonicParsing="false"
+                          styleClass="duzey-dugme, duzey-sari" text="Sarı&#10;kategori 2" toggleGroup="$duzeyGrubu"
+                          HBox.hgrow="ALWAYS"/>
+            <ToggleButton fx:id="yesilDugmesi" maxWidth="Infinity" mnemonicParsing="false"
+                          styleClass="duzey-dugme, duzey-yesil" text="Yeşil" toggleGroup="$duzeyGrubu"
+                          HBox.hgrow="ALWAYS"/>
+        </HBox>
+        <Label fx:id="yesilUyarisi" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="bilgi-kutu"
+               visible="false" wrapText="true"
+               text="Yeşil kapalı: 112 ambulansıyla gelen hastaya yeşil verilmez (Tebliğ madde 8/5)."/>
+        <!-- Yalnızca gerekceGerekirMi true iken görünür; neden sorulduğu üstünde yazar -->
+        <VBox fx:id="gerekceKutusu" managed="false" styleClass="uyari-bandi" visible="false">
+            <Label minWidth="-Infinity" styleClass="isaret" text="GEREKÇE GEREKLİ"/>
+            <Label fx:id="gerekceNedeni" maxWidth="Infinity" minHeight="-Infinity" styleClass="uyari-satiri"
+                   wrapText="true"/>
+            <Label fx:id="gerekceAlanAdi" styleClass="alan-adi" text="Gerekçe"/>
+            <TextField fx:id="gerekce" promptText="ör. Hasta sakin, nabız ağrıya bağlı; yakın izlem"/>
+        </VBox>
+        <Label fx:id="altSecimNotu" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu"
+               visible="false" wrapText="true"/>
+    </VBox>
+</VBox>

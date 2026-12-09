@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : acik-basvurular.fxml
+  GÖREVİ : Hasta kayıt ekranının altındaki "Açık başvurular" kartı: kapanmamış başvuruların listesi
+           (kimliği bilinmeyen hasta geçici numarası ve notlarıyla), "Kimlik bağla…" ve yetkisi olan
+           rol için "Hatalı kayıt olarak kapat…" düğmeleri, kartın kendi sonuç etiketi.
+  İLİŞKİ : kayit.fxml bu dosyayı fx:include ile alır. fx:controller ile AcikBasvurularDenetleyici'ye
+           bağlıdır.
+  KLAVYE : Listede ok tuşlarıyla gezilir. Alt + L "Kimlik bağ_la…", Alt + Y "Hatalı ka_yıt olarak
+           kapat…".
+  SLAYT DIŞI: ListView, HBox, Region.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="10.0" styleClass="kart, kart-sik" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.AcikBasvurularDenetleyici">
+    <HBox alignment="CENTER_LEFT" spacing="12.0">
+        <Label minWidth="-Infinity" styleClass="kart-baslik" text="Açık başvurular"/>
+        <Label fx:id="basvuruSayisi" minWidth="-Infinity" styleClass="ipucu"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="kimlikBaglaDugmesi" disable="true" minWidth="-Infinity" onAction="#onKimlikBaglaClick"
+                styleClass="ikincil-dugme" text="Kimlik bağ_la…"/>
+        <Button fx:id="hataliKayitDugmesi" disable="true" minWidth="-Infinity" onAction="#onHataliKayitClick"
+                styleClass="ikincil-dugme" text="Hatalı ka_yıt olarak kapat…"/>
+    </HBox>
+    <Label fx:id="aciklama" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"/>
+    <ListView fx:id="liste" fixedCellSize="60.0" minHeight="150.0" prefHeight="244.0">
+        <placeholder>
+            <Label styleClass="bos-liste" wrapText="true"
+                   text="Açık başvuru yok. Yeni gelen hasta yukarıdaki formla ya da &quot;Kimliği bilinmeyen hasta&quot; düğmesiyle kaydedilir."/>
+        </placeholder>
+    </ListView>
+    <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+</VBox>

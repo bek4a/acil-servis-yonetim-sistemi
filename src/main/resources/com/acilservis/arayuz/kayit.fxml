@@ -2,42 +2,64 @@
 
 <!--
   DOSYA  : kayit.fxml
-  GÖREVİ : "Hasta kayıt" ekranının görünümü. Solda başvuru formu (T.C. no, ad, soyad, doğum
-           tarihi, kan grubu, alerji notu, şikâyet, geliş şekli), sağda kayıtlı hastayı adla
-           arama kutusu. Her formun altında kendi sonuç etiketi vardır.
-  İLİŞKİ : fx:controller ile KayitDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
-  SLAYT DIŞI: GridPane, ColumnConstraints, HBox, ComboBox, RadioButton, ToggleGroup, ListView.
-           GridPane etiketleri ve alanları sütunlarda hizalar. Kan grubu sabit bir listeden
-           seçildiği için ComboBox, iki seçenekten yalnızca biri seçilebildiği için ToggleGroup
-           içinde RadioButton, arama sonuçları birden çok olabildiği için ListView kullanıldı.
-           DatePicker labda gösterildi (NYP_JavaFx s.11).
+  GÖREVİ : "Hasta kayıt" ekranının görünümü. Üstte başlık ve ayrı bir "Kimliği bilinmeyen hasta"
+           düğmesi; solda başvuru formu (T.C. no, bulunan kayıtlı hastanın salt okunur bilgileri ve
+           geçmiş özeti, ad, soyad, doğum tarihi, kan grubu, zorunlu alerji durumu, alerji notu,
+           şikâyet, geliş şekli), formun altında kayıttan sonraki uyarı bandı; sağda kayıtlı hastayı
+           adla arama kartı (hasta-ara.fxml); en altta açık başvurular kartı (acik-basvurular.fxml).
+  İLİŞKİ : fx:controller ile KayitDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. İki kart
+           fx:include ile alınır; denetleyicileri HastaAraDenetleyici ve AcikBasvurularDenetleyici.
+  KLAVYE : Alanlar yukarıdan aşağı Tab ile gezilir. T.C. alanında Enter "Hastayı bul"u, öbür
+           alanlarda Enter "Kaydet"i (defaultButton) çalıştırır; Esc formu temizler (ana pencere
+           escTusunaBasildi'yı çağırır). Alt + harf: _Kaydet, _Temizle, _Hastayı bul, Kimliği
+           _bilinmeyen hasta, _Geçmişi göster (altı çizili harf Alt basılıyken görünür).
+  SLAYT DIŞI: GridPane, ColumnConstraints, HBox, Region, ComboBox, RadioButton, ToggleGroup,
+           fx:include. GridPane etiketleri ve alanları sütunlarda hizalar (dört alerji seçeneği de
+           iki satırlık küçük bir GridPane'dedir, dar pencerede de sığsın diye). Kan grubu sabit bir
+           listeden seçildiği için ComboBox; geliş şekli ve alerji durumunda yalnızca biri seçilebildiği
+           için ToggleGroup içinde RadioButton. fx:include bir FXML dosyasının içine başka bir FXML
+           dosyasını alır (Scene Builder'da "Include FXML"). DatePicker labda gösterildi (NYP_JavaFx s.11).
 -->
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.RadioButton?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox prefWidth="1032.0" styleClass="ekran" stylesheets="@stil.css"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acilservis.arayuz.KayitDenetleyici">
 
-    <HBox alignment="BASELINE_LEFT" spacing="16.0">
+    <HBox alignment="CENTER_LEFT" spacing="16.0">
         <Label minWidth="-Infinity" styleClass="baslik" text="Hasta kayıt"/>
         <Label styleClass="aciklama" text="Daha önce gelmiş hasta T.C. numarasıyla ya da adıyla bulunur"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="kimligiBilinmeyenDugmesi" minWidth="-Infinity" onAction="#onKimligiBilinmeyenClick"
+                styleClass="ikincil-dugme" text="Kimliği _bilinmeyen hasta…"/>
     </HBox>
+
+        <!-- Kayıttan sonra çekirdeğin alerji cümlesi (getSonKayitUyarisi): ekranın en üstünde, formun
+         üstünde; "UYARI" ise koyu işaret ve kalın kenarla. Kayıttan sonra sayfa en üste kaydırılır. -->
+        <VBox fx:id="kayitUyarisi" managed="false" styleClass="uyari-bandi" visible="false">
+            <Label fx:id="kayitUyarisiIsareti" minWidth="-Infinity" styleClass="isaret" text="UYARI"/>
+            <Label fx:id="kayitUyarisiMetni" maxWidth="Infinity" minHeight="-Infinity" styleClass="uyari-satiri"
+                   wrapText="true"/>
+            <Label fx:id="kayitUyarisiIpucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu"
+                   wrapText="true"/>
+        </VBox>
 
     <HBox spacing="20.0">
         <!-- Sol: başvuru formu -->
-        <VBox minWidth="502.0" spacing="14.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
+        <VBox minWidth="520.0" spacing="12.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
             <HBox alignment="CENTER_LEFT" spacing="12.0">
                 <Label minWidth="-Infinity" styleClass="kart-baslik" text="Başvuru bilgileri"/>
                 <Label fx:id="kayitliHastaNotu" managed="false" styleClass="gelis-etiketi" visible="false"
@@ -45,7 +67,7 @@
             </HBox>
             <GridPane hgap="14.0" vgap="10.0">
                 <columnConstraints>
-                    <ColumnConstraints minWidth="96.0" prefWidth="108.0"/>
+                    <ColumnConstraints minWidth="104.0" prefWidth="112.0"/>
                     <ColumnConstraints hgrow="ALWAYS" minWidth="124.0"/>
                     <ColumnConstraints minWidth="72.0" prefWidth="80.0"/>
                     <ColumnConstraints hgrow="ALWAYS" minWidth="124.0"/>
@@ -53,33 +75,84 @@
 
                 <Label styleClass="alan-adi" text="T.C. kimlik no"/>
                 <HBox alignment="CENTER_LEFT" spacing="12.0" GridPane.columnIndex="1" GridPane.columnSpan="3">
-                    <TextField fx:id="tcNo" prefWidth="180.0" promptText="11 hane" styleClass="sayi"/>
-                    <Button fx:id="hastayiBulDugmesi" minWidth="-Infinity" mnemonicParsing="false"
-                            onAction="#onHastayiBulClick" styleClass="ikincil-dugme" text="Hastayı bul"/>
+                    <TextField fx:id="tcNo" onAction="#onHastayiBulClick" prefWidth="190.0"
+                               promptText="11 hane ya da KB-0001" styleClass="sayi"/>
+                    <Button fx:id="hastayiBulDugmesi" minWidth="-Infinity" onAction="#onHastayiBulClick"
+                            styleClass="ikincil-dugme" text="_Hastayı bul"/>
                 </HBox>
 
-                <Label styleClass="alan-adi" text="Ad" GridPane.rowIndex="1"/>
-                <TextField fx:id="ad" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                <Label styleClass="alan-adi" text="Soyad" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
-                <TextField fx:id="soyad" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                <!-- Bulunan kayıtlı hastanın salt okunur bilgileri: kimlik, geçmiş özeti, kayıtlı alerji -->
+                <VBox fx:id="kayitliHastaKutusu" managed="false" spacing="6.0" styleClass="kayitli-hasta-kutusu"
+                      visible="false" GridPane.columnSpan="4" GridPane.rowIndex="1">
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <Label minWidth="-Infinity" styleClass="isaret" text="KAYITLI HASTA"/>
+                        <Label fx:id="kayitliHastaKimligi" styleClass="kayitli-hasta-adi" wrapText="true"/>
+                    </HBox>
+                    <HBox alignment="CENTER_LEFT" spacing="12.0">
+                        <Label fx:id="gecmisOzeti" maxWidth="Infinity" styleClass="kucuk-yazi" wrapText="true"
+                               HBox.hgrow="ALWAYS"/>
+                        <Button fx:id="gecmisDugmesi" minWidth="-Infinity" onAction="#onGecmisiGosterClick"
+                                styleClass="ikincil-dugme, ince-dugme" text="_Geçmişi göster"/>
+                    </HBox>
+                    <GridPane hgap="12.0" vgap="4.0">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="150.0" prefWidth="150.0"/>
+                            <ColumnConstraints hgrow="ALWAYS"/>
+                        </columnConstraints>
+                        <Label styleClass="ipucu" text="Kayıtlı alerji durumu"/>
+                        <Label fx:id="kayitliAlerjiDurumu" styleClass="kucuk-yazi" GridPane.columnIndex="1"/>
+                        <Label styleClass="ipucu" text="Kayıtlı alerji notu" GridPane.rowIndex="1"/>
+                        <HBox fx:id="kayitliAlerjiSatiri" alignment="CENTER_LEFT" spacing="8.0" GridPane.columnIndex="1"
+                              GridPane.rowIndex="1">
+                            <Label fx:id="kayitliAlerjiNotu" styleClass="kucuk-yazi" wrapText="true"/>
+                        </HBox>
+                    </GridPane>
+                    <Label styleClass="ipucu" wrapText="true"
+                           text="Kayıtlı bilgiler bu ekrandan değiştirilmez. Bu başvuruda öğrenilen yeni alerji bilgisi aşağıdaki boş alanlara yazılır ve kayda EKLENİR."/>
+                </VBox>
 
-                <Label styleClass="alan-adi" text="Doğum tarihi" GridPane.rowIndex="2"/>
+                <Label styleClass="alan-adi" text="Ad" GridPane.rowIndex="2"/>
+                <TextField fx:id="ad" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                <Label styleClass="alan-adi" text="Soyad" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
+                <TextField fx:id="soyad" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
+
+                <Label styleClass="alan-adi" text="Doğum tarihi" GridPane.rowIndex="3"/>
                 <DatePicker fx:id="dogumTarihi" maxWidth="Infinity" promptText="gg.aa.yyyy" GridPane.columnIndex="1"
-                            GridPane.rowIndex="2"/>
-                <Label styleClass="alan-adi" text="Kan grubu" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
-                <ComboBox fx:id="kanGrubu" maxWidth="Infinity" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
+                            GridPane.rowIndex="3"/>
+                <Label styleClass="alan-adi" text="Kan grubu" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
+                <ComboBox fx:id="kanGrubu" maxWidth="Infinity" GridPane.columnIndex="3" GridPane.rowIndex="3"/>
 
-                <Label styleClass="alan-adi" text="Alerji notu" GridPane.rowIndex="3"/>
-                <TextField fx:id="alerjiNotu" promptText="ör. Penisilin" GridPane.columnIndex="1" GridPane.columnSpan="3"
-                           GridPane.rowIndex="3"/>
+                <Label fx:id="alerjiDurumuEtiketi" styleClass="alan-adi" text="Alerji durumu" wrapText="true"
+                       GridPane.rowIndex="4" GridPane.rowSpan="2" GridPane.valignment="TOP">
+                    <GridPane.margin>
+                        <Insets top="4.0"/>
+                    </GridPane.margin>
+                </Label>
+                <!-- Dört seçenek iki satırda, formun sütunlarıyla hizalı; yazıları denetleyicide
+                     Hasta.alerjiDurumuAdi'ndan gelir. Hiçbiri önceden seçili değildir (zorunlu soru). -->
+                <RadioButton fx:id="alerjiSorulmadi" mnemonicParsing="false" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                    <toggleGroup>
+                        <ToggleGroup fx:id="alerjiGrubu"/>
+                    </toggleGroup>
+                </RadioButton>
+                <RadioButton fx:id="alerjiYok" mnemonicParsing="false" toggleGroup="$alerjiGrubu" GridPane.columnIndex="2"
+                             GridPane.columnSpan="2" GridPane.rowIndex="4"/>
+                <RadioButton fx:id="alerjiVar" mnemonicParsing="false" toggleGroup="$alerjiGrubu" GridPane.columnIndex="1"
+                             GridPane.rowIndex="5"/>
+                <RadioButton fx:id="alerjiOgrenilemedi" mnemonicParsing="false" toggleGroup="$alerjiGrubu"
+                             GridPane.columnIndex="2" GridPane.columnSpan="2" GridPane.rowIndex="5"/>
 
-                <Label styleClass="alan-adi" text="Şikâyet" GridPane.rowIndex="4"/>
+                <Label styleClass="alan-adi" text="Alerji notu" GridPane.rowIndex="6"/>
+                <TextField fx:id="alerjiNotu" disable="true" promptText="Önce &quot;Alerjisi var&quot;ı seçin"
+                           GridPane.columnIndex="1" GridPane.columnSpan="3" GridPane.rowIndex="6"/>
+
+                <Label styleClass="alan-adi" text="Şikâyet" GridPane.rowIndex="7"/>
                 <TextField fx:id="sikayet" promptText="ör. Göğüs ağrısı" GridPane.columnIndex="1" GridPane.columnSpan="3"
-                           GridPane.rowIndex="4"/>
+                           GridPane.rowIndex="7"/>
 
-                <Label styleClass="alan-adi" text="Geliş şekli" GridPane.rowIndex="5"/>
-                <HBox alignment="CENTER_LEFT" spacing="8.0" GridPane.columnIndex="1" GridPane.columnSpan="3"
-                      GridPane.rowIndex="5">
+                <Label styleClass="alan-adi" text="Geliş şekli" GridPane.rowIndex="8"/>
+                <HBox alignment="CENTER_LEFT" spacing="16.0" GridPane.columnIndex="1" GridPane.columnSpan="3"
+                      GridPane.rowIndex="8">
                     <RadioButton fx:id="ayaktan" mnemonicParsing="false" selected="true" text="Ayaktan">
                         <toggleGroup>
                             <ToggleGroup fx:id="gelisGrubu"/>
@@ -89,42 +162,20 @@
                 </HBox>
             </GridPane>
             <Label styleClass="ipucu" wrapText="true"
-                   text="Doğum tarihi ve alerji bilinmiyorsa boş bırakılır; kan grubu &quot;Bilinmiyor&quot; kalır."/>
+                   text="Alerji durumu zorunludur (sorulamadıysa &quot;Sorulmadı&quot;); not yalnızca &quot;Alerjisi var&quot; seçilince yazılır. Doğum tarihi bilinmiyorsa boş bırakılır, kan grubu &quot;Bilinmiyor&quot; kalır."/>
 
             <HBox spacing="12.0">
-                <Button mnemonicParsing="false" onAction="#onKaydetClick" styleClass="birincil-dugme" text="Kaydet"/>
-                <Button mnemonicParsing="false" onAction="#onTemizleClick" styleClass="ikincil-dugme" text="Temizle"/>
+                <Button defaultButton="true" onAction="#onKaydetClick" styleClass="birincil-dugme" text="_Kaydet"/>
+                <Button onAction="#onTemizleClick" styleClass="ikincil-dugme" text="_Temizle"/>
             </HBox>
-            <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
+            <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+
         </VBox>
 
         <!-- Sağ: kayıtlı hastayı adla arama -->
-        <VBox minWidth="220.0" prefWidth="320.0" spacing="10.0" styleClass="kart, kart-sik">
-            <Label styleClass="kart-baslik" text="Kayıtlı hasta ara"/>
-            <Label styleClass="ipucu" wrapText="true"
-                   text="Adın ya da soyadın bir parçası yeterli; büyük-küçük harf fark etmez."/>
-            <HBox spacing="10.0">
-                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                    <Label styleClass="alan-adi" text="Ad"/>
-                    <TextField fx:id="aramaAd" onAction="#onAraClick" promptText="ör. Ayş"/>
-                </VBox>
-                <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                    <Label styleClass="alan-adi" text="Soyad"/>
-                    <TextField fx:id="aramaSoyad" onAction="#onAraClick" promptText="ör. Yıl"/>
-                </VBox>
-            </HBox>
-            <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#onAraClick" styleClass="ikincil-dugme"
-                    text="Ara"/>
-            <ListView fx:id="aramaSonuclari" fixedCellSize="68.0" minHeight="120.0" onMouseClicked="#onAramaListesiTiklandi"
-                      prefHeight="160.0" VBox.vgrow="ALWAYS">
-                <placeholder>
-                    <Label styleClass="bos-liste" wrapText="true"
-                           text="Ad ya da soyad yazıp Ara'ya basın; eşleşen hastalar burada listelenir."/>
-                </placeholder>
-            </ListView>
-            <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#onFormaAktarClick"
-                    styleClass="ikincil-dugme" text="Forma aktar"/>
-            <Label fx:id="aramaSonucu" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
-        </VBox>
+        <fx:include fx:id="hastaAra" source="hasta-ara.fxml"/>
     </HBox>
+
+    <!-- Alt: açık başvurular (kimlik bağla, hatalı kayıt) -->
+    <fx:include fx:id="acikBasvurular" source="acik-basvurular.fxml"/>
 </VBox>

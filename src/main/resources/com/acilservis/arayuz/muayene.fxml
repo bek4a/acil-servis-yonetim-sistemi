@@ -2,16 +2,21 @@
 
 <!--
   DOSYA  : muayene.fxml
-  GÖREVİ : "Muayene" ekranının görünümü (doktor). Üstte muayene sırasının durumu ve
-           "Sıradaki hastayı çağır" düğmesi; solda doktorun muayenedeki ve gözlemdeki
-           hastaları; sağda seçilen hastanın kartı, tanı notu ve kararlar: gözleme alma,
-           taburcu, sevk, servise yatış ve son değişikliği geri alma.
-  İLİŞKİ : fx:controller ile MuayeneDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
-           Taburcu, Sevk ve Servise yatır düğmelerinin üçü de aynı olay metoduna
-           (onKararClick) bağlıdır; hangisine basıldığını metot olayın kaynağından anlar.
-  SLAYT DIŞI: ListView, ComboBox, TextArea, GridPane, ColumnConstraints, HBox, Region.
+  GÖREVİ : "Muayene" ekranının görünümü (doktor). Üstte muayene sırasının durumu (kaç hasta,
+           sıradaki kim, süre hedefi aşılan var mı) ve "Sıradaki hastayı çağır" düğmesi; solda
+           doktorun muayenedeki ve gözlemdeki hastaları; sağda seçilen hastanın başvuru kartı
+           (alerji bandı, süreler, süre hedefi, geçmiş), tanı notu ve kararlar: gözleme alma,
+           taburcu, sevk, servise yatış, tedavi reddi ve son değişikliği geri alma.
+  İLİŞKİ : fx:controller ile MuayeneDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. Başvuru
+           kartı basvuru-karti.fxml'den fx:include ile alınır (Bekleme listesiyle aynı kart).
+           Taburcu, Sevk ve Servise yatır düğmelerinin üçü de aynı olay metoduna (onKararClick)
+           bağlıdır; hangisine basıldığını metot olayın kaynağından anlar.
+  KLAVYE : Listede ok tuşları hasta seçer, Enter imleci tanı notuna götürür. Düğmelerin altı
+           çizili harfi Alt ile basılır (ör. Alt + S sıradaki hastayı çağırır).
+  SLAYT DIŞI: ListView, ComboBox, TextArea, GridPane, ColumnConstraints, HBox, Region, fx:include.
            Hastalar bir liste olduğu için ListView; yatak sabit seçeneklerden seçildiği için
-           ComboBox; tanı notu birden çok satır olabildiği için TextArea.
+           ComboBox; tanı notu birden çok satır olabildiği için TextArea; aynı kartı iki ekranda
+           kullanmak için fx:include (nedeni bekleme.fxml'de).
 -->
 
 <?import javafx.scene.control.Button?>
@@ -25,7 +30,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefWidth="1032.0" styleClass="ekran" stylesheets="@stil.css"
+<VBox prefWidth="1032.0" spacing="16.0" styleClass="ekran" stylesheets="@stil.css"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acilservis.arayuz.MuayeneDenetleyici">
 
@@ -34,30 +39,34 @@
         <Label styleClass="aciklama" text="Sıradaki hasta önce triyaj düzeyine, sonra geliş zamanına göre çağrılır"/>
     </HBox>
 
-    <!-- Muayene sırası: kaç hasta bekliyor, en öncelikli kim; çağırma düğmesi -->
-    <HBox alignment="CENTER_LEFT" spacing="20.0" styleClass="kart, kart-sik">
+    <!-- Muayene sırası: kaç hasta bekliyor, sıradaki kim, süre hedefi aşılan var mı; çağırma düğmesi -->
+    <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="kart, kart-sik">
         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-            <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <HBox alignment="CENTER_LEFT" spacing="12.0">
                 <Label minWidth="-Infinity" styleClass="kart-baslik" text="Muayene sırası"/>
-                <Label fx:id="siraBilgisi" styleClass="ipucu"/>
+                <Label fx:id="siraBilgisi" maxWidth="Infinity" styleClass="ipucu" HBox.hgrow="ALWAYS"/>
+                <Label fx:id="hedefIsareti" managed="false" minWidth="-Infinity" styleClass="isaret" visible="false"/>
             </HBox>
-            <Label fx:id="cagriSonucu" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
+            <Label fx:id="cagriSonucu" managed="false" maxWidth="Infinity" styleClass="sonuc" visible="false"
+                   wrapText="true"/>
         </VBox>
-        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onSiradakiHastayiCagirClick"
-                styleClass="birincil-dugme" text="Sıradaki hastayı çağır"/>
+        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onSirayiGorClick" styleClass="ikincil-dugme"
+                text="Sırayı gör"/>
+        <Button minWidth="-Infinity" onAction="#onSiradakiHastayiCagirClick" styleClass="birincil-dugme"
+                text="_Sıradaki hastayı çağır"/>
     </HBox>
 
     <HBox spacing="20.0">
         <!-- Sol: doktorun hastaları -->
-        <VBox minWidth="232.0" prefWidth="300.0" spacing="10.0" styleClass="kart, kart-sik">
+        <VBox minWidth="220.0" prefWidth="262.0" spacing="10.0" styleClass="kart, kart-sik">
             <HBox alignment="CENTER_LEFT" spacing="8.0">
                 <Label minWidth="-Infinity" styleClass="kart-baslik" text="Hastalarım"/>
                 <Label fx:id="hastaSayisi" minWidth="-Infinity" styleClass="ipucu"/>
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onYenileClick" styleClass="ikincil-dugme"
-                        text="Yenile"/>
+                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onYenileClick"
+                        styleClass="ikincil-dugme, kucuk-dugme" text="Yenile"/>
             </HBox>
-            <ListView fx:id="hastaListesi" fixedCellSize="68.0" minHeight="160.0" prefHeight="340.0" VBox.vgrow="ALWAYS">
+            <ListView fx:id="hastaListesi" fixedCellSize="64.0" minHeight="160.0" prefHeight="340.0" VBox.vgrow="ALWAYS">
                 <placeholder>
                     <Label styleClass="bos-liste" wrapText="true"
                            text="Muayenenizde ya da gözlemde hasta yok. Yukarıdaki düğmeyle sıradaki hastayı çağırın."/>
@@ -70,38 +79,12 @@
             <Label fx:id="secimYok" maxWidth="Infinity" styleClass="bos-liste" wrapText="true"
                    text="Karar vermek için soldaki listeden bir hasta seçin ya da sıradaki hastayı çağırın."/>
             <VBox fx:id="hastaKarti" managed="false" spacing="12.0" visible="false">
-                <HBox alignment="CENTER_LEFT" spacing="10.0">
-                    <Label fx:id="hastaAdi" minWidth="-Infinity" styleClass="kart-baslik"/>
-                    <Label fx:id="triyajEtiketi" minWidth="-Infinity" styleClass="triyaj-etiket"/>
-                    <Label fx:id="durumEtiketi" minWidth="-Infinity" styleClass="durum-etiketi"/>
-                    <Region HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="protokolBilgisi" styleClass="ipucu"/>
-                </HBox>
-                <GridPane hgap="12.0" vgap="5.0">
-                    <columnConstraints>
-                        <ColumnConstraints minWidth="62.0" prefWidth="66.0"/>
-                        <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" percentWidth="38.0"/>
-                        <ColumnConstraints minWidth="54.0" prefWidth="58.0"/>
-                        <ColumnConstraints hgrow="ALWAYS" minWidth="120.0"/>
-                    </columnConstraints>
-                    <Label styleClass="ipucu" text="T.C. no"/>
-                    <Label fx:id="tcNo" styleClass="sayi" GridPane.columnIndex="1"/>
-                    <Label styleClass="ipucu" text="Yaş, kan" GridPane.columnIndex="2"/>
-                    <Label fx:id="yasKan" GridPane.columnIndex="3"/>
-                    <Label styleClass="ipucu" text="Şikâyet" GridPane.rowIndex="1"/>
-                    <Label fx:id="sikayet" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                    <Label styleClass="ipucu" text="Alerji" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
-                    <Label fx:id="alerji" wrapText="true" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
-                    <Label styleClass="ipucu" text="Vital" GridPane.rowIndex="2"/>
-                    <!-- prefWidth küçük: uzun ölçüm satırı kartı genişletip soldaki listeyi daraltmasın -->
-                    <Label fx:id="vitalBulgular" maxWidth="Infinity" prefWidth="200.0" wrapText="true" GridPane.columnIndex="1" GridPane.columnSpan="3"
-                           GridPane.rowIndex="2"/>
-                </GridPane>
+                <fx:include fx:id="basvuruKarti" source="basvuru-karti.fxml"/>
 
-                <VBox spacing="4.0">
+                <VBox spacing="4.0" styleClass="ayirici-ust">
                     <Label styleClass="alan-adi" text="Tanı notu"/>
-                    <TextArea fx:id="taniNotu" prefRowCount="2" promptText="Tanı ve sonuç; taburcu, sevk ya da yatış için gerekli"
-                              wrapText="true"/>
+                    <TextArea fx:id="taniNotu" prefRowCount="2"
+                              promptText="Tanı ve sonuç; taburcu, sevk ya da yatış için gerekli" wrapText="true"/>
                 </VBox>
 
                 <!-- Kararlar: önce gözlem, sonra çıkış kararları -->
@@ -113,19 +96,21 @@
                     <Label styleClass="alan-adi" text="Gözlem"/>
                     <HBox fx:id="gozlemSatiri" alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1">
                         <ComboBox fx:id="yatakSecimi" minWidth="150.0" prefWidth="170.0"/>
-                        <Button fx:id="gozlemeAlDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGozlemeAlClick"
-                                styleClass="ikincil-dugme" text="Gözleme al"/>
+                        <Button fx:id="gozlemeAlDugmesi" minWidth="-Infinity" onAction="#onGozlemeAlClick"
+                                styleClass="ikincil-dugme" text="_Gözleme al"/>
                         <Label fx:id="bosYatakBilgisi" styleClass="ipucu"/>
                     </HBox>
                     <Label styleClass="alan-adi" text="Çıkış" GridPane.rowIndex="1"/>
                     <HBox fx:id="kararSatiri" alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1"
                           GridPane.rowIndex="1">
-                        <Button fx:id="taburcuDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onKararClick"
-                                styleClass="birincil-dugme" text="Taburcu et"/>
-                        <Button fx:id="sevkDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onKararClick"
-                                styleClass="ikincil-dugme" text="Sevk et"/>
-                        <Button fx:id="yatisDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onKararClick"
-                                styleClass="ikincil-dugme" text="Servise yatır"/>
+                        <Button fx:id="taburcuDugmesi" minWidth="-Infinity" onAction="#onKararClick"
+                                styleClass="birincil-dugme" text="_Taburcu et"/>
+                        <Button fx:id="sevkDugmesi" minWidth="-Infinity" onAction="#onKararClick"
+                                styleClass="ikincil-dugme" text="Se_vk et"/>
+                        <Button fx:id="yatisDugmesi" minWidth="-Infinity" onAction="#onKararClick"
+                                styleClass="ikincil-dugme" text="Servise _yatır"/>
+                        <Button fx:id="retDugmesi" minWidth="-Infinity" onAction="#onTedaviReddiClick"
+                                styleClass="ikincil-dugme" text="Tedaviyi _reddetti"/>
                     </HBox>
                 </GridPane>
             </VBox>
@@ -134,8 +119,8 @@
                 <!-- prefWidth küçük: uzun mesaj kartı genişletip soldaki listeyi daraltmasın, alt satıra kırılsın -->
                 <Label fx:id="sonuc" maxWidth="Infinity" prefWidth="120.0" styleClass="sonuc" wrapText="true"
                        HBox.hgrow="ALWAYS"/>
-                <Button fx:id="geriAlDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGeriAlClick"
-                        styleClass="ikincil-dugme" text="Son değişikliği geri al"/>
+                <Button fx:id="geriAlDugmesi" minWidth="-Infinity" onAction="#onGeriAlClick"
+                        styleClass="ikincil-dugme" text="Son değişikliği geri _al"/>
             </HBox>
         </VBox>
     </HBox>

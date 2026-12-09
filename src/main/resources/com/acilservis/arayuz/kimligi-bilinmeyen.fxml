@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : kimligi-bilinmeyen.fxml
+  GÖREVİ : "Kimliği bilinmeyen hasta" penceresinin görünümü. İki bölümü vardır ve aynı anda
+           yalnızca biri görünür: (1) form: yaklaşık yaş, cinsiyet notu, ayırt edici not, şikâyet,
+           geliş şekli; (2) kayıttan sonra: büyük yazılmış geçici numara, protokol no ve
+           "Triyaja geç" / "Kapat" düğmeleri.
+  İLİŞKİ : fx:controller ile KimligiBilinmeyenDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+           AltPencere bu dosyayı kendi Stage'inde açar.
+  KLAVYE : Formda Enter "Geçici numarayla kaydet"i, kayıttan sonra "Triyaja geç"i (varsa) ya da
+           "Kapat"ı çalıştırır; Esc pencereyi kapatır.
+  SLAYT DIŞI: GridPane, ColumnConstraints, RadioButton, ToggleGroup, HBox, Region.
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.RadioButton?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="600.0" spacing="10.0" styleClass="alt-pencere" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.KimligiBilinmeyenDenetleyici">
+    <Label styleClass="bolum-baslik" text="Kimliği bilinmeyen hasta"/>
+    <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+           text="T.C. numarası olmadan kayıt (Tebliğ madde 8/6: yanında yakını olmayan ya da kimliği olmayan, bilinci kapalı hasta). Hasta geçici bir numara alır ve hemen triyaj edilebilir; alerji durumu &quot;Öğrenilemedi&quot; başlar. Kimliği öğrenilince Hasta kayıt ekranında &quot;Kimlik bağla&quot; ile gerçek kimliğe bağlanır."/>
+
+    <!-- (1) Form -->
+    <VBox fx:id="formKutusu" spacing="10.0">
+        <GridPane hgap="14.0" vgap="10.0">
+            <VBox.margin>
+                <Insets top="6.0"/>
+            </VBox.margin>
+            <columnConstraints>
+                <ColumnConstraints minWidth="140.0" prefWidth="140.0"/>
+                <ColumnConstraints hgrow="ALWAYS"/>
+            </columnConstraints>
+            <Label styleClass="alan-adi" text="Yaklaşık yaş"/>
+            <TextField fx:id="yaklasikYas" maxWidth="110.0" promptText="0-120" styleClass="sayi" GridPane.columnIndex="1"/>
+            <Label styleClass="alan-adi" text="Cinsiyet notu" GridPane.rowIndex="1"/>
+            <TextField fx:id="cinsiyetNotu" promptText="isteğe bağlı, ör. Erkek, Kadın, belirsiz" GridPane.columnIndex="1"
+                       GridPane.rowIndex="1"/>
+            <Label styleClass="alan-adi" text="Ayırt edici not" GridPane.rowIndex="2"/>
+            <TextField fx:id="ayirtEdiciNot" promptText="isteğe bağlı: giysi, dövme, getirildiği yer"
+                       GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+            <Label styleClass="alan-adi" text="Şikâyet" GridPane.rowIndex="3"/>
+            <TextField fx:id="sikayet" promptText="şikâyet ya da getiriliş nedeni" GridPane.columnIndex="1"
+                       GridPane.rowIndex="3"/>
+            <Label styleClass="alan-adi" text="Geliş şekli" GridPane.rowIndex="4"/>
+            <HBox alignment="CENTER_LEFT" spacing="16.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
+                <RadioButton fx:id="ayaktan" mnemonicParsing="false" selected="true" text="Ayaktan">
+                    <toggleGroup>
+                        <ToggleGroup fx:id="gelisGrubu"/>
+                    </toggleGroup>
+                </RadioButton>
+                <RadioButton fx:id="ambulans" mnemonicParsing="false" text="112 ambulans" toggleGroup="$gelisGrubu"/>
+            </HBox>
+        </GridPane>
+        <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+        <HBox alignment="CENTER_RIGHT" spacing="12.0">
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="vazgecDugmesi" cancelButton="true" minWidth="-Infinity" onAction="#onKapatClick"
+                    styleClass="ikincil-dugme" text="Vazgeç"/>
+            <Button fx:id="kaydetDugmesi" defaultButton="true" minWidth="-Infinity" onAction="#onKaydetClick"
+                    styleClass="birincil-dugme" text="Geçici numarayla kaydet"/>
+        </HBox>
+    </VBox>
+
+    <!-- (2) Kayıttan sonra: geçici numara -->
+    <VBox fx:id="numaraKutusu" managed="false" spacing="8.0" visible="false">
+        <VBox spacing="2.0" styleClass="gecici-numara-kutusu">
+            <Label styleClass="alan-adi" text="Geçici numara"/>
+            <Label fx:id="geciciNumara" styleClass="sayi, gecici-numara"/>
+            <Label fx:id="kayitBilgisi" maxWidth="Infinity" minHeight="-Infinity" styleClass="kucuk-yazi" wrapText="true"/>
+        </VBox>
+        <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+               text="Bu numarayı hastanın bilekliğine ve dosyasına yazın. Hasta kayıt ekranında T.C. kimlik no alanına bu numara yazılınca &quot;Kimlik bağla&quot; açılır."/>
+        <Label fx:id="triyajNotu" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+        <HBox alignment="CENTER_RIGHT" spacing="12.0">
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="kapatDugmesi" minWidth="-Infinity" onAction="#onKapatClick" styleClass="ikincil-dugme"
+                    text="Kapat"/>
+            <Button fx:id="triyajaGecDugmesi" minWidth="-Infinity" onAction="#onTriyajaGecClick"
+                    styleClass="birincil-dugme" text="Triyaja geç"/>
+        </HBox>
+    </VBox>
+</VBox>

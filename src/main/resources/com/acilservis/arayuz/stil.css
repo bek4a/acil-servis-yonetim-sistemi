@@ -1128,7 +1128,220 @@
 }
 
 /* ==== KAYIT VE TRİYAJ EKRANLARI (ek) ==== */
+/* Bu bölümün sınıfları: kayit.fxml, hasta-ara.fxml, acik-basvurular.fxml, kimlik-bagla.fxml,
+   kimligi-bilinmeyen.fxml, hasta-gecmisi.fxml, triyaj.fxml, triyaj-formu.fxml, triyaj-gecmisi.fxml
+   ve kodda eklenenler (KayitDenetleyici: "isaret-dolu", "kritik-uyari"; TriyajFormuDenetleyici:
+   "kural-satiri", "kural-duzeyi"; TriyajGecmisiDenetleyici: "gecmis-satiri", "gecmis-ust-satir").
+   Yeni renk yoktur: yalnızca paletin lacivert, mavi ve buz mavisi tonları. */
+
+/* Kayıtlı hastanın salt okunur bilgileri (kimlik, geçmiş özeti, kayıtlı alerji): sayfa tonunda
+   zemin, buz mavisi kenar; yazılabilir alanlardan ayrı görünsün */
+.kayitli-hasta-kutusu {
+    -fx-background-color: #F5F9FC;
+    -fx-border-color: #A0E0EF;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12 16 12 16;
+}
+
+.kayitli-hasta-adi {
+    -fx-font-weight: bold;
+}
+
+/* Kartın içindeki küçük ikincil düğme (Geçmişi göster, Yenile) */
+.ikincil-dugme.ince-dugme {
+    -fx-padding: 5 12 5 12;
+    -fx-font-size: 13px;
+}
+
+/* Seçilmemiş zorunlu seçenek (alerji durumu): yuvarlağın kenarı hata renginde. Genel ".hatali"
+   kuralı düğmenin bütün zeminini boyardı; seçenekte yalnızca yuvarlak işaretlenir. */
+.radio-button.hatali, .radio-button.hatali:focused {
+    -fx-background-color: transparent;
+}
+
+.radio-button.hatali > .radio {
+    -fx-background-color: #C62828, white;
+    -fx-background-insets: 0, 2;
+}
+
+/* Kayıttan sonraki UYARI: koyu (lacivert dolu) işaret ve kalın kenarlı bant. Triyaj rengi
+   değildir; "UYARI" sözcüğü ve kalınlık gözden kaçmamasını sağlar. */
+.isaret.isaret-dolu {
+    -fx-background-color: #1B365D;
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-padding: 3 12 3 12;
+}
+
+.uyari-bandi.kritik-uyari {
+    -fx-border-width: 2.5 2.5 2.5 10;
+    -fx-border-color: #1B365D;
+}
+
+.uyari-bandi.kritik-uyari > .uyari-satiri {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+/* Kimliği bilinmeyen hastanın geçici numarası: büyük, eş genişlikli rakamlar */
+.gecici-numara-kutusu {
+    -fx-background-color: #F5F9FC;
+    -fx-border-color: #1B365D;
+    -fx-border-width: 1.5;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 14 18 14 18;
+}
+
+.gecici-numara {
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Triyaj ekranı ---------- */
+/* İki sekme (İlk triyaj / Yeniden triyaj): bitişik iki düğme, seçili olan mavi zeminli.
+   İstatistik ekranının aralık seçimiyle aynı görünüm; sol sütuna sığsın diye iç boşluk dar. */
+.triyaj-sekmeleri > .toggle-button {
+    -fx-background-color: #005A9C, white;
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 0;
+    -fx-text-fill: #005A9C;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-padding: 8 6 8 6;
+    -fx-cursor: hand;
+}
+
+.triyaj-sekmeleri > .toggle-button:hover {
+    -fx-background-color: #005A9C, #E3F4F9;
+}
+
+.triyaj-sekmeleri > .toggle-button:selected {
+    -fx-background-color: #005A9C;
+    -fx-text-fill: white;
+}
+
+.triyaj-sekmeleri > .toggle-button:focused {
+    -fx-background-color: #60C1E5, #005A9C, white;
+    -fx-background-insets: -2, 0, 1.5;
+}
+
+.triyaj-sekmeleri > .toggle-button:selected:focused {
+    -fx-background-color: #60C1E5, #005A9C;
+    -fx-background-insets: -2, 0;
+}
+
+.triyaj-sekmeleri > .toggle-button:first-child {
+    -fx-background-radius: 8 0 0 8;
+}
+
+.triyaj-sekmeleri > .toggle-button:last-child {
+    -fx-background-radius: 0 8 8 0;
+}
+
+/* Önerinin her gerekçesi: solda düzey etiketi, sağda gerekçe, kaynak ve (varsa) işaret */
+.kural-satiri {
+    -fx-padding: 8 0 0 0;
+    -fx-border-color: #E3F4F9 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
+
+/* Düzey etiketleri aynı genişlikte: gerekçe metinleri alt alta hizalı başlasın */
+.kural-duzeyi {
+    -fx-min-width: 82;
+    -fx-alignment: center;
+}
+
+/* "Sistem yalnızca öneri verir" cümlesi: kartın altında, sol kenarı açık mavi çizgili */
+.yalnizca-oneri {
+    -fx-text-fill: #1B365D;
+    -fx-font-size: 13px;
+    -fx-border-color: transparent transparent transparent #60C1E5;
+    -fx-border-width: 0 0 0 4;
+    -fx-padding: 4 0 4 10;
+}
+
+/* Triyaj geçmişinin bir kaydı */
+.gecmis-satiri {
+    -fx-padding: 8 0 8 0;
+}
+
+.gecmis-ust-satir {
+    -fx-alignment: center-left;
+}
 
 
 /* ==== BEKLEME, MUAYENE, ÖZET, YATAK EKRANLARI (ek) ==== */
 
+/* Bu bölüm: Bekleme listesi, Muayene, Özet ve Yataklar ekranları, ortak başvuru kartı
+   (basvuru-karti.fxml) ve hasta geçmişi penceresi (basvuru-gecmisi.fxml). Renk eklenmez;
+   uyarılar yukarıdaki ".isaret" ve ".uyari-bandi" ile gösterilir. */
+
+/* Uyarı bandının ana satırı (ör. "ALERJİ: Penisilin"): bant içindeki en önemli yazı */
+.uyari-basligi {
+    -fx-text-fill: #1B365D;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+/* Kartın içindeki küçük ikincil düğme (ör. "Hasta geçmişi") */
+.ikincil-dugme.kucuk-dugme {
+    -fx-padding: 4 12 4 12;
+    -fx-font-size: 13px;
+}
+
+/* Geçmiş penceresindeki kaydırma kutusu: kenarsız, kart zemininde */
+.gecmis-kaydirma, .gecmis-kaydirma > .viewport {
+    -fx-background-color: white;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+/* Özet: uyarı kartının başlık satırındaki büyük sayı */
+.uyari-sayisi {
+    -fx-font-size: 25px;
+    -fx-text-fill: #1B365D;
+}
+
+/* Özet: uyarı kartındaki hasta satırları ve son 24 saatin kapanış sayıları */
+.ozet-satiri {
+    -fx-font-size: 14px;
+}
+
+/* Özet: bağlantı gibi görünen düğme ("Bekleme listesinde göster"): mavi, altı çizili */
+.baglanti-dugme {
+    -fx-background-color: transparent;
+    -fx-text-fill: #005A9C;
+    -fx-underline: true;
+    -fx-font-weight: bold;
+    -fx-padding: 2 0 2 0;
+    -fx-cursor: hand;
+}
+
+.baglanti-dugme:focused {
+    -fx-border-color: #005A9C;
+    -fx-border-width: 0 0 2 0;
+}
+
+/* Özet: sık tablo (muayene sırası); satırlar biraz daha alçak, beş satır ekrana sığsın */
+.sik-tablo .tablo-hucre {
+    -fx-min-height: 34;
+    -fx-padding: 3 8 3 8;
+}
+
+.sik-tablo .triyaj-etiket {
+    -fx-padding: 1 10 1 10;
+}
+
+/* Yataklar: dolu yatak kartındaki küçük işaret ("ALERJİ") biraz daha dar */
+.yatak-kart .isaret {
+    -fx-font-size: 11px;
+    -fx-padding: 1 6 1 6;
+}
+
+/* Özet: sayaç kartı tek satır (ad solda, sayı sağda); iç boşluk daha dar, ekran 1280x800'e sığsın */
+.sayac-icerik.sayac-sik {
+    -fx-padding: 8 16 10 16;
+}

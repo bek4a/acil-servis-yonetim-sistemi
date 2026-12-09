@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : basvuru-gecmisi.fxml
+  GÖREVİ : Bekleme listesi ve Muayene ekranındaki hasta kartından açılan "Hasta geçmişi"
+           penceresinin görünümü: hastanın kimliği ve alerji durumu; açık başvurunun triyaj geçmişi
+           (saat, düzey, öneri, yapan, neden; öneriden az acil seçim işaretli); hastanın bütün
+           başvuruları, en yeni önce (geliş, protokol, şikâyet, düzey, sonuç, not) ve son çıkıştan
+           bu yana geçen süre. Pencere yalnızca okur.
+  İLİŞKİ : fx:controller ile BasvuruGecmisiDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+           İki tablonun satırları (triyajTablosu, basvuruTablosu) kodda eklenir. (Kayıt ekranının
+           kendi, daha kısa geçmiş penceresi hasta-gecmisi.fxml'dir; orada triyaj geçmişi yoktur.)
+  KLAVYE : Esc ve Enter pencereyi kapatır ("Kapat" hem varsayılan hem vazgeç düğmesidir).
+  SLAYT DIŞI: GridPane, ColumnConstraints, ScrollPane, HBox, Region. Satırları sütunlara hizalamak
+           için GridPane; başvurusu çok olan hastada pencere ekrandan taşmasın diye ScrollPane.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="900.0" spacing="12.0" styleClass="alt-pencere" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.BasvuruGecmisiDenetleyici">
+
+    <Label styleClass="bolum-baslik" text="Hasta geçmişi"/>
+    <Label fx:id="kimlik" styleClass="kart-baslik" wrapText="true"/>
+    <Label fx:id="alerji" maxWidth="Infinity" wrapText="true"/>
+
+    <!-- Açık başvurunun triyaj geçmişi -->
+    <VBox spacing="6.0" styleClass="kart, kart-sik">
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Triyaj geçmişi"/>
+            <Label fx:id="triyajAciklamasi" styleClass="ipucu" wrapText="true"/>
+        </HBox>
+        <GridPane fx:id="triyajTablosu">
+            <columnConstraints>
+                <ColumnConstraints minWidth="70.0" prefWidth="74.0"/>
+                <ColumnConstraints minWidth="104.0" prefWidth="108.0"/>
+                <ColumnConstraints minWidth="104.0" prefWidth="108.0"/>
+                <ColumnConstraints minWidth="120.0" prefWidth="150.0"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="160.0" prefWidth="300.0"/>
+            </columnConstraints>
+        </GridPane>
+        <Label fx:id="triyajBos" managed="false" maxWidth="Infinity" styleClass="bos-liste" visible="false"
+               wrapText="true"/>
+    </VBox>
+
+    <!-- Hastanın bütün başvuruları, en yeni önce -->
+    <VBox spacing="6.0" styleClass="kart, kart-sik">
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Başvurular"/>
+            <Label fx:id="basvuruAciklamasi" styleClass="ipucu" wrapText="true"/>
+        </HBox>
+        <ScrollPane fitToWidth="true" maxHeight="260.0" styleClass="gecmis-kaydirma">
+            <GridPane fx:id="basvuruTablosu">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="128.0" prefWidth="132.0"/>
+                    <ColumnConstraints minWidth="72.0" prefWidth="76.0"/>
+                    <ColumnConstraints minWidth="110.0" prefWidth="150.0"/>
+                    <ColumnConstraints minWidth="104.0" prefWidth="108.0"/>
+                    <ColumnConstraints minWidth="130.0" prefWidth="160.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" prefWidth="180.0"/>
+                </columnConstraints>
+            </GridPane>
+        </ScrollPane>
+    </VBox>
+
+    <HBox alignment="CENTER_RIGHT" spacing="12.0">
+        <Label styleClass="ipucu" text="Pencere yalnızca okur; kayıtlar değiştirilemez."/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="kapatDugmesi" cancelButton="true" defaultButton="true" minWidth="-Infinity"
+                mnemonicParsing="false" onAction="#onKapatClick" styleClass="birincil-dugme" text="Kapat"/>
+    </HBox>
+</VBox>

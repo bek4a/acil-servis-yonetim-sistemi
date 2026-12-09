@@ -2,20 +2,24 @@
 
 <!--
   DOSYA  : triyaj.fxml
-  GÖREVİ : "Triyaj" ekranının görünümü. Solda triyaj bekleyen hastaların listesi ve seçilen
-           hastanın bilgileri, sağda altı vital bulgu alanı, "Öneri al" düğmesi, beş triyaj
-           düzeyi ve "Triyajı kaydet" düğmesi.
-  İLİŞKİ : fx:controller ile TriyajDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
-           Beş düzey düğmesi aynı ToggleGroup'tadır: aynı anda yalnızca biri seçili olabilir.
-  SLAYT DIŞI: ListView, ToggleButton, ToggleGroup, GridPane, HBox. Bekleyen hastalar bir liste
-           olduğu için ListView; düzeylerden yalnızca biri seçilebildiği için ToggleGroup içinde
-           ToggleButton (rengiyle ve adıyla görünür); alanları sütunlara hizalamak için GridPane.
+  GÖREVİ : "Triyaj" ekranının görünümü. Üstte başlık ve "Kimliği bilinmeyen hasta" düğmesi; solda
+           iki sekmeli liste ("İlk triyaj": triyaj bekleyenler, geliş sırasıyla; "Yeniden triyaj":
+           muayene bekleyenler) ve seçilen hastanın kartı; sağda yeniden triyajda "Şimdiki triyaj ve
+           geçmiş" kartı (triyaj-gecmisi.fxml), triyaj formu (triyaj-formu.fxml), kaydet düğmesi ve
+           sonuç etiketi.
+  İLİŞKİ : fx:controller ile TriyajDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. İki kart
+           fx:include ile alınır; denetleyicileri TriyajGecmisiDenetleyici ve TriyajFormuDenetleyici.
+  KLAVYE : Listede ok tuşlarıyla hasta seçilir, Tab ile forma geçilir. Enter "Triyajı kaydet"i
+           (defaultButton) çalıştırır; Esc formu temizler. Alt + T / Alt + Y sekmeler, Alt + K kaydet,
+           Alt + B kimliği bilinmeyen hasta, Alt + L yenile.
+  SLAYT DIŞI: ListView, ToggleButton, ToggleGroup, GridPane, HBox, Region, fx:include. Bekleyen
+           hastalar bir liste olduğu için ListView; iki sekmeden yalnızca biri seçilebildiği için
+           ToggleGroup içinde ToggleButton; kart bilgilerini hizalamak için GridPane.
 -->
 
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
-<?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.ColumnConstraints?>
@@ -28,31 +32,43 @@
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acilservis.arayuz.TriyajDenetleyici">
 
-    <HBox alignment="BASELINE_LEFT" spacing="16.0">
+    <HBox alignment="CENTER_LEFT" spacing="16.0">
         <Label minWidth="-Infinity" styleClass="baslik" text="Triyaj"/>
-        <Label styleClass="aciklama" text="Öneri yalnızca yardımcıdır; düzeyi hemşire seçer"/>
+        <Label styleClass="aciklama" text="Sistem yalnızca öneri verir; düzeyi eğitimli triyaj personeli seçer"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="kimligiBilinmeyenDugmesi" minWidth="-Infinity" onAction="#onKimligiBilinmeyenClick"
+                styleClass="ikincil-dugme" text="Kimliği _bilinmeyen hasta…"/>
     </HBox>
 
     <HBox spacing="20.0">
-        <!-- Sol sütun: bekleyenler ve seçili hasta -->
-        <VBox minWidth="290.0" prefWidth="330.0" spacing="16.0">
-            <VBox spacing="10.0" styleClass="kart, kart-sik" VBox.vgrow="ALWAYS">
-                <HBox alignment="CENTER_LEFT" spacing="8.0">
-                    <Label minWidth="-Infinity" styleClass="kart-baslik" text="Triyaj bekleyenler"/>
-                    <Region HBox.hgrow="ALWAYS"/>
-                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onYenileClick" styleClass="ikincil-dugme"
-                            text="Yenile"/>
+        <!-- Sol sütun: sekmeli liste ve seçili hasta -->
+        <VBox minWidth="300.0" prefWidth="336.0" spacing="16.0">
+            <VBox spacing="10.0" styleClass="kart, kart-sik">
+                <HBox styleClass="triyaj-sekmeleri">
+                    <ToggleButton fx:id="ilkTriyajSekmesi" maxWidth="Infinity" selected="true" text="İlk _triyaj"
+                                  HBox.hgrow="ALWAYS">
+                        <toggleGroup>
+                            <ToggleGroup fx:id="sekmeGrubu"/>
+                        </toggleGroup>
+                    </ToggleButton>
+                    <ToggleButton fx:id="yenidenTriyajSekmesi" maxWidth="Infinity" text="_Yeniden triyaj"
+                                  toggleGroup="$sekmeGrubu" HBox.hgrow="ALWAYS"/>
                 </HBox>
-                <ListView fx:id="bekleyenListesi" fixedCellSize="68.0" minHeight="150.0" prefHeight="220.0" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8.0">
+                    <Label fx:id="listeAciklamasi" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu"
+                           wrapText="true" HBox.hgrow="ALWAYS"/>
+                    <Button minWidth="-Infinity" onAction="#onYenileClick" styleClass="ikincil-dugme, ince-dugme"
+                            text="Yeni_le"/>
+                </HBox>
+                <ListView fx:id="bekleyenListesi" fixedCellSize="64.0" minHeight="150.0" prefHeight="260.0">
                     <placeholder>
-                        <Label styleClass="bos-liste" wrapText="true"
-                               text="Triyaj bekleyen hasta yok. Yeni gelen hasta Hasta kayıt ekranından kaydedilince burada görünür."/>
+                        <Label fx:id="bosListe" styleClass="bos-liste" wrapText="true"/>
                     </placeholder>
                 </ListView>
             </VBox>
 
             <!-- En küçük yükseklik: hasta seçilince kart büyüyüp üstteki listeyi kısaltmasın -->
-            <VBox minHeight="228.0" spacing="10.0" styleClass="kart, kart-sik">
+            <VBox minHeight="236.0" spacing="10.0" styleClass="kart, kart-sik">
                 <Label fx:id="secimYok" maxWidth="Infinity" styleClass="bos-liste" wrapText="true"
                        text="Triyaj yapmak için yukarıdaki listeden bir hasta seçin."/>
                 <VBox fx:id="hastaBilgisi" managed="false" spacing="10.0" visible="false">
@@ -61,106 +77,42 @@
                                HBox.hgrow="ALWAYS"/>
                         <Label fx:id="gelisEtiketi" minWidth="-Infinity" styleClass="gelis-etiketi"/>
                     </HBox>
+                    <HBox fx:id="hastaIsaretleri" spacing="8.0"/>
                     <Label fx:id="protokolNo" styleClass="ipucu" wrapText="true"/>
                     <GridPane hgap="12.0" vgap="6.0">
                         <columnConstraints>
-                            <ColumnConstraints minWidth="84.0" prefWidth="84.0"/>
+                            <ColumnConstraints minWidth="72.0" prefWidth="72.0"/>
                             <ColumnConstraints hgrow="ALWAYS"/>
                         </columnConstraints>
-                        <Label styleClass="ipucu" text="T.C. no"/>
-                        <Label fx:id="hastaTcNo" styleClass="sayi" GridPane.columnIndex="1"/>
+                        <Label styleClass="ipucu" text="Kimlik"/>
+                        <Label fx:id="hastaKimlikNo" styleClass="kucuk-yazi" wrapText="true" GridPane.columnIndex="1"/>
                         <Label styleClass="ipucu" text="Yaş, kan" GridPane.rowIndex="1"/>
-                        <Label fx:id="hastaYasKan" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                        <Label fx:id="hastaYasKan" styleClass="kucuk-yazi" wrapText="true" GridPane.columnIndex="1"
+                               GridPane.rowIndex="1"/>
                         <Label styleClass="ipucu" text="Şikâyet" GridPane.rowIndex="2"/>
-                        <Label fx:id="hastaSikayeti" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+                        <Label fx:id="hastaSikayeti" styleClass="kucuk-yazi" wrapText="true" GridPane.columnIndex="1"
+                               GridPane.rowIndex="2"/>
                         <Label styleClass="ipucu" text="Alerji" GridPane.rowIndex="3"/>
-                        <Label fx:id="hastaAlerjisi" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+                        <Label fx:id="hastaAlerjisi" styleClass="kucuk-yazi" wrapText="true" GridPane.columnIndex="1"
+                               GridPane.rowIndex="3"/>
                     </GridPane>
                 </VBox>
             </VBox>
         </VBox>
 
-        <!-- Sağ sütun: ölçümler ve karar -->
+        <!-- Sağ sütun: (yeniden triyajda) geçmiş, form, kaydet -->
         <VBox spacing="16.0" HBox.hgrow="ALWAYS">
-            <VBox fx:id="vitalKarti" spacing="12.0" styleClass="kart, kart-sik">
-                <HBox alignment="BASELINE_LEFT" spacing="12.0">
-                    <Label minWidth="-Infinity" styleClass="kart-baslik" text="Vital bulgular"/>
-                    <Label styleClass="ipucu" text="Gözlemle triyajda altısı da boş bırakılır; ondalıkta virgül ya da nokta"/>
-                </HBox>
-                <GridPane hgap="16.0" vgap="12.0">
-                    <columnConstraints>
-                        <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" percentWidth="33.3"/>
-                        <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" percentWidth="33.3"/>
-                        <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" percentWidth="33.3"/>
-                    </columnConstraints>
-                    <VBox spacing="2.0">
-                        <Label styleClass="alan-adi" text="Ateş (°C)"/>
-                        <TextField fx:id="ates" promptText="ör. 36,8" styleClass="sayi"/>
-                    </VBox>
-                    <VBox spacing="2.0" GridPane.columnIndex="1">
-                        <Label styleClass="alan-adi" text="Nabız (/dk)"/>
-                        <TextField fx:id="nabiz" promptText="ör. 82" styleClass="sayi"/>
-                    </VBox>
-                    <VBox spacing="2.0" GridPane.columnIndex="2">
-                        <Label styleClass="alan-adi" text="Solunum (/dk)"/>
-                        <TextField fx:id="solunum" promptText="ör. 16" styleClass="sayi"/>
-                    </VBox>
-                    <VBox spacing="2.0" GridPane.rowIndex="1">
-                        <Label styleClass="alan-adi" text="Büyük tansiyon"/>
-                        <TextField fx:id="sistolik" promptText="ör. 120 mmHg" styleClass="sayi"/>
-                    </VBox>
-                    <VBox spacing="2.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
-                        <Label styleClass="alan-adi" text="Küçük tansiyon"/>
-                        <TextField fx:id="diyastolik" promptText="ör. 80 mmHg" styleClass="sayi"/>
-                    </VBox>
-                    <VBox spacing="2.0" GridPane.columnIndex="2" GridPane.rowIndex="1">
-                        <Label styleClass="alan-adi" text="SpO2 (%)"/>
-                        <TextField fx:id="spo2" promptText="ör. 98" styleClass="sayi"/>
-                    </VBox>
-                </GridPane>
-                <HBox alignment="CENTER_LEFT" spacing="16.0">
-                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onOneriAlClick" styleClass="ikincil-dugme"
-                            text="Öneri al"/>
-                    <VBox fx:id="oneriKutusu" managed="false" styleClass="bilgi-kutu" visible="false" HBox.hgrow="ALWAYS">
-                        <HBox alignment="CENTER_LEFT" spacing="10.0">
-                            <Label styleClass="alan-adi" text="Öneri"/>
-                            <Label fx:id="oneriEtiketi" styleClass="triyaj-etiket"/>
-                        </HBox>
-                        <Label fx:id="oneriAciklamasi" styleClass="ipucu" wrapText="true"/>
-                    </VBox>
-                </HBox>
-            </VBox>
-
-            <VBox fx:id="duzeyKarti" spacing="10.0" styleClass="kart, kart-sik">
-                <HBox alignment="BASELINE_LEFT" spacing="12.0">
-                    <Label minWidth="-Infinity" styleClass="kart-baslik" text="Triyaj düzeyi"/>
-                    <Label styleClass="ipucu" text="Sağlık Bakanlığı renk kodlaması: üç renk, beş düzey"/>
-                </HBox>
-                <HBox spacing="6.0">
-                    <ToggleButton maxWidth="Infinity" HBox.hgrow="ALWAYS" fx:id="kirmizi1Dugmesi" mnemonicParsing="false" styleClass="duzey-dugme, duzey-kirmizi"
-                                  text="Kırmızı&#10;kategori 1">
-                        <toggleGroup>
-                            <ToggleGroup fx:id="duzeyGrubu"/>
-                        </toggleGroup>
-                    </ToggleButton>
-                    <ToggleButton maxWidth="Infinity" HBox.hgrow="ALWAYS" fx:id="kirmizi2Dugmesi" mnemonicParsing="false" styleClass="duzey-dugme, duzey-kirmizi"
-                                  text="Kırmızı&#10;kategori 2" toggleGroup="$duzeyGrubu"/>
-                    <ToggleButton maxWidth="Infinity" HBox.hgrow="ALWAYS" fx:id="sari1Dugmesi" mnemonicParsing="false" styleClass="duzey-dugme, duzey-sari"
-                                  text="Sarı&#10;kategori 1" toggleGroup="$duzeyGrubu"/>
-                    <ToggleButton maxWidth="Infinity" HBox.hgrow="ALWAYS" fx:id="sari2Dugmesi" mnemonicParsing="false" styleClass="duzey-dugme, duzey-sari"
-                                  text="Sarı&#10;kategori 2" toggleGroup="$duzeyGrubu"/>
-                    <ToggleButton maxWidth="Infinity" HBox.hgrow="ALWAYS" fx:id="yesilDugmesi" mnemonicParsing="false" styleClass="duzey-dugme, duzey-yesil"
-                                  text="Yeşil" toggleGroup="$duzeyGrubu"/>
-                </HBox>
-                <Label fx:id="yesilUyarisi" managed="false" maxWidth="Infinity" styleClass="bilgi-kutu" visible="false"
-                       wrapText="true"
-                       text="Yeşil kapalı: 112 ambulansıyla gelen hastaya yeşil verilmez (Tebliğ madde 8/5)."/>
-                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onTriyajiKaydetClick"
-                        styleClass="birincil-dugme" text="Triyajı kaydet"/>
-            </VBox>
-            <!-- Sonuç etiketi kartın DIŞINDA: kart hasta seçili değilken kapatılır (setDisable) ve
+            <fx:include fx:id="triyajGecmisi" source="triyaj-gecmisi.fxml"/>
+            <fx:include fx:id="triyajFormu" source="triyaj-formu.fxml"/>
+            <HBox alignment="CENTER_LEFT" spacing="16.0">
+                <Button fx:id="kaydetDugmesi" defaultButton="true" minWidth="-Infinity" onAction="#onKaydetClick"
+                        styleClass="birincil-dugme" text="Triyajı _kaydet"/>
+                <Label fx:id="kaydetIpucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+                       HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <!-- Sonuç etiketi formun DIŞINDA: form hasta seçili değilken kapatılır (setDisable) ve
                  JavaFX kapalı öğeyi soluk çizer; kayıttan sonraki onay mesajı soluk kalmasın. -->
-            <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
+            <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
         </VBox>
     </HBox>
 </VBox>

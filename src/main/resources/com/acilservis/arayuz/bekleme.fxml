@@ -2,19 +2,24 @@
 
 <!--
   DOSYA  : bekleme.fxml
-  GÖREVİ : "Bekleme listesi" ekranının görünümü. Üstte açık başvuruların bekleme sırasıyla
-           dizildiği tablo ve iki süzgeç (triyaj rengi, durum), altta tabloda seçilen
-           başvurunun bütün kaydı: hasta bilgileri, başvuru bilgileri ve vital bulgular.
-  İLİŞKİ : fx:controller ile BeklemeDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
-           Tablonun satırları ve hücre içerikleri denetleyicide doldurulur.
-  SLAYT DIŞI: TableView, TableColumn, ComboBox, GridPane, ColumnConstraints, HBox, Region.
-           Başvurular sütunları olan bir tablo olduğu için TableView; süzgeç seçenekleri sabit
-           bir listeden seçildiği için ComboBox; ayrıntı alanlarını sütunlara hizalamak için
-           GridPane. Sütunlar sıralanamaz (sortable="false"): tablonun sırası bekleme sırasıdır,
-           başlığa tıklayınca bozulmamalıdır. Sütunların en küçük genişliği (minWidth) var:
-           pencere daralınca yazılar okunamayacak kadar kısalmaz, tablo yana kaydırılır.
-           Sütun genişlikleri CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN ile tablonun enine
-           yayılır (JavaFX 21'de eski adı CONSTRAINED_RESIZE_POLICY kullanımdan kaldırıldı).
+  GÖREVİ : "Bekleme listesi" ekranının görünümü. Üstte süre hedefi aşılmış hasta varsa uyarı
+           bandı (o hastalar "Süre hedefi aşıldı" görünümündedir); ortada beş görünümlü tablo (muayene sırası, süre hedefi aşılanlar, uzun
+           bekleyenler, triyaj sırası, bütün açık başvurular; sonuncusunda renk ve durum
+           süzgeçleri); altta tabloda seçilen başvurunun hasta kartı ve iki kapanış işlemi
+           ("Muayene olmadan ayrıldı", "Hatalı kayıt olarak kapat") ile son kapanışı geri alma.
+  İLİŞKİ : fx:controller ile BeklemeDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. Hasta kartı
+           basvuru-karti.fxml'den fx:include ile alınır (Muayene ekranıyla aynı kart). Tablonun
+           satırları ve hücre içerikleri denetleyicide doldurulur.
+  KLAVYE : Tabloda ok tuşları satır seçer, Enter seçili hastanın geçmişini açar; Esc görünümü
+           "Muayene sırası"na döndürür. Düğmelerin altı çizili harfi Alt ile basılır.
+  SLAYT DIŞI: TableView, TableColumn, ComboBox, ToggleButton, ToggleGroup, HBox, Region,
+           fx:include. Başvurular sütunları olan bir tablo olduğu için TableView; görünüm
+           seçimi bitişik, yalnızca biri seçilebilen düğmelerle (ToggleButton + ToggleGroup);
+           süzgeç seçenekleri sabit bir listeden seçildiği için ComboBox; aynı hasta kartını iki
+           ekranda kullanmak için fx:include (bir FXML dosyasını başka birinin içine almak; Scene
+           Builder'da "Include FXML"). Sütunlar sıralanamaz (sortable="false"): tablonun sırası
+           çekirdeğin verdiği sıradır, başlığa tıklayınca bozulmamalıdır. Sütun genişlikleri
+           CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN ile tablonun enine yayılır.
 -->
 
 <?import javafx.geometry.Insets?>
@@ -23,20 +28,24 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
-<?import javafx.scene.layout.ColumnConstraints?>
-<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefWidth="1032.0" styleClass="ekran" stylesheets="@stil.css"
+<VBox prefWidth="1032.0" spacing="16.0" styleClass="ekran" stylesheets="@stil.css"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acilservis.arayuz.BeklemeDenetleyici">
+
+    <fx:define>
+        <ToggleGroup fx:id="gorunumGrubu"/>
+    </fx:define>
 
     <!-- Başlık satırı: solda başlık, sağda son yenileme zamanı ve "Yenile" düğmesi -->
     <HBox alignment="CENTER_LEFT" spacing="16.0">
         <Label minWidth="-Infinity" styleClass="baslik" text="Bekleme listesi"/>
-        <Label styleClass="aciklama" text="Önce triyaj düzeyi, sonra geliş zamanı"/>
+        <Label styleClass="aciklama" text="Kim bekliyor, ne kadar zamandır"/>
         <Region HBox.hgrow="ALWAYS"/>
         <HBox alignment="BASELINE_LEFT" minWidth="-Infinity" spacing="6.0">
             <Label minWidth="-Infinity" styleClass="ipucu" text="Son yenileme"/>
@@ -46,35 +55,66 @@
                 text="Yenile"/>
     </HBox>
 
-    <!-- Tablo kartı: başlık, süzgeçler ve tablo -->
-    <VBox spacing="12.0" styleClass="kart, kart-sik">
-        <HBox alignment="CENTER_LEFT" spacing="12.0">
-            <Label minWidth="-Infinity" styleClass="kart-baslik" text="Başvurular"/>
-            <Label fx:id="kayitSayisi" minWidth="-Infinity" styleClass="ipucu"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label minWidth="-Infinity" styleClass="alan-adi" text="Renk"/>
-            <ComboBox fx:id="renkSecimi" minWidth="120.0" onAction="#onSuzgecClick" prefWidth="132.0"/>
-            <Label minWidth="-Infinity" styleClass="alan-adi" text="Durum">
-                <HBox.margin>
-                    <Insets left="8.0"/>
-                </HBox.margin>
-            </Label>
-            <ComboBox fx:id="durumSecimi" minWidth="170.0" onAction="#onSuzgecClick" prefWidth="214.0"/>
+    <!-- Süre hedefi bandı: yalnızca Ek-4 hedefi aşılmış bekleyen varsa görünür -->
+    <HBox fx:id="hedefBandi" alignment="CENTER_LEFT" managed="false" spacing="14.0" styleClass="uyari-bandi"
+          visible="false">
+        <Label minWidth="-Infinity" styleClass="isaret" text="SÜRE HEDEFİ AŞILDI"/>
+        <VBox spacing="2.0" HBox.hgrow="ALWAYS">
+            <Label fx:id="hedefBantMetni" maxWidth="Infinity" styleClass="uyari-satiri" wrapText="true"/>
+            <Label fx:id="hedefBantNotu" maxWidth="Infinity" styleClass="ipucu" wrapText="true"/>
+        </VBox>
+    </HBox>
+
+    <!-- Tablo kartı: görünüm seçimi, açıklama ve süzgeçler, tablo -->
+    <VBox spacing="10.0" styleClass="kart, kart-sik">
+        <HBox alignment="CENTER_LEFT" spacing="0.0" styleClass="aralik-secimi">
+            <ToggleButton fx:id="muayeneDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGorunumClick"
+                          selected="true" text="Muayene sırası" toggleGroup="$gorunumGrubu"/>
+            <ToggleButton fx:id="hedefDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGorunumClick"
+                          text="Süre hedefi aşıldı" toggleGroup="$gorunumGrubu"/>
+            <ToggleButton fx:id="uzunDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGorunumClick"
+                          text="Uzun bekleyenler" toggleGroup="$gorunumGrubu"/>
+            <ToggleButton fx:id="triyajDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGorunumClick"
+                          text="Triyaj sırası" toggleGroup="$gorunumGrubu"/>
+            <ToggleButton fx:id="tumDugmesi" minWidth="-Infinity" mnemonicParsing="false" onAction="#onGorunumClick"
+                          text="Tüm açık başvurular" toggleGroup="$gorunumGrubu"/>
         </HBox>
-        <TableView fx:id="basvuruTablosu" fixedCellSize="40.0" minHeight="200.0" minWidth="300.0" prefHeight="262.0">
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <Label fx:id="gorunumAciklamasi" maxWidth="Infinity" styleClass="ipucu" wrapText="true"
+                   HBox.hgrow="ALWAYS"/>
+            <HBox fx:id="suzgecler" alignment="CENTER_LEFT" managed="false" minWidth="-Infinity" spacing="12.0"
+                  visible="false">
+                <Label minWidth="-Infinity" styleClass="alan-adi" text="Renk"/>
+                <ComboBox fx:id="renkSecimi" minWidth="120.0" onAction="#onSuzgecClick" prefWidth="128.0"/>
+                <Label minWidth="-Infinity" styleClass="alan-adi" text="Durum">
+                    <HBox.margin>
+                        <Insets left="6.0"/>
+                    </HBox.margin>
+                </Label>
+                <ComboBox fx:id="durumSecimi" minWidth="170.0" onAction="#onSuzgecClick" prefWidth="210.0"/>
+            </HBox>
+        </HBox>
+        <TableView fx:id="basvuruTablosu" fixedCellSize="38.0" minHeight="160.0" minWidth="300.0" prefHeight="232.0">
             <columns>
-                <TableColumn fx:id="protokolSutunu" minWidth="64.0" prefWidth="76.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="siraSutunu" minWidth="44.0" prefWidth="50.0" reorderable="false" sortable="false"
+                             styleClass="sayi-sutun" text="Sıra"/>
+                <TableColumn fx:id="protokolSutunu" minWidth="82.0" prefWidth="84.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Protokol"/>
-                <TableColumn fx:id="hastaSutunu" minWidth="112.0" prefWidth="128.0" reorderable="false" sortable="false" text="Hasta"/>
-                <TableColumn fx:id="yasSutunu" minWidth="40.0" prefWidth="48.0" reorderable="false" sortable="false"
-                             styleClass="sayi-sutun" text="Yaş"/>
-                <TableColumn fx:id="sikayetSutunu" minWidth="96.0" prefWidth="136.0" reorderable="false" sortable="false" text="Şikâyet"/>
-                <TableColumn fx:id="triyajSutunu" minWidth="156.0" prefWidth="164.0" reorderable="false" sortable="false" text="Triyaj"/>
-                <TableColumn fx:id="durumSutunu" minWidth="124.0" prefWidth="132.0" reorderable="false" sortable="false" text="Durum"/>
-                <TableColumn fx:id="beklemeSutunu" minWidth="68.0" prefWidth="78.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="hastaSutunu" minWidth="140.0" prefWidth="190.0" reorderable="false" sortable="false"
+                             text="Hasta"/>
+                <TableColumn fx:id="sikayetSutunu" minWidth="96.0" prefWidth="140.0" reorderable="false" sortable="false"
+                             text="Şikâyet"/>
+                <TableColumn fx:id="triyajSutunu" minWidth="108.0" prefWidth="116.0" reorderable="false" sortable="false"
+                             text="Triyaj"/>
+                <TableColumn fx:id="durumSutunu" minWidth="120.0" prefWidth="128.0" reorderable="false" sortable="false"
+                             text="Durum"/>
+                <TableColumn fx:id="beklemeSutunu" minWidth="108.0" prefWidth="112.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Bekleme"/>
-                <TableColumn fx:id="doktorSutunu" minWidth="80.0" prefWidth="92.0" reorderable="false" sortable="false" text="Doktor"/>
-                <TableColumn fx:id="yatakSutunu" minWidth="56.0" prefWidth="66.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="uyariSutunu" minWidth="222.0" prefWidth="230.0" reorderable="false" sortable="false"
+                             text="Uyarı"/>
+                <TableColumn fx:id="doktorSutunu" minWidth="90.0" prefWidth="110.0" reorderable="false" sortable="false"
+                             text="Doktor"/>
+                <TableColumn fx:id="yatakSutunu" minWidth="62.0" prefWidth="66.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Yatak"/>
             </columns>
             <columnResizePolicy>
@@ -86,59 +126,27 @@
         </TableView>
     </VBox>
 
-    <!-- Ayrıntı kartı: tabloda seçilen başvurunun bütün kaydı -->
-    <VBox minHeight="200.0" spacing="10.0" styleClass="kart, kart-sik">
+    <!-- Ayrıntı kartı: seçilen başvurunun hasta kartı ve kapanış işlemleri -->
+    <VBox spacing="12.0" styleClass="kart, kart-sik">
         <Label fx:id="secimYok" maxWidth="Infinity" styleClass="bos-liste" wrapText="true"
-               text="Bir başvurunun bütün kaydını görmek için tablodan bir satır seçin."/>
-        <VBox fx:id="ayrinti" managed="false" spacing="10.0" visible="false">
-            <HBox alignment="CENTER_LEFT" spacing="10.0">
-                <Label fx:id="hastaAdi" minWidth="-Infinity" styleClass="kart-baslik"/>
-                <Label fx:id="triyajEtiketi" minWidth="-Infinity" styleClass="triyaj-etiket"/>
-                <Label fx:id="gelisEtiketi" minWidth="-Infinity" styleClass="gelis-etiketi"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="protokolBilgisi" minWidth="-Infinity" styleClass="ipucu"/>
+               text="Bir başvurunun bütün kaydını görmek için tablodan bir satır seçin (ok tuşlarıyla da seçilir)."/>
+        <VBox fx:id="ayrinti" managed="false" spacing="12.0" visible="false">
+            <fx:include fx:id="basvuruKarti" source="basvuru-karti.fxml"/>
+            <!-- Kapanışlar: yalnızca rolün yapabildiği düğme görünür; uygun olmayan durumda kapalıdır -->
+            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="ayirici-ust">
+                <Label minWidth="-Infinity" styleClass="alan-adi" text="Kapanış"/>
+                <Button fx:id="ayrildiDugmesi" minWidth="-Infinity" onAction="#onAyrildiClick" styleClass="ikincil-dugme"
+                        text="Muayene olmadan _ayrıldı"/>
+                <Button fx:id="hataliKayitDugmesi" minWidth="-Infinity" onAction="#onHataliKayitClick"
+                        styleClass="ikincil-dugme" text="Hatalı _kayıt olarak kapat"/>
+                <Label fx:id="kapanisIpucu" maxWidth="Infinity" styleClass="ipucu" wrapText="true" HBox.hgrow="ALWAYS"/>
             </HBox>
-            <GridPane hgap="12.0" vgap="5.0">
-                <columnConstraints>
-                    <ColumnConstraints minWidth="76.0" prefWidth="80.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" prefWidth="200.0"/>
-                    <ColumnConstraints minWidth="70.0" prefWidth="74.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="110.0" prefWidth="200.0"/>
-                    <ColumnConstraints minWidth="104.0" prefWidth="110.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="150.0" prefWidth="180.0"/>
-                </columnConstraints>
-
-                <!-- 1. sütun çifti: hasta -->
-                <Label styleClass="ipucu" text="T.C. no"/>
-                <Label fx:id="tcNo" styleClass="sayi" GridPane.columnIndex="1"/>
-                <Label styleClass="ipucu" text="Yaş, kan" GridPane.rowIndex="1"/>
-                <Label fx:id="yasKan" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-                <Label styleClass="ipucu" text="Alerji" GridPane.rowIndex="2"/>
-                <Label fx:id="alerji" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
-                <Label styleClass="ipucu" text="Şikâyet" GridPane.rowIndex="3"/>
-                <Label fx:id="sikayet" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-
-                <!-- 2. sütun çifti: başvuru -->
-                <Label styleClass="ipucu" text="Durum" GridPane.columnIndex="2"/>
-                <Label fx:id="durum" GridPane.columnIndex="3"/>
-                <Label styleClass="ipucu" text="Doktor" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
-                <Label fx:id="doktor" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
-                <Label styleClass="ipucu" text="Yatak" GridPane.columnIndex="2" GridPane.rowIndex="2"/>
-                <Label fx:id="yatak" GridPane.columnIndex="3" GridPane.rowIndex="2"/>
-                <Label styleClass="ipucu" text="Tanı notu" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
-                <Label fx:id="taniNotu" wrapText="true" GridPane.columnIndex="3" GridPane.rowIndex="3"/>
-
-                <!-- 3. sütun çifti: vital bulgular -->
-                <Label styleClass="ipucu" text="Ateş, nabız" GridPane.columnIndex="4"/>
-                <Label fx:id="atesNabiz" styleClass="sayi" GridPane.columnIndex="5"/>
-                <Label styleClass="ipucu" text="Tansiyon" GridPane.columnIndex="4" GridPane.rowIndex="1"/>
-                <Label fx:id="tansiyon" styleClass="sayi" GridPane.columnIndex="5" GridPane.rowIndex="1"/>
-                <Label styleClass="ipucu" text="Solunum, SpO2" GridPane.columnIndex="4" GridPane.rowIndex="2"/>
-                <Label fx:id="solunumSpo2" styleClass="sayi" GridPane.columnIndex="5" GridPane.rowIndex="2"/>
-                <Label styleClass="ipucu" text="Ölçüm" GridPane.columnIndex="4" GridPane.rowIndex="3"/>
-                <Label fx:id="olcumNotu" wrapText="true" GridPane.columnIndex="5" GridPane.rowIndex="3"/>
-            </GridPane>
         </VBox>
-        <Label fx:id="sonuc" maxWidth="Infinity" styleClass="sonuc" wrapText="true"/>
+        <HBox alignment="CENTER_LEFT" spacing="16.0">
+            <Label fx:id="sonuc" maxWidth="Infinity" prefWidth="200.0" styleClass="sonuc" wrapText="true"
+                   HBox.hgrow="ALWAYS"/>
+            <Button fx:id="geriAlDugmesi" managed="false" minWidth="-Infinity" onAction="#onGeriAlClick"
+                    styleClass="ikincil-dugme" text="Son kapanışı _geri al" visible="false"/>
+        </HBox>
     </VBox>
 </VBox>

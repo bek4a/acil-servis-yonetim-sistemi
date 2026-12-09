@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : kimlik-bagla.fxml
+  GÖREVİ : "Kimlik bağla" penceresinin görünümü: hangi başvurunun bağlanacağı (geçici numara ve
+           notlar), geri alınamazlık uyarısı ve T.C. numarası kayıtlı bir hastanınsa ne olacağı,
+           T.C. kimlik no, ad, soyad, isteğe bağlı doğum tarihi ve kan grubu, sonuç etiketi,
+           "Vazgeç" ve "Kimliği bağla".
+  İLİŞKİ : fx:controller ile KimlikBaglaDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
+           AltPencere bu dosyayı kendi Stage'inde açar.
+  KLAVYE : Alanlar yukarıdan aşağı Tab ile gezilir; Enter "Kimliği bağla"yı (defaultButton), Esc
+           "Vazgeç"i çalıştırır. Kaydetmeden önce onay penceresi açılır.
+  SLAYT DIŞI: GridPane, ColumnConstraints, ComboBox, HBox, Region. DatePicker labda gösterildi
+           (NYP_JavaFx s.11).
+-->
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefWidth="620.0" spacing="10.0" styleClass="alt-pencere" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.KimlikBaglaDenetleyici">
+    <Label styleClass="bolum-baslik" text="Kimlik bağla"/>
+    <Label fx:id="basvuruBilgisi" maxWidth="Infinity" minHeight="-Infinity" styleClass="kucuk-yazi" wrapText="true"/>
+
+    <VBox styleClass="uyari-bandi">
+        <Label minWidth="-Infinity" styleClass="isaret" text="GERİ ALINAMAZ"/>
+        <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="uyari-satiri" wrapText="true"
+               text="Kimlik bağlama geri alınamaz. Yanlış bağlanırsa başvuru &quot;Hatalı kayıt&quot; olarak kapatılır ve doğru hastaya yeni başvuru açılır."/>
+        <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="uyari-satiri" wrapText="true"
+               text="T.C. numarası kayıtlı bir hastanınsa başvuru o hastaya taşınır: ad ve soyad kayıttakiyle aynı olmalı, doğum tarihi ve kan grubu kayıttaki gibi kalır, geçici kaydın alerji bilgisi hastanın kaydına eklenir."/>
+    </VBox>
+
+    <GridPane hgap="14.0" vgap="10.0">
+        <VBox.margin>
+            <Insets top="6.0"/>
+        </VBox.margin>
+        <columnConstraints>
+            <ColumnConstraints minWidth="150.0" prefWidth="150.0"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label styleClass="alan-adi" text="T.C. kimlik no"/>
+        <TextField fx:id="tcNo" maxWidth="220.0" promptText="11 hane" styleClass="sayi" GridPane.columnIndex="1"/>
+        <Label styleClass="alan-adi" text="Ad" GridPane.rowIndex="1"/>
+        <TextField fx:id="ad" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+        <Label styleClass="alan-adi" text="Soyad" GridPane.rowIndex="2"/>
+        <TextField fx:id="soyad" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
+        <Label styleClass="alan-adi" text="Doğum tarihi" GridPane.rowIndex="3"/>
+        <DatePicker fx:id="dogumTarihi" maxWidth="220.0" promptText="isteğe bağlı, gg.aa.yyyy"
+                    GridPane.columnIndex="1" GridPane.rowIndex="3"/>
+        <Label styleClass="alan-adi" text="Kan grubu" GridPane.rowIndex="4"/>
+        <ComboBox fx:id="kanGrubu" maxWidth="220.0" GridPane.columnIndex="1" GridPane.rowIndex="4"/>
+    </GridPane>
+    <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
+           text="Doğum tarihi ve kan grubu isteğe bağlıdır; yalnızca yeni hasta kaydı açılırken kullanılır."/>
+    <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+    <HBox alignment="CENTER_RIGHT" spacing="12.0">
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button cancelButton="true" minWidth="-Infinity" onAction="#onVazgecClick" styleClass="ikincil-dugme"
+                text="Vazgeç"/>
+        <Button defaultButton="true" minWidth="-Infinity" onAction="#onBaglaClick" styleClass="birincil-dugme"
+                text="Kimliği bağla…"/>
+    </HBox>
+</VBox>

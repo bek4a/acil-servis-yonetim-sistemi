@@ -2,11 +2,15 @@
 
 <!--
   DOSYA  : ozet.fxml
-  GÖREVİ : "Özet" ekranının görünümü: sırada bekleyenlerin triyaj düzeyine göre sayısı
-           (triyaj bekleyenler ve beş düzey), gözlem yatağı doluluğu, ortalama bekleme süresi
-           ve bekleme sırasının başındaki hastalar. Ana penceredeki içerik alanına yüklenir.
-  İLİŞKİ : fx:controller ile OzetDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
-           Bekleme sırası tablosunun satırları (siraTablosu) kodda eklenir.
+  GÖREVİ : "Özet" ekranının görünümü; oturum açılınca ilk görünen ekran. Yukarıdan aşağı:
+           1) sırada bekleyenlerin sayısı (triyaj bekleyenler ve beş triyaj düzeyi),
+           2) muayene sırasının başındaki hastalar ve altında triyaj bekleyenlerin ayrı satırı;
+              yanında iki uyarı kartı (Ek-4 süre hedefi aşılanlar, uzun bekleyenler); kartlardaki
+              bağlantılar Bekleme listesini ilgili görünümle açar,
+           3) gözlem yatağı doluluğu, ortalama bekleme ve son 24 saatte gelen ve kapanan başvurular
+              (taburcu, sevk, yatış, muayene olmadan ayrılan, tedaviyi reddeden, hatalı kayıt).
+  İLİŞKİ : fx:controller ile OzetDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. Uyarı
+           kartlarındaki hasta satırları ve muayene sırası tablosunun satırları kodda eklenir.
   SLAYT DIŞI: HBox, GridPane, ColumnConstraints, Region, ProgressBar. Kartları yan yana ve
            eşit genişlikte dizmek, tabloyu sütunlara hizalamak ve doluluğu çubukla göstermek
            için. Slayttaki AnchorPane'in sabit koordinatları pencere boyutuna uymaz.
@@ -22,7 +26,7 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefWidth="1032.0" styleClass="ekran" stylesheets="@stil.css"
+<VBox prefWidth="1032.0" spacing="12.0" styleClass="ekran" stylesheets="@stil.css"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acilservis.arayuz.OzetDenetleyici">
 
@@ -36,117 +40,171 @@
             <Label minWidth="-Infinity" styleClass="ipucu" text="Son yenileme"/>
             <Label fx:id="sonYenileme" minWidth="-Infinity" styleClass="ipucu, sayi"/>
         </HBox>
-        <Button mnemonicParsing="false" onAction="#onYenileClick" styleClass="ikincil-dugme" text="Yenile"/>
+        <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onYenileClick" styleClass="ikincil-dugme"
+                text="Yenile"/>
     </HBox>
 
-    <!-- Sırada bekleyenler: triyaj bekleyenler ve beş triyaj düzeyi -->
-    <VBox spacing="12.0">
+    <!-- 1) Sırada bekleyenler: triyaj bekleyenler ve beş triyaj düzeyi (renk şeridi + yazılı ad) -->
+    <VBox spacing="10.0">
         <HBox alignment="BASELINE_LEFT" spacing="12.0">
             <Label minWidth="-Infinity" styleClass="bolum-baslik" text="Sırada bekleyenler"/>
             <Label styleClass="ipucu" text="Triyaj bekleyenler ve muayene sırasındakiler, triyaj düzeyine göre"/>
         </HBox>
         <HBox spacing="14.0">
-            <VBox maxWidth="Infinity" styleClass="sayac-kart" HBox.hgrow="ALWAYS">
+            <VBox maxWidth="Infinity" minWidth="186.0" styleClass="sayac-kart" HBox.hgrow="ALWAYS">
                 <Region styleClass="serit, triyaj-yok"/>
-                <VBox styleClass="sayac-icerik">
-                    <Label styleClass="sayac-adi" text="Triyaj bekliyor"/>
-                    <Label styleClass="ipucu" text="düzey verilmedi"/>
-                    <Label fx:id="triyajBekleyenSayisi" styleClass="sayi, buyuk-sayi" text="0"/>
-                </VBox>
+                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="sayac-icerik, sayac-sik">
+                    <VBox HBox.hgrow="ALWAYS">
+                        <Label styleClass="sayac-adi" text="Triyaj bekliyor"/>
+                        <Label styleClass="ipucu" text="düzey verilmedi"/>
+                    </VBox>
+                    <Label fx:id="triyajBekleyenSayisi" minWidth="-Infinity" styleClass="sayi, buyuk-sayi" text="0"/>
+                </HBox>
             </VBox>
             <VBox maxWidth="Infinity" styleClass="sayac-kart" HBox.hgrow="ALWAYS">
                 <Region styleClass="serit, triyaj-kirmizi"/>
-                <VBox styleClass="sayac-icerik">
-                    <Label styleClass="sayac-adi" text="Kırmızı"/>
-                    <Label styleClass="ipucu" text="kategori 1"/>
-                    <Label fx:id="kirmizi1Sayisi" styleClass="sayi, buyuk-sayi" text="0"/>
-                </VBox>
+                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="sayac-icerik, sayac-sik">
+                    <VBox HBox.hgrow="ALWAYS">
+                        <Label styleClass="sayac-adi" text="Kırmızı"/>
+                        <Label styleClass="ipucu" text="kategori 1"/>
+                    </VBox>
+                    <Label fx:id="kirmizi1Sayisi" minWidth="-Infinity" styleClass="sayi, buyuk-sayi" text="0"/>
+                </HBox>
             </VBox>
             <VBox maxWidth="Infinity" styleClass="sayac-kart" HBox.hgrow="ALWAYS">
                 <Region styleClass="serit, triyaj-kirmizi"/>
-                <VBox styleClass="sayac-icerik">
-                    <Label styleClass="sayac-adi" text="Kırmızı"/>
-                    <Label styleClass="ipucu" text="kategori 2"/>
-                    <Label fx:id="kirmizi2Sayisi" styleClass="sayi, buyuk-sayi" text="0"/>
-                </VBox>
+                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="sayac-icerik, sayac-sik">
+                    <VBox HBox.hgrow="ALWAYS">
+                        <Label styleClass="sayac-adi" text="Kırmızı"/>
+                        <Label styleClass="ipucu" text="kategori 2"/>
+                    </VBox>
+                    <Label fx:id="kirmizi2Sayisi" minWidth="-Infinity" styleClass="sayi, buyuk-sayi" text="0"/>
+                </HBox>
             </VBox>
             <VBox maxWidth="Infinity" styleClass="sayac-kart" HBox.hgrow="ALWAYS">
                 <Region styleClass="serit, triyaj-sari"/>
-                <VBox styleClass="sayac-icerik">
-                    <Label styleClass="sayac-adi" text="Sarı"/>
-                    <Label styleClass="ipucu" text="kategori 1"/>
-                    <Label fx:id="sari1Sayisi" styleClass="sayi, buyuk-sayi" text="0"/>
-                </VBox>
+                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="sayac-icerik, sayac-sik">
+                    <VBox HBox.hgrow="ALWAYS">
+                        <Label styleClass="sayac-adi" text="Sarı"/>
+                        <Label styleClass="ipucu" text="kategori 1"/>
+                    </VBox>
+                    <Label fx:id="sari1Sayisi" minWidth="-Infinity" styleClass="sayi, buyuk-sayi" text="0"/>
+                </HBox>
             </VBox>
             <VBox maxWidth="Infinity" styleClass="sayac-kart" HBox.hgrow="ALWAYS">
                 <Region styleClass="serit, triyaj-sari"/>
-                <VBox styleClass="sayac-icerik">
-                    <Label styleClass="sayac-adi" text="Sarı"/>
-                    <Label styleClass="ipucu" text="kategori 2"/>
-                    <Label fx:id="sari2Sayisi" styleClass="sayi, buyuk-sayi" text="0"/>
-                </VBox>
+                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="sayac-icerik, sayac-sik">
+                    <VBox HBox.hgrow="ALWAYS">
+                        <Label styleClass="sayac-adi" text="Sarı"/>
+                        <Label styleClass="ipucu" text="kategori 2"/>
+                    </VBox>
+                    <Label fx:id="sari2Sayisi" minWidth="-Infinity" styleClass="sayi, buyuk-sayi" text="0"/>
+                </HBox>
             </VBox>
             <VBox maxWidth="Infinity" styleClass="sayac-kart" HBox.hgrow="ALWAYS">
                 <Region styleClass="serit, triyaj-yesil"/>
-                <VBox styleClass="sayac-icerik">
-                    <Label styleClass="sayac-adi" text="Yeşil"/>
-                    <Label styleClass="ipucu" text="tek düzey"/>
-                    <Label fx:id="yesilSayisi" styleClass="sayi, buyuk-sayi" text="0"/>
-                </VBox>
+                <HBox alignment="CENTER_LEFT" spacing="8.0" styleClass="sayac-icerik, sayac-sik">
+                    <VBox HBox.hgrow="ALWAYS">
+                        <Label styleClass="sayac-adi" text="Yeşil"/>
+                        <Label styleClass="ipucu" text="tek düzey"/>
+                    </VBox>
+                    <Label fx:id="yesilSayisi" minWidth="-Infinity" styleClass="sayi, buyuk-sayi" text="0"/>
+                </HBox>
             </VBox>
         </HBox>
     </VBox>
 
+    <!-- 2) Muayene sırasının başı (solda) ve iki uyarı kartı (sağda) -->
     <HBox spacing="20.0">
-        <!-- Sol: yatak doluluğu ve ortalama bekleme -->
-        <VBox minWidth="184.0" prefWidth="246.0" spacing="14.0">
-            <VBox styleClass="sayac-kart">
-                <VBox styleClass="sayac-icerik">
-                    <Label styleClass="sayac-adi" text="Gözlem yatakları"/>
-                    <Label fx:id="yatakDolulugu" minWidth="-Infinity" styleClass="sayi, orta-sayi" text="0/0 (%0)">
-                        <VBox.margin>
-                            <Insets bottom="6.0" top="4.0"/>
-                        </VBox.margin>
-                    </Label>
-                    <ProgressBar fx:id="yatakCubugu" maxWidth="Infinity" progress="0.0"/>
-                    <Label fx:id="bosYatak" styleClass="ipucu">
-                        <VBox.margin>
-                            <Insets top="4.0"/>
-                        </VBox.margin>
-                    </Label>
-                </VBox>
-            </VBox>
-            <VBox styleClass="sayac-kart">
-                <VBox styleClass="sayac-icerik">
-                    <Label styleClass="sayac-adi" text="Ortalama bekleme"/>
-                    <Label fx:id="ortalamaBekleme" styleClass="sayi, orta-sayi" text="0 dk">
-                        <VBox.margin>
-                            <Insets bottom="2.0" top="4.0"/>
-                        </VBox.margin>
-                    </Label>
-                    <Label styleClass="ipucu" text="Açık başvurular, gelişten beri"/>
-                </VBox>
-            </VBox>
-        </VBox>
-
-        <!-- Sağ: bekleme sırasının başı -->
         <VBox spacing="8.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
             <HBox alignment="BASELINE_LEFT" spacing="12.0">
                 <Label minWidth="-Infinity" styleClass="kart-baslik" text="Muayene sırası"/>
-                <Label fx:id="siraAciklamasi" styleClass="ipucu"/>
+                <Label fx:id="siraAciklamasi" maxWidth="Infinity" styleClass="ipucu" HBox.hgrow="ALWAYS"/>
+                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onMuayeneSirasiClick"
+                        styleClass="baglanti-dugme" text="Tamamı"/>
             </HBox>
-            <GridPane fx:id="siraTablosu">
+            <GridPane fx:id="siraTablosu" styleClass="sik-tablo">
                 <columnConstraints>
-                    <ColumnConstraints minWidth="160.0" prefWidth="172.0"/>
-                    <ColumnConstraints minWidth="74.0" prefWidth="84.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="76.0" prefWidth="150.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="76.0" prefWidth="190.0"/>
-                    <ColumnConstraints minWidth="72.0" prefWidth="80.0"/>
+                    <ColumnConstraints minWidth="40.0" prefWidth="44.0"/>
+                    <ColumnConstraints minWidth="100.0" prefWidth="104.0"/>
+                    <ColumnConstraints minWidth="74.0" prefWidth="78.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="90.0" prefWidth="150.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="90.0" prefWidth="130.0"/>
+                    <ColumnConstraints minWidth="116.0" prefWidth="118.0"/>
                 </columnConstraints>
             </GridPane>
             <Label fx:id="bosSira" managed="false" maxWidth="Infinity" styleClass="bos-liste" visible="false"
                    wrapText="true"
                    text="Şu an muayene sırasında bekleyen hasta yok. Yeni gelen hasta, triyajı yapılınca burada görünür."/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="ayirici-ust">
+                <Label fx:id="triyajSirasiBilgisi" maxWidth="Infinity" styleClass="ozet-satiri" wrapText="true"
+                       HBox.hgrow="ALWAYS"/>
+                <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onTriyajSirasiClick"
+                        styleClass="baglanti-dugme" text="Triyaj sırası"/>
+            </HBox>
+        </VBox>
+
+        <VBox minWidth="320.0" prefWidth="340.0" spacing="14.0">
+            <!-- Ek-4 süre hedefi aşılan bekleyenler -->
+            <VBox spacing="6.0" styleClass="kart, kart-sik">
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <Label minWidth="-Infinity" styleClass="isaret" text="SÜRE HEDEFİ AŞILDI"/>
+                    <Label fx:id="hedefSayisi" minWidth="-Infinity" styleClass="sayi, uyari-sayisi" text="0"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onHedefListesiClick"
+                            styleClass="baglanti-dugme" text="Listede göster"/>
+                </HBox>
+                <VBox fx:id="hedefSatirlari" spacing="2.0"/>
+                <Label fx:id="hedefNotu" maxWidth="Infinity" styleClass="ipucu" wrapText="true"/>
+            </VBox>
+            <!-- Yerel ayardaki eşikten uzun bekleyenler -->
+            <VBox spacing="6.0" styleClass="kart, kart-sik" VBox.vgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <Label minWidth="-Infinity" styleClass="isaret" text="UZUN BEKLEME"/>
+                    <Label fx:id="uzunSayisi" minWidth="-Infinity" styleClass="sayi, uyari-sayisi" text="0"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onUzunListesiClick"
+                            styleClass="baglanti-dugme" text="Listede göster"/>
+                </HBox>
+                <VBox fx:id="uzunSatirlari" spacing="2.0"/>
+                <Label fx:id="esikNotu" maxWidth="Infinity" styleClass="ipucu" wrapText="true"/>
+            </VBox>
+        </VBox>
+    </HBox>
+
+    <!-- 3) Yataklar, ortalama bekleme, son 24 saat -->
+    <HBox spacing="14.0">
+        <VBox minWidth="200.0" prefWidth="250.0" styleClass="sayac-kart">
+            <VBox styleClass="sayac-icerik, sayac-sik">
+                <HBox alignment="BASELINE_LEFT" spacing="10.0">
+                    <Label minWidth="-Infinity" styleClass="sayac-adi" text="Gözlem yatakları"/>
+                    <Label fx:id="yatakDolulugu" minWidth="-Infinity" styleClass="sayi, ozet-satiri" text="0/0 (%0)"/>
+                </HBox>
+                <ProgressBar fx:id="yatakCubugu" maxWidth="Infinity" progress="0.0">
+                    <VBox.margin>
+                        <Insets bottom="4.0" top="6.0"/>
+                    </VBox.margin>
+                </ProgressBar>
+                <Label fx:id="bosYatak" styleClass="ipucu"/>
+            </VBox>
+        </VBox>
+        <VBox minWidth="180.0" prefWidth="210.0" styleClass="sayac-kart">
+            <VBox styleClass="sayac-icerik, sayac-sik">
+                <Label minWidth="-Infinity" styleClass="sayac-adi" text="Ortalama bekleme"/>
+                <Label fx:id="ortalamaBekleme" minWidth="-Infinity" styleClass="sayi, ozet-satiri" text="0 dk"/>
+                <Label styleClass="ipucu" text="Açık başvurular, gelişten beri" wrapText="true"/>
+            </VBox>
+        </VBox>
+        <VBox maxWidth="Infinity" styleClass="sayac-kart" HBox.hgrow="ALWAYS">
+            <VBox spacing="4.0" styleClass="sayac-icerik, sayac-sik">
+                <HBox alignment="BASELINE_LEFT" spacing="10.0">
+                    <Label minWidth="-Infinity" styleClass="sayac-adi" text="Son 24 saat"/>
+                    <Label fx:id="gelenSayisi" styleClass="ipucu"/>
+                </HBox>
+                <!-- Kapanış sayıları: her sütunda ad ve sayı; satırları kod ekler -->
+                <GridPane fx:id="kapanisTablosu" hgap="16.0" vgap="2.0"/>
+            </VBox>
         </VBox>
     </HBox>
 </VBox>

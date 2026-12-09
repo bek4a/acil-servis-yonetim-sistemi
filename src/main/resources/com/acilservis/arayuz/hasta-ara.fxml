@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : hasta-ara.fxml
+  GÖREVİ : Hasta kayıt ekranının sağındaki "Kayıtlı hasta ara" kartı: ad ve soyad alanı, "Ara",
+           sonuç listesi, "Forma aktar" ve kartın kendi sonuç etiketi.
+  İLİŞKİ : kayit.fxml bu dosyayı fx:include ile alır. fx:controller ile HastaAraDenetleyici'ye
+           bağlıdır; seçilen hasta KayitDenetleyici.hastayiFormaAktar ile forma geçer.
+  KLAVYE : Ad ya da soyad alanında Enter aramayı yapar (onAction). Listede ok tuşlarıyla seçilen
+           hasta Enter ya da çift tıklamayla forma aktarılır. Alt + A "_Ara", Alt + F "_Forma aktar".
+  SLAYT DIŞI: ListView (sonuç birden çok hasta olabilir), HBox.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox minWidth="240.0" prefWidth="300.0" spacing="10.0" styleClass="kart, kart-sik" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.HastaAraDenetleyici">
+    <Label styleClass="kart-baslik" text="Kayıtlı hasta ara"/>
+    <Label styleClass="ipucu" wrapText="true"
+           text="Adın ya da soyadın bir parçası yeterli; büyük-küçük harf fark etmez."/>
+    <HBox spacing="10.0">
+        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="alan-adi" text="Ad"/>
+            <TextField fx:id="aramaAd" onAction="#onAraClick" promptText="ör. Ayş"/>
+        </VBox>
+        <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+            <Label styleClass="alan-adi" text="Soyad"/>
+            <TextField fx:id="aramaSoyad" onAction="#onAraClick" promptText="ör. Yıl"/>
+        </VBox>
+    </HBox>
+    <Button maxWidth="Infinity" onAction="#onAraClick" styleClass="ikincil-dugme" text="_Ara"/>
+    <ListView fx:id="aramaSonuclari" fixedCellSize="64.0" minHeight="128.0" onKeyPressed="#onListeTusaBasildi"
+              onMouseClicked="#onAramaListesiTiklandi" prefHeight="200.0" VBox.vgrow="ALWAYS">
+        <placeholder>
+            <Label styleClass="bos-liste" wrapText="true"
+                   text="Ad ya da soyad yazıp Ara'ya basın; eşleşen hastalar burada listelenir."/>
+        </placeholder>
+    </ListView>
+    <Button maxWidth="Infinity" onAction="#onFormaAktarClick" styleClass="ikincil-dugme" text="_Forma aktar"/>
+    <Label fx:id="aramaSonucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
+</VBox>

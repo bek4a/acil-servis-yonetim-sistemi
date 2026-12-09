@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : triyaj-gecmisi.fxml
+  GÖREVİ : Triyaj ekranında, yeniden triyaj için seçilen (muayene bekleyen) başvurunun "Şimdiki
+           triyaj ve geçmiş" kartı: düzeyin süre hedefi ve başvurunun bütün triyaj kayıtları (en yeni
+           önce: zaman, düzey, ölçüm, yapan, neden, "öneriden az acil" işareti). Satırlar kodda eklenir.
+  İLİŞKİ : triyaj.fxml bu dosyayı fx:include ile alır. fx:controller ile TriyajGecmisiDenetleyici'ye
+           bağlıdır.
+  SLAYT DIŞI: HBox, Region.
+-->
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="10.0" styleClass="kart, kart-sik" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.TriyajGecmisiDenetleyici">
+    <HBox alignment="BASELINE_LEFT" spacing="12.0">
+        <Label minWidth="-Infinity" styleClass="kart-baslik" text="Şimdiki triyaj ve geçmiş"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="hedefMetni" minWidth="-Infinity" styleClass="ipucu"/>
+    </HBox>
+    <!-- Her triyaj kaydı için bir satır (TriyajGecmisiDenetleyici.kayitSatiri), en yeni önce -->
+    <VBox fx:id="kayitlar"/>
+    <Label fx:id="gecmisYok" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu"
+           visible="false" wrapText="true"/>
+</VBox>
