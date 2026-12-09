@@ -75,6 +75,7 @@ import java.util.Scanner;
  * 21. GRUP: JavaFX ekranlarının kullandığı, JavaFX'e bağlı olmayan biçimlendirme sınıfı
  *          (arayuz.Bicim): ondalığın virgülle yazılması, iki satırlık düzey adı, hasta kartı
  *          metinleri. Ekranların kendisi pencere gerektirdiği için burada sınanmaz.
+ *          KayitTriyajEkranSinamalari: kayıt ve triyaj ekranlarının yardımcısı (KayitTriyajYardimcisi).
  * 22-29. GRUPLAR (DayaniklilikSinamalari): triyaj kurallarının sınır değerleri, gerekçeli
  *          triyaj, kaydı yarıda kesilen işlemin geri sarılması ve yarım kaydın açılışta
  *          tamamlanması, şifre özeti ve eski personel dosyası, veri kilidi, işlem günlüğünün
@@ -338,6 +339,8 @@ public class TestCalistirici {
                 break;
             case 21:
                 bicimSinamalari();
+                TakipEkranSinamalari.sinamalariCalistir();
+                KayitTriyajEkranSinamalari.sinamalar();
                 break;
             default:
                 System.out.println("Tanımsız grup: " + grupNo);

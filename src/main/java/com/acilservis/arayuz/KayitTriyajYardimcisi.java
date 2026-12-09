@@ -204,6 +204,34 @@ public final class KayitTriyajYardimcisi {
     }
 
     /**
+     * Öneri kartının altındaki işaret açıklaması: eşleşen kurallarda hangi işaretler varsa yalnızca
+     * onların anlamı yazılır.
+     *
+     * @param kurallar eşleşen kurallar
+     * @return ör. "PROJE YORUMU: proje yorumu (ölçütün ölçülebilen kısmı; kararı personel verir)."; hiçbir
+     *         kural işaretli değilse boş metin
+     */
+    public static String isaretAciklamasi(ArrayList<TriyajKurali> kurallar) {
+        boolean varsayim = false;
+        boolean yorum = false;
+        for (int i = 0; i < kurallar.size(); i++) {
+            varsayim = varsayim || kurallar.get(i).isProjeVarsayimi();
+            yorum = yorum || kurallar.get(i).isProjeYorumu();
+        }
+        String metin = "";
+        if (yorum) {
+            metin = "PROJE YORUMU: " + PROJE_YORUMU_ACIKLAMASI + ".";
+        }
+        if (varsayim) {
+            if (!metin.isEmpty()) {
+                metin = metin + " ";
+            }
+            metin = metin + "PROJE VARSAYIMI: " + PROJE_VARSAYIMI_ACIKLAMASI + ".";
+        }
+        return metin;
+    }
+
+    /**
      * Gerekçe alanının NEDEN sorulduğunu anlatan cümle. Gerekçenin gerekip gerekmediğine
      * çekirdek karar verir (TriyajOnerisi.gerekceGerekirMi); bu metot yalnızca cümleyi kurar.
      *
@@ -297,34 +325,34 @@ public final class KayitTriyajYardimcisi {
      * Listelerdeki iki satırlık başvuru metni. "\n" satır sonudur; liste hücresi iki satır gösterir.
      *
      * @param basvuru     yazılacak başvuru
-     * @param tamKimlikle true ise üst satır Bicim.kimlikOzeti (T.C. ya da geçici numara ve notlar),
-     *                    false ise yalnızca kısa ad
-     * @return ör. "Ayşe Kaya · T.C. 41000000140\nProtokol 12 · geliş 14:05 (35 dk) · Sarı 2 · Muayene bekliyor"
+     * @param tamKimlikle true ise üst satır Bicim.kimlikOzeti (T.C. ya da geçici numara ve notlar) ve alt
+     *                    satırda geliş saati, düzey, durum; false ise (dar liste) kısa ad, geliş şekli ve süre
+     * @return ör. "Ayşe Kaya · T.C. 41000000140\nProtokol 12 · geliş 14:05 (35 dk) · Ayaktan · Sarı 2 · Muayene
+     *         bekliyor" ya da "Ayşe Kaya\nProtokol 12 · Ayaktan · 35 dk"
      */
     public static String basvuruSatiri(Basvuru basvuru, boolean tamKimlikle) {
-        String ust = kisaKimlik(basvuru.getHasta());
-        if (tamKimlikle) {
-            ust = Bicim.kimlikOzeti(basvuru.getHasta());
+        if (!tamKimlikle) {
+            // Dar liste (triyaj ekranı): saat ve ayrıntılar seçilince hasta kartında görünür.
+            return kisaKimlik(basvuru.getHasta()) + "\nProtokol " + basvuru.getProtokolNo() + Bicim.AYRAC
+                    + Bicim.gelisSekliAdi(basvuru.getGelisSekli()) + Bicim.AYRAC
+                    + Bicim.dakikaMetni(basvuru.beklemeDakikasi());
         }
-        String alt = "Protokol " + basvuru.getProtokolNo() + Bicim.AYRAC + "geliş "
-                + Bicim.saatDakikaMetni(basvuru.getGelisZamani()) + " (" + Bicim.dakikaMetni(basvuru.beklemeDakikasi())
-                + ")" + Bicim.AYRAC + Bicim.gelisSekliAdi(basvuru.getGelisSekli());
-        if (tamKimlikle) {
-            alt = alt + Bicim.AYRAC + Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu()) + Bicim.AYRAC
-                    + Durum.adiniVer(basvuru.getDurum());
-        }
-        return ust + "\n" + alt;
+        return Bicim.kimlikOzeti(basvuru.getHasta()) + "\nProtokol " + basvuru.getProtokolNo() + Bicim.AYRAC
+                + "geliş " + Bicim.saatDakikaMetni(basvuru.getGelisZamani()) + " ("
+                + Bicim.dakikaMetni(basvuru.beklemeDakikasi()) + ")" + Bicim.AYRAC
+                + Bicim.gelisSekliAdi(basvuru.getGelisSekli()) + Bicim.AYRAC + Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu())
+                + Bicim.AYRAC + Durum.adiniVer(basvuru.getDurum());
     }
 
     /**
      * Yeniden triyaj listesindeki (muayene bekleyenler) iki satırlık metin.
      *
      * @param basvuru muayene bekleyen başvuru
-     * @return ör. "Ayşe Kaya\nProtokol 22 · Sarı 2 · gelişten bu yana 1 sa 5 dk"
+     * @return ör. "Ayşe Kaya\nProtokol 22 · Sarı 2 · 1 sa 5 dk" (süre gelişten bu yana)
      */
     public static String yenidenTriyajSatiri(Basvuru basvuru) {
         return kisaKimlik(basvuru.getHasta()) + "\nProtokol " + basvuru.getProtokolNo() + Bicim.AYRAC
-                + Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu()) + Bicim.AYRAC + "gelişten bu yana "
+                + Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu()) + Bicim.AYRAC
                 + Bicim.dakikaMetni(basvuru.beklemeDakikasi());
     }
 

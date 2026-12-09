@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  DOSYA  : kayitli-hasta-kutusu.fxml
+  GÖREVİ : Hasta kayıt formunda, bulunan kayıtlı hastanın SALT OKUNUR bilgileri: kimlik, yaş ve kan
+           grubu, geçmiş özeti ve "Geçmişi göster" düğmesi, kayıtlı alerji durumu ve notu (alerjisi
+           varsa "ALERJİ" işaretiyle), yeni bilginin kayda EKLENECEĞİNİ söyleyen not.
+  İLİŞKİ : kayit.fxml bu dosyayı formun içine fx:include ile alır. fx:controller ile
+           KayitliHastaKutusuDenetleyici'ye bağlıdır.
+  KLAVYE : Alt + G "_Geçmişi göster".
+  SLAYT DIŞI: GridPane, ColumnConstraints, HBox.
+-->
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="6.0" styleClass="kayitli-hasta-kutusu" stylesheets="@stil.css"
+      xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.acilservis.arayuz.KayitliHastaKutusuDenetleyici">
+    <HBox alignment="CENTER_LEFT" spacing="10.0">
+        <Label minWidth="-Infinity" styleClass="isaret" text="KAYITLI HASTA"/>
+        <Label fx:id="kimlik" styleClass="kayitli-hasta-adi" wrapText="true"/>
+    </HBox>
+    <HBox alignment="CENTER_LEFT" spacing="12.0">
+        <Label fx:id="gecmisOzeti" maxWidth="Infinity" styleClass="kucuk-yazi" wrapText="true" HBox.hgrow="ALWAYS"/>
+        <Button minWidth="-Infinity" onAction="#onGecmisiGosterClick" styleClass="ikincil-dugme, ince-dugme"
+                text="_Geçmişi göster"/>
+    </HBox>
+    <GridPane hgap="12.0" vgap="4.0">
+        <columnConstraints>
+            <ColumnConstraints minWidth="150.0" prefWidth="150.0"/>
+            <ColumnConstraints hgrow="ALWAYS"/>
+        </columnConstraints>
+        <Label styleClass="ipucu" text="Kayıtlı alerji durumu"/>
+        <Label fx:id="alerjiDurumu" styleClass="kucuk-yazi" GridPane.columnIndex="1"/>
+        <Label styleClass="ipucu" text="Kayıtlı alerji notu" GridPane.rowIndex="1"/>
+        <HBox fx:id="alerjiSatiri" alignment="CENTER_LEFT" spacing="8.0" GridPane.columnIndex="1" GridPane.rowIndex="1">
+            <Label fx:id="alerjiNotu" styleClass="kucuk-yazi" wrapText="true"/>
+        </HBox>
+    </GridPane>
+    <Label styleClass="ipucu" wrapText="true"
+           text="Kayıtlı bilgiler bu ekrandan değiştirilmez. Bu başvuruda öğrenilen yeni alerji bilgisi aşağıdaki boş alanlara yazılır ve kayda EKLENİR."/>
+</VBox>

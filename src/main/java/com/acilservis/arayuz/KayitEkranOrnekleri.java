@@ -52,7 +52,7 @@ final class KayitEkranOrnekleri {
             ekran.ornekDoldur(Hasta.ALERJI_YOK, "", true);
         }
         else if (durum.equals("gecmis")) {
-            ekran.onGecmisiGosterClick();
+            ekran.ornekGecmisiGoster();
         }
         else {
             ekran.ornekDoldur(Hasta.ALERJI_VAR, "Aspirin", false);

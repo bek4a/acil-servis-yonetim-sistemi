@@ -2,17 +2,18 @@
 
 <!--
   DOSYA  : kayit.fxml
-  GÖREVİ : "Hasta kayıt" ekranının görünümü. Üstte başlık ve ayrı bir "Kimliği bilinmeyen hasta"
-           düğmesi; solda başvuru formu (T.C. no, bulunan kayıtlı hastanın salt okunur bilgileri ve
-           geçmiş özeti, ad, soyad, doğum tarihi, kan grubu, zorunlu alerji durumu, alerji notu,
-           şikâyet, geliş şekli), formun altında kayıttan sonraki uyarı bandı; sağda kayıtlı hastayı
-           adla arama kartı (hasta-ara.fxml); en altta açık başvurular kartı (acik-basvurular.fxml).
-  İLİŞKİ : fx:controller ile KayitDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. İki kart
-           fx:include ile alınır; denetleyicileri HastaAraDenetleyici ve AcikBasvurularDenetleyici.
+  GÖREVİ : "Hasta kayıt" ekranının görünümü. Üstte başlık, ayrı bir "Kimliği bilinmeyen hasta"
+           düğmesi ve kayıttan sonra görünen uyarı bandı; solda başvuru formu (T.C. no, bulunan
+           kayıtlı hastanın salt okunur kutusu (kayitli-hasta-kutusu.fxml), ad, soyad, doğum tarihi, kan grubu,
+           zorunlu alerji durumu, alerji notu, şikâyet, geliş şekli); sağda kayıtlı hastayı adla arama
+           kartı (hasta-ara.fxml); en altta açık başvurular kartı (acik-basvurular.fxml).
+  İLİŞKİ : fx:controller ile KayitDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. Üç parça
+           fx:include ile alınır; denetleyicileri KayitliHastaKutusuDenetleyici, HastaAraDenetleyici ve
+           AcikBasvurularDenetleyici.
   KLAVYE : Alanlar yukarıdan aşağı Tab ile gezilir. T.C. alanında Enter "Hastayı bul"u, öbür
            alanlarda Enter "Kaydet"i (defaultButton) çalıştırır; Esc formu temizler (ana pencere
            escTusunaBasildi'yı çağırır). Alt + harf: _Kaydet, _Temizle, _Hastayı bul, Kimliği
-           _bilinmeyen hasta, _Geçmişi göster (altı çizili harf Alt basılıyken görünür).
+           _bilinmeyen hasta, _Geçmişi göster (kutuda) (altı çizili harf Alt basılıyken görünür).
   SLAYT DIŞI: GridPane, ColumnConstraints, HBox, Region, ComboBox, RadioButton, ToggleGroup,
            fx:include. GridPane etiketleri ve alanları sütunlarda hizalar (dört alerji seçeneği de
            iki satırlık küçük bir GridPane'dedir, dar pencerede de sığsın diye). Kan grubu sabit bir
@@ -47,15 +48,15 @@
                 styleClass="ikincil-dugme" text="Kimliği _bilinmeyen hasta…"/>
     </HBox>
 
-        <!-- Kayıttan sonra çekirdeğin alerji cümlesi (getSonKayitUyarisi): ekranın en üstünde, formun
+    <!-- Kayıttan sonra çekirdeğin alerji cümlesi (getSonKayitUyarisi): ekranın en üstünde, formun
          üstünde; "UYARI" ise koyu işaret ve kalın kenarla. Kayıttan sonra sayfa en üste kaydırılır. -->
-        <VBox fx:id="kayitUyarisi" managed="false" styleClass="uyari-bandi" visible="false">
-            <Label fx:id="kayitUyarisiIsareti" minWidth="-Infinity" styleClass="isaret" text="UYARI"/>
-            <Label fx:id="kayitUyarisiMetni" maxWidth="Infinity" minHeight="-Infinity" styleClass="uyari-satiri"
-                   wrapText="true"/>
-            <Label fx:id="kayitUyarisiIpucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu"
-                   wrapText="true"/>
-        </VBox>
+    <VBox fx:id="kayitUyarisi" managed="false" styleClass="uyari-bandi" visible="false">
+        <Label fx:id="kayitUyarisiIsareti" minWidth="-Infinity" styleClass="isaret" text="UYARI"/>
+        <Label fx:id="kayitUyarisiMetni" maxWidth="Infinity" minHeight="-Infinity" styleClass="uyari-satiri"
+               wrapText="true"/>
+        <Label fx:id="kayitUyarisiIpucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu"
+               wrapText="true"/>
+    </VBox>
 
     <HBox spacing="20.0">
         <!-- Sol: başvuru formu -->
@@ -75,41 +76,15 @@
 
                 <Label styleClass="alan-adi" text="T.C. kimlik no"/>
                 <HBox alignment="CENTER_LEFT" spacing="12.0" GridPane.columnIndex="1" GridPane.columnSpan="3">
-                    <TextField fx:id="tcNo" onAction="#onHastayiBulClick" prefWidth="190.0"
+                    <TextField fx:id="tcNo" onAction="#onHastayiBulClick" prefWidth="236.0"
                                promptText="11 hane ya da KB-0001" styleClass="sayi"/>
                     <Button fx:id="hastayiBulDugmesi" minWidth="-Infinity" onAction="#onHastayiBulClick"
                             styleClass="ikincil-dugme" text="_Hastayı bul"/>
                 </HBox>
 
-                <!-- Bulunan kayıtlı hastanın salt okunur bilgileri: kimlik, geçmiş özeti, kayıtlı alerji -->
-                <VBox fx:id="kayitliHastaKutusu" managed="false" spacing="6.0" styleClass="kayitli-hasta-kutusu"
-                      visible="false" GridPane.columnSpan="4" GridPane.rowIndex="1">
-                    <HBox alignment="CENTER_LEFT" spacing="10.0">
-                        <Label minWidth="-Infinity" styleClass="isaret" text="KAYITLI HASTA"/>
-                        <Label fx:id="kayitliHastaKimligi" styleClass="kayitli-hasta-adi" wrapText="true"/>
-                    </HBox>
-                    <HBox alignment="CENTER_LEFT" spacing="12.0">
-                        <Label fx:id="gecmisOzeti" maxWidth="Infinity" styleClass="kucuk-yazi" wrapText="true"
-                               HBox.hgrow="ALWAYS"/>
-                        <Button fx:id="gecmisDugmesi" minWidth="-Infinity" onAction="#onGecmisiGosterClick"
-                                styleClass="ikincil-dugme, ince-dugme" text="_Geçmişi göster"/>
-                    </HBox>
-                    <GridPane hgap="12.0" vgap="4.0">
-                        <columnConstraints>
-                            <ColumnConstraints minWidth="150.0" prefWidth="150.0"/>
-                            <ColumnConstraints hgrow="ALWAYS"/>
-                        </columnConstraints>
-                        <Label styleClass="ipucu" text="Kayıtlı alerji durumu"/>
-                        <Label fx:id="kayitliAlerjiDurumu" styleClass="kucuk-yazi" GridPane.columnIndex="1"/>
-                        <Label styleClass="ipucu" text="Kayıtlı alerji notu" GridPane.rowIndex="1"/>
-                        <HBox fx:id="kayitliAlerjiSatiri" alignment="CENTER_LEFT" spacing="8.0" GridPane.columnIndex="1"
-                              GridPane.rowIndex="1">
-                            <Label fx:id="kayitliAlerjiNotu" styleClass="kucuk-yazi" wrapText="true"/>
-                        </HBox>
-                    </GridPane>
-                    <Label styleClass="ipucu" wrapText="true"
-                           text="Kayıtlı bilgiler bu ekrandan değiştirilmez. Bu başvuruda öğrenilen yeni alerji bilgisi aşağıdaki boş alanlara yazılır ve kayda EKLENİR."/>
-                </VBox>
+                <!-- Bulunan kayıtlı hastanın salt okunur bilgileri (kimlik, geçmiş özeti, kayıtlı alerji) -->
+                <fx:include fx:id="kayitliHastaKutusu" managed="false" source="kayitli-hasta-kutusu.fxml" visible="false"
+                            GridPane.columnSpan="4" GridPane.rowIndex="1"/>
 
                 <Label styleClass="alan-adi" text="Ad" GridPane.rowIndex="2"/>
                 <TextField fx:id="ad" GridPane.columnIndex="1" GridPane.rowIndex="2"/>
@@ -169,7 +144,6 @@
                 <Button onAction="#onTemizleClick" styleClass="ikincil-dugme" text="_Temizle"/>
             </HBox>
             <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
-
         </VBox>
 
         <!-- Sağ: kayıtlı hastayı adla arama -->

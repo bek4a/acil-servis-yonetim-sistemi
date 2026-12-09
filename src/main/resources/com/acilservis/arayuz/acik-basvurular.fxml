@@ -32,7 +32,7 @@
                 styleClass="ikincil-dugme" text="Hatalı ka_yıt olarak kapat…"/>
     </HBox>
     <Label fx:id="aciklama" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"/>
-    <ListView fx:id="liste" fixedCellSize="60.0" minHeight="150.0" prefHeight="244.0">
+    <ListView fx:id="liste" fixedCellSize="68.0" minHeight="150.0" prefHeight="244.0">
         <placeholder>
             <Label styleClass="bos-liste" wrapText="true"
                    text="Açık başvuru yok. Yeni gelen hasta yukarıdaki formla ya da &quot;Kimliği bilinmeyen hasta&quot; düğmesiyle kaydedilir."/>

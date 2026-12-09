@@ -5,32 +5,37 @@ import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
 import com.acilservis.istisna.YetkisizIslemHatasi;
 import com.acilservis.model.Basvuru;
+import com.acilservis.model.Durum;
 import com.acilservis.model.Hasta;
 import com.acilservis.model.Islem;
 import com.acilservis.model.KimligiBilinmeyenHasta;
+import com.acilservis.model.Kisi;
 import com.acilservis.model.Personel;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
-import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 import java.util.ArrayList;
+import java.util.Date;
 
 /*
  * DOSYA  : KayitDenetleyici.java
  * GÖREVİ : "Hasta kayıt" ekranının denetleyicisidir. Formdaki bilgilerle başvuru açar (zorunlu
- *          alerji durumuyla); T.C. numarasıyla kayıtlı hastayı bulup kimlik bilgilerini forma,
- *          kayıtlı alerji bilgisini ve geçmiş özetini salt okunur kutuya yazar; kayıttan sonra
+ *          alerji durumuyla); T.C. numarasıyla kayıtlı hastayı bulup kimlik bilgilerini forma yazar,
+ *          kayıtlı alerji bilgisini ve geçmiş özetini salt okunur kutuya yazdırır; kayıttan sonra
  *          çekirdeğin alerji cümlesini (UYARI ise koyu işaretli bantla) gösterir. Geçici numara
  *          ("KB-0001") aranınca normal forma değil "Kimlik bağla" penceresine gider. Kimliği
  *          bilinmeyen hasta kaydını, hasta geçmişini ve kimlik bağlamayı kendi pencereleri yapar.
@@ -46,12 +51,13 @@ import java.util.ArrayList;
  * SLAYT DIŞI: ComboBox, RadioButton, ToggleGroup, GridPane ve fx:include (nedeni kayit.fxml'de),
  *          ChangeListener (seçili düğmenin değişmesini bildiren dinleyici; slayttaki ActionListener
  *          gibi tek metodu vardır), initialize() (nedeni EkranDenetleyici'de). DatePicker labda
- *          gösterildi (NYP_JavaFx s.11).
- * İLİŞKİ : kayit.fxml (görünüm); HastaAraDenetleyici ve AcikBasvurularDenetleyici (fx:include ile
- *          gelen kartlar); KimligiBilinmeyenDenetleyici, KimlikBaglaDenetleyici, HastaGecmisiDenetleyici
- *          (pencereler); TarihCevirici, KayitTriyajYardimcisi, Bicim; AcilServisYonetimi (hastaKaydet,
- *          getSonKayitUyarisi, hastaAra, hastaGecmisi, sonCikistanBeriDakika); TriyajDenetleyici
- *          ("Triyaja geç").
+ *          gösterildi (NYP_JavaFx s.11). ScrollPane.setVvalue (uyarı bandı görünsün diye sayfayı en
+ *          üste kaydırmak için).
+ * İLİŞKİ : kayit.fxml (görünüm); KayitliHastaKutusuDenetleyici, HastaAraDenetleyici ve
+ *          AcikBasvurularDenetleyici (fx:include ile gelen parçalar); KimligiBilinmeyenDenetleyici ve
+ *          KimlikBaglaDenetleyici (pencereler); KayitEkranOrnekleri (ekran görüntüsü durumları);
+ *          TarihCevirici, KayitTriyajYardimcisi, Bicim; AcilServisYonetimi (hastaKaydet,
+ *          getSonKayitUyarisi, hastaAra, hastaGecmisi); TriyajDenetleyici ("Triyaja geç").
  * NEDEN  : Kayıtlı hasta bulununca kimlik alanları kilitlenir: çekirdek kayıtlı hastanın kimlik
  *          bilgilerini değiştirmez. Kayıtlı alerji bilgisi alanlara DOLDURULMAZ, ayrı bir kutuda
  *          salt okunur gösterilir; alerji alanları bu başvuruda öğrenilen YENİ bilgi içindir ve
@@ -62,7 +68,7 @@ import java.util.ArrayList;
  *   (boş)                 boş form, açık başvurular listesi
  *   kayitli-hasta         kayıtlı alerjisi olan, açık başvurusu olmayan hasta bulunmuş
  *   kayit-uyarisi         o hasta "Bilinen alerji yok" ile kaydedilmiş: çekirdeğin UYARI bandı
- *   hatali                boş form kaydedilmeye çalışılmış: ilk yanlış alan işaretli
+ *   hatali                yeni hasta alerji durumu seçilmeden kaydedilmeye çalışılmış: seçenekler işaretli
  *   kimligi-bilinmeyen    "Kimliği bilinmeyen hasta" penceresi doldurulmuş
  *   kimligi-bilinmeyen-kaydedildi  aynı pencere kayıttan sonra (geçici numara)
  *   kimlik-bagla          KB numarası aranmış, "Kimlik bağla" penceresi açık
@@ -83,23 +89,12 @@ public class KayitDenetleyici extends EkranDenetleyici {
     @FXML
     private Button hastayiBulDugmesi;
 
+    // Salt okunur kayıtlı hasta kutusu (fx:include): kök öğe ve denetleyicisi.
     @FXML
-    private VBox kayitliHastaKutusu;
+    private Node kayitliHastaKutusu;
 
     @FXML
-    private Label kayitliHastaKimligi;
-
-    @FXML
-    private Label gecmisOzeti;
-
-    @FXML
-    private Label kayitliAlerjiDurumu;
-
-    @FXML
-    private HBox kayitliAlerjiSatiri;
-
-    @FXML
-    private Label kayitliAlerjiNotu;
+    private KayitliHastaKutusuDenetleyici kayitliHastaKutusuController;
 
     @FXML
     private TextField ad;
@@ -168,9 +163,6 @@ public class KayitDenetleyici extends EkranDenetleyici {
     /** Forma aktarılmış kayıtlı hasta; yeni hasta yazılıyorsa null. */
     private Hasta kayitliHasta;
 
-    /** Kayıtlı hastanın başvuruları (geçmiş penceresi için); kayıtlı hasta yoksa boş. */
-    private ArrayList<Basvuru> kayitliHastaGecmisi = new ArrayList<Basvuru>();
-
     /** Doğum tarihi alanının metin-tarih çeviricisi. */
     private TarihCevirici tarihCevirici = new TarihCevirici();
 
@@ -219,7 +211,8 @@ public class KayitDenetleyici extends EkranDenetleyici {
      *   2) T.C. alanında geçici numara ("KB-0001") varsa geciciNumarayiAc "Kimlik bağla"yı açar,
      *   3) form kayıtlı bir hastadan doldurulmadıysa AcilServisYonetimi.hastaAra(tcNo) ile aranır;
      *      bulunursa bilgileri forma ve kutuya gelir, kayıt YAPILMAZ (kullanıcı görüp yeniden basar),
-     *   4) alerji durumu seçilmediyse dört seçenek işaretlenir, imleç ilkine gider,
+     *   4) doğum tarihi okunur; formun üst kısmı yukarıdan aşağı denetlenir (ustAlanlardaHataVarMi:
+     *      T.C. numarası, ad, soyad, sonra alerji durumu); İLK yanlış alan işaretlenir, imleç oraya gider,
      *   5) AcilServisYonetimi.hastaKaydet (dokuz parametreli) yetkiyi, T.C. numarasını, adı,
      *      alerji bilgisini ve açık başvuruyu denetler, Hasta ve Basvuru nesnelerini kurar, kaydeder,
      *   6) başarılıysa kayittanSonraGoster protokol numarasını ve getSonKayitUyarisi'ni gösterir;
@@ -238,18 +231,17 @@ public class KayitDenetleyici extends EkranDenetleyici {
             if (kayitliHasta == null && kayitliHastayiFormaGetir()) {
                 return;
             }
+            Date dogum = tarihCevirici.alaniOku(dogumTarihi);
             int alerjiDurumu = seciliAlerjiDurumu();
-            if (alerjiDurumu < 0) {
-                alerjiSecilmediGoster();
+            if (ustAlanlardaHataVarMi()) {
                 return;
             }
             String not = "";
             if (alerjiDurumu == Hasta.ALERJI_VAR) {
                 not = alerjiNotu.getText();
             }
-            Basvuru basvuru = getYonetim().hastaKaydet(tcNo.getText().trim(), ad.getText(), soyad.getText(),
-                    tarihCevirici.alaniOku(dogumTarihi), kanGrubu.getValue(), alerjiDurumu, not, sikayet.getText(),
-                    gelisSekli());
+            Basvuru basvuru = getYonetim().hastaKaydet(tcNo.getText().trim(), ad.getText(), soyad.getText(), dogum,
+                    kanGrubu.getValue(), alerjiDurumu, not, sikayet.getText(), gelisSekli());
             kayittanSonraGoster(basvuru);
         }
         catch (GecersizVeriHatasi ex) {
@@ -344,22 +336,10 @@ public class KayitDenetleyici extends EkranDenetleyici {
     }
 
     /**
-     * AKIŞ: "Geçmişi göster" düğmesine basılınca HastaGecmisiDenetleyici.ac kayıtlı hastanın
-     * başvurularını (hastayiFormaAktar'da AcilServisYonetimi.hastaGecmisi'nden alınmıştı) en yeni
-     * önce bir pencerede listeler.
-     * FXML'deki onAction="#onGecmisiGosterClick" bu metoda bağlıdır.
-     */
-    @FXML
-    protected void onGecmisiGosterClick() {
-        if (kayitliHasta != null) {
-            HastaGecmisiDenetleyici.ac(sahipOge(), kayitliHasta, kayitliHastaGecmisi, gecmisOzeti.getText());
-        }
-    }
-
-    /**
      * Kayıtlı hastanın kimlik bilgilerini forma yazıp kilitler; kayıtlı alerji bilgisini ve geçmiş
-     * özetini salt okunur kutuya yazar. Alerji alanları boş kalır (yeni bilgi içindir). Arama kartı
-     * da bunu çağırır.
+     * özetini salt okunur kutuya yazar. Alerji alanları boş kalır (yeni bilgi içindir). Hastanın
+     * kapanmamış başvurusu varsa yeni başvurunun açılamayacağı kırmızıyla yazılır. Arama kartı da
+     * bunu çağırır.
      *
      * @param hasta forma aktarılacak hasta
      */
@@ -375,9 +355,18 @@ public class KayitDenetleyici extends EkranDenetleyici {
         alerjiGrubu.selectToggle(null);
         alerjiNotu.clear();
         kimlikAlanlariniKilitle(true);
-        String ozet = kayitliHastaKutusunuDoldur(hasta);
-        basariGoster("Kayıtlı hasta bulundu: " + hasta.getAdSoyad() + ". " + ozet + ". Alerji durumunu sorup "
-                + "şikâyeti ve geliş şeklini yazın; başka bir hasta için Temizle'ye basın.");
+        kayitliHastaKutusuController.goster(hasta);
+        Basvuru acik = kayitliHastaKutusuController.acikBasvuru();
+        if (acik != null) {
+            // Çekirdek bu hastaya ikinci başvuru açmaz; kullanıcı kaydetmeden önce öğrensin.
+            hataGoster("Kayıtlı hasta bulundu: " + hasta.getAdSoyad() + ". Kapanmamış başvurusu var (protokol "
+                    + acik.getProtokolNo() + ", " + Durum.adiniVer(acik.getDurum()) + "); yeni başvuru açılamaz. "
+                    + "Başvuru alttaki \"Açık başvurular\" listesinde.");
+        }
+        else {
+            basariGoster("Kayıtlı hasta bulundu: " + hasta.getAdSoyad() + ". Alerji durumunu sorup şikâyeti ve geliş "
+                    + "şeklini yazın; başka bir hasta için Temizle'ye basın.");
+        }
         alerjiSorulmadi.requestFocus();
     }
 
@@ -433,6 +422,10 @@ public class KayitDenetleyici extends EkranDenetleyici {
             KayitEkranOrnekleri.kayitliHastaDurumu(this, durum);
         }
         else if (durum.equals("hatali")) {
+            // Yeni hasta; alerji durumu seçilmeden kaydedilmeye çalışılır (uydurma T.C. numarası).
+            tcNo.setText("10000000146");
+            ad.setText("Deniz");
+            soyad.setText("Arslan");
             sikayet.setText("Baş dönmesi");
             onKaydetClick();
         }
@@ -462,6 +455,11 @@ public class KayitDenetleyici extends EkranDenetleyici {
         onHastayiBulClick();
     }
 
+    /** Ekran görüntüsü için kayıtlı hasta kutusundaki "Geçmişi göster"e basar. */
+    void ornekGecmisiGoster() {
+        kayitliHastaKutusuController.onGecmisiGosterClick();
+    }
+
     /**
      * Ekran görüntüsü için T.C. alanına aramadan numara yazar.
      *
@@ -488,39 +486,6 @@ public class KayitDenetleyici extends EkranDenetleyici {
     }
 
     // ================================================================== yardımcı metotlar
-
-    /**
-     * Kayıtlı hasta kutusunu doldurur: kimlik, geçmiş özeti (AcilServisYonetimi.hastaGecmisi ve
-     * sonCikistanBeriDakika), kayıtlı alerji durumu ve notu; alerjisi varsa "ALERJİ" işareti.
-     *
-     * @param hasta kayıtlı hasta
-     * @return geçmiş özeti cümlesi
-     */
-    private String kayitliHastaKutusunuDoldur(Hasta hasta) {
-        kayitliHastaKimligi.setText(Bicim.kimlikOzeti(hasta) + Bicim.AYRAC + Bicim.yasKanMetni(hasta));
-        String ozet;
-        try {
-            kayitliHastaGecmisi = getYonetim().hastaGecmisi(hasta);
-            ozet = KayitTriyajYardimcisi.gecmisOzeti(kayitliHastaGecmisi, getYonetim().sonCikistanBeriDakika(hasta));
-        }
-        catch (YetkisizIslemHatasi ex) {
-            kayitliHastaGecmisi = new ArrayList<Basvuru>();
-            ozet = "Geçmiş okunamadı: " + ex.getMessage();
-        }
-        gecmisOzeti.setText(ozet);
-        kayitliAlerjiDurumu.setText(Hasta.alerjiDurumuAdi(hasta.getAlerjiDurumu()));
-        String not = hasta.getAlerjiNotu();
-        if (not.trim().isEmpty()) {
-            not = "yok";
-        }
-        kayitliAlerjiNotu.setText(not);
-        // Önceki aramadan kalan işaret varsa kaldırılır; yalnızca not etiketi kalır.
-        kayitliAlerjiSatiri.getChildren().retainAll(kayitliAlerjiNotu);
-        if (Bicim.alerjiBandiGerekirMi(hasta)) {
-            kayitliAlerjiSatiri.getChildren().add(0, isaretOlustur("ALERJİ", Bicim.alerjiOzeti(hasta)));
-        }
-        return ozet;
-    }
 
     /**
      * Formdaki T.C. numarasıyla kayıtlı hasta var mı diye bakar. Varsa bilgilerini forma ve kutuya
@@ -625,15 +590,56 @@ public class KayitDenetleyici extends EkranDenetleyici {
             kayitUyarisiIpucu.setText("Kayıtlı alerji bilgisinin son hali hastanın kartında görünür.");
         }
         gosterGizle(kayitUyarisi, true);
+        // Bant ekranın en üstündedir; kullanıcı sayfayı aşağı kaydırmış olsa da görsün.
+        icerigiEnUsteKaydir();
     }
 
-    /** Alerji durumu seçilmediğinde dört seçeneği işaretler, imleci ilkine götürür. */
-    private void alerjiSecilmediGoster() {
-        for (int i = 0; i < alerjiDugmeleri.length; i++) {
-            alanIsaretle(alerjiDugmeleri[i], true);
+    /**
+     * İçerik alanını (ana penceredeki kaydırma kutusu) en üste kaydırır. Ortak yardımcılarda
+     * yalnızca en alta kaydıran metot (EkranDenetleyici.icerigiEnAltaKaydir) var; bu onun eşidir.
+     */
+    private void icerigiEnUsteKaydir() {
+        // Üst öğelere doğru yürünür; ilk ScrollPane içerik alanıdır (instanceof, Slide02 s.37).
+        Parent ust = kayitUyarisi.getParent();
+        while (ust != null && !(ust instanceof ScrollPane)) {
+            ust = ust.getParent();
         }
-        alanHatasiGoster(alerjiSorulmadi, "Alerji durumu seçilmedi: hastaya sorup dört seçenekten birini işaretleyin "
-                + "(sorulamadıysa \"Sorulmadı\").");
+        if (ust != null) {
+            ((ScrollPane) ust).setVvalue(0.0);
+        }
+    }
+
+    /**
+     * Formun alerji durumuna kadar olan kısmını yukarıdan aşağı denetler ve İLK yanlış alanı
+     * gösterir. Çekirdek alerji durumunu T.C. numarasından önce denetlediği için bu sıra burada
+     * kurulur: imleç ekranda en üstteki yanlış alana gitsin. T.C. numarasının kuralı çekirdekten
+     * gelir (Kisi.tcNoGecerliMi); ad ve soyadın öbür kuralları kayıtta çekirdekte denetlenir.
+     *
+     * @return yanlış alan bulunduysa true (mesaj yazıldı)
+     */
+    private boolean ustAlanlardaHataVarMi() {
+        if (!Kisi.tcNoGecerliMi(tcNo.getText().trim())) {
+            alanHatasiGoster(tcNo, "T.C. kimlik no geçersiz: 11 haneli olmalı, sıfırla başlamamalı ve denetim haneleri "
+                    + "tutmalı.");
+            return true;
+        }
+        if (ad.getText().trim().isEmpty() || soyad.getText().trim().isEmpty()) {
+            Control bos = ad;
+            if (!ad.getText().trim().isEmpty()) {
+                bos = soyad;
+            }
+            alanHatasiGoster(bos, "Ad ve soyad boş bırakılamaz.");
+            return true;
+        }
+        if (seciliAlerjiDurumu() < 0) {
+            for (int i = 0; i < alerjiDugmeleri.length; i++) {
+                alanIsaretle(alerjiDugmeleri[i], true);
+            }
+            alanHatasiGoster(alerjiSorulmadi, "Alerji durumu seçilmedi: hastaya sorup dört seçenekten birini "
+                    + "işaretleyin (sorulamadıysa \"Sorulmadı\").");
+            return true;
+        }
+        return false;
     }
 
     /** Not alanını yalnızca "Alerjisi var" seçiliyken açar; kapanınca yazılan not silinir. */
@@ -660,7 +666,6 @@ public class KayitDenetleyici extends EkranDenetleyici {
     /** Bütün form alanlarını boşaltır, kilitleri açar, kayıtlı hasta kutusunu gizler. */
     private void formuTemizle() {
         kayitliHasta = null;
-        kayitliHastaGecmisi = new ArrayList<Basvuru>();
         kimlikAlanlariniKilitle(false);
         isaretleriKaldir();
         tcNo.clear();

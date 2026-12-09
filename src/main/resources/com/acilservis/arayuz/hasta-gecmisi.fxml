@@ -23,7 +23,7 @@
     <Label styleClass="bolum-baslik" text="Hasta geçmişi"/>
     <Label fx:id="hastaBilgisi" maxWidth="Infinity" minHeight="-Infinity" styleClass="kucuk-yazi" wrapText="true"/>
     <Label fx:id="ozet" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"/>
-    <ListView fx:id="basvurular" fixedCellSize="64.0" prefHeight="300.0">
+    <ListView fx:id="basvurular" fixedCellSize="68.0" prefHeight="300.0">
         <placeholder>
             <Label styleClass="bos-liste" text="Bu hastanın kayıtlı başvurusu yok."/>
         </placeholder>

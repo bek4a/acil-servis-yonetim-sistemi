@@ -13,8 +13,8 @@ import java.util.Date;
  * GÖREVİ : Hastayı takip eden dört ekranın (Bekleme listesi, Muayene, Özet, Yataklar) ve hasta
  *          kartının ortak metinlerini kurar: süre hedefinin ne kadar aşıldığı, süre hedefi
  *          durumu ("hedef içinde muayeneye alındı" ...), uzun bekleme eşiğinin açıklaması, bir
- *          günden uzun süreler ("1 gün 3 sa"), tablodaki hasta adı ve yaşı (kimliği bilinmeyen
- *          hasta için geçici numara ve yaklaşık yaş), hasta geçmişinin tek satırlık özeti.
+ *          günden uzun süreler ("1 gün 3 sa"), tablodaki hasta adı (kimliği bilinmeyen hasta için
+ *          geçici numara), hasta geçmişinin tek satırlık özeti.
  * KAVRAM : static yardımcı metotlar, private yapıcı                     Slide01 s.41-43, s.47-54
  * KAVRAM : Date ve getTime() -> iki an arasındaki milisaniye             Slide01 s.36-37
  * KAVRAM : Referans ve null -> muayene zamanı yoksa getMuayeneZamani() null döner  Slide01 s.28-31
@@ -199,21 +199,6 @@ public final class TakipMetinleri {
             return hasta.kimlikAnahtari() + Bicim.AYRAC + "kimliği bilinmiyor";
         }
         return hasta.getAdSoyad();
-    }
-
-    /**
-     * @param hasta yaşı yazılacak hasta
-     * @return ör. "34"; kimliği bilinmeyen hastada tahmin "~45"; doğum tarihi bilinmiyorsa "—"
-     */
-    public static String yasMetni(Hasta hasta) {
-        int yas = hasta.yasHesapla();
-        if (hasta instanceof KimligiBilinmeyenHasta) {
-            return "~" + yas;
-        }
-        if (yas < 0) {
-            return "—";
-        }
-        return String.valueOf(yas);
     }
 
     /**

@@ -100,13 +100,13 @@
                              styleClass="sayi-sutun" text="Sıra"/>
                 <TableColumn fx:id="protokolSutunu" minWidth="82.0" prefWidth="84.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Protokol"/>
-                <TableColumn fx:id="hastaSutunu" minWidth="140.0" prefWidth="190.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="hastaSutunu" minWidth="140.0" prefWidth="180.0" reorderable="false" sortable="false"
                              text="Hasta"/>
                 <TableColumn fx:id="sikayetSutunu" minWidth="96.0" prefWidth="140.0" reorderable="false" sortable="false"
                              text="Şikâyet"/>
                 <TableColumn fx:id="triyajSutunu" minWidth="108.0" prefWidth="116.0" reorderable="false" sortable="false"
                              text="Triyaj"/>
-                <TableColumn fx:id="durumSutunu" minWidth="120.0" prefWidth="128.0" reorderable="false" sortable="false"
+                <TableColumn fx:id="durumSutunu" minWidth="140.0" prefWidth="144.0" reorderable="false" sortable="false"
                              text="Durum"/>
                 <TableColumn fx:id="beklemeSutunu" minWidth="108.0" prefWidth="112.0" reorderable="false" sortable="false"
                              styleClass="sayi-sutun" text="Bekleme"/>

@@ -608,9 +608,9 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             }
             else {
                 Basvuru ilk = sira.get(0);
-                siraBilgisi.setText(sira.size() + " hasta bekliyor" + Bicim.AYRAC + "sıradaki: "
-                        + TakipMetinleri.tabloAdi(ilk.getHasta()) + ", " + Bicim.kisaDuzeyAdi(ilk.getTriyajKodu()) + ", "
-                        + Bicim.dakikaMetni(ilk.beklemeDakikasi()) + "'dır bekliyor");
+                siraBilgisi.setText(sira.size() + " hasta bekliyor. Sıradaki: " + TakipMetinleri.tabloAdi(ilk.getHasta())
+                        + " (" + Bicim.kisaDuzeyAdi(ilk.getTriyajKodu()) + ", " + Bicim.dakikaMetni(ilk.beklemeDakikasi())
+                        + "'dır bekliyor)");
             }
             gosterGizle(hedefIsareti, asanSayisi > 0);
             hedefIsareti.setText("SÜRE HEDEFİ AŞILDI" + Bicim.AYRAC + asanSayisi + " hasta");

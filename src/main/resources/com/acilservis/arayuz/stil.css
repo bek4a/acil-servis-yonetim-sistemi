@@ -1241,6 +1241,11 @@
     -fx-background-radius: 0 8 8 0;
 }
 
+/* Triyaj listeleri dar sütundadır: satırlar biraz küçük yazıyla, yatay kaydırma gerekmesin */
+.triyaj-listesi .list-cell {
+    -fx-font-size: 14px;
+}
+
 /* Önerinin her gerekçesi: solda düzey etiketi, sağda gerekçe, kaynak ve (varsa) işaret */
 .kural-satiri {
     -fx-padding: 8 0 0 0;
@@ -1344,4 +1349,9 @@
 /* Özet: sayaç kartı tek satır (ad solda, sayı sağda); iç boşluk daha dar, ekran 1280x800'e sığsın */
 .sayac-icerik.sayac-sik {
     -fx-padding: 8 16 10 16;
+}
+
+/* Bekleme listesi: uyarı sütunundaki aşım ("+31 dk"); seçili (mavi) satırda beyaz */
+.table-row-cell:filled:selected .uyari-asim {
+    -fx-text-fill: white;
 }

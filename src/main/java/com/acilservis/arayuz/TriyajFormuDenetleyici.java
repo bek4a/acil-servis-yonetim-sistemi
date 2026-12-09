@@ -83,6 +83,9 @@ public class TriyajFormuDenetleyici {
     private VBox gerekceSatirlari;
 
     @FXML
+    private Label isaretAciklamasi;
+
+    @FXML
     private Label yalnizcaOneri;
 
     @FXML
@@ -322,6 +325,7 @@ public class TriyajFormuDenetleyici {
             etiketiYaz("Öneri bekleniyor", Triyaj.YAPILMADI);
             oneriOzeti.setText("");
             gerekceSatirlari.getChildren().clear();
+            EkranDenetleyici.gosterGizle(isaretAciklamasi, false);
             oneriDurumu.setText(durum);
             EkranDenetleyici.gosterGizle(oneriDurumu, true);
         }
@@ -348,12 +352,16 @@ public class TriyajFormuDenetleyici {
         for (int i = 0; i < kurallar.size(); i++) {
             gerekceSatirlari.getChildren().add(kuralSatiri(kurallar.get(i)));
         }
+        String isaretler = KayitTriyajYardimcisi.isaretAciklamasi(kurallar);
+        isaretAciklamasi.setText(isaretler);
+        EkranDenetleyici.gosterGizle(isaretAciklamasi, !isaretler.isEmpty());
     }
 
     /**
      * Bir eşleşen kuralın satırını kurar. Satır, TriyajOnerisi.gerekceler()'deki satırın parçalarıdır:
      * düzey (renk etiketi ve yazılı adıyla), gerekçe (TriyajKurali.getGerekce) ve kaynak
-     * (TriyajKurali.getKaynak); kural proje varsayımı ya da proje yorumuysa çerçeveli işaret ve açıklama.
+     * (TriyajKurali.getKaynak). Kural proje varsayımı ya da proje yorumuysa kaynağın önünde çerçeveli
+     * işaret durur; işaretlerin anlamı kartın altındaki açıklamada yazar (isaretAciklamasi).
      *
      * @param kural eşleşen kural
      * @return satır
@@ -368,17 +376,15 @@ public class TriyajFormuDenetleyici {
         Label kaynak = new Label("Kaynak: " + kural.getKaynak());
         kaynak.setWrapText(true);
         kaynak.getStyleClass().add("ipucu");
-        VBox aciklama = new VBox(metin, kaynak);
-        aciklama.setSpacing(2);
+        HBox kaynakSatiri = new HBox(kaynak);
+        kaynakSatiri.setSpacing(8);
         String isaret = KayitTriyajYardimcisi.kuralIsareti(kural);
         if (!isaret.isEmpty()) {
-            Label isaretAciklamasi = new Label(KayitTriyajYardimcisi.kuralIsaretAciklamasi(kural));
-            isaretAciklamasi.setWrapText(true);
-            isaretAciklamasi.getStyleClass().add("ipucu");
-            HBox isaretSatiri = new HBox(EkranDenetleyici.isaretOlustur(isaret, null), isaretAciklamasi);
-            isaretSatiri.setSpacing(8);
-            aciklama.getChildren().add(isaretSatiri);
+            kaynakSatiri.getChildren().add(0, EkranDenetleyici.isaretOlustur(isaret,
+                    KayitTriyajYardimcisi.kuralIsaretAciklamasi(kural)));
         }
+        VBox aciklama = new VBox(metin, kaynakSatiri);
+        aciklama.setSpacing(3);
         HBox satir = new HBox(duzey, aciklama);
         satir.setSpacing(12);
         HBox.setHgrow(aciklama, Priority.ALWAYS);

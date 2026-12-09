@@ -35,7 +35,7 @@
         </VBox>
     </HBox>
     <Button maxWidth="Infinity" onAction="#onAraClick" styleClass="ikincil-dugme" text="_Ara"/>
-    <ListView fx:id="aramaSonuclari" fixedCellSize="64.0" minHeight="128.0" onKeyPressed="#onListeTusaBasildi"
+    <ListView fx:id="aramaSonuclari" fixedCellSize="68.0" minHeight="136.0" onKeyPressed="#onListeTusaBasildi"
               onMouseClicked="#onAramaListesiTiklandi" prefHeight="200.0" VBox.vgrow="ALWAYS">
         <placeholder>
             <Label styleClass="bos-liste" wrapText="true"

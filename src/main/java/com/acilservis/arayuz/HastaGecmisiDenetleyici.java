@@ -27,6 +27,9 @@ import java.util.ArrayList;
  */
 public class HastaGecmisiDenetleyici {
 
+    /** Liste kaydırmadan en çok bu kadar satır gösterir; daha uzun geçmiş kaydırılır. */
+    private static final int GORUNEN_EN_COK_SATIR = 5;
+
     @FXML
     private Label hastaBilgisi;
 
@@ -53,6 +56,9 @@ public class HastaGecmisiDenetleyici {
             for (int i = 0; i < gecmis.size(); i++) {
                 denetleyici.basvurular.getItems().add(satir(gecmis.get(i)));
             }
+            // Liste en çok beş satır yüksekliğinde açılır; az başvuruda pencere boş kalmasın.
+            int gorunenSatir = Math.max(1, Math.min(GORUNEN_EN_COK_SATIR, gecmis.size()));
+            denetleyici.basvurular.setPrefHeight(gorunenSatir * denetleyici.basvurular.getFixedCellSize() + 6);
             pencere.goster();
         }
         catch (IOException ex) {

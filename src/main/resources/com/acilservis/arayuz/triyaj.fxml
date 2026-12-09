@@ -42,7 +42,7 @@
 
     <HBox spacing="20.0">
         <!-- Sol sütun: sekmeli liste ve seçili hasta -->
-        <VBox minWidth="300.0" prefWidth="336.0" spacing="16.0">
+        <VBox minWidth="300.0" prefWidth="340.0" spacing="16.0">
             <VBox spacing="10.0" styleClass="kart, kart-sik">
                 <HBox styleClass="triyaj-sekmeleri">
                     <ToggleButton fx:id="ilkTriyajSekmesi" maxWidth="Infinity" selected="true" text="İlk _triyaj"
@@ -60,7 +60,8 @@
                     <Button minWidth="-Infinity" onAction="#onYenileClick" styleClass="ikincil-dugme, ince-dugme"
                             text="Yeni_le"/>
                 </HBox>
-                <ListView fx:id="bekleyenListesi" fixedCellSize="64.0" minHeight="150.0" prefHeight="260.0">
+                <ListView fx:id="bekleyenListesi" fixedCellSize="66.0" minHeight="150.0" prefHeight="268.0"
+                          styleClass="triyaj-listesi">
                     <placeholder>
                         <Label fx:id="bosListe" styleClass="bos-liste" wrapText="true"/>
                     </placeholder>

@@ -224,7 +224,9 @@ public class BasvuruGecmisiDenetleyici {
             hucreEkle(basvuruTablosu, protokol, 1, i + 1);
             hucreEkle(basvuruTablosu, new Label(b.getSikayet()), 2, i + 1);
             hucreEkle(basvuruTablosu, duzeyEtiketi(b.getTriyajKodu()), 3, i + 1);
-            hucreEkle(basvuruTablosu, new Label(sonuc), 4, i + 1);
+            Label sonucEtiketi = new Label(sonuc);
+            sonucEtiketi.setWrapText(true);
+            hucreEkle(basvuruTablosu, sonucEtiketi, 4, i + 1);
             hucreEkle(basvuruTablosu, notEtiketi, 5, i + 1);
         }
     }

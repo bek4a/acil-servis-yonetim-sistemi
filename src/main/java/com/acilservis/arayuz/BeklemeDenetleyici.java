@@ -1029,7 +1029,7 @@ public class BeklemeDenetleyici extends EkranDenetleyici {
             if (hedefiAsanlar.contains(basvuru)) {
                 Label isaret = isaretOlustur("SÜRE HEDEFİ AŞILDI", TakipMetinleri.hedefAsimMetni(basvuru, simdi));
                 Label asim = new Label(TakipMetinleri.asimArtiMetni(TakipMetinleri.hedefAsimDakikasi(basvuru, simdi)));
-                asim.getStyleClass().add("sayi");
+                asim.getStyleClass().addAll("sayi", "uyari-asim");
                 setGraphic(new HBox(8, isaret, asim));
             }
             else if (uzunBekleyenler.contains(basvuru)) {

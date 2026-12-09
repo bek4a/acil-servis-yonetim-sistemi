@@ -57,15 +57,15 @@
             <Label minWidth="-Infinity" styleClass="kart-baslik" text="Başvurular"/>
             <Label fx:id="basvuruAciklamasi" styleClass="ipucu" wrapText="true"/>
         </HBox>
-        <ScrollPane fitToWidth="true" maxHeight="260.0" styleClass="gecmis-kaydirma">
+        <ScrollPane fitToWidth="true" maxHeight="280.0" prefViewportHeight="190.0" styleClass="gecmis-kaydirma">
             <GridPane fx:id="basvuruTablosu">
                 <columnConstraints>
-                    <ColumnConstraints minWidth="128.0" prefWidth="132.0"/>
-                    <ColumnConstraints minWidth="72.0" prefWidth="76.0"/>
-                    <ColumnConstraints minWidth="110.0" prefWidth="150.0"/>
-                    <ColumnConstraints minWidth="104.0" prefWidth="108.0"/>
-                    <ColumnConstraints minWidth="130.0" prefWidth="160.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" prefWidth="180.0"/>
+                    <ColumnConstraints minWidth="168.0" prefWidth="170.0"/>
+                    <ColumnConstraints minWidth="80.0" prefWidth="82.0"/>
+                    <ColumnConstraints minWidth="110.0" prefWidth="140.0"/>
+                    <ColumnConstraints minWidth="96.0" prefWidth="100.0"/>
+                    <ColumnConstraints minWidth="130.0" prefWidth="150.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" prefWidth="160.0"/>
                 </columnConstraints>
             </GridPane>
         </ScrollPane>

@@ -10,7 +10,7 @@
            düğmesi).
   İLİŞKİ : fx:controller ile BasvuruKartiDenetleyici'ye bağlıdır. Kendi başına bir ekran değildir:
            bekleme.fxml ve muayene.fxml onu fx:include ile içine alır (aynı kart iki ekranda).
-  SLAYT DIŞI: GridPane, ColumnConstraints, HBox, Region (bilgileri iki sütun çiftine hizalamak için),
+  SLAYT DIŞI: GridPane, ColumnConstraints, RowConstraints, HBox, Region (bilgileri hizalamak için),
            fx:include (nedeni bekleme.fxml'de).
 -->
 
@@ -20,6 +20,7 @@
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox spacing="10.0" stylesheets="@stil.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
@@ -27,13 +28,13 @@
 
     <!-- Başlık: ad, triyaj düzeyi (renk + yazılı ad), durum, geliş şekli; sağda protokol ve geliş saati -->
     <HBox alignment="CENTER_LEFT" spacing="10.0">
-        <Label fx:id="hastaAdi" minWidth="60.0" styleClass="kart-baslik"/>
+        <Label fx:id="hastaAdi" minWidth="-Infinity" styleClass="kart-baslik"/>
         <Label fx:id="triyajEtiketi" minWidth="-Infinity" styleClass="triyaj-etiket"/>
         <Label fx:id="durumEtiketi" minWidth="-Infinity" styleClass="durum-etiketi"/>
         <Label fx:id="gelisEtiketi" managed="false" minWidth="-Infinity" styleClass="gelis-etiketi" text="112 ambulans"
                visible="false"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <Label fx:id="protokolBilgisi" minWidth="-Infinity" styleClass="ipucu, sayi"/>
+        <Label fx:id="protokolBilgisi" minWidth="0.0" styleClass="ipucu"/>
     </HBox>
 
     <!-- Alerji bandı: yalnızca bilinen bir alerji varsa; metin çekirdekten (alerjiUyarisiVer) -->
@@ -44,54 +45,76 @@
                HBox.hgrow="ALWAYS"/>
     </HBox>
 
-    <GridPane hgap="12.0" vgap="6.0">
-        <columnConstraints>
-            <ColumnConstraints minWidth="108.0" prefWidth="112.0"/>
-            <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" percentWidth="36.0"/>
-            <ColumnConstraints minWidth="132.0" prefWidth="136.0"/>
-            <ColumnConstraints hgrow="ALWAYS" minWidth="120.0"/>
-        </columnConstraints>
+    <!-- Bilgiler: iki sütun çiftli satırlar GridPane'de, tek satırlık uzun bilgiler (vital, süre hedefi,
+         geçmiş) HBox'ta. HBox'taki ad etiketi GridPane'in ilk sütunu kadar geniştir; değerler hizalı durur.
+         (Uzun metni birden çok sütuna yayan GridPane satırı gereğinden yüksek çıkıyordu.) -->
+    <VBox spacing="6.0">
+        <GridPane hgap="12.0" vgap="6.0">
+            <columnConstraints>
+                <ColumnConstraints minWidth="108.0" prefWidth="112.0"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" percentWidth="34.0"/>
+                <ColumnConstraints minWidth="128.0" prefWidth="132.0"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="120.0"/>
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints valignment="TOP"/>
+                <RowConstraints valignment="TOP"/>
+            </rowConstraints>
+            <Label styleClass="ipucu" text="Kimlik"/>
+            <Label fx:id="kimlik" wrapText="true" GridPane.columnIndex="1"/>
+            <Label styleClass="ipucu" text="Yaş, kan" GridPane.columnIndex="2"/>
+            <Label fx:id="yasKan" wrapText="true" GridPane.columnIndex="3"/>
 
-        <Label styleClass="ipucu" text="Kimlik"/>
-        <Label fx:id="kimlik" wrapText="true" GridPane.columnIndex="1"/>
-        <Label styleClass="ipucu" text="Yaş, kan" GridPane.columnIndex="2"/>
-        <Label fx:id="yasKan" GridPane.columnIndex="3"/>
+            <Label styleClass="ipucu" text="Doktor" GridPane.rowIndex="1"/>
+            <Label fx:id="doktor" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+            <Label styleClass="ipucu" text="Yatak" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+            <Label fx:id="yatak" wrapText="true" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+        </GridPane>
 
-        <Label styleClass="ipucu" text="Şikâyet" GridPane.rowIndex="1"/>
-        <Label fx:id="sikayet" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-        <Label styleClass="ipucu" text="Alerji" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
-        <Label fx:id="alerji" wrapText="true" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
-
-        <Label styleClass="ipucu" text="Vital" GridPane.rowIndex="2"/>
-        <!-- prefWidth küçük: uzun ölçüm satırı kartı genişletmesin, satıra kırılsın -->
-        <Label fx:id="vital" maxWidth="Infinity" prefWidth="200.0" wrapText="true" GridPane.columnIndex="1"
-               GridPane.columnSpan="3" GridPane.rowIndex="2"/>
-
-        <Label styleClass="ipucu" text="Gelişten triyaja" GridPane.rowIndex="3"/>
-        <Label fx:id="triyajaKadar" styleClass="sayi" GridPane.columnIndex="1" GridPane.rowIndex="3"/>
-        <Label styleClass="ipucu" text="Gelişten muayeneye" GridPane.columnIndex="2" GridPane.rowIndex="3"/>
-        <Label fx:id="muayeneyeKadar" styleClass="sayi" GridPane.columnIndex="3" GridPane.rowIndex="3"/>
-
-        <Label styleClass="ipucu" text="Süre hedefi" GridPane.rowIndex="4"/>
-        <!-- Bekleyen hastada hedef aşıldıysa satırın başında "SÜRE HEDEFİ AŞILDI" işareti -->
-        <HBox alignment="CENTER_LEFT" spacing="10.0" GridPane.columnIndex="1" GridPane.columnSpan="3"
-              GridPane.rowIndex="4">
-            <Label fx:id="hedefIsareti" managed="false" minWidth="-Infinity" styleClass="isaret"
-                   text="SÜRE HEDEFİ AŞILDI" visible="false"/>
-            <Label fx:id="sureHedefi" maxWidth="Infinity" prefWidth="200.0" wrapText="true" HBox.hgrow="ALWAYS"/>
+        <!-- Yalnızca kimliği bilinmeyen hastada: yaklaşık yaş, cinsiyet ve ayırt edici not -->
+        <HBox alignment="BASELINE_LEFT" fx:id="tanimaSatiri" managed="false" visible="false" spacing="12.0">
+            <Label minWidth="108.0" prefWidth="112.0" styleClass="ipucu" text="Tanıma notu"/>
+            <Label fx:id="tanimaNotu" maxWidth="Infinity" wrapText="true" HBox.hgrow="ALWAYS"/>
+        </HBox>
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="108.0" prefWidth="112.0" styleClass="ipucu" text="Şikâyet"/>
+            <Label fx:id="sikayet" maxWidth="Infinity" wrapText="true" HBox.hgrow="ALWAYS"/>
+        </HBox>
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="108.0" prefWidth="112.0" styleClass="ipucu" text="Alerji"/>
+            <Label fx:id="alerji" maxWidth="Infinity" wrapText="true" HBox.hgrow="ALWAYS"/>
+        </HBox>
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="108.0" prefWidth="112.0" styleClass="ipucu" text="Vital"/>
+            <Label fx:id="vital" maxWidth="Infinity" wrapText="true" HBox.hgrow="ALWAYS"/>
         </HBox>
 
-        <Label styleClass="ipucu" text="Doktor" GridPane.rowIndex="5"/>
-        <Label fx:id="doktor" GridPane.columnIndex="1" GridPane.rowIndex="5"/>
-        <Label styleClass="ipucu" text="Yatak" GridPane.columnIndex="2" GridPane.rowIndex="5"/>
-        <Label fx:id="yatak" GridPane.columnIndex="3" GridPane.rowIndex="5"/>
+        <GridPane hgap="12.0">
+            <columnConstraints>
+                <ColumnConstraints minWidth="108.0" prefWidth="112.0"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="120.0" percentWidth="34.0"/>
+                <ColumnConstraints minWidth="128.0" prefWidth="132.0"/>
+                <ColumnConstraints hgrow="ALWAYS" minWidth="120.0"/>
+            </columnConstraints>
+            <Label styleClass="ipucu" text="Gelişten triyaja"/>
+            <Label fx:id="triyajaKadar" styleClass="sayi" GridPane.columnIndex="1"/>
+            <Label styleClass="ipucu" text="Gelişten muayeneye" GridPane.columnIndex="2"/>
+            <Label fx:id="muayeneyeKadar" styleClass="sayi" GridPane.columnIndex="3"/>
+        </GridPane>
 
-        <Label styleClass="ipucu" text="Geçmiş" GridPane.rowIndex="6"/>
-        <HBox alignment="CENTER_LEFT" spacing="12.0" GridPane.columnIndex="1" GridPane.columnSpan="3"
-              GridPane.rowIndex="6">
+        <!-- Bekleyen hastada hedef aşıldıysa satırın başında "SÜRE HEDEFİ AŞILDI" işareti -->
+        <HBox alignment="BASELINE_LEFT" spacing="12.0">
+            <Label minWidth="108.0" prefWidth="112.0" styleClass="ipucu" text="Süre hedefi"/>
+            <Label fx:id="hedefIsareti" managed="false" minWidth="-Infinity" styleClass="isaret"
+                   text="SÜRE HEDEFİ AŞILDI" visible="false"/>
+            <Label fx:id="sureHedefi" maxWidth="Infinity" wrapText="true" HBox.hgrow="ALWAYS"/>
+        </HBox>
+
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+            <Label minWidth="108.0" prefWidth="112.0" styleClass="ipucu" text="Geçmiş"/>
             <Label fx:id="gecmisOzeti" maxWidth="Infinity" wrapText="true" HBox.hgrow="ALWAYS"/>
             <Button fx:id="gecmisDugmesi" minWidth="-Infinity" onAction="#onGecmisClick"
                     styleClass="ikincil-dugme, kucuk-dugme" text="_Hasta geçmişi"/>
         </HBox>
-    </GridPane>
+    </VBox>
 </VBox>

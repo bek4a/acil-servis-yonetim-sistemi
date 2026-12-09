@@ -7,7 +7,11 @@
            yatak için işlem kartı: boş yatağa muayenedeki bir hastayı yerleştirme ya da
            dolu yatağı boşaltma.
   İLİŞKİ : fx:controller ile YatakDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
-           yatakIzgarasi boş başlar; kartları YatakDenetleyici.izgarayiKur ekler.
+           yatakIzgarasi boş başlar; kartları YatakDenetleyici.izgarayiKur ekler. Dolu yatak
+           kartında kimliği bilinmeyen hasta "Kimliği bilinmiyor" ve geçici numarasıyla, bilinen
+           alerjisi olan hasta "ALERJİ" işaretiyle görünür.
+  KLAVYE : Yatak kartları Tab ile gezilir, boşluk ya da Enter kartı seçer; Alt + Y yerleştirir,
+           Alt + B boşaltır; Esc seçimi kaldırır.
   SLAYT DIŞI: TilePane, ComboBox, ProgressBar, HBox, Region. Yatakları eşit boyutlu
            kartlar halinde ızgaraya dizmek için TilePane (pencere daralınca satırdaki kart
            sayısını kendisi azaltır); yerleştirilecek hasta bir listeden seçildiği için
@@ -45,11 +49,11 @@
         <VBox spacing="12.0" styleClass="kart, kart-sik">
             <HBox alignment="BASELINE_LEFT" spacing="12.0">
                 <Label minWidth="-Infinity" styleClass="kart-baslik" text="Gözlem yatakları"/>
-                <Label styleClass="ipucu" text="Dolu yatakta hastanın triyaj düzeyi yazılıdır"/>
+                <Label styleClass="ipucu" text="Dolu yatakta hastanın triyaj düzeyi ve alerji işareti"/>
             </HBox>
             <!-- Kartlar eşit boyutta döşenir; pencere daraldıkça satırdaki kart sayısı 4'ten 3'e iner -->
             <TilePane fx:id="yatakIzgarasi" hgap="12.0" prefColumns="4" prefTileHeight="166.0"
-                      prefTileWidth="140.0" vgap="12.0"/>
+                      prefTileWidth="150.0" vgap="12.0"/>
         </VBox>
 
         <!-- Sağ: doluluk ve seçili yatak -->
@@ -73,8 +77,8 @@
                     <Label styleClass="alan-adi" text="Yerleştirilecek hasta"/>
                     <ComboBox fx:id="hastaSecimi" maxWidth="Infinity" promptText="Muayenedeki hastalar"/>
                     <Label fx:id="adayBilgisi" styleClass="ipucu" wrapText="true"/>
-                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onYerlestirClick"
-                            styleClass="birincil-dugme" text="Yatağa yerleştir"/>
+                    <Button minWidth="-Infinity" onAction="#onYerlestirClick" styleClass="birincil-dugme"
+                            text="Yatağa _yerleştir"/>
                 </VBox>
 
                 <!-- Dolu yatak seçildiğinde: yatağı boşaltma -->
@@ -84,9 +88,16 @@
                     <HBox>
                         <Label fx:id="yatanTriyaj" minWidth="-Infinity" styleClass="triyaj-etiket"/>
                     </HBox>
+                    <!-- Bilinen alerji varsa çerçeveli bant; metin çekirdekten (Hasta.alerjiUyarisi) -->
+                    <HBox fx:id="yatanAlerjiBandi" alignment="CENTER_LEFT" managed="false" spacing="10.0"
+                          styleClass="uyari-bandi" visible="false">
+                        <Label minWidth="-Infinity" styleClass="isaret" text="UYARI"/>
+                        <Label fx:id="yatanAlerji" maxWidth="Infinity" styleClass="uyari-satiri" wrapText="true"
+                               HBox.hgrow="ALWAYS"/>
+                    </HBox>
                     <Label fx:id="yatanBilgisi" styleClass="ipucu" wrapText="true"/>
-                    <Button minWidth="-Infinity" mnemonicParsing="false" onAction="#onBosaltClick"
-                            styleClass="ikincil-dugme" text="Yatağı boşalt"/>
+                    <Button minWidth="-Infinity" onAction="#onBosaltClick" styleClass="ikincil-dugme"
+                            text="Yatağı _boşalt"/>
                     <Label styleClass="ipucu" wrapText="true"
                            text="Hasta muayeneye geri döner. Taburcu, sevk ve yatış Muayene ekranından verilir."/>
                 </VBox>

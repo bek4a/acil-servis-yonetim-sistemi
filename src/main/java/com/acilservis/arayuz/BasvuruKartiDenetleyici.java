@@ -74,6 +74,12 @@ public class BasvuruKartiDenetleyici {
     private Label kimlik;
 
     @FXML
+    private HBox tanimaSatiri;
+
+    @FXML
+    private Label tanimaNotu;
+
+    @FXML
     private Label yasKan;
 
     @FXML
@@ -230,13 +236,12 @@ public class BasvuruKartiDenetleyici {
      */
     private void bilgileriYaz(Basvuru b, Date simdi) {
         Hasta hasta = b.getHasta();
-        // Kimliği bilinmeyen hastada T.C. numarası yoktur: geçici numara ve tanıma notu yazılır.
-        String kimlikMetni = Bicim.kimlikNoMetni(hasta);
+        // Kimliği bilinmeyen hastada T.C. numarası yoktur: geçici numara yazılır; yaklaşık yaş,
+        // cinsiyet ve ayırt edici not "Tanıma notu" satırında görünür (öbür hastada satır gizli).
+        kimlik.setText(Bicim.kimlikNoMetni(hasta));
         String not = Bicim.kimligiBilinmeyenNotu(hasta);
-        if (!not.isEmpty()) {
-            kimlikMetni = kimlikMetni + Bicim.AYRAC + not;
-        }
-        kimlik.setText(kimlikMetni);
+        tanimaNotu.setText(not);
+        EkranDenetleyici.gosterGizle(tanimaSatiri, !not.isEmpty());
         yasKan.setText(Bicim.yasKanMetni(hasta));
         sikayet.setText(b.getSikayet());
         vital.setText(Bicim.vitalMetni(b.getVitalBulgu()));
@@ -251,10 +256,10 @@ public class BasvuruKartiDenetleyici {
             doktor.setText(b.getDoktor().getAdSoyad());
         }
         if (b.getYatakNo() == 0) {
-            yatak.setText("Gözlem yatağında değil");
+            yatak.setText("yok");
         }
         else {
-            yatak.setText(b.getYatakNo() + " numaralı gözlem yatağı");
+            yatak.setText("Yatak " + b.getYatakNo());
         }
     }
 

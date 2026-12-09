@@ -1,6 +1,7 @@
 package com.acilservis.arayuz;
 
 import com.acilservis.model.Triyaj;
+import javafx.scene.Parent;
 
 /*
  * DOSYA  : TriyajEkranOrnekleri.java
@@ -56,6 +57,11 @@ final class TriyajEkranOrnekleri {
                 if (durum.equals("gerekce-hatali")) {
                     ekran.onKaydetClick();
                 }
+                // Gerekçe alanı yeni açıldı; kaydırmadan önce yerleşim hesaplatılır (SLAYT DIŞI:
+                // applyCss ve layout, JavaFX'in bir sonraki çizimde yapacağını o anda yaptırır).
+                Parent kok = ekran.sahipOge().getScene().getRoot();
+                kok.applyCss();
+                kok.layout();
                 EkranDenetleyici.icerigiEnAltaKaydir(ekran.sahipOge());
                 return true;
             case "yeniden-triyaj":

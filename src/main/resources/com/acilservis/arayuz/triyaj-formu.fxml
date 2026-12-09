@@ -78,7 +78,10 @@
         <Label fx:id="oneriDurumu" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu"
                visible="false" wrapText="true"/>
         <!-- Her eşleşen kural için bir satır (TriyajFormuDenetleyici.kuralSatiri), en acil önce -->
-        <VBox fx:id="gerekceSatirlari" spacing="10.0"/>
+        <VBox fx:id="gerekceSatirlari" spacing="8.0"/>
+        <!-- İşaretlerin anlamı; yalnızca işaretli kural varsa görünür -->
+        <Label fx:id="isaretAciklamasi" managed="false" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu"
+               visible="false" wrapText="true"/>
         <Label fx:id="yalnizcaOneri" maxWidth="Infinity" minHeight="-Infinity" styleClass="yalnizca-oneri"
                wrapText="true"/>
     </VBox>
