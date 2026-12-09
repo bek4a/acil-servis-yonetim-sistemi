@@ -4,11 +4,15 @@
   DOSYA  : hasta-ara.fxml
   GÖREVİ : Hasta kayıt ekranının sağındaki "Kayıtlı hasta ara" kartı: ad ve soyad alanı, "Ara",
            sonuç listesi, "Forma aktar" ve kartın kendi sonuç etiketi.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : kayit.fxml bu dosyayı fx:include ile alır. fx:controller ile HastaAraDenetleyici'ye
            bağlıdır; seçilen hasta KayitDenetleyici.hastayiFormaAktar ile forma geçer.
   KLAVYE : Ad ya da soyad alanında Enter aramayı yapar (onAction). Listede ok tuşlarıyla seçilen
            hasta Enter ya da çift tıklamayla forma aktarılır. Alt + A "_Ara", Alt + F "_Forma aktar".
   SLAYT DIŞI: ListView (sonuç birden çok hasta olabilir), HBox.
+  NEDEN  : Ayrı bir FXML parçasıdır (fx:include): içine alan ekranın dosyası kısalır, bu parçanın
+           denetleyicisi yalnızca kendi işini yapar.
 -->
 
 <?import javafx.scene.control.Button?>

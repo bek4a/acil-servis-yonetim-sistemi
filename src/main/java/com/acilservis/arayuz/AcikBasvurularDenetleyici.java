@@ -221,6 +221,19 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
         return null;
     }
 
+    /**
+     * Bu parça Hasta kaydı ekranının içindedir; F1'de ana pencere Hasta kaydı ekranının metnini
+     * gösterir. Bu metin, parçanın kendi başına ne yaptığını anlatır.
+     *
+     * @return yardım metni
+     */
+    @Override
+    public String yardimMetni() {
+        return "Açık başvurular listesi, kapanmamış bütün başvuruları geliş sırasıyla gösterir. Bir satır "
+                + "seçilince altındaki düğmeler o başvuru için çalışır: kimliği bilinmeyen hastaya kimlik bağlama, "
+                + "\"muayene olmadan ayrıldı\" ve \"hatalı kayıt\" kapanışları. Kapanışlar gerekçe ister.";
+    }
+
     /** Ekran görüntüsü için: kimliği bilinmeyen hastanın başvurusu seçili görünür. */
     @Override
     public void ekranGoruntusuIcinHazirla() {

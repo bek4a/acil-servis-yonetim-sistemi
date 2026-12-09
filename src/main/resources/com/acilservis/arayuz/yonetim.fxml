@@ -9,6 +9,8 @@
              Raporlar              yonetim-raporlar.fxml  (günlük rapor, nöbet devir raporu)
              İşlem günlüğü         yonetim-gunluk.fxml
              Örnek veri ve duyuru  yonetim-ornek.fxml
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile YonetimDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. fx:include
            edilen her dosyanın kendi denetleyicisi vardır; YonetimDenetleyici onlara
            "fx:id + Controller" adlı alanlarla ulaşır.
@@ -16,6 +18,8 @@
   SLAYT DIŞI: TabPane ve Tab (ekranı sekmelere bölmek için; nedeni YonetimDenetleyici'de),
            fx:include (bir FXML dosyasının içine başka bir FXML dosyasını almak; Scene Builder'da
            "Include FXML" ile eklenir), HBox.
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.scene.control.Label?>

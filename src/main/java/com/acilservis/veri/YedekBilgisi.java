@@ -119,7 +119,10 @@ public final class YedekBilgisi implements Comparable<YedekBilgisi> {
         return false;
     }
 
-    /** equals klasöre baktığı için hashCode da klasörden hesaplanır (Slide04 s.24). */
+    /**
+     * equals klasöre baktığı için hashCode da klasörden hesaplanır.
+     * SLAYT DIŞI: equals ile uyumlu hashCode kuralı (eşit nesnelerin hashCode'u da eşit olmalı); Slide04 s.24 yalnızca sarmalayıcıların hashCode'u override ettiğini söyler.
+     */
     @Override
     public int hashCode() {
         return klasor.hashCode();

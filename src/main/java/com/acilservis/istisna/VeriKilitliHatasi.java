@@ -14,6 +14,8 @@ import java.util.Date;
  *          metotlar (veriyiYukle, veriyiKaydet ve kaydeden her işlem) bu istisnayı da atabilir,
  *          imzaları değişmez; "catch (VeriDosyasiHatasi ex)" yazan ekranlar da yakalar  Slide02 s.29
  * İLİŞKİ : VeriDosyasiHatasi (üst sınıf); veri.VeriKilidi atar, AcilServisYonetimi dışarı geçirir.
+ * NEDEN  : İki program aynı dosyalara yazarsa biri öbürünün kaydını siler; bu istisna ikinci
+ *          programın yazmasını durdurur ve ekrana kilidin kimde olduğunu söyletir.
  */
 public class VeriKilitliHatasi extends VeriDosyasiHatasi {
 

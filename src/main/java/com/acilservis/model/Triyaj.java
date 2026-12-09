@@ -9,6 +9,8 @@ package com.acilservis.model;
  * KAVRAM : Sabitler -> static final, adı BÜYÜK_HARF                     Slide01 s.41-43
  * KAVRAM : static metot -> nesne oluşturmadan Triyaj.adiniVer(kod)      Slide01 s.41-43
  * KAVRAM : final sınıf -> alt sınıfı türetilemez                        Slide02 s.56
+ * İLİŞKİ : Basvuru (triyaj kodu), triyaj.TriyajKurali (önerilen düzey), ekranlar ve konsol
+ *          (Triyaj.adiniVer, hedefMetni), pano (renk ve sıra).
  * NEDEN  : Kodlar küçükten büyüğe öncelik sırasındadır (1 en acil). Böylece bekleme
  *          sırası yalnızca iki sayıyı karşılaştırarak kurulabilir.
  * NEDEN  : Süre hedefi (hedefDakika) yalnızca Ek-4'te yazan sayıları verir: Kırmızı kategori 1

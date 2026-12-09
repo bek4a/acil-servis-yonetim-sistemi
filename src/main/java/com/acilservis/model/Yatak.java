@@ -12,6 +12,8 @@ import com.acilservis.istisna.YatakDoluHatasi;
  * KAVRAM : Nesneyi metoda geçirme -> ata(basvuru) metodu, gönderilen nesnenin
  *          REFERANSININ kopyasını alır; iki taraf aynı nesneyi görür    Slide01 s.55-56
  * İLİŞKİ : Basvuru (yatan hasta), YatakDoluHatasi
+ * NEDEN  : Yatak, içinde yatan başvurunun referansını tutar: aynı hasta iki yatağa konamaz
+ *          (ata dolu yatağı reddeder), boşaltınca referans null olur.
  */
 public class Yatak implements Kaydedilebilir {
 

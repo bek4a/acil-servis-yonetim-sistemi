@@ -7,6 +7,8 @@
            doktorun muayenedeki ve gözlemdeki hastaları; sağda seçilen hastanın başvuru kartı
            (alerji bandı, süreler, süre hedefi, geçmiş), tanı notu ve kararlar: gözleme alma,
            taburcu, sevk, servise yatış ve tedavi reddi. "Son değişikliği geri al" başlık satırının sağındadır.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile MuayeneDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. Başvuru
            kartı basvuru-karti.fxml'den fx:include ile alınır (Bekleme listesiyle aynı kart).
            Taburcu, Sevk ve Servise yatır düğmelerinin üçü de aynı olay metoduna (onKararClick)
@@ -19,6 +21,8 @@
            Hastalar bir liste olduğu için ListView; yatak sabit seçeneklerden seçildiği için
            ComboBox; tanı notu birden çok satır olabildiği için TextArea; aynı kartı iki ekranda
            kullanmak için fx:include (nedeni bekleme.fxml'de).
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.geometry.Insets?>

@@ -18,7 +18,7 @@ import java.util.Date;
  *          saklanması ve kayıt AcilServisYonetimi.kimlikBagla'dadır.
  * KAVRAM : instanceof ve casting -> başvurunun hastası KimligiBilinmeyenHasta mı?  Slide02 s.34-37
  * KAVRAM : Sınıf tasarımı, sorumlulukları ayırmak -> tek işi olan küçük sınıf  Slide04 s.39-40
- * KAVRAM : ArrayList                                                        Slide01 s.81-88
+ * KAVRAM : ArrayList; set(yer, eleman) ile elemanı yerinde değiştirme       Slide01 s.81-88
  * İLİŞKİ : AcilServisYonetimi (kimlikBagla her çağrıda bir tane kurar), HastaKayitlari (hasta
  *          arama, açık başvuru, ad-soyad denetimi); model.Basvuru.kimlikBagla, Hasta,
  *          KimligiBilinmeyenHasta, Kisi.tcNoGecerliMi.
@@ -98,7 +98,9 @@ class KimlikBaglayici {
      * AKIŞ:
      *   1) kayıtlı hastada geçici kaydın alerji bilgisi hedefin kaydına eklenir,
      *   2) başvuru gerçek hastaya bağlanır (geçici numara başvuruda kalır),
-     *   3) geçici kaydın başka başvurusu kalmadıysa hasta listesinden çıkar; yeni hasta eklenir,
+     *   3) hasta listesi güncellenir: geçici kaydın başka başvurusu kalmadıysa ve hedef yeni bir
+     *      hastaysa yeni hasta geçici kaydın yerine konur (ArrayList.set); geçici kayıt çıkacak ama
+     *      hedef zaten kayıtlıysa geçici kayıt silinir; geçici kayıt kalacaksa yeni hasta sona eklenir,
      *   4) geçici kaydın bütün bilgilerini taşıyan günlük cümlesi kurulur.
      *
      * @param basvuru   geçici kayıtla açılmış başvuru
@@ -115,12 +117,21 @@ class KimlikBaglayici {
             alerji = hedef.alerjiBilgisiEkle(gecici.getAlerjiDurumu(), gecici.getAlerjiNotu());
         }
         basvuru.kimlikBagla(hedef);
-        if (kayitlar.gecmis(gecici).isEmpty()) {
+        boolean geciciCikacak = kayitlar.gecmis(gecici).isEmpty();
+        if (yeniHasta && geciciCikacak) {
+            // Yeni hasta, geçici kaydın listedeki yerini alır. set(yer, eleman) listedeki elemanı
+            // yerinde değiştirir; dizideki "a[yer] = eleman"ın karşılığıdır (Slide01 s.85).
+            // indexOf, KimligiBilinmeyenHasta.equals ile geçici numarayı karşılaştırır.
+            hastalar.set(hastalar.indexOf(gecici), hedef);
+        }
+        else if (geciciCikacak) {
             hastalar.remove(gecici);
+        }
+        else if (yeniHasta) {
+            hastalar.add(hedef);
         }
         String tur = " (kayıtlı hasta)";
         if (yeniHasta) {
-            hastalar.add(hedef);
             tur = " (yeni hasta)";
         }
         String mesaj = "Kimlik bağlandı: protokol " + basvuru.getProtokolNo() + ", geçici kayıt [" + gecici

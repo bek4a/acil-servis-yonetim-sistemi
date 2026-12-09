@@ -46,8 +46,9 @@ import java.util.Scanner;
  * KAVRAM : Arayüz (iç arayüz)                                            Slide04 s.17-22
  * KAVRAM : try-catch ile beklenen istisnanın gerçekten atıldığını sınama   Slide03 s.18-19
  * KAVRAM : File, PrintWriter ve Scanner ile dosya hazırlama ve okuma       Slide03 s.43-46, s.48-50
- * İLİŞKİ : TestCalistirici (denetle, yeniSistem, tcNo, dosyayaYaz, satirVarMi, testKlasoru),
- *          DayaniklilikSinamalari (engelKoy, engelKaldir), AcilServisYonetimi ve model sınıfları.
+ * İLİŞKİ : TestCalistirici (denetle, yeniSistem, tcNo, dosyayaYaz, satirVarMi, getTestKlasoru),
+ *          DayaniklilikSinamalari (engelKoy, engelKaldir), AcilServisYonetimi ve model sınıfları. * NEDEN  : TestCalistirici tek dosyada çok uzamasın diye konu başına ayrı sınıf; sayaçlar ve
+ *          yardımcılar tek yerde (TestCalistirici) kalır, toplam tek satırda yazılır.
  */
 public class GercekHayatSinamalari {
 
@@ -359,6 +360,7 @@ public class GercekHayatSinamalari {
                 b.getMuayeneZamani() == null && b.getGozlemZamani() == null && b.getDurum() == Durum.MUAYENE_BEKLIYOR
                         && b.triyajaKadarDakika() == 4);
         String alan = sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 b.muayeneyeAl(doktor, dk(gelis, -5));
@@ -397,6 +399,7 @@ public class GercekHayatSinamalari {
         y.uzunBeklemeEsiginiDegistir(150);
         denetle("Eşik 150 dk olunca yalnızca 200 dk bekleyen kalır", y.uzunBekleyenler().size() == 1);
         denetle("Sınır dışı eşik (5 dk) reddedilir", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.uzunBeklemeEsiginiDegistir(5);
@@ -404,6 +407,7 @@ public class GercekHayatSinamalari {
         }).equals("Uzun bekleme eşiği"));
         y.girisYap("isil", SIFRE);
         denetle("Eşiği yönetici olmayan değiştiremez", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.uzunBeklemeEsiginiDegistir(200);
@@ -471,18 +475,21 @@ public class GercekHayatSinamalari {
         muayenede.triyajUygula(Triyaj.SARI_2, null);
         muayenede.muayeneyeAl(sinamaDoktoru());
         denetle("kapat() yeni kapanış kodlarını kabul etmez", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 muayenede.kapat(Durum.AYRILDI, "Tanı");
             }
         }).equals("Çıkış kararı"));
         denetle("Muayenedeki hasta için 'muayene olmadan ayrıldı' kaydedilemez", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 muayenede.muayeneOlmadanAyrildi("");
             }
         }).equals("Durum"));
         denetle("Tedavi reddi açıklamasız kaydedilmez", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 muayenede.tedaviyiReddetti("  ");
@@ -505,17 +512,20 @@ public class GercekHayatSinamalari {
     private static void kapanisSinirSinamalari(final Basvuru kapanmis) throws GecersizVeriHatasi {
         final Basvuru bekleyen = new Basvuru(new Hasta(TestCalistirici.TC_2, "Burak", "Demir"), "Kesik", Basvuru.AYAKTAN);
         denetle("Bekleyen hasta için tedavi reddi kaydedilmez (önce hekim bilgilendirir)", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 bekleyen.tedaviyiReddetti("Beklemek istemedi, reddetti");
             }
         }).equals("Durum"));
         denetle("Hatalı kayıt nedeni boş olamaz; kapanmış başvuru yeniden kapatılamaz", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 bekleyen.hataliKayitOlarakKapat("");
             }
         }).equals("Neden") && sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 kapanmis.hataliKayitOlarakKapat("Yanlış hastaya açılmış");
@@ -568,6 +578,7 @@ public class GercekHayatSinamalari {
                 ayrilan.getDurum() == Durum.TRIYAJ_BEKLIYOR && ayrilan.getCikisZamani() == null);
         y.muayeneOlmadanAyrildi(ayrilan.getProtokolNo(), "");
         denetle("Hatalı kayıt nedeni kısa olamaz", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.hataliKayitKapat(hatali.getProtokolNo(), "yanlış");
@@ -598,11 +609,13 @@ public class GercekHayatSinamalari {
             throws AcilServisHatasi {
         y.girisYap("isil", SIFRE);
         denetle("Hemşire (yönetici değil) hatalı kayıt kapatamaz ve tedavi reddi kaydedemez", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.hataliKayitKapat(reddeden.getProtokolNo(), "Yanlış hasta seçilmiş");
             }
         }).equals("yetkisiz") && sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.tedaviReddiKaydet(reddeden.getProtokolNo(), "Bilgilendirildi ve reddetti");
@@ -613,6 +626,7 @@ public class GercekHayatSinamalari {
         y.siradakiHastayiCagir();
         y.yatakAta(reddeden.getProtokolNo(), 2);
         denetle("Tedavi reddi açıklaması kısa olamaz", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.tedaviReddiKaydet(reddeden.getProtokolNo(), "ret");
@@ -649,6 +663,7 @@ public class GercekHayatSinamalari {
         final AcilServisYonetimi ucuncu = yenidenAc(klasor, "elif");
         denetle("Doktoru yazılmış 'ayrıldı' satırı tutarsızdır: atlanır ve sayılır",
                 ucuncu.getAtlananSatirSayisi() == 1 && sonuc(new Deneme() {
+                    /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
                     @Override
                     public void yap() throws AcilServisHatasi {
                         ucuncu.basvuruBul(ayrilan);
@@ -714,11 +729,13 @@ public class GercekHayatSinamalari {
     private static void ikinciTriyajReddiSinamasi(final AcilServisYonetimi y, final int no) {
         denetle("Triyajı yapılmış hastaya ikinci kez triyajYap reddedilir; yeniden triyaj nedensiz yapılamaz",
                 sonuc(new Deneme() {
+                    /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
                     @Override
                     public void yap() throws AcilServisHatasi {
                         y.triyajYap(no, Triyaj.KIRMIZI_2, null);
                     }
                 }).equals("Durum") && sonuc(new Deneme() {
+                    /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
                     @Override
                     public void yap() throws AcilServisHatasi {
                         y.yenidenTriyajYap(no, Triyaj.KIRMIZI_2, null, "kötü");
@@ -818,6 +835,7 @@ public class GercekHayatSinamalari {
         Basvuru yeni = y.hastaKaydet(TestCalistirici.tcNo(332), "Ozan", "Er", "Sırt ağrısı", Basvuru.AYAKTAN);
         denetle("Hiç kapanmış başvurusu olmayan hastada SURE_YOK; kayıtsız numarada KayitBulunamadiHatasi",
                 y.sonCikistanBeriDakika(yeni.getHasta()) == Basvuru.SURE_YOK && sonuc(new Deneme() {
+                    /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
                     @Override
                     public void yap() throws AcilServisHatasi {
                         y.hastaGecmisi(TestCalistirici.tcNo(339));
@@ -825,6 +843,7 @@ public class GercekHayatSinamalari {
                 }).equals("bulunamadı"));
         y.cikisYap();
         denetle("Oturum açılmadan geçmiş istenemez", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.hastaGecmisi(tc);
@@ -877,11 +896,13 @@ public class GercekHayatSinamalari {
         denetle("Yeni hastanın alerji durumu 'sorulmadı'; boş not 'alerji yok' sayılmaz",
                 h.getAlerjiDurumu() == Hasta.ALERJI_SORULMADI && h.alerjiUyarisi().startsWith("Alerji durumu sorulmadı"));
         denetle("'Alerjisi var' notsuz kabul edilmez; tanımsız durum reddedilir", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 h.setAlerji(Hasta.ALERJI_VAR, " ");
             }
         }).equals("Alerji notu") && sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 h.setAlerji(7, "");
@@ -954,6 +975,7 @@ public class GercekHayatSinamalari {
         y.girisYap("gokhan", SIFRE);
         Basvuru b1 = y.hastaKaydet(tc, "Mert", "Aksoy", null, "A Rh+", Hasta.ALERJI_YOK, "", "Bilek ağrısı", Basvuru.AYAKTAN);
         denetle("'Var' notsuz kayıt reddedilir ve başvuru açılmaz; yeni hasta durumuyla kaydedilir", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.hastaKaydet(TestCalistirici.tcNo(342), "Nil", "Su", null, "A Rh+", Hasta.ALERJI_VAR, "", "Ateş",
@@ -1024,6 +1046,7 @@ public class GercekHayatSinamalari {
                         && KimligiBilinmeyenHasta.numaraSirasi("KB-12a") == -1
                         && KimligiBilinmeyenHasta.numaraSirasi("AB-0001") == -1 && KimligiBilinmeyenHasta.numaraSirasi(null) == -1);
         denetle("Yaş sınır dışıysa kayıt reddedilir ve numara harcanmaz", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 new KimligiBilinmeyenHasta(130, "", "");
@@ -1061,6 +1084,7 @@ public class GercekHayatSinamalari {
         File klasor = y.getVeriKlasoru();
         y.girisYap("elif", SIFRE);
         denetle("Doktor (kayıt ya da triyaj yetkisi yok) kimliği bilinmeyen kaydı açamaz", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.kimligiBilinmeyenKaydet(45, "Erkek", "", "Bilinci kapalı", Basvuru.AMBULANS);
@@ -1137,11 +1161,13 @@ public class GercekHayatSinamalari {
                 KimligiBilinmeyenHasta.numaraSirasi(yeniKb.getHasta().kimlikAnahtari()) > KimligiBilinmeyenHasta.numaraSirasi(eskiNo));
         y.girisYap("gokhan", SIFRE);
         denetle("Kimliği bilinen başvuruya ve geçersiz T.C. numarasıyla kimlik bağlanamaz", sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.kimlikBagla(normal.getProtokolNo(), TestCalistirici.tcNo(352), "Can", "Er", null, null);
             }
         }).equals("Protokol no") && sonuc(new Deneme() {
+            /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
             @Override
             public void yap() throws AcilServisHatasi {
                 y.kimlikBagla(kbBasvuru.getProtokolNo(), "12345678901", "Hakan", "Er", null, null);
@@ -1230,11 +1256,13 @@ public class GercekHayatSinamalari {
         final String tc = normal.getHasta().getTcNo();
         denetle("Ad-soyadı tutmayan ya da açık başvurusu olan kayıtlı hastaya açık geçici başvuru bağlanamaz",
                 sonuc(new Deneme() {
+                    /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
                     @Override
                     public void yap() throws AcilServisHatasi {
                         y.kimlikBagla(yeniKb.getProtokolNo(), tc, "Başka", "Ad", null, null);
                     }
                 }).equals("Ad soyad") && sonuc(new Deneme() {
+                    /** Sınanan işlemi çalıştırır; reddedilirse istisnası sonuc() içinde yakalanır. */
                     @Override
                     public void yap() throws AcilServisHatasi {
                         y.kimlikBagla(yeniKb.getProtokolNo(), tc, "Gül", "Taş", null, null);
@@ -1428,7 +1456,7 @@ public class GercekHayatSinamalari {
      * @throws IOException      dosyalar hazırlanamazsa
      */
     static void eskiBicimSinamalari() throws AcilServisHatasi, IOException {
-        File klasor = new File(TestCalistirici.testKlasoru, "gercek-eski-bicim");
+        File klasor = new File(TestCalistirici.getTestKlasoru(), "gercek-eski-bicim");
         long dogum = new GregorianCalendar(1980, 4, 17).getTimeInMillis();
         eskiDosyalariHazirla(klasor, dogum);
         eskiDosyalariOku(klasor, dogum);

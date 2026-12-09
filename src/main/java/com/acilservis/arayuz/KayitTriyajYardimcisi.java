@@ -69,7 +69,8 @@ public final class KayitTriyajYardimcisi {
     /**
      * Altı ölçüm alanının metninden VitalBulgu kurar.
      * AKIŞ:
-     *   1) dolu alanlar sayılır; hiçbiri dolu değilse null döner (gözlemle triyaj, Tebliğ madde 8/4),
+     *   1) dolu alanlar sayılır; hiçbiri dolu değilse null döner (gözlemle triyaj; Tebliğ
+     *      madde 8/4 bekleme alanı için söyler, ilk triyajda da izin vermek proje yorumudur),
      *   2) bir kısmı doluysa boş olanların adları sıralanır; alan adı İLK boş alanınkidir,
      *   3) hepsi doluysa sayıya çevrilir (çevrilemeyen alan kendi adıyla bildirilir),
      *   4) VitalBulgu yapıcısı değerlerin sınırlarını denetler.

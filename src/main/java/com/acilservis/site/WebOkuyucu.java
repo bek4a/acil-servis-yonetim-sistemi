@@ -24,6 +24,8 @@ import java.util.Scanner;
  *          alınıp bağlanma ve okuma süreleri sınırlanır.
  * SLAYT DIŞI: Scanner'a kodlama verilmesi ("UTF-8"); verilmezse Türkçe harfler bozulabilir.
  * İLİŞKİ : SiteDuyurusu (duyuru dosyasını okur), SiteTarayici (sayfaları okur).
+ * NEDEN  : Web adresi ile file: adresi aynı yoldan okunur; sınama internete çıkmadan yerel
+ *          dosyayla çalışabilir.
  */
 public final class WebOkuyucu {
 

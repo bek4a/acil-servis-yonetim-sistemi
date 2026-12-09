@@ -13,8 +13,8 @@ import com.acilservis.model.VitalBulgu;
  * KAVRAM : Comparable -> eşleşen kurallar en acilden başlayarak sıralanır (compareTo)  Slide04 s.23-28
  * KAVRAM : Değişmez nesne -> alanlar private final, setter yok; kural oluştuktan sonra
  *          değişmez                                                Slide01 s.57-59
- * KAVRAM : protected yapıcı -> soyut sınıfın yapıcısını yalnızca alt sınıflar super(...)
- *          ile çağırır                                             Slide02 s.49-53
+ * KAVRAM : protected yapıcı -> soyut sınıfın yapıcısını alt sınıflar super(...) ile çağırır;
+ *          protected üyeye aynı paketteki sınıflar da erişebilir    Slide02 s.49-53
  * İLİŞKİ : Alt sınıflar: SolunumSayisiKurali, KalpHiziKurali, PulseoksimetriKurali,
  *          KanBasinciKurali (Ek-4'te sayıyla yazılı ölçütler) ve Anormal... ile başlayan beş
  *          proje varsayımı kuralı. TriyajDegerlendirici hepsini tek bir ArrayList<TriyajKurali>
@@ -122,7 +122,8 @@ public abstract class TriyajKurali implements Comparable<TriyajKurali> {
      */
     @Override
     public int compareTo(TriyajKurali diger) {
-        return Integer.compare(this.duzey, diger.duzey);
+        // Düzey kodları 1-5 arasındadır; çıkarma taşmaz (slayttaki compareTo örnekleri gibi).
+        return this.duzey - diger.duzey;
     }
 
     /** @return ör. "Kırmızı (kategori 1): Solunum sayısı < 10/dakika [Tebliğ Ek-4, Kırmızı kategori 1]" */

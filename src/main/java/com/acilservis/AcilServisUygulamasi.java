@@ -10,6 +10,7 @@ import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
 import com.acilservis.istisna.VeriKilitliHatasi;
+import com.acilservis.veri.VeriKilidi;
 import com.acilservis.yonetim.AcilServisYonetimi;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
@@ -245,9 +246,18 @@ public class AcilServisUygulamasi extends Application {
             System.out.println("Veri klasörü kilitli: " + ex.getMessage());
         }
         catch (VeriDosyasiHatasi ex) {
-            Oturum.setYuklemeHatasi("Veri dosyaları okunamadı, program kayıt yapmadan açıldı. "
-                    + Bicim.cumleBitir(ex.getMessage()));
-            System.out.println("Veri dosyaları okunamadı: " + ex.getMessage());
+            // Kilit dosyası yazılamadıysa sorun okumak değil, klasöre yazma iznidir (ör. JAR
+            // "Program Files" gibi yazılamayan bir klasörden açıldı).
+            if (VeriKilidi.DOSYA_ADI.equals(ex.getDosyaAdi())) {
+                Oturum.setYuklemeHatasi("Veri klasörüne yazılamıyor, program kayıt yapmadan açıldı. "
+                        + Bicim.cumleBitir(ex.getMessage()) + " Programı yazılabilir bir klasöre (ör. Belgeler) "
+                        + "taşıyıp oradan açın.");
+            }
+            else {
+                Oturum.setYuklemeHatasi("Veri dosyaları okunamadı, program kayıt yapmadan açıldı. "
+                        + Bicim.cumleBitir(ex.getMessage()));
+            }
+            System.out.println("Veri dosyaları açılamadı: " + ex.getMessage());
         }
         catch (GecersizVeriHatasi ex) {
             Oturum.setYuklemeHatasi("Veriler hazırlanamadı: " + Bicim.cumleBitir(ex.getMessage()));

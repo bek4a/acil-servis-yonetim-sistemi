@@ -5,11 +5,15 @@
   GÖREVİ : Yönetim ekranının "Örnek veri ve duyuru" sekmesi: solda örnek veri kartı (başvuru
            sayısı, "Örnek veri üret", sonuç), sağda site duyurusu kartı ("Duyuruları denetle",
            duyuru metni, sonuç).
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile OrnekVeriDenetleyici'ye bağlıdır; yonetim.fxml bu dosyayı fx:include
            ile alır. "sonuc" etiketi üst sınıf EkranDenetleyici'deki alana bağlanır.
   KLAVYE : Başvuru sayısı alanında Enter "Örnek veri üret"i çalıştırır (alanın onAction'ı); Esc
            alanı varsayılana döndürür.
   SLAYT DIŞI: HBox.
+  NEDEN  : Ayrı bir FXML parçasıdır (fx:include): içine alan ekranın dosyası kısalır, bu parçanın
+           denetleyicisi yalnızca kendi işini yapar.
 -->
 
 <?import javafx.scene.control.Button?>

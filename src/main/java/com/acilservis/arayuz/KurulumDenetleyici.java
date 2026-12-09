@@ -1,5 +1,6 @@
 package com.acilservis.arayuz;
 
+import com.acilservis.istisna.VeriDosyasiHatasi;
 import com.acilservis.istisna.YetkisizIslemHatasi;
 import com.acilservis.triyaj.TriyajKurali;
 import com.acilservis.yonetim.AcilServisYonetimi;
@@ -9,26 +10,23 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 
 import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.PrintWriter;
-import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
-import java.util.Date;
-import java.util.Scanner;
 
 /*
  * DOSYA  : KurulumDenetleyici.java
- * GÖREVİ : "Sistem bilgisi" ekranının denetleyicisidir (MVC'deki Controller). Projenin ilk
+ * GÖREVİ : "Sistem bilgisi" ekranının denetleyicisidir (MVC'deki Controller). Menüdeki adı
+ *          "Sistem bilgisi"dir; dosya adları (kurulum.fxml, KurulumDenetleyici) projenin ilk
+ *          ekranından kalmıştır. Projenin ilk
  *          ekranı olan kurulum denetimidir; artık yalnızca yönetici menüsünde görünür.
  *          Ekrandaki etiketleri doldurur, veri dosyalarının boyutlarını listeler, yedeklerin
  *          nerede durduğunu (otomatik günlük yedek, korunan yedekler) yazar, triyaj öneri
  *          kurallarını (TriyajKurali) düzey, gerekçe, kaynak ve "proje varsayımı / proje yorumu"
- *          işaretiyle tabloya döker ve "Denetimi çalıştır" düğmesine basılınca veri klasörüne
- *          deneme dosyası yazıp geri okur.
+ *          işaretiyle tabloya döker. "Denetimi çalıştır" düğmesine basılınca çekirdeğe
+ *          (AcilServisYonetimi.kurulumDenetimiYap) veri klasörüne deneme dosyası yazdırıp geri
+ *          okutur ve sonucu gösterir.
  * KAVRAM : MVC -> görünüm kurulum.fxml, denetleyici bu sınıf            NYP_JavaFx s.8
  * KAVRAM : @FXML alanları ve olay metodu                                 NYP_JavaFx s.30-35
- * KAVRAM : File sınıfı, PrintWriter ile yazma, Scanner ile okuma         Slide03 s.43-46, s.48, s.50
- * KAVRAM : try-with-resources ve çoklu catch                             Slide03 s.49, s.18-19
+ * KAVRAM : Çoklu catch -> yetki hatası ve dosya hatası ayrı yakalanır   Slide03 s.18-19
  * KAVRAM : Kalıtım -> mesaj metotları EkranDenetleyici'den gelir         Slide02 s.3
  * KAVRAM : Dinamik bağlama -> her kural için isProjeVarsayimi() ve isProjeYorumu() çağrılır;
  *          çalışan gövde kuralın gerçek alt sınıfınınkidir                 Slide02 s.30-33
@@ -37,21 +35,16 @@ import java.util.Scanner;
  *          eklenir. initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : kurulum.fxml (fx:id ve onAction adları buradaki adlarla aynı olmak zorunda),
  *          FontSecici (kullanılan yazı tipini söyler), AcilServisYonetimi (veri klasörü,
- *          dosyaBilgileri, triyajKurallari, getSaklananYedekSayisi), triyaj.TriyajKurali,
+ *          dosyaBilgileri, kurulumDenetimiYap, triyajKurallari, getSaklananYedekSayisi), triyaj.TriyajKurali,
  *          Bicim (yedek klasörlerinin yolu, düzey adları).
  * NEDEN  : Kural tablosundaki gerekçe ve kaynak metni çekirdekten (TriyajKurali.getGerekce,
  *          getKaynak) olduğu gibi gelir; ekran Tebliğ'den kendi cümlesini yazmaz.
  *
  * EKRAN GÖRÜNTÜSÜ DURUMLARI: (boş) kurulum denetimi çalışmış; kurallar (kural tablosuna kaydırılmış)
- * NEDEN  : Denetleyiciler normalde dosyaya dokunmaz, her şeyi AcilServisYonetimi'ne yaptırır.
- *          Bu ekran istisnadır: görevi tam olarak "bu bilgisayarda dosya yazılıp okunabiliyor
- *          mu" sorusunu sınamaktır. Yine de yalnızca kendi deneme dosyasına yazar; veri
- *          dosyalarına dokunmaz.
+ * NEDEN  : Denetleyici dosyaya dokunmaz: deneme dosyasını yazma, okuma ve silme işi
+ *          veri.KurulumDenetimi'ndedir; bu sınıf yalnızca sonucu gösterir.
  */
 public class KurulumDenetleyici extends EkranDenetleyici {
-
-    /** Deneme dosyasına yazılan satır; Türkçe harflerin bozulmadan saklandığını sınar. */
-    private static final String DENEME_SATIRI = "Türkçe harf denemesi: ğ ü ş ı ö ç Ğ Ü Ş İ Ö Ç";
 
     // fx:id ile kurulum.fxml'deki etiketlere bağlanan alanlar.
     // Adlar FXML'deki fx:id değerleriyle birebir aynıdır; FXMLLoader eşleştirmeyi ada göre yapar.
@@ -112,42 +105,23 @@ public class KurulumDenetleyici extends EkranDenetleyici {
 
     /**
      * AKIŞ: "Denetimi çalıştır" düğmesine basılınca
-     *   1) veri klasörü yoksa oluşturulur,
-     *   2) içine bir deneme dosyası yazılır,
-     *   3) aynı dosya geri okunur,
-     *   4) yazılanla okunan aynıysa başarı, değilse hata mesajı gösterilir.
+     *   1) AcilServisYonetimi.kurulumDenetimiYap çağrılır: veri klasörü yoksa oluşturulur, içine
+     *      bir deneme dosyası yazılır, geri okunur, karşılaştırılır ve silinir (veri.KurulumDenetimi),
+     *   2) denetim geçtiyse başarı, geçmediyse çekirdeğin hata mesajı (nedeni ve tam yolu) gösterilir.
      * FXML'deki onAction="#onDenetleClick" bu metoda bağlıdır.
      */
     @FXML
     protected void onDenetleClick() {
-        File klasor = getYonetim().getVeriKlasoru();
-        // Klasör yoksa oluştur; oluşturulamıyorsa devam etmenin anlamı yok.
-        if (!klasor.exists() && !klasor.mkdirs()) {
-            hataGoster("Veri klasörü oluşturulamadı: " + klasor.getAbsolutePath());
-            return;
-        }
-
-        File dosya = new File(klasor, "kurulum-denetimi.txt");
         try {
-            dosyayaYaz(dosya);
-            String okunan = dosyadanOku(dosya);
-
-            if (DENEME_SATIRI.equals(okunan)) {
-                basariGoster("Her şey yolunda: deneme dosyası yazıldı ve aynen geri okundu ("
-                        + dosya.length() + " bayt, " + Bicim.tarihMetni(new Date(dosya.lastModified())) + " "
-                        + Bicim.saatMetni(new Date(dosya.lastModified())) + ").");
-            }
-            else {
-                hataGoster("Dosya okundu ama içerik farklı; karakter kodlamasında sorun olabilir.");
-            }
+            long boyut = getYonetim().kurulumDenetimiYap();
+            basariGoster("Her şey yolunda: deneme dosyası veri klasörüne yazıldı, aynen geri okundu ve silindi ("
+                    + boyut + " bayt).");
         }
-        // FileNotFoundException ile UnsupportedEncodingException birbirinden bağımsız iki türdür;
-        // her biri ayrı bir catch ile yakalanır (Slide03 s.18-19).
-        catch (FileNotFoundException ex) {
-            hataGoster("Dosya açılamadı: " + ex.getMessage());
+        catch (YetkisizIslemHatasi ex) {
+            hataGoster(ex.getMessage());
         }
-        catch (UnsupportedEncodingException ex) {
-            hataGoster("UTF-8 kodlaması desteklenmiyor: " + ex.getMessage());
+        catch (VeriDosyasiHatasi ex) {
+            hataGoster("Denetim geçmedi: " + Bicim.cumleBitir(ex.getMessage()));
         }
     }
 
@@ -181,9 +155,10 @@ public class KurulumDenetleyici extends EkranDenetleyici {
         return "Sistem bilgisi, programın bu bilgisayarda doğru çalıştığını ve verilerin nerede durduğunu gösterir: "
                 + "Java ve JavaFX sürümü, yazı tipi, veri klasörü ve dosyaları, yedek klasörleri.\n\nTriyaj öneri "
                 + "kuralları tablosu, sistemin öneri verirken baktığı dokuz ölçütü kaynaklarıyla listeler. \"proje "
-                + "varsayımı\" Tebliğ'de yazmayan bir eşik, \"proje yorumu\" Tebliğ'deki ölçütün ölçülebilen kısmıdır. "
+                + "varsayımı\" Tebliğ'de yazmayan bir eşik; \"proje yorumu\" Tebliğ'in yazdığı bir ölçütün nasıl "
+                + "uygulanacağını projenin seçmesidir (bu tablodaki kurallarda: ölçütün ölçülebilen kısmı). "
                 + "Sistem yalnızca öneri verir; düzeyi eğitimli personel seçer.\n\n\"Denetimi çalıştır\" veri "
-                + "klasörüne bir deneme dosyası yazıp geri okur; veri dosyalarına dokunmaz.";
+                + "klasörüne bir deneme dosyası yazar, geri okur ve siler; veri dosyalarına dokunmaz.";
     }
 
     /**
@@ -259,36 +234,6 @@ public class KurulumDenetleyici extends EkranDenetleyici {
         }
         catch (YetkisizIslemHatasi ex) {
             dosyaListesi.getChildren().add(new Label(ex.getMessage()));
-        }
-    }
-
-    /**
-     * Deneme satırını dosyaya yazar.
-     * try-with-resources sayesinde yazma bitince dosya kendiliğinden kapanır.
-     *
-     * @param dosya yazılacak dosya
-     * @throws FileNotFoundException        dosya açılamazsa
-     * @throws UnsupportedEncodingException UTF-8 desteklenmiyorsa
-     */
-    private void dosyayaYaz(File dosya) throws FileNotFoundException, UnsupportedEncodingException {
-        try (PrintWriter yazici = new PrintWriter(dosya, "UTF-8")) {
-            yazici.println(DENEME_SATIRI);
-        }
-    }
-
-    /**
-     * Dosyanın ilk satırını okuyup döndürür.
-     *
-     * @param dosya okunacak dosya
-     * @return ilk satır; dosya boşsa boş metin
-     * @throws FileNotFoundException dosya bulunamazsa
-     */
-    private String dosyadanOku(File dosya) throws FileNotFoundException {
-        try (Scanner okuyucu = new Scanner(dosya, "UTF-8")) {
-            if (okuyucu.hasNextLine()) {
-                return okuyucu.nextLine();
-            }
-            return "";
         }
     }
 }

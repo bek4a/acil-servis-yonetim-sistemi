@@ -1,3 +1,3 @@
 09.12.2026
-Güncel sürüm: 0.1.0 (geliştirme sürümü). Gerekçeli triyaj önerisi, İstatistik ekranı, yedekten geri yükleme ve sunum kipi eklendi.
+Güncel sürüm: 0.1.0 (dönem projesi teslim sürümü). Gerekçeli triyaj önerisi, İstatistik ekranı, yedekten geri yükleme ve sunum kipi eklendi.
 Tek dosyalık sürüm sitede indirilebilir: indir/acil-servis.jar (Java 17 ya da daha yenisi gerekir).

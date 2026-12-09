@@ -20,6 +20,8 @@ import java.util.ArrayList;
  * SLAYT DIŞI: GridPane (nedeni yardim.fxml'de).
  * İLİŞKİ : yardim.fxml (görünüm), AltPencere (pencereyi açar), AnaPencereDenetleyici (F1 ve
  *          "Yardım" düğmesi; metni ve kısayolları verir).
+ * NEDEN  : Yardım metni her ekranın kendi sınıfındadır (soyut yardimMetni): ekran değişince
+ *          yardımı da aynı dosyada güncellenir; bu pencere metni yalnızca gösterir.
  */
 public class YardimPenceresiDenetleyici {
 

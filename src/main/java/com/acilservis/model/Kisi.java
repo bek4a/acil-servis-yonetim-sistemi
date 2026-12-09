@@ -19,6 +19,8 @@ import java.util.GregorianCalendar;
  * KAVRAM : Arayüz uygulama -> Kisi "Kaydedilebilir" olduğunu bir kez söyler, bütün alt
  *          sınıflar bunu miras alır                                     Slide04 s.21
  * İLİŞKİ : Alt sınıflar: Hasta, Personel (onun da altında Doktor, Hemsire, KayitGorevlisi)
+ * NEDEN  : Hasta ve personelin ortak kimlik bilgisi (T.C. no, ad, soyad, doğum tarihi) ve
+ *          denetimi tek yerde yazılır; iki sınıfa ayrı ayrı yazılsaydı biri eksik denetlenebilirdi.
  */
 public abstract class Kisi implements Kaydedilebilir {
 
@@ -37,7 +39,9 @@ public abstract class Kisi implements Kaydedilebilir {
     /**
      * Parametresiz yapıcı. Alt sınıfların parametresiz yapıcıları örtük olarak bunu çağırır;
      * üst sınıfta parametresiz yapıcı olmasaydı o alt sınıflar derlenmezdi (Slide02 s.18).
-     * protected: soyut sınıfın yapıcısını yalnızca alt sınıflar çağırır (Slide04 s.4 UML'inde "#").
+     * protected (Slide04 s.4 UML'inde "#"): soyut sınıfın nesnesi oluşturulamadığı için yapıcıyı
+     * pratikte alt sınıflar super(...) ile çağırır; erişim kuralı yine de aynı paketteki sınıflara
+     * da izin verir (Slide02 s.49-50).
      */
     protected Kisi() {
     }
@@ -270,9 +274,12 @@ public abstract class Kisi implements Kaydedilebilir {
     }
 
     /**
-     * Alt sınıfların dosya satırı üretirken kullandığı ortak başlangıç:
-     * "tcNo;ad;soyad;doğumTarihi". Doğum tarihi milisaniye olarak yazılır, bilinmiyorsa boş kalır.
-     * protected: yalnızca alt sınıflar kullanır (Slide02 s.49).
+     * Personel'in dosya satırının başı: "tcNo;ad;soyad;doğumTarihi". Doğum tarihi milisaniye olarak
+     * yazılır, bilinmiyorsa boş kalır. Hasta bunu kullanmaz: T.C. no yerine kimlikAnahtari()
+     * yazdığı için (kimliği bilinmeyen hastada geçici numara) kendi satırını kendisi kurar.
+     * protected: alt sınıflar ve aynı paketteki sınıflar kullanabilir; başka paketteki sınıflar kullanamaz (Slide02 s.49-50).
+     *
+     * @return ";" ile ayrılmış dört alan
      */
     protected String ortakAlanlar() {
         String dogum = "";
@@ -308,7 +315,10 @@ public abstract class Kisi implements Kaydedilebilir {
         return false;
     }
 
-    /** equals override edildiğinde hashCode da onunla uyumlu yazılır (Slide04 s.24). */
+    /**
+     * equals T.C. numarasına baktığı için hashCode da ondan hesaplanır.
+     * SLAYT DIŞI: equals ile uyumlu hashCode kuralı (eşit nesnelerin hashCode'u da eşit olmalı); Slide04 s.24 yalnızca sarmalayıcıların hashCode'u override ettiğini söyler.
+     */
     @Override
     public int hashCode() {
         if (tcNo == null) {

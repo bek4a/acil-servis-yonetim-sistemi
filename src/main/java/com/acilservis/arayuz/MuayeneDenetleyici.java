@@ -486,8 +486,8 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
                 + "muayeneye geçen süre, süre hedefi (Tebliğ Ek-4; gelişten ölçülür, proje yorumu) ve hastanın "
                 + "geçmişi (\"Hasta geçmişi\", Alt + H) karttadır.\n\n"
                 + "Taburcu, sevk ve yatış tanı notu ister ve onaydan sonra yapılır. Hasta tedaviyi kabul etmezse "
-                + "\"Tedaviyi reddetti\" (en az 10 karakterlik açıklama) kullanılır. Yanlış bir kararı \"Son "
-                + "değişikliği geri al\" (Alt + A) düzeltir.";
+                + "\"Tedaviyi reddetti\" (en az " + AcilServisYonetimi.GEREKCE_EN_AZ_UZUNLUK + " karakterlik açıklama) "
+                + "kullanılır. Yanlış bir kararı ekranın sağ üstündeki \"Son değişikliği geri al\" (Alt + A) düzeltir.";
     }
 
     /**

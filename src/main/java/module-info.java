@@ -3,6 +3,10 @@
  * GÖREVİ : Projenin hangi modüllere ihtiyaç duyduğunu ve hangi paketlerini
  *          dışarıya açtığını bildirir.
  * KAVRAM : Modül dosyası -> NYP_JavaFx s.6 ("Eğer yoksa module-info.java ekle")
+ * İLİŞKİ : pom.xml (javafx-controls ve javafx-fxml bağımlılıkları), AcilServisUygulamasi
+ *          (com.acilservis paketi), arayuz paketindeki denetleyiciler (FXMLLoader'a açılır).
+ * NEDEN  : JavaFX modül olarak çalışır; bu dosya olmadan "mvn javafx:run" JavaFX modüllerini
+ *          bulamaz. Tek dosyalık JAR ise modülsüz çalışır (bkz. Baslatici ve pom.xml).
  */
 module com.acilservis {
     // Düğme, etiket, tablo gibi JavaFX kontrolleri

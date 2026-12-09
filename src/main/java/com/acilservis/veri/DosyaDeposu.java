@@ -59,7 +59,8 @@ public abstract class DosyaDeposu {
     private int atlananSatirSayisi;
 
     /**
-     * protected: soyut sınıfın yapıcısını yalnızca alt sınıflar super(...) ile çağırır.
+     * protected: soyut sınıfın yapıcısını alt sınıflar super(...) ile çağırır (protected üyeye
+     * aynı paketteki sınıflar da erişebilir, Slide02 s.49-50).
      *
      * @param veriKlasoru veri dosyalarının bulunduğu (ya da oluşturulacağı) klasör
      */

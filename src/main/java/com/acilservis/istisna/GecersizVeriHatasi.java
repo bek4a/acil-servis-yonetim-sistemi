@@ -8,6 +8,8 @@ package com.acilservis.istisna;
  *          yarıçapı taşıyordu; bu sınıf hatalı alanın adını ve girilen değeri taşır  Slide03 s.41
  * İLİŞKİ : AcilServisHatasi (üst sınıf). Model sınıflarının setter metotları atar,
  *          arayüz yakalayıp mesajı ilgili alanın altında gösterir.
+ * NEDEN  : Alanın adı istisnada taşınır: ekran hangi alanı kırmızı çerçeveyle işaretleyeceğini
+ *          mesajı ayrıştırmadan getAlanAdi() ile öğrenir.
  */
 public class GecersizVeriHatasi extends AcilServisHatasi {
 

@@ -2,14 +2,19 @@ package com.acilservis.model;
 
 /*
  * DOSYA  : Oran.java
- * GÖREVİ : "12 yataktan 7'si dolu" gibi bir oranı pay ve payda olarak tutar; yatak
- *          doluluğunu ve triyaj renklerinin dağılımını göstermek için kullanılır.
+ * GÖREVİ : "12 yataktan 7'si dolu" gibi bir oranı pay ve payda olarak tutar; gözlem yatağı
+ *          doluluğunu ve Kırmızı 2 hastaların 10 dakika hedefini tutturma oranını göstermek için
+ *          kullanılır.
  * KAVRAM : Slayttaki Rational sınıfının karşılığı: soyut Number sınıfından türer,
  *          Comparable uygular, değişmezdir                              Slide04 s.38, s.11
  * KAVRAM : Soyut sınıfın (Number) soyut metotlarını override etme: intValue, longValue,
  *          floatValue, doubleValue                                      Slide04 s.11
  * KAVRAM : Değişmez sınıf                                               Slide01 s.57-59
- * İLİŞKİ : Özet ekranı ve günlük rapor kullanır.
+ * İLİŞKİ : AcilServisYonetimi (yatak doluluğu), IstatistikHesaplayici (Kırmızı 2 hedef oranı),
+ *          RaporHazirlayici (nöbet devir raporu), pano (PanoVerisi, YatakPaneli), Özet, Yataklar ve
+ *          İstatistik ekranları.
+ * NEDEN  : Number'dan türemesi slayttaki Rational örneğini izler; ekranlar oranı yüzde olarak
+ *          yazarken Number'dan gelen doubleValue() metodunu kullanır.
  */
 public final class Oran extends Number implements Comparable<Oran> {
 
@@ -81,7 +86,13 @@ public final class Oran extends Number implements Comparable<Oran> {
         // a/b ile c/d karşılaştırması: a*d ile c*b karşılaştırılır; bölme hatası oluşmaz.
         long sol = (long) this.pay * diger.payda;
         long sag = (long) diger.pay * this.payda;
-        return Long.compare(sol, sag);
+        if (sol < sag) {
+            return -1;
+        }
+        if (sol > sag) {
+            return 1;
+        }
+        return 0;
     }
 
     /**
@@ -96,7 +107,10 @@ public final class Oran extends Number implements Comparable<Oran> {
         return false;
     }
 
-    /** equals değere baktığı için hashCode da değerden hesaplanır (Slide04 s.24). */
+    /**
+     * equals değere baktığı için hashCode da değerden hesaplanır.
+     * SLAYT DIŞI: equals ile uyumlu hashCode kuralı (eşit nesnelerin hashCode'u da eşit olmalı); Slide04 s.24 yalnızca sarmalayıcıların hashCode'u override ettiğini söyler.
+     */
     @Override
     public int hashCode() {
         return Double.hashCode(doubleValue());

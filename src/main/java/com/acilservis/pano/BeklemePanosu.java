@@ -83,6 +83,8 @@ import javax.swing.Timer;
  *          almak bunlarsız yapılamıyor.
  * İLİŞKİ : VeriKaynagi (KlasorKaynagi ya da PanoTanitimi), PanoVerisi, ListePaneli,
  *          SayacKutusu, YatakPaneli, AyrintiPaneli, PanoTemasi; Baslatici "pano" argümanıyla açar.
+ * NEDEN  : Bekleme salonunda hasta adları açık yazılmaz (PanoSatiri adları gizler); pano yalnızca
+ *          sıra, düzey ve bekleme süresini gösterir.
  */
 public class BeklemePanosu extends JFrame implements ActionListener {
 

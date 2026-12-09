@@ -7,6 +7,8 @@ package com.acilservis.istisna;
  * KAVRAM : Bilgi taşıyan özel istisna (hangi yatak olduğunu taşır)              Slide03 s.41
  * KAVRAM : Aşırı yüklü yapıcılar -> aynı adda, farklı parametreli iki yapıcı    NYP_Hafta3.1 s.2-5
  * İLİŞKİ : AcilServisHatasi (üst sınıf); Yatak sınıfı atar.
+ * NEDEN  : Dolu yatak ayrı bir türdür: ekran başka bir yatak seçmeyi önerebilir; yatak
+ *          numarası istisnada taşındığı için mesaj hangi yatağın dolu olduğunu söyler.
  */
 public class YatakDoluHatasi extends AcilServisHatasi {
 

@@ -9,6 +9,8 @@ package com.acilservis.istisna;
  *          özel istisna sınıfı s.40-41. Asıl istisna "neden" olarak saklanır ve getCause()
  *          ile okunur (zincirleme istisna slaytta yok).
  * İLİŞKİ : AcilServisHatasi (üst sınıf); dosya deposu sınıfları atar.
+ * NEDEN  : Dosya hatası ayrı bir türdür: ekranlar onu yakalayınca "Kaydedilemedi, işlem
+ *          yapılmadı" der ve listeyi yeniler; kural hatası (GecersizVeriHatasi) gibi davranmaz.
  */
 public class VeriDosyasiHatasi extends AcilServisHatasi {
 

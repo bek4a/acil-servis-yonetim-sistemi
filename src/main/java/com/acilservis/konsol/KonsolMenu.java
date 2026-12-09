@@ -7,13 +7,16 @@ import com.acilservis.istisna.VeriDosyasiHatasi;
 import com.acilservis.istisna.VeriKilitliHatasi;
 import com.acilservis.model.Basvuru;
 import com.acilservis.model.Durum;
+import com.acilservis.model.Islem;
 import com.acilservis.model.Personel;
 import com.acilservis.model.Triyaj;
 import com.acilservis.yonetim.AcilServisYonetimi;
 import com.acilservis.yonetim.RaporYazici;
 
+import java.io.Console;
 import java.io.File;
 import java.io.PrintStream;
+import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.InputMismatchException;
 import java.util.NoSuchElementException;
@@ -41,6 +44,10 @@ import java.util.Scanner;
  *          "Kaydedilemedi, işlem yapılmadı"), AcilServisHatasi'ndan önce  NYP_4 s.4
  * KAVRAM : Bilgi taşıyan özel istisna -> kilit mesajı getKilitSahibi, getKilitZamani, isEski'den  Slide03 s.40-41
  * KAVRAM : Aşırı yüklü yapıcılar ve this(...)                           Slide01 s.62-66
+ * KAVRAM : printf ile biçimli çıktı -> bekleme listesinin sıra numarası iki haneye hizalanır
+ *          (%2d tam sayı, %s metin, %n satır sonu)                       NYP-hafta1 s.20, Slide03 s.48
+ * SLAYT DIŞI: Console ve Charset (main'de): Türkçe Windows konsolu harfleri kendi kod sayfasıyla
+ *          (857) gönderir; Scanner o kod sayfasıyla okumazsa "Ayşe" adı "Ay?e" olarak kaydedilirdi.
  * SLAYT DIŞI: PrintStream türünden parametre ve NoSuchElementException. Sınamanın girdiyi
  *          betikten verip çıktıyı dosyadan okuyabilmesi için Scanner ve PrintStream
  *          dışarıdan verilir (main'de System.in ve System.out); betik biterse Scanner
@@ -307,6 +314,9 @@ public class KonsolMenu {
      */
     private void hastaKaydi() {
         cikti.println("--- Hasta kaydı ---");
+        if (!yetkiVarMi(Islem.HASTA_KAYDI, "kayıt görevlisi")) {
+            return;
+        }
         String tcNo = metinOku("T.C. kimlik no: ");
         String ad = metinOku("Ad: ");
         String soyad = metinOku("Soyad: ");
@@ -340,6 +350,9 @@ public class KonsolMenu {
      */
     private void triyaj() {
         cikti.println("--- Triyaj ---");
+        if (!yetkiVarMi(Islem.TRIYAJ, "hemşire")) {
+            return;
+        }
         try {
             ArrayList<Basvuru> bekleyenler = yonetim.listele(Durum.TRIYAJ_BEKLIYOR);
             if (bekleyenler.isEmpty()) {
@@ -381,9 +394,11 @@ public class KonsolMenu {
             }
             for (int i = 0; i < liste.size(); i++) {
                 Basvuru basvuru = liste.get(i);
-                cikti.println((i + 1) + ". Protokol " + basvuru.getProtokolNo() + " | "
-                        + basvuru.getHasta().getAdSoyad() + " | " + Triyaj.adiniVer(basvuru.getTriyajKodu())
-                        + " | " + Durum.adiniVer(basvuru.getDurum()) + " | " + basvuru.beklemeDakikasi() + " dk");
+                // printf: %2d sıra numarasını iki haneye sağa yaslar (1-9 ile 10 ve sonrası alt alta
+                // hizalı durur), %s metni, %d sayıyı, %n satır sonunu yazar (NYP-hafta1 s.20).
+                cikti.printf("%2d. Protokol %d | %s | %s | %s | %d dk%n", i + 1, basvuru.getProtokolNo(),
+                        basvuru.getHasta().getAdSoyad(), Triyaj.adiniVer(basvuru.getTriyajKodu()),
+                        Durum.adiniVer(basvuru.getDurum()), basvuru.beklemeDakikasi());
             }
         }
         catch (AcilServisHatasi ex) {
@@ -419,6 +434,9 @@ public class KonsolMenu {
      */
     private void basvuruKapat() {
         cikti.println("--- Taburcu, sevk ya da yatış ---");
+        if (!yetkiVarMi(Islem.MUAYENE, "doktor")) {
+            return;
+        }
         try {
             ArrayList<Basvuru> muayenede = yonetim.listele(Durum.MUAYENEDE);
             ArrayList<Basvuru> gozlemde = yonetim.listele(Durum.GOZLEMDE);
@@ -435,21 +453,10 @@ public class KonsolMenu {
                         + gozlemde.get(i).getHasta().getAdSoyad() + " | Gözlemde, yatak " + gozlemde.get(i).getYatakNo());
             }
             int protokolNo = sayiOku("Protokol no: ");
-            int secim = sayiOku("Çıkış şekli (1 = taburcu, 2 = sevk, 3 = servise yatış): ");
-            int cikisDurumu;
-            switch (secim) {
-                case 1:
-                    cikisDurumu = Durum.TABURCU;
-                    break;
-                case 2:
-                    cikisDurumu = Durum.SEVK;
-                    break;
-                case 3:
-                    cikisDurumu = Durum.YATIS;
-                    break;
-                default:
-                    cikti.println("Çıkış şekli 1, 2 ya da 3 olmalı; işlem yapılmadı.");
-                    return;
+            int cikisDurumu = cikisDurumuOku();
+            if (cikisDurumu < 0) {
+                cikti.println("Çıkış şekli 1, 2 ya da 3 olmalı; işlem yapılmadı.");
+                return;
             }
             String taniNotu = metinOku("Tanı ve sonuç notu: ");
             yonetim.basvuruKapat(protokolNo, cikisDurumu, taniNotu);
@@ -471,6 +478,9 @@ public class KonsolMenu {
      */
     private void yenidenTriyaj() {
         cikti.println("--- Yeniden triyaj ---");
+        if (!yetkiVarMi(Islem.TRIYAJ, "hemşire")) {
+            return;
+        }
         try {
             if (!basvurulariYaz(yonetim.listele(Durum.MUAYENE_BEKLIYOR),
                     "Muayene bekleyen hasta yok; yeniden triyaj yalnızca muayene bekleyen hastada yapılır.")) {
@@ -530,6 +540,9 @@ public class KonsolMenu {
      */
     private void hataliKayit() {
         cikti.println("--- Hatalı kayıt olarak kapat ---");
+        if (!yetkiVarMi(Islem.HATALI_KAYIT, "kayıt görevlisi ya da yönetici")) {
+            return;
+        }
         try {
             if (!basvurulariYaz(yonetim.listele(), "Açık başvuru yok.")) {
                 return;
@@ -616,6 +629,50 @@ public class KonsolMenu {
         catch (AcilServisHatasi ex) {
             cikti.println("Hata: " + ex.getMessage());
         }
+    }
+
+    /**
+     * Çıkış şeklini sorar; switch seçimi Durum koduna çevirir.
+     *
+     * @return Durum.TABURCU, Durum.SEVK ya da Durum.YATIS; seçim 1-3 dışındaysa -1
+     */
+    private int cikisDurumuOku() {
+        int secim = sayiOku("Çıkış şekli (1 = taburcu, 2 = sevk, 3 = servise yatış): ");
+        switch (secim) {
+            case 1:
+                return Durum.TABURCU;
+            case 2:
+                return Durum.SEVK;
+            case 3:
+                return Durum.YATIS;
+            default:
+                return -1;
+        }
+    }
+
+    /**
+     * Oturumdaki kişinin bu işlemi yapıp yapamayacağına, sorular sorulmadan ÖNCE bakar. Böylece
+     * ör. hemşire "Hasta kaydı"nı seçince beş soruyu boşuna cevaplamaz. Asıl yetki denetimini
+     * yine çekirdek yapar (AcilServisYonetimi); bu metot yalnızca kullanıcıyı erken uyarır.
+     * yapabilirMi soyut bir metottur; hangi rolün gövdesinin çalışacağına nesnenin gerçek sınıfı
+     * karar verir (dinamik bağlama, Slide02 s.30-33).
+     *
+     * @param islem    Islem sınıfındaki işlem kodu
+     * @param kimYapar işlemi yapabilen rolün adı (mesajda görünür)
+     * @return oturum açık ve rol bu işlemi yapabiliyorsa true
+     */
+    private boolean yetkiVarMi(int islem, String kimYapar) {
+        Personel aktif = yonetim.getAktifPersonel();
+        if (aktif == null) {
+            cikti.println("Önce oturum açın (1).");
+            return false;
+        }
+        if (!aktif.yapabilirMi(islem)) {
+            cikti.println("Bu işlemi " + kimYapar + " yapar; siz " + aktif.rolAdi()
+                    + " olarak oturum açtınız. Kullanıcı değiştirmek için 1'i seçin.");
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -727,7 +784,15 @@ public class KonsolMenu {
      * @param args isteğe bağlı: ilk argüman veri klasörü (verilmezse "veri")
      */
     public static void main(String[] args) {
-        Scanner girdi = new Scanner(System.in);
+        // Konsol penceresinden çalışılıyorsa girdi, konsolun kendi kod sayfasıyla okunur (Türkçe
+        // Windows'ta 857). Girdi bir dosyadan ya da betikten geliyorsa (System.console() null)
+        // Java'nın varsayılanı kullanılır. Console.charset() Java 17'de vardır.
+        Charset kodlama = Charset.defaultCharset();
+        Console konsol = System.console();
+        if (konsol != null) {
+            kodlama = konsol.charset();
+        }
+        Scanner girdi = new Scanner(System.in, kodlama.name());
         KonsolMenu menu;
         if (args.length > 0) {
             menu = new KonsolMenu(girdi, System.out, new File(args[0]));

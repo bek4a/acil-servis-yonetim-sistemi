@@ -53,6 +53,8 @@ import java.util.ArrayList;
  *          (nedeni EkranDenetleyici'de).
  * İLİŞKİ : personel.fxml (görünüm), AcilServisYonetimi (getPersonelListesi, personelEkle),
  *          Personel, Doktor, Hemsire, KayitGorevlisi
+ * NEDEN  : Ekran rol nesnesini kendisi kurar ama kuralları denetlemez: T.C. no, ad, sicil ve
+ *          kullanıcı adı yapıcılarda ve çekirdekte denetlenir; ekran yalnızca hatanın alanını işaretler.
  */
 public class PersonelDenetleyici extends EkranDenetleyici {
 

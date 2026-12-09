@@ -180,7 +180,7 @@ public class GirisDenetleyici extends EkranDenetleyici {
     @FXML
     protected void onGirisYapClick() {
         if (Oturum.getYuklemeHatasi() != null) {
-            hataGoster("Veriler okunamadığı için oturum açılamaz. Yukarıda adı geçen dosyayı düzeltip "
+            hataGoster("Veriler açılamadığı için oturum açılamaz. Yukarıdaki uyarıda yazan sorunu giderip "
                     + "programı yeniden açın.");
             return;
         }
@@ -289,6 +289,19 @@ public class GirisDenetleyici extends EkranDenetleyici {
         sifre.clear();
         mesajTemizle();
         kullaniciAdi.requestFocus();
+    }
+
+    /**
+     * Oturum açma ekranının yardım metni. (Ana pencere açılmadan önce F1 yoktur; metin, ekranın
+     * ne yaptığını tek yerde anlatmak için yazılır.)
+     *
+     * @return yardım metni
+     */
+    @Override
+    public String yardimMetni() {
+        return "Kullanıcı adı ve şifreyle oturum açılır; menüde yalnızca rolün yapabileceği ekranlar görünür. "
+                + "Veri klasörü başka bir programda açıksa bu ekran kilidin sahibini ve kilit dosyasının yerini "
+                + "gösterir; program kayıt yapmadan açılmıştır.";
     }
 
     /**

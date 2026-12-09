@@ -10,6 +10,8 @@
               bağlantılar Bekleme listesini ilgili görünümle açar,
            3) gözlem yatağı doluluğu, ortalama bekleme ve son 24 saatte gelen ve kapanan başvurular
               (taburcu, sevk, yatış, muayene olmadan ayrılan, tedaviyi reddeden, hatalı kayıt).
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile OzetDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. Uyarı
            kartlarındaki hasta satırları ve muayene sırası tablosunun satırları kodda eklenir.
   SLAYT DIŞI: HBox, GridPane, ColumnConstraints, Region, ProgressBar, Tooltip (bağlantının tam adı),

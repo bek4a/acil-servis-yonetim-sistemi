@@ -2,6 +2,8 @@ package com.acilservis.model;
 
 import com.acilservis.istisna.GecersizVeriHatasi;
 
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 
 /*
@@ -15,6 +17,8 @@ import java.util.Date;
  * KAVRAM : Dinamik bağlama -> dosyaSatirinaCevir içinde çağrılan turKodu(), kimlikAnahtari()
  *          ve ekAlanlar(), nesne KimligiBilinmeyenHasta ise onun gövdeleridir  Slide02 s.30-33
  * KAVRAM : Sabitler (static final) -> alerji durumları                  Slide01 s.41-43
+ * KAVRAM : Diziden ArrayList -> new ArrayList<String>(Arrays.asList(KAN_GRUPLARI)); kan grubu
+ *          denetimi listenin contains metoduyla yapılır                 Slide01 s.85, Slide02 s.45
  * İLİŞKİ : Kisi (üst sınıf); KimligiBilinmeyenHasta (alt sınıf); her Basvuru bir Hasta tutar.
  * NEDEN  : Boş alerji notu iki ayrı şey demek olabilir: "sorduk, alerjisi yok" ya da "hiç
  *          sormadık". İlaç verirken bu fark hayati olduğu için alerji DURUMU ayrı tutulur
@@ -30,6 +34,12 @@ public class Hasta extends Kisi {
     public static final String[] KAN_GRUPLARI = {
             "Bilinmiyor", "A Rh+", "A Rh-", "B Rh+", "B Rh-", "AB Rh+", "AB Rh-", "0 Rh+", "0 Rh-"
     };
+
+    /**
+     * Kan gruplarının ArrayList hali; setKanGrubu "listede var mı?" sorusunu contains ile sorar.
+     * Diziden liste, slayttaki gibi Arrays.asList ile kurulur (Slide01 s.85).
+     */
+    private static final ArrayList<String> KAN_GRUBU_LISTESI = new ArrayList<String>(Arrays.asList(KAN_GRUPLARI));
 
     /** Alerji durumu: hastaya henüz sorulmadı (yeni kaydın varsayılanı). */
     public static final int ALERJI_SORULMADI = 0;
@@ -113,14 +123,11 @@ public class Hasta extends Kisi {
      * @throws GecersizVeriHatasi değer KAN_GRUPLARI dizisinde yoksa
      */
     public void setKanGrubu(String kanGrubu) throws GecersizVeriHatasi {
-        // Dizide doğrusal arama: değer listede var mı?
-        for (int i = 0; i < KAN_GRUPLARI.length; i++) {
-            if (KAN_GRUPLARI[i].equals(kanGrubu)) {
-                this.kanGrubu = kanGrubu;
-                return;
-            }
+        // contains, listenin elemanlarını equals ile tek tek karşılaştırır (doğrusal arama).
+        if (!KAN_GRUBU_LISTESI.contains(kanGrubu)) {
+            throw new GecersizVeriHatasi("Kan grubu", kanGrubu, "listedeki değerlerden biri olmalı");
         }
-        throw new GecersizVeriHatasi("Kan grubu", kanGrubu, "listedeki değerlerden biri olmalı");
+        this.kanGrubu = kanGrubu;
     }
 
     /** @return alerji notu; yoksa boş metin (boş not tek başına "alerji yok" demek değildir) */
@@ -321,7 +328,7 @@ public class Hasta extends Kisi {
 
     /**
      * Dosya satırının son üç alanı. Kimliği bilinen hastada boştur; alt sınıf override eder.
-     * protected: yalnızca bu sınıf ve alt sınıfları kullanır (Slide02 s.49-53).
+     * protected: alt sınıflar ve aynı paketteki sınıflar kullanabilir; başka paketteki sınıflar kullanamaz (Slide02 s.49-50).
      *
      * @return ";" ile ayrılmış üç alan
      */

@@ -7,6 +7,8 @@
            kayıtlı hastanın salt okunur kutusu (kayitli-hasta-kutusu.fxml), ad, soyad, doğum tarihi, kan grubu,
            zorunlu alerji durumu, alerji notu, şikâyet, geliş şekli); sağda kayıtlı hastayı adla arama
            kartı (hasta-ara.fxml); en altta açık başvurular kartı (acik-basvurular.fxml).
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile KayitDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. Üç parça
            fx:include ile alınır; denetleyicileri KayitliHastaKutusuDenetleyici, HastaAraDenetleyici ve
            AcikBasvurularDenetleyici.
@@ -20,6 +22,8 @@
            listeden seçildiği için ComboBox; geliş şekli ve alerji durumunda yalnızca biri seçilebildiği
            için ToggleGroup içinde RadioButton. fx:include bir FXML dosyasının içine başka bir FXML
            dosyasını alır (Scene Builder'da "Include FXML"). DatePicker labda gösterildi (NYP_JavaFx s.11).
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.geometry.Insets?>

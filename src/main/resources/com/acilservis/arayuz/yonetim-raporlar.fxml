@@ -5,10 +5,14 @@
   GÖREVİ : Yönetim ekranının "Raporlar" sekmesi. Solda "Günlük rapor" kartı: biçim seçimi,
            "Günlük raporu yaz", sonuç ve dosyanın yolu. Sağda "Nöbet devir raporu" kartı (her rol
            yazabilir; pencereyi açar). Altta raporlar klasörünün yolu ve "Klasörü aç".
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile RaporlarDenetleyici'ye bağlıdır; yonetim.fxml bu dosyayı fx:include ile
            "Raporlar" sekmesine alır.
   KLAVYE : Seçenekler arasında ok tuşlarıyla, düğmeler arasında Tab ile gezilir.
   SLAYT DIŞI: RadioButton ve ToggleGroup (biçimlerden yalnızca biri seçilebilsin diye), HBox, Region.
+  NEDEN  : Ayrı bir FXML parçasıdır (fx:include): içine alan ekranın dosyası kısalır, bu parçanın
+           denetleyicisi yalnızca kendi işini yapar.
 -->
 
 <?import javafx.geometry.Insets?>

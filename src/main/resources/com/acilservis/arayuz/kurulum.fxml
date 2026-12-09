@@ -9,11 +9,15 @@
            2) veri dosyaları (boyut ve son değişiklik) ve kurulum denetimi düğmesi,
            3) yedekler: otomatik günlük yedek, yedek klasörü, korunan yedekler klasörü,
            4) triyaj öneri kuralları tablosu (düzey, gerekçe, kaynak, niteliği) ve ağrı skoru notu.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile KurulumDenetleyici sınıfına, stylesheets ile stil.css dosyasına bağlıdır.
            fx:id verilen her öğe, denetleyicide aynı adlı @FXML alanına karşılık gelir.
            Dosya satırları ve kural satırları kodda eklenir.
   SLAYT DIŞI: GridPane ve ColumnConstraints; etiketleri ve değerleri sütunlarda hizalamak için.
            HBox; düğmeleri yan yana dizmek için.
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.geometry.Insets?>
@@ -65,7 +69,7 @@
                         styleClass="birincil-dugme" text="Denetimi çalıştır"/>
                 <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"
                        HBox.hgrow="ALWAYS"
-                       text="Veri klasörüne bir deneme dosyası yazılıp geri okunur; veri dosyalarına dokunulmaz."/>
+                       text="Veri klasörüne bir deneme dosyası yazılıp geri okunur ve silinir; veri dosyalarına dokunulmaz."/>
             </HBox>
             <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
         </VBox>

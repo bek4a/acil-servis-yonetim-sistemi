@@ -72,9 +72,13 @@ indirmek gerekmez; Maven kitaplıkları ilk açılışta kendisi indirir.
 Depo klasöründe (Windows'ta `mvnw.cmd`, macOS ve Linux'ta `./mvnw`; ikisi aynı işi yapar):
 
 ```bat
-mvnw.cmd javafx:run
-mvnw.cmd javafx:run -Djavafx.args=sunum
+.\mvnw.cmd javafx:run
+.\mvnw.cmd javafx:run "-Djavafx.args=sunum"
 ```
+
+Bu yazım hem `cmd`'de hem PowerShell'de (Windows 11'in ve IntelliJ'in Terminal sekmesinin
+varsayılanı) çalışır: PowerShell bulunduğu klasördeki komutu başında `.\` olmadan çalıştırmaz ve
+`-D` ile başlayan argümanı tırnak içinde ister.
 
 ```bash
 ./mvnw javafx:run
@@ -104,7 +108,13 @@ Mac için `pom.xml`'deki `javafx.mac.siniflandirici` değeri `mac` yapılıp yen
 Windows'ta çift tıklama açmazsa: dosyanın klasöründe adres çubuğuna `cmd` yazıp Enter'a basın ve
 `java -jar acil-servis.jar` yazın. "java tanınmıyor" diyorsa Java kurulu değildir. Komutla açılıp
 çift tıklamayla açılmıyorsa `.jar` uzantısı başka bir programa bağlıdır; sağ tık, **Birlikte aç**,
-Java.
+Java. Çift tıklayınca yalnızca "A Java Exception has occurred" penceresi çıkıyorsa ya da komut
+satırında `UnsupportedClassVersionError` yazıyorsa `.jar` dosyalarını eski bir Java (8 ya da 11)
+açıyordur: `java -version` ile bakın, Java 17 ya da daha yenisini kurun.
+
+Program JAR'ın bulunduğu klasöre `veri` klasörü açar. JAR yazılamayan bir klasördeyse (ör.
+`C:\Program Files`) giriş ekranı "Veri klasörüne yazılamıyor" der ve tam yolu gösterir; JAR'ı
+Belgeler gibi yazılabilir bir klasöre taşıyın.
 
 Komut satırında her açılışta görünen `WARNING: Unsupported JavaFX configuration: classes were loaded
 from unnamed module` uyarısı zararsızdır: JavaFX'in modül olarak değil, JAR'ın içinden düz sınıf
@@ -130,7 +140,9 @@ yeni bir klasör açılır ve sabit bir nöbetle doldurulur: son altı saate yay
 triyaj düzeyi ve her durum, süresi aşılmış iki Kırmızı 2 hasta, kimliği bilinmeyen bir hasta, üç
 dolu gözlem yatağı; ayrıca geri dönen bir hastanın dünkü başvurusu (konsolda "Sunum kipi: 31
 başvuru" yazar). Altta "SUNUM KİPİ: geçici veri" yazar. Gerçek `veri` klasörüne dokunulmaz;
-program kapanınca geçici klasör silinir.
+program kapanınca (pencereden, IntelliJ'in Stop düğmesiyle ya da Ctrl+C ile) geçici klasör silinir.
+Program Görev Yöneticisi'nden zorla sonlandırılırsa klasör sistemin geçici klasöründe
+`acil-servis-sunum-<sayı>` adıyla kalır; elle silinebilir.
 
 **Konsol menüsü** (`konsol [klasör]`): açılışta kullanıcı adı ve şifre sorulur (üç deneme).
 
@@ -208,11 +220,20 @@ silinir.
 IntelliJ'de: `src/main/java/com/acilservis/test/TestCalistirici.java` dosyasını açıp `main`
 metodunun yanındaki yeşil oka basın.
 
-Komut satırında (Windows'ta `mvnw.cmd`):
+Komut satırında (macOS, Linux):
 
 ```bash
 ./mvnw -q -B compile
 java -Dstdout.encoding=UTF-8 -cp target/classes com.acilservis.test.TestCalistirici
+```
+
+Windows'ta (`cmd`); `chcp 65001` konsolu UTF-8'e çevirir, yoksa "GEÇTİ" gibi Türkçe harfler bozuk
+görünür:
+
+```bat
+chcp 65001
+.\mvnw.cmd -q -B compile
+java "-Dstdout.encoding=UTF-8" -cp target\classes com.acilservis.test.TestCalistirici
 ```
 
 Çıktı gruplar halindedir (`--- Triyaj kuralları: sınır değerleri ve kaynaklar (Ek-4) ---` gibi).
@@ -221,7 +242,7 @@ sistemin geçici klasöründe her seferinde yeni bir klasör kullanır (`Geçici
 iş bitince onu siler; gerçek `veri` klasörüne dokunulmaz. Son satır toplamı verir; bugün:
 
 ```
-TOPLAM: 667 geçti, 0 kaldı
+TOPLAM: 683 geçti, 0 kaldı
 ```
 
 Bir sınama kalırsa program 1 çıkış koduyla biter.
@@ -250,19 +271,24 @@ Bir sınama kalırsa program 1 çıkış koduyla biter.
 
 | Konu | Sınıf |
 | --- | --- |
-| Kapsülleme | `Kisi` (denetleyen setter'lar), `Personel` (şifre yerine tuz ve özet) |
+| Kapsülleme, get/set | `Kisi` (private alanlar, denetleyen `setAd`/`setTcNo`), `Personel` (`isYonetici`; şifre yerine tuz ve özet), `TestCalistirici.getTestKlasoru` |
+| Yapıcı (constructor) | `Kisi(tc, ad, soyad)` → `this(...)` ile dört parametreli yapıcıya; `Hasta(...)` → `super(...)`; `Doktor` → `Personel` → `Kisi` yapıcı zinciri |
+| Aşırı yükleme (overload) | `AcilServisYonetimi.triyajYap` (3 ve 4 parametre), `hastaKaydet` (3 hali), `Basvuru.kapat` (2 ve 3 parametre), `YetkiDenetcisi.yetkiDenetle`, `Kisi` yapıcıları |
+| Geçersiz kılma (override, `@Override`) | `Hasta.toString` (`super.toString()`), dokuz kuralın `uyarMi`'si, `equals`/`hashCode`, `AcilServisUygulamasi.init/start/stop`, her ekranın `yardimMetni` |
 | Kalıtım, `super` | `Doktor → Personel → Kisi`, `KimligiBilinmeyenHasta → Hasta → Kisi`, kural sınıfları |
-| Soyut sınıf | `Kisi`, `Personel`, `TriyajKurali`, `DosyaDeposu`, `RaporYazici`, `EkranDenetleyici` |
+| Soyut sınıf (abstract) | `Kisi` (`rolAdi`), `Personel` (`yapabilirMi`, `gorevTanimi`), `TriyajKurali` (`uyarMi`), `DosyaDeposu`, `RaporYazici`, `EkranDenetleyici` (`yardimMetni`: her ekran F1 metnini yazmak zorunda) |
 | Çok biçimlilik | `TriyajDegerlendirici` (kural listesi), `yapabilirMi`, `RaporYazici.olustur` |
-| Arayüz | `Kaydedilebilir`, `Raporlanabilir`, `VeriKaynagi`, `DegisiklikDinleyicisi` |
+| Arayüz (interface) | `Kaydedilebilir` (parametre türü olarak: `DosyaDeposu.satirEkle`), `Raporlanabilir` (`RaporBolumu` listesi; arayüze dönüşüm: `GirdiVeKayitSinamalari.arayuzSinamalari`), `VeriKaynagi`, `DegisiklikDinleyicisi` |
 | `Comparable` / `Comparator` | `Basvuru.compareTo`, `GelisZamaniKarsilastirici` |
 | `Cloneable` | `Basvuru.clone` (geri alma), `Ayarlar` |
-| Özel istisnalar | `istisna` paketi |
-| Dosya işlemleri | `veri` paketi, `IkiAsamaliKayit` (`renameTo`, `delete`) |
+| Özel istisnalar | `istisna` paketi (`AcilServisHatasi` ve altı alt sınıfı; adları "...Hatasi") |
+| Hata ayıklama | `GecersizVeriHatasi` hatalı alanın adını taşır (ekran o alanı işaretler); `TestCalistirici` 683 sınamayı bir komutla çalıştırır, bozulan davranışı adıyla "KALDI" diye yazar; `veri/islem-gunlugu.txt` kimin neyi ne zaman yaptığını tutar. IntelliJ'de gösterim: `TriyajDegerlendirici.degerlendir` içine kesme noktası (breakpoint) koyup `TestCalistirici`'yi **Debug** ile çalıştırın, kuralların tek tek denendiğini adım adım izleyin |
+| Dosya ile kalıcılık | `veri` paketi (`PrintWriter` ile yazma, `Scanner` ile okuma), `IkiAsamaliKayit` (`renameTo`, `delete`), `KurulumDenetimi` |
 | `static`, `final`, değişmez sınıf | `Triyaj`, `Durum`, `Islem`, `VitalBulgu`, `TriyajKaydi` |
-| Dizi, `ArrayList` | `Yatak[]`, `IstatistikHesaplayici` (`int[24]`) |
+| Dizi, `ArrayList` | `Yatak[]`, `IstatistikHesaplayici` (`int[24]`), `Hasta` (`Arrays.asList`), `KimlikBaglayici` (`set`) |
+| `printf` | `KonsolMenu.beklemeListesi` (`%2d`, `%s`, `%n`) |
 | Olaylar, iç ve anonim sınıf | `BeklemePanosu`, `AnaPencereDenetleyici.DegisiklikGostergesi` |
-| JavaFX | `AcilServisUygulamasi`, `arayuz` paketi |
+| Kullanıcı arayüzü | JavaFX: `AcilServisUygulamasi`, `arayuz` paketi (32 FXML); Swing: `pano` paketi; konsol: `KonsolMenu` |
 | Konsoldan girdi | `KonsolMenu` |
 | Web'den okuma | `SiteDuyurusu`, `SiteTarayici` |
 
@@ -285,12 +311,16 @@ Tebliğin sayı vermediği yerlerde seçilen eşikler kodda, ekranda ve gerekçe
   olmayan ölçütler personelin kararıdır. Sarı 2 eşikleri proje varsayımıdır.
 - Süre hedefi hastanın gelişinden ölçülür (proje yorumu); sonradan Kırmızı 2'ye yükseltilen
   hastanın süresi hemen aşılmış görünebilir.
-- Çöken bir programın kilidi sekiz saat sonra (proje varsayımı) açık onayla devralınabilir; daha
-  önce yalnızca `veri/veri.kilit` elle silinerek.
+- Program pencereden, IntelliJ'in Stop düğmesiyle ya da Ctrl+C ile kapanınca veri kilidini
+  bırakır (kapanış kancası). Zorla sonlandırılan ya da elektriği kesilen bir programın kilidi sekiz
+  saat sonra (proje varsayımı) açık onayla devralınabilir; daha önce yalnızca `veri/veri.kilit`
+  elle silinerek (giriş ekranı kilit dosyasının tam yolunu gösterir).
 - Geri alma yalnızca program açıkken çalışır; kimlik bağlama geri alınamaz. Korunan yedekleri
   program silmez.
-- 1280 × 800 pencerede Muayene ekranının ve bekleme listesindeki hasta kartının altı kaydırarak
-  görülür.
+- 1280 × 800 pencerede bekleme listesindeki hasta kartının altı kaydırarak görülür. Muayene
+  ekranında karar düğmeleri ve "Son değişikliği geri al" kaydırmadan görünür. Ekran 800 pikselden
+  kısaysa (1366 × 768 dizüstü, projektör) pencere ekrana sığacak boyutta açılır; kalan kısım
+  kaydırılarak görülür.
 - Tarayıcıda yalnızca Swing panosu çalışır; JavaFX uygulaması çalışmaz.
 
 ## Yazı tipleri ve lisanslar

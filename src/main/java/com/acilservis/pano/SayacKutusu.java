@@ -19,6 +19,7 @@ import javax.swing.JPanel;
  * SLAYT DIŞI: Graphics2D çizim metotları (bkz. ListePaneli).
  * İLİŞKİ : BeklemePanosu dört kutu oluşturur ve her yenilemede setSayi çağırır; renk ve
  *          yazı tipi PanoTemasi'ndan gelir.
+ * NEDEN  : Dört sayaç aynı çizimi kullanır; ayrı bir sınıf olunca kod bir kez yazılır.
  */
 public class SayacKutusu extends JPanel {
 

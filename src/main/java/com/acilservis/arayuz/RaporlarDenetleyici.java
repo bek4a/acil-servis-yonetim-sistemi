@@ -23,6 +23,8 @@ import java.io.File;
  * İLİŞKİ : yonetim-raporlar.fxml (görünüm), YonetimDenetleyici, AcilServisYonetimi (gunlukRaporYaz,
  *          getRaporKlasoru), NobetRaporuDenetleyici (nöbet devir raporu penceresi), Oturum.klasoruAc,
  *          Bicim.raporBicimiAdi.
+ * NEDEN  : Rapor dosyasının yolu tam yazılır: kullanıcı dosyayı dosya yöneticisinde bulabilsin,
+ *          "Klasörü aç" açılmayan bir bilgisayarda yol yine görünsün.
  *
  * EKRAN GÖRÜNTÜSÜ DURUMU: raporlar (HTML günlük rapor yazılmış)
  */

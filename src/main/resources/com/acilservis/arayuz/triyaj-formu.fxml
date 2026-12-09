@@ -6,6 +6,8 @@
            kartı (öneri, her eşleşen kuralın gerekçesi ve kaynağı, proje varsayımı / proje yorumu
            işareti, "yalnızca öneri" cümlesi), (3) beş triyaj düzeyi, ambulans kuralı ve yalnızca
            gerektiğinde görünen "Gerekçe" alanı. Kartın gerekçe satırları kodda eklenir.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : triyaj.fxml bu dosyayı fx:include ile alır. fx:controller ile TriyajFormuDenetleyici'ye
            bağlıdır. "Triyajı kaydet" düğmesi bu dosyada değil triyaj.fxml'dedir (kaydetme işi
            TriyajDenetleyici'nindir).
@@ -14,6 +16,8 @@
            kaydet") çalıştırır.
   SLAYT DIŞI: ToggleButton ve ToggleGroup (düzeylerden yalnızca biri seçilebilir; rengiyle ve
            adıyla görünür), GridPane, ColumnConstraints, HBox.
+  NEDEN  : Ayrı bir FXML parçasıdır (fx:include): içine alan ekranın dosyası kısalır, bu parçanın
+           denetleyicisi yalnızca kendi işini yapar.
 -->
 
 <?import javafx.scene.control.Label?>

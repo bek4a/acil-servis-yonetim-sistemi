@@ -5,12 +5,16 @@
   GÖREVİ : "Nöbet devir raporu" penceresinin görünümü: raporun içeriğini anlatan cümle, biçim
            seçimi (düz metin, CSV, HTML), nöbet süresi (saat), sonuç ve dosya yolu, "Klasörü aç",
            "Kapat" ve "Raporu yaz" düğmeleri. Seçeneklerin yazıları denetleyicide Bicim'den gelir.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile NobetRaporuDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
   KLAVYE : Enter "Raporu yaz"ı (defaultButton), Esc "Kapat"ı (cancelButton) çalıştırır; seçenekler
            arasında ok tuşlarıyla gezilir.
   SLAYT DIŞI: RadioButton ve ToggleGroup (üç biçimden yalnızca biri seçilebilsin diye; grup
            fx:define içinde bir kez tanımlanır, düğmeler toggleGroup="$bicimGrubu" ile ona bağlanır),
            HBox ve Region.
+  NEDEN  : Alt pencere kendi FXML'i ve denetleyicisiyle ayrıdır: birden çok ekran aynı pencereyi
+           açabilir, pencerenin kodu ekranın koduna karışmaz.
 -->
 
 <?import javafx.geometry.Insets?>

@@ -5,11 +5,15 @@
   GÖREVİ : Hasta kayıt ekranının altındaki "Açık başvurular" kartı: kapanmamış başvuruların listesi
            (kimliği bilinmeyen hasta geçici numarası ve notlarıyla), "Kimlik bağla…" ve yetkisi olan
            rol için "Hatalı kayıt olarak kapat…" düğmeleri, kartın kendi sonuç etiketi.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : kayit.fxml bu dosyayı fx:include ile alır. fx:controller ile AcikBasvurularDenetleyici'ye
            bağlıdır.
   KLAVYE : Listede ok tuşlarıyla gezilir. Alt + L "Kimlik bağ_la…", Alt + Y "Hatalı ka_yıt olarak
            kapat…".
   SLAYT DIŞI: ListView, HBox, Region.
+  NEDEN  : Ayrı bir FXML parçasıdır (fx:include): içine alan ekranın dosyası kısalır, bu parçanın
+           denetleyicisi yalnızca kendi işini yapar.
 -->
 
 <?import javafx.scene.control.Button?>

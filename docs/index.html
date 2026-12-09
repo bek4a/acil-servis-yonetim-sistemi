@@ -549,7 +549,7 @@
           <li><span class="rakam">3</span><span class="aciklama">arayüz, tek çekirdek: JavaFX, Swing panosu, konsol</span></li>
           <li><span class="rakam">9</span><span class="aciklama">triyaj kuralı: 4’ü Ek-4’ten, 5’i proje varsayımı</span></li>
           <li><span class="rakam">10</span><span class="aciklama">başvuru durumu; kural dışı geçiş reddedilir</span></li>
-          <li><span class="rakam">667</span><span class="aciklama">konsol sınaması, hepsi geçiyor</span></li>
+          <li><span class="rakam">683</span><span class="aciklama">konsol sınaması, hepsi geçiyor</span></li>
         </ul>
       </div>
     </div>
@@ -880,7 +880,8 @@
             <h3>Programın uyguladığı kurallar</h3>
             <ul class="kurallar">
               <li>Öneri yalnızca öneridir; hiçbir düzey düğmesi kendiliğinden seçilmez. Hiçbir kural uymazsa program
-                “öneri yok” der, Yeşil demez. Ölçüm yapılmadan, gözlemle de triyaj yapılabilir (madde 8/4).</li>
+                “öneri yok” der, Yeşil demez. Ölçüm yapılmadan, gözlemle de triyaj kaydedilebilir: madde 8/4 bunu bekleme alanındaki gözlem triyajı
+                için söyler; ilk triyajda da izin vermek proje yorumudur.</li>
               <li>Seçilen düzey <strong>Ek-4’e dayanan</strong> önerinin altındaysa en az 10 karakterlik gerekçe zorunludur
                 (uzunluk proje varsayımı). Yalnızca proje varsayımından gelen bir önerinin altına inmek gerekçe istemez;
                 “öneriden az acil” diye kaydedilir.</li>
@@ -947,7 +948,7 @@
           <figure>
             <a href="gorseller/uygulama-muayene.png">
               <img src="gorseller/uygulama-muayene.png" width="1280" height="800" loading="lazy"
-                   alt="Muayene ekranı. Solda muayene sırası ve Sıradaki hastayı çağır düğmesi, altında doktorun hastaları. Sağda muayenedeki Ahmet Koç’un kartı, Yeşil: UYARI bandında ALERJİ: Lateks; kimlik, 26 yaş, B Rh+, şikâyet (kesik yarası), vital bulgular, gelişten triyaja 2 dakika, gelişten muayeneye 1 saat 25 dakika, hasta geçmişi düğmesi; altta tanı notu, gözleme al, taburcu, sevk, servise yatır ve tedaviyi reddetti düğmeleri.">
+                   alt="Muayene ekranı. Solda muayene sırası ve Sıradaki hastayı çağır düğmesi, altında doktorun hastaları. Sağda muayenedeki Ahmet Koç’un kartı, Yeşil: UYARI bandında ALERJİ: Lateks; kimlik, 26 yaş, B Rh+, şikâyet (kesik yarası), vital bulgular, gelişten triyaja 2 dakika, gelişten muayeneye 1 saat 25 dakika, hasta geçmişi düğmesi; altta tanı notu, gözleme al, taburcu, sevk, servise yatır ve tedaviyi reddetti düğmeleri; sağ üstte Son değişikliği geri al.">
             </a>
             <figcaption><b>Muayene</b>Alerjisi kayıtlı hastada kartın başında UYARI bandı; çıkış ve tedavi reddi aynı yerde.</figcaption>
           </figure>
@@ -1161,7 +1162,8 @@
             yazar, sonra bir onay dosyası koyar ve dosyaları yerine taşır. Yarıda kalan kayıt açılışta tamamlanır ya da
             silinir. Kayıt başarısız olursa bellekteki değişiklik de geri sarılır.</p></div>
           <div class="kart"><h4>Tek yazıcı</h4><p><code>VeriKilidi</code> klasöre <code>veri.kilit</code> koyar; ikinci bir program
-            klasörü yazmak için açamaz. Sekiz saat yenilenmeyen kilit (proje varsayımı) açık onayla devralınabilir.</p></div>
+            klasörü yazmak için açamaz. Program Stop düğmesiyle ya da Ctrl+C ile durdurulsa da bir kapanış kancası kilidi bırakır.
+            Sekiz saat yenilenmeyen kilit (proje varsayımı) açık onayla devralınabilir.</p></div>
           <div class="kart"><h4>Şifre özeti</h4><p>Şifreler düz metin tutulmaz: <code>Personel</code> rastgele bir tuzla SHA-256
             özeti saklar. Eski biçimli personel dosyası açılışta dönüştürülür, önce korunan bir yedeği alınır.</p></div>
           <div class="kart"><h4>Yedek ve geri yükleme</h4><p>Günün ilk kaydından önce yedek alınır; en yeni N yedek kalır
@@ -1469,23 +1471,27 @@
         <table class="konu-tablosu">
           <thead><tr><th scope="col">Konu</th><th scope="col">Projede nerede</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Kapsülleme</th><td><code>Kisi</code>: alanlar private; değer yalnızca denetleyen setter’larla değişir, kural dışı değer <code>GecersizVeriHatasi</code> atar. <code>Personel</code> şifreyi hiç saklamaz, yalnızca tuz ve özet tutar.</td></tr>
+            <tr><th scope="row">Kapsülleme, get/set</th><td><code>Kisi</code>: alanlar private; değer yalnızca denetleyen <code>setAd</code>, <code>setTcNo</code> gibi setter’larla değişir, kural dışı değer <code>GecersizVeriHatasi</code> atar. <code>Personel.isYonetici()</code>; <code>Personel</code> şifreyi hiç saklamaz, yalnızca tuz ve özet tutar.</td></tr>
+            <tr><th scope="row">Yapıcı (constructor)</th><td><code>Kisi(tc, ad, soyad)</code>, <code>this(...)</code> ile dört parametreli yapıcıya devreder; <code>Hasta(...)</code> <code>super(...)</code> ile <code>Kisi</code>’nin yapıcısını çağırır; <code>new Doktor(...)</code> <code>Kisi → Personel → Doktor</code> sırasıyla çalışır.</td></tr>
+            <tr><th scope="row">Aşırı yükleme (overload)</th><td><code>AcilServisYonetimi.triyajYap</code> (3 ve 4 parametre), <code>hastaKaydet</code> (üç hali), <code>Basvuru.kapat</code> (2 ve 3 parametre), <code>YetkiDenetcisi.yetkiDenetle</code>, <code>Kisi</code>’nin yapıcıları.</td></tr>
+            <tr><th scope="row">Geçersiz kılma (override)</th><td><code>@Override</code> her yerde yazılı: <code>Hasta.toString</code> (<code>super.toString()</code>), dokuz kuralın <code>uyarMi</code>’si, <code>equals</code>/<code>hashCode</code>, <code>AcilServisUygulamasi</code>’nın <code>init</code>, <code>start</code>, <code>stop</code>’u, her ekranın <code>yardimMetni</code>’si.</td></tr>
             <tr><th scope="row">Kalıtım ve <code>super</code></th><td><code>Doktor → Personel → Kisi</code>, <code>KimligiBilinmeyenHasta → Hasta → Kisi</code>; dokuz kural sınıfı <code>super(düzey, gerekçe, kaynak)</code> ile <code>TriyajKurali</code>’nın yapıcısını çağırır.</td></tr>
-            <tr><th scope="row">Soyut sınıf ve soyut metot</th><td><code>Kisi.rolAdi()</code>, <code>Personel.yapabilirMi()</code>, <code>TriyajKurali.uyarMi()</code>, <code>DosyaDeposu.dosyaAdi()</code>, <code>RaporYazici</code>’nın yazma adımları, <code>EkranDenetleyici</code>.</td></tr>
+            <tr><th scope="row">Soyut sınıf ve soyut metot</th><td><code>Kisi.rolAdi()</code>, <code>Personel.yapabilirMi()</code>, <code>TriyajKurali.uyarMi()</code>, <code>DosyaDeposu.dosyaAdi()</code>, <code>RaporYazici</code>’nın yazma adımları, <code>EkranDenetleyici.yardimMetni()</code> (her ekran F1 metnini yazmak zorunda).</td></tr>
             <tr><th scope="row">Çok biçimlilik</th><td><code>TriyajDegerlendirici</code> kuralları <code>ArrayList&lt;TriyajKurali&gt;</code> içinde dolaşır; yetki denetiminde <code>yapabilirMi(...)</code>; rapor <code>RaporYazici.olustur(bicim)</code>’ün verdiği alt sınıfla yazılır.</td></tr>
-            <tr><th scope="row">Arayüz</th><td><code>Kaydedilebilir</code>, <code>Raporlanabilir</code> (<code>Personel</code>, <code>Basvuru</code>, <code>RaporSatiri</code>), panonun <code>VeriKaynagi</code>’sı ve değişiklik dinleyicisi <code>DegisiklikDinleyicisi</code>.</td></tr>
+            <tr><th scope="row">Arayüz</th><td><code>Kaydedilebilir</code> (parametre türü olarak: <code>DosyaDeposu.satirEkle</code>), <code>Raporlanabilir</code> (<code>Personel</code>, <code>Basvuru</code>, <code>RaporSatiri</code>), panonun <code>VeriKaynagi</code>’sı ve değişiklik dinleyicisi <code>DegisiklikDinleyicisi</code>.</td></tr>
             <tr><th scope="row"><code>Comparable</code>, <code>Comparator</code></th><td><code>Basvuru.compareTo</code> muayene sırasını kurar; <code>TriyajKurali</code>, <code>YedekBilgisi</code> ve <code>Oran</code> da karşılaştırılabilir. İkinci sıralama için <code>GelisZamaniKarsilastirici</code>.</td></tr>
             <tr><th scope="row"><code>Cloneable</code>, derin kopya</th><td><code>Basvuru.clone()</code> geri alma için değişiklikten önceki hali kopyalar; tarihler ve triyaj geçmişi ayrıca kopyalanır. <code>Ayarlar</code> da kopyalanabilir.</td></tr>
+            <tr><th scope="row">Hata ayıklama</th><td><code>GecersizVeriHatasi</code> hatalı alanın adını taşır, ekran o alanı işaretler; <code>TestCalistirici</code> 683 sınamayı tek komutla çalıştırır ve bozulan davranışı adıyla “KALDI” diye yazar; <code>islem-gunlugu.txt</code> kimin neyi ne zaman yaptığını tutar. IntelliJ’de <code>TriyajDegerlendirici.degerlendir</code> içine bir kesme noktası (breakpoint) konup sınamalar Debug ile çalıştırılarak kurallar adım adım izlenir.</td></tr>
             <tr><th scope="row">Özel istisnalar</th><td><code>AcilServisHatasi</code> ve altı alt sınıfı; <code>VeriKilitliHatasi</code>, <code>VeriDosyasiHatasi</code>’ndan türer. <code>throws</code>, <code>throw</code>, özelden genele çoklu <code>catch</code>.</td></tr>
-            <tr><th scope="row">Dosya okuma ve yazma</th><td><code>veri</code> paketi: <code>PrintWriter</code> ile yazma, <code>Scanner</code> ile okuma, <code>try</code>-with-resources; <code>IkiAsamaliKayit</code>’ta <code>File.renameTo</code> ve <code>delete</code>, her sonucuna bakılarak.</td></tr>
+            <tr><th scope="row">Dosya ile kalıcılık</th><td><code>veri</code> paketi: <code>PrintWriter</code> ile yazma, <code>Scanner</code> ile okuma, <code>try</code>-with-resources; <code>IkiAsamaliKayit</code>’ta <code>File.renameTo</code> ve <code>delete</code>, her sonucuna bakılarak.</td></tr>
             <tr><th scope="row"><code>static</code>, <code>final</code>, değişmez sınıf</th><td><code>Triyaj</code>, <code>Durum</code>, <code>Islem</code> sabitleri; paylaşılan protokol sayacı; değişmez <code>VitalBulgu</code>, <code>TriyajKaydi</code>, <code>TriyajOnerisi</code>, <code>SureIstatistigi</code>.</td></tr>
-            <tr><th scope="row">Dizi ve <code>ArrayList</code></th><td>Gözlem yatakları <code>Yatak[]</code>; saatlik gelişler <code>int[24]</code> (<code>IstatistikHesaplayici</code>); listeler <code>ArrayList</code>.</td></tr>
+            <tr><th scope="row">Dizi ve <code>ArrayList</code></th><td>Gözlem yatakları <code>Yatak[]</code>; saatlik gelişler <code>int[24]</code> (<code>IstatistikHesaplayici</code>); listeler <code>ArrayList</code>; kan grubu listesi <code>Arrays.asList</code> ile (<code>Hasta</code>), kimlik bağlamada <code>set</code> (<code>KimlikBaglayici</code>). Konsolun bekleme listesi <code>printf</code> ile yazılır.</td></tr>
             <tr><th scope="row"><code>Number</code>’dan türetme</th><td><code>Oran</code>: yatak doluluğu ve on dakika oranı için değişmez kesir.</td></tr>
             <tr><th scope="row">Olaya dayalı programlama</th><td><code>BeklemePanosu</code>: <code>ActionListener</code>, <code>MouseListener</code>, <code>KeyListener</code>, <code>WindowListener</code>, iç ve anonim sınıf dinleyiciler, <code>javax.swing.Timer</code>. JavaFX’te <code>DegisiklikGostergesi</code> iç sınıfı çekirdeğin dinleyicisidir.</td></tr>
             <tr><th scope="row">JavaFX</th><td><code>Application</code> yaşam döngüsü (<code>init</code>, <code>start</code>, <code>stop</code>), 32 FXML dosyası ve denetleyicileri, <code>fx:include</code>, CSS ile görünüm.</td></tr>
             <tr><th scope="row">Konsoldan girdi</th><td><code>KonsolMenu</code>: <code>Scanner</code>, <code>switch</code> ile menü, <code>do-while</code>; harf girilince <code>InputMismatchException</code> yakalanıp soru yinelenir.</td></tr>
             <tr><th scope="row">Web’den okuma</th><td><code>SiteDuyurusu</code> bu sitedeki <a href="duyuru.txt">duyuru.txt</a> dosyasını <code>URL</code> ve <code>Scanner</code> ile okur; <code>SiteTarayici</code> sitenin sayfalarını gezip kırık bağlantıları raporlar.</td></tr>
-            <tr><th scope="row"><code>Random</code>, tarih</th><td><code>OrnekVeriUretici</code> sabit tohumla uydurma veri üretir; <code>GregorianCalendar</code> saat ve tarih parçaları için.</td></tr>
+            <tr><th scope="row"><code>Random</code>, tarih</th><td><code>OrnekVeriUretici</code> sabit tohumla uydurma veri üretir. <code>GregorianCalendar</code>: <code>Kisi</code>’de yaş hesabı, <code>IstatistikHesaplayici</code>’da saatlik dağılım.</td></tr>
           </tbody>
         </table>
       </div>
@@ -1554,6 +1560,11 @@
               <li>“java tanınmıyor” yazıyorsa Java kurulu değildir: JDK 17 ya da daha yenisini kurun, pencereyi kapatıp yeniden açın.</li>
               <li>Komutla açılıyor ama çift tıklamayla açılmıyorsa <code>.jar</code> uzantısı başka bir programa (ör. bir arşiv
                 programına) bağlıdır: sağ tıklayın, <em>Birlikte aç</em> ile Java’yı seçin.</li>
+              <li>Yalnızca “A Java Exception has occurred” penceresi çıkıyorsa ya da komut satırında
+                <code>UnsupportedClassVersionError</code> yazıyorsa dosyayı eski bir Java (8 ya da 11) açıyordur:
+                <code>java -version</code> ile bakın, Java 17 ya da daha yenisini kurun.</li>
+              <li>Giriş ekranı “Veri klasörüne yazılamıyor” diyorsa JAR yazılamayan bir klasördedir (ör.
+                <code>C:\Program Files</code>): Belgeler gibi bir klasöre taşıyın.</li>
             </ol>
             <p style="margin-top:10px">Komut satırında her açılışta görünen “WARNING: Unsupported JavaFX configuration: classes were
               loaded from unnamed module” uyarısı zararsızdır: JavaFX’in modül olarak değil, JAR’ın içinden düz sınıf olarak
@@ -1564,11 +1575,12 @@
             <p>IntelliJ IDEA’da <em>File → Open</em> ile depo klasörünü açın ve Maven’ın kitaplıkları indirmesini bekleyin. Sağdaki
               Maven panelinde <em>Plugins → javafx → javafx:run</em> ya da <code>Baslatici</code> sınıfındaki yeşil ok uygulamayı açar;
               sunum kipi için çalıştırma ayarında program argümanı <code>sunum</code> yazılır. Komut satırından (Windows’ta
-              <code>mvnw.cmd</code>, macOS ve Linux’ta <code>./mvnw</code>):</p>
+              <code>.\mvnw.cmd</code>, macOS ve Linux’ta <code>./mvnw</code>; bu yazım <code>cmd</code>’de de PowerShell’de de çalışır,
+              PowerShell <code>-D</code> ile başlayan argümanı tırnak içinde ister):</p>
             <pre class="komut"><span class="yorum"># uygulama</span>
-mvnw.cmd javafx:run
+.\mvnw.cmd javafx:run
 <span class="yorum"># sunum kipi</span>
-mvnw.cmd javafx:run -Djavafx.args=sunum
+.\mvnw.cmd javafx:run "-Djavafx.args=sunum"
 <span class="yorum"># tek dosyalık sürüm (target\acil-servis-0.1.0-tek.jar, docs\indir\acil-servis.jar)</span>
 araclar\tek-dosya-uret.bat</pre>
             <p>Adım adım anlatım, sınama programı ve klasör yapısı deponun <a href="https://github.com/bek4a/acil-servis-yonetim-sistemi#readme">README</a> dosyasında.</p>
@@ -1646,12 +1658,14 @@ araclar\tek-dosya-uret.bat</pre>
             sayısal olmayan ölçütler personelin kararıdır. Sarı 2 eşikleri proje varsayımıdır.</li>
           <li><strong>Süre gelişten ölçülür.</strong> Ek-4 başlangıç anını yazmaz; gelişten ölçmek proje yorumudur. Sonradan
             Kırmızı 2’ye yükseltilen hastanın süresi hemen aşılmış görünebilir.</li>
-          <li><strong>Çöken programın kilidi</strong> sekiz saat (proje varsayımı) sonra açık onayla devralınabilir; daha önce
-            yalnızca <code>veri.kilit</code> elle silinerek.</li>
+          <li><strong>Zorla sonlandırılan programın kilidi</strong> (Görev Yöneticisi, elektrik kesintisi) sekiz saat (proje
+            varsayımı) sonra açık onayla devralınabilir; daha önce yalnızca <code>veri.kilit</code> elle silinerek. Giriş ekranı
+            kilit dosyasının tam yolunu gösterir.</li>
           <li><strong>Geri alma kalıcı değildir.</strong> Program kapanınca geri alma kayıtları gider; kimlik bağlama hiç geri
             alınamaz. Korunan yedekleri program silmez.</li>
-          <li><strong>Ekran boyutu.</strong> 1280 × 800’de Muayene ekranının ve bekleme kartının altı kaydırarak görülür;
-            büyük yazıda uzun adlar “…” ile kısalır, tamamı ipucunda.</li>
+          <li><strong>Ekran boyutu.</strong> 1280 × 800’de bekleme kartının altı kaydırarak görülür; Muayene ekranının karar
+            düğmeleri kaydırmadan görünür. 800 pikselden kısa ekranda (1366 × 768 dizüstü, projektör) pencere ekrana sığacak
+            boyutta açılır, kalan kısım kaydırılarak görülür. Büyük yazıda uzun adlar “…” ile kısalır, tamamı ipucunda.</li>
           <li><strong>Tarayıcıda yalnızca pano.</strong> JavaFX uygulaması tarayıcıda çalışmaz; sitedeki canlı sürüm Swing
             panosunun tanıtım kipidir.</li>
         </ul>

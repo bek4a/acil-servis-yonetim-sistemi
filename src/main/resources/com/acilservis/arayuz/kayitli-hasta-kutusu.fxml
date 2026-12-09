@@ -5,10 +5,14 @@
   GÖREVİ : Hasta kayıt formunda, bulunan kayıtlı hastanın SALT OKUNUR bilgileri: kimlik, yaş ve kan
            grubu, geçmiş özeti ve "Geçmişi göster" düğmesi, kayıtlı alerji durumu ve notu (alerjisi
            varsa "ALERJİ" işaretiyle), yeni bilginin kayda EKLENECEĞİNİ söyleyen not.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : kayit.fxml bu dosyayı formun içine fx:include ile alır. fx:controller ile
            KayitliHastaKutusuDenetleyici'ye bağlıdır.
   KLAVYE : Alt + G "_Geçmişi göster".
   SLAYT DIŞI: GridPane, ColumnConstraints, HBox.
+  NEDEN  : Ayrı bir FXML parçasıdır (fx:include): içine alan ekranın dosyası kısalır, bu parçanın
+           denetleyicisi yalnızca kendi işini yapar.
 -->
 
 <?import javafx.scene.control.Button?>

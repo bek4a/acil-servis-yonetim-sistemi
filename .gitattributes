@@ -1,0 +1,22 @@
+# Satır sonu kuralları: depoda bütün metin dosyaları LF ile saklanır; Git, çalışma kopyasına
+# aşağıdaki kurallara göre yazar. Böylece Windows'ta (core.autocrlf=true) açılan bir kopyada da
+# kabuk betikleri çalışır, .bat dosyaları Windows'un istediği CRLF ile gelir.
+* text=auto
+
+# Kabuk betikleri her işletim sisteminde LF olmalı (CRLF ile bash "pipefail: invalid option" der).
+*.sh   text eol=lf
+mvnw   text eol=lf
+
+# Windows betikleri her işletim sisteminde CRLF olmalı.
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+
+# İkili dosyalar: Git hiç dokunmaz.
+*.jar   binary
+*.png   binary
+*.jpg   binary
+*.ico   binary
+*.ttf   binary
+*.woff  binary
+*.woff2 binary
+*.pdf   binary

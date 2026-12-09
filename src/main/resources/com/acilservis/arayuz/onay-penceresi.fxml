@@ -6,6 +6,8 @@
            görünümü: başlık, ne olacağını anlatan açıklama, "Vazgeç" ve onay düğmesi. Başlık,
            açıklama ve onay düğmesinin yazısı denetleyicide doldurulur; her ekran aynı pencereyi
            kullanır (EkranDenetleyici.onayIste).
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile OnayPenceresiDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
            AltPencere bu dosyayı kendi Stage'inde açar.
   KLAVYE : Enter ve Esc "Vazgeç"i çalıştırır (defaultButton ve cancelButton); pencere açılınca odak

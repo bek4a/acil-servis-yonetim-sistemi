@@ -28,7 +28,10 @@ public final class TriyajOnerisi {
     /** Ölçüm var ama hiçbir kural eşleşmedi. */
     public static final String ONERI_YOK =
             "Öneri yok: ölçümler Ek-4'teki sayısal ölçütlere ve proje varsayımlarına uymuyor";
-    /** Ölçüm girilmedi (Tebliğ madde 8/4: gözlemle triyaj vital bulgu almadan yapılabilir). */
+    /**
+     * Ölçüm girilmedi. Tebliğ madde 8/4 bekleme alanındaki gözlem triyajının vital bulgu almadan
+     * yapılabileceğini söyler; ilk triyajda ölçümsüz kayda izin vermek proje yorumudur.
+     */
     public static final String OLCUM_YOK = "Öneri yok: ölçüm girilmedi (gözlemle triyaj)";
 
     /** Önerilen düzey; öneri yoksa Triyaj.YAPILMADI. */

@@ -88,6 +88,18 @@ import java.util.Scanner;
  *          ayrılan sınıflar, üç biçimde rapor ve nöbet devir raporu, istatistik (medyan, Kırmızı 2
  *          hedef oranı), yedek listesi, günlük otomatik yedek ve geri yükleme, sunum verisi.
  *
+ * 45. GRUP (GirdiVeKayitSinamalari): yapıştırılan metindeki satır ayırıcıların temizlenmesi, ad ve
+ *          metin uzunluğu kuralı, arayüz türünden parametre ve arayüze dönüşüm, Arrays.asList ve
+ *          ArrayList.set, kurulum denetimi, konsolun erken yetki uyarısı ve printf'li listesi,
+ *          kayıt sürerken panonun okumayı ertelemesi.
+ * İLİŞKİ : Bütün çekirdek paketleri (model, yonetim, veri, triyaj), pano, konsol, site ve
+ *          arayuz.Bicim; yardımcı sınama sınıfları DayaniklilikSinamalari, GercekHayatSinamalari,
+ *          TasarimSinamalari, GirdiVeKayitSinamalari, KayitTriyajEkranSinamalari,
+ *          TakipEkranSinamalari bu sınıfın denetle ve yardımcı metotlarını kullanır.
+ * NEDEN  : Hata ayıklamanın ilk adımı: her değişiklikten sonra bütün sınamalar bir komutla
+ *          yeniden çalışır; bir davranış bozulursa adıyla birlikte "KALDI" yazar ve çıkış
+ *          kodu 1 olur. Ek bir sınama kütüphanesi (JUnit) kullanılmaz; slaytlardaki
+ *          Test... sınıfları gibi düz bir main metodudur.
  * ÇALIŞTIRMA: IntelliJ'de bu dosyada main'in yanındaki yeşil oka basın.
  */
 public class TestCalistirici {
@@ -105,7 +117,17 @@ public class TestCalistirici {
     static final String SIFRE = "1234";
 
     /** Dosyaya yazan sınamaların kullandığı geçici klasör; main içinde oluşturulur. */
-    static File testKlasoru;
+    private static File testKlasoru;
+
+    /**
+     * Öbür sınama sınıfları (DayaniklilikSinamalari, GercekHayatSinamalari ...) geçici klasöre
+     * bu getter ile ulaşır; alanın kendisi private kalır (kapsülleme).
+     *
+     * @return dosyaya yazan sınamaların geçici klasörü
+     */
+    static File getTestKlasoru() {
+        return testKlasoru;
+    }
 
     /**
      * Bütün sınama gruplarını sırayla çalıştırır ve toplamı yazar.
@@ -153,7 +175,7 @@ public class TestCalistirici {
     }
 
     /**
-     * Dosyaya yazan 9-44. grupları sırayla çalıştırır (testKlasoru hazırlandıktan sonra);
+     * Dosyaya yazan 9-45. grupları sırayla çalıştırır (testKlasoru hazırlandıktan sonra);
      * main kısa kalsın diye ayrı metottur.
      */
     private static void dosyaliGruplariCalistir() {
@@ -193,13 +215,14 @@ public class TestCalistirici {
         grubuCalistir("İstatistik: saatlik gelişler, medyan, Kırmızı 2 hedef oranı", 42);
         grubuCalistir("Yedekler: liste, günlük otomatik yedek, saklama sayısı, geri yükleme", 43);
         grubuCalistir("Sunum verisi (her seferinde aynı tablo)", 44);
+        grubuCalistir("Girdi temizliği, ad kuralı, arayüz türü, kurulum denetimi, konsol ve pano", 45);
     }
 
     /**
      * Verilen numaralı sınama grubunu çalıştırır ve beklenmeyen istisnaları yakalar.
      *
      * @param baslik ekrana yazılacak grup başlığı
-     * @param grupNo çalıştırılacak grubun numarası (1-44)
+     * @param grupNo çalıştırılacak grubun numarası (1-45)
      */
     private static void grubuCalistir(String baslik, int grupNo) {
         System.out.println();
@@ -224,7 +247,7 @@ public class TestCalistirici {
                 tasarimGrubu(grupNo);
             }
         }
-        // Üst sınıf yakalanınca beş alt sınıfın hepsi yakalanmış olur (Slide02 s.29).
+        // Üst sınıf yakalanınca altı alt sınıfın hepsi yakalanmış olur (Slide02 s.29).
         catch (AcilServisHatasi ex) {
             denetle("Beklenmeyen istisna: " + ex.getMessage(), false);
         }
@@ -430,9 +453,9 @@ public class TestCalistirici {
     }
 
     /**
-     * 39-44. grupları (TasarimSinamalari) çalıştırır; grubuCalistir kısa kalsın diye ayrı metottur.
+     * 39-45. grupları (TasarimSinamalari ve GirdiVeKayitSinamalari) çalıştırır; grubuCalistir kısa kalsın diye ayrı metottur.
      *
-     * @param grupNo çalıştırılacak grubun numarası (39-44)
+     * @param grupNo çalıştırılacak grubun numarası (39-45)
      * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
      * @throws IOException      sınama dosyası hazırlanamazsa
      */
@@ -455,6 +478,9 @@ public class TestCalistirici {
                 break;
             case 44:
                 TasarimSinamalari.sunumVerisiSinamalari();
+                break;
+            case 45:
+                GirdiVeKayitSinamalari.sinamalariCalistir();
                 break;
             default:
                 System.out.println("Tanımsız grup: " + grupNo);
@@ -610,9 +636,9 @@ public class TestCalistirici {
         denetle("instanceof ve casting ile Doktor'a özgü alan okunur", uzmanlikOkundu);
 
         denetle("Doktor muayene yapabilir", doktor.yapabilirMi(Islem.MUAYENE));
-        denetle("Doktor hasta kaydı açamaz", !doktor.yapabilirMi(Islem.HASTA_KAYDI));
+        denetle("Model: Doktor hasta kaydı açamaz (yapabilirMi)", !doktor.yapabilirMi(Islem.HASTA_KAYDI));
         denetle("Hemşire triyaj yapabilir", hemsire.yapabilirMi(Islem.TRIYAJ));
-        denetle("Kayıt görevlisi triyaj yapamaz", !gorevli.yapabilirMi(Islem.TRIYAJ));
+        denetle("Model: Kayıt görevlisi triyaj yapamaz (yapabilirMi)", !gorevli.yapabilirMi(Islem.TRIYAJ));
         denetle("Yönetici olmayan doktor personel yönetemez", !doktor.yapabilirMi(Islem.PERSONEL_YONETIMI));
         doktor.setYonetici(true);
         denetle("Yönetici doktor personel yönetebilir", doktor.yapabilirMi(Islem.PERSONEL_YONETIMI));
@@ -761,7 +787,7 @@ public class TestCalistirici {
         catch (GecersizVeriHatasi ex) {
             yesilReddedildi = true;
         }
-        denetle("Ambulansla gelen hastaya yeşil verilemez", yesilReddedildi);
+        denetle("Model: Ambulansla gelen hastaya yeşil verilemez", yesilReddedildi);
         ambulansla.triyajUygula(Triyaj.SARI_1, null);
         denetle("Ambulansla gelen hasta ölçüm yapılmadan sarı alana alınabilir",
                 ambulansla.getTriyajKodu() == Triyaj.SARI_1 && ambulansla.getVitalBulgu() == null);
@@ -1591,7 +1617,7 @@ public class TestCalistirici {
     private static int rolYetkiSinamalari(AcilServisYonetimi yonetim) throws AcilServisHatasi {
         yonetim.girisYap("gokhan", SIFRE);
         int no = yonetim.hastaKaydet(TC_1, "Ayşe", "Yılmaz", "Baş ağrısı", Basvuru.AYAKTAN).getProtokolNo();
-        denetle("Kayıt görevlisi triyaj yapamaz", yetkisizMi(yonetim, 2, no));
+        denetle("Çekirdek: Kayıt görevlisi triyaj yapamaz", yetkisizMi(yonetim, 2, no));
         denetle("Kayıt görevlisi hasta çağıramaz", yetkisizMi(yonetim, 3, no));
         denetle("Kayıt görevlisi yatak atayamaz", yetkisizMi(yonetim, 5, no));
         denetle("Kayıt görevlisi personel ekleyemez", yetkisizMi(yonetim, 6, no));
@@ -1604,7 +1630,7 @@ public class TestCalistirici {
         denetle("Yönetici olmayan hemşire rapor alamaz", yetkisizMi(yonetim, 7, no));
 
         yonetim.girisYap("elif", SIFRE);
-        denetle("Doktor hasta kaydı açamaz", yetkisizMi(yonetim, 1, no));
+        denetle("Çekirdek: Doktor hasta kaydı açamaz", yetkisizMi(yonetim, 1, no));
         denetle("Doktor triyaj yapamaz", yetkisizMi(yonetim, 2, no));
         yonetim.siradakiHastayiCagir();
         return no;
@@ -1876,7 +1902,7 @@ public class TestCalistirici {
         catch (GecersizVeriHatasi ex) {
             yesilReddedildi = true;
         }
-        denetle("Ambulansla gelen hastaya yeşil verilemez",
+        denetle("Çekirdek: Ambulansla gelen hastaya yeşil verilemez",
                 yesilReddedildi && ambulans.getDurum() == Durum.TRIYAJ_BEKLIYOR);
     }
 
@@ -2840,7 +2866,7 @@ public class TestCalistirici {
      * @return menünün ekrana yazdığı her şey
      * @throws IOException çıktı dosyası açılamaz ya da okunamazsa
      */
-    private static String konsoluCalistir(File klasor, String betik, String dosyaAdi) throws IOException {
+    static String konsoluCalistir(File klasor, String betik, String dosyaAdi) throws IOException {
         File ciktiDosyasi = new File(testKlasoru, dosyaAdi);
         // Scanner(String): metni, klavyeden yazılmış gibi okur.
         // SLAYT DIŞI: PrintStream(File, kodlama); System.out ile aynı türdür, çıktıyı dosyaya yazar.
@@ -2861,7 +2887,7 @@ public class TestCalistirici {
      * @param aranan aranan parça
      * @return parçanın metinde kaç kez geçtiği
      */
-    private static int kacKez(String metin, String aranan) {
+    static int kacKez(String metin, String aranan) {
         int adet = 0;
         int yer = metin.indexOf(aranan);
         while (yer >= 0) {

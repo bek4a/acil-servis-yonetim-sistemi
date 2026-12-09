@@ -11,6 +11,8 @@ import java.util.ArrayList;
  * KAVRAM : Aşırı yüklü yapıcılar -> açılan sayfa ve açılamayan sayfa için iki yapıcı  Slide02 s.24-26
  * KAVRAM : toString'i override etme                                     Slide02 s.27-28
  * İLİŞKİ : SiteTarayici bu nesneleri üretir; rapor ve sınama bunları okur.
+ * NEDEN  : Açılamayan sayfa da bir sonuçtur (hatası saklanır): tarayıcı durmaz, raporda hangi
+ *          sayfanın açılamadığı görünür.
  */
 public final class TaranmisSayfa {
 

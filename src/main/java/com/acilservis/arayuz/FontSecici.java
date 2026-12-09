@@ -17,6 +17,9 @@ import java.util.List;
  * KAVRAM : static metot ve static alan -> nesne oluşturmadan sınıf adıyla çağrılır
  *          (FontSecici.yukle())                                         Slide01 s.41-43
  * KAVRAM : final sınıf -> bu sınıftan alt sınıf türetilemez             Slide02 s.56
+ * SLAYT DIŞI: Font.loadFont (gömülü yazı tipini yükler), Font.getFamilies (bilgisayarda kurulu
+ *          ailelerin adları) ve onun döndürdüğü java.util.List türü. Yazı tipi seçmenin JavaFX'teki
+ *          yolu budur; List, ArrayList'in uyguladığı arayüzdür.
  * İLİŞKİ : AcilServisUygulamasi (init içinde yukle çağırır), OlcekliKok (sahne kurulunca ve
  *          içerik değişince uygula çağırır; aile, sahnenin kök öğesine yazılır), KurulumDenetleyici
  *          (hangi ailenin seçildiğini gösterir).

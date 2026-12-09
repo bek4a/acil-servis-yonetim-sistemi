@@ -624,6 +624,14 @@ public class AnaPencereDenetleyici {
      */
     private class KisayolDinleyicisi implements EventHandler<KeyEvent> {
 
+        /** Ctrl ile ekran açan rakam tuşları (klavyenin üstündeki sıra); yeri + 1 = menüdeki sıra. */
+        private final KeyCode[] rakamTuslari = {KeyCode.DIGIT1, KeyCode.DIGIT2, KeyCode.DIGIT3, KeyCode.DIGIT4,
+                KeyCode.DIGIT5, KeyCode.DIGIT6, KeyCode.DIGIT7, KeyCode.DIGIT8, KeyCode.DIGIT9};
+
+        /** Aynı rakamların sağdaki sayı tuşlarındaki karşılıkları (aynı sırayla). */
+        private final KeyCode[] sayiTuslari = {KeyCode.NUMPAD1, KeyCode.NUMPAD2, KeyCode.NUMPAD3, KeyCode.NUMPAD4,
+                KeyCode.NUMPAD5, KeyCode.NUMPAD6, KeyCode.NUMPAD7, KeyCode.NUMPAD8, KeyCode.NUMPAD9};
+
         /**
          * AKIŞ: bir tuşa basılınca
          *   1) F1 -> onYardimClick (yardım penceresi), F5 -> açık ekranın yenile()'si,
@@ -663,17 +671,16 @@ public class AnaPencereDenetleyici {
          */
         private void ctrlKisayolu(KeyEvent olay) {
             KeyCode tus = olay.getCode();
-            String rakam = tus.getName();
             if (tus == KeyCode.D) {
                 olay.consume();
                 onNobetRaporuClick();
             }
-            else if (tus.isDigitKey() && !rakam.endsWith("0")) {
-                // "1" ya da "Numpad 1": adın son karakteri rakamdır.
-                int sira = Integer.parseInt(rakam.substring(rakam.length() - 1));
-                if (sira <= ekranDosyalari.size()) {
+            // Rakam tuşu mu? Dizide aranır; dizideki yeri + 1, menüdeki sıradır (Ctrl + 1 ilk ekran).
+            // Klavyenin üstündeki rakamlar da sağdaki sayı tuşları da aynı ekranı açar.
+            for (int i = 0; i < rakamTuslari.length; i++) {
+                if ((tus == rakamTuslari[i] || tus == sayiTuslari[i]) && i < ekranDosyalari.size()) {
                     olay.consume();
-                    ekranAc(ekranDosyalari.get(sira - 1));
+                    ekranAc(ekranDosyalari.get(i));
                 }
             }
             if (tus == KeyCode.PLUS || tus == KeyCode.ADD || tus == KeyCode.EQUALS || tus == KeyCode.MINUS

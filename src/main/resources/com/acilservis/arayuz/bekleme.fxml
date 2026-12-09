@@ -7,6 +7,8 @@
            bekleyenler, triyaj sırası, bütün açık başvurular; sonuncusunda renk ve durum
            süzgeçleri); altta tabloda seçilen başvurunun hasta kartı ve iki kapanış işlemi
            ("Muayene olmadan ayrıldı", "Hatalı kayıt olarak kapat") ile son kapanışı geri alma.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile BeklemeDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. Hasta kartı
            basvuru-karti.fxml'den fx:include ile alınır (Muayene ekranıyla aynı kart). Tablonun
            satırları ve hücre içerikleri denetleyicide doldurulur.
@@ -22,6 +24,8 @@
            CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN ile tablonun enine yayılır. Hasta ve Şikâyet
            hücrelerine sığmayan metin, fareyle üstüne gelince ipucunda tam görünür. Sütunların en
            küçük genişlikleri toplamı 1024 piksellik pencerede (ya da %125 yazıyla 1280'de) tabloya sığar.
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.geometry.Insets?>

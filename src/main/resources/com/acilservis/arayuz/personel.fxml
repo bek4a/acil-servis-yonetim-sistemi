@@ -7,6 +7,8 @@
            doktor, hemşire ya da kayıt görevlisi ekleme formu. Formdaki role özgü alan,
            seçilen role göre değişir: doktorda uzmanlık, hemşirede triyaj eğitimi, kayıt
            görevlisinde banko numarası.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile PersonelDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
   KLAVYE : Alanlar Tab ile gezilir; Enter "Ekle"yi (defaultButton) çalıştırır, Esc formu temizler
            (ana pencere denetleyicinin escTusunaBasildi metodunu çağırır).
@@ -19,6 +21,8 @@
            fixedCellSize ile sabit). Sütun genişlikleri CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN
            ile tablonun enine yayılır (eski CONSTRAINED_RESIZE_POLICY JavaFX 21'de kullanımdan
            kaldırıldı).
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.geometry.Insets?>

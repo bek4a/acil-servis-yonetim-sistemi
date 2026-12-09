@@ -6,6 +6,8 @@
            kartları kodda, Yatak[] dizisinden oluşturulur), sağda doluluk oranı ve seçilen
            yatak için işlem kartı: boş yatağa muayenedeki bir hastayı yerleştirme ya da
            dolu yatağı boşaltma.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile YatakDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
            yatakIzgarasi boş başlar; kartları YatakDenetleyici.izgarayiKur ekler. Dolu yatak
            kartında kimliği bilinmeyen hasta "Kimliği bilinmiyor" ve geçici numarasıyla, bilinen
@@ -16,6 +18,8 @@
            kartlar halinde ızgaraya dizmek için TilePane (pencere daralınca satırdaki kart
            sayısını kendisi azaltır); yerleştirilecek hasta bir listeden seçildiği için
            ComboBox; doluluğu çubukla göstermek için ProgressBar.
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.scene.control.Button?>

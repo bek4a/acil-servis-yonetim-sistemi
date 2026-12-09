@@ -7,6 +7,8 @@
            muayene bekleyenler) ve seçilen hastanın kartı; sağda yeniden triyajda "Şimdiki triyaj ve
            geçmiş" kartı (triyaj-gecmisi.fxml), triyaj formu (triyaj-formu.fxml), kaydet düğmesi ve
            sonuç etiketi.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile TriyajDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. İki kart
            fx:include ile alınır; denetleyicileri TriyajGecmisiDenetleyici ve TriyajFormuDenetleyici.
   KLAVYE : Listede ok tuşlarıyla hasta seçilir, Tab ile forma geçilir. Enter "Triyajı kaydet"i
@@ -16,6 +18,8 @@
            fx:include. Bekleyen hastalar bir liste olduğu için ListView; iki sekmeden yalnızca biri
            seçilebildiği için ToggleGroup içinde ToggleButton; kart bilgilerini hizalamak için GridPane,
            sütun genişliği için ColumnConstraints.
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.scene.control.Button?>

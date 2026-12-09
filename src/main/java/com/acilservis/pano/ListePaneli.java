@@ -29,6 +29,8 @@ import javax.swing.JPanel;
  *          kendimiz çizmektir.
  * İLİŞKİ : PanoVerisi ve PanoSatiri (çizilen veri), PanoTemasi (renk ve yazı tipi),
  *          BeklemePanosu (veriyi verir, fare dinleyicisini bu panele ekler).
+ * NEDEN  : Satırlar hazır bir tabloyla değil elle çizilir: uzaktan okunacak büyük yazı, renkli
+ *          düzey şeridi ve satır yüksekliği tam istenen gibi olsun diye.
  */
 public class ListePaneli extends JPanel {
 

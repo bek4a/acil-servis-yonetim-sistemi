@@ -14,3 +14,17 @@ out/
 # İşletim sistemi dosyaları
 .DS_Store
 Thumbs.db
+
+# Öbür geliştirme araçlarının kişisel ayar dosyaları (VS Code, Eclipse, NetBeans)
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/
+
+# Elle javac ile derlenince kaynakların yanında oluşan sınıf dosyaları
+*.class
+
+# Java'nın çöktüğünde yazdığı döküm dosyaları
+hs_err_pid*.log
+replay_pid*.log

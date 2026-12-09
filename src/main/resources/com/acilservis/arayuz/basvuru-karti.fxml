@@ -8,6 +8,8 @@
            gelişten triyaja ve muayeneye geçen süre, Ek-4 süre hedefi (bekleyen hastada aşıldıysa
            "SÜRE HEDEFİ AŞILDI" işaretiyle), doktor, yatak ve hasta geçmişinin özeti ("Hasta geçmişi"
            düğmesi).
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile BasvuruKartiDenetleyici'ye bağlıdır. Kendi başına bir ekran değildir:
            bekleme.fxml ve muayene.fxml onu fx:include ile içine alır (aynı kart iki ekranda).
   SLAYT DIŞI: GridPane, ColumnConstraints, RowConstraints, HBox (bilgileri hizalamak için), FlowPane

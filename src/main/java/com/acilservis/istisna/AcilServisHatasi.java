@@ -6,8 +6,11 @@ package com.acilservis.istisna;
  * KAVRAM : Özel istisna sınıfı -> Exception sınıfı genişletilerek tanımlanır   Slide03 s.40
  * KAVRAM : Kontrollü istisna   -> Exception'dan türediği için derleyici, bu istisnayı
  *          atan metodu çağıran yeri try-catch yazmaya ya da throws ile bildirmeye zorlar  Slide03 s.11, s.21
- * KAVRAM : Kalıtım -> beş alt sınıf bu sınıftan türer; "catch (AcilServisHatasi ex)"
- *          yazan yer beşini birden yakalar (çok biçimlilik)                     Slide02 s.29
+ * KAVRAM : Kalıtım -> beş alt sınıf doğrudan bu sınıftan türer, VeriKilitliHatasi da
+ *          VeriDosyasiHatasi üzerinden (toplam altı); "catch (AcilServisHatasi ex)" yazan yer
+ *          altısını birden yakalar (çok biçimlilik)                        Slide02 s.29
+ * İLİŞKİ : Alt sınıflar: GecersizVeriHatasi, KayitBulunamadiHatasi, VeriDosyasiHatasi (onun
+ *          altında VeriKilitliHatasi), YatakDoluHatasi, YetkisizIslemHatasi.
  * NEDEN  : Hazır istisnalar (IOException gibi) "yatak dolu" ya da "yetkisiz işlem" gibi
  *          bize özgü durumları anlatmaz. Slayttaki öneri: hazır sınıflar yetmiyorsa
  *          kendi sınıfını tanımla.

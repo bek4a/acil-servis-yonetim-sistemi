@@ -122,30 +122,58 @@ public class YatakDeposu extends DosyaDeposu {
     private void gozlemdekileriTamamla(Yatak[] yataklar, ArrayList<Basvuru> basvurular) {
         for (int i = 0; i < basvurular.size(); i++) {
             Basvuru basvuru = basvurular.get(i);
-            if (basvuru.getDurum() == Durum.GOZLEMDE && !yataktaMi(basvuru, yataklar)) {
-                int yatakNo = basvuru.getYatakNo();
-                if (yatakNo >= 1 && yatakNo <= yataklar.length && !yataklar[yatakNo - 1].isDolu()) {
-                    try {
-                        yataklar[yatakNo - 1].ata(basvuru);
-                        System.out.println(dosyaAdi() + ": " + yatakNo + " numaralı yatak, başvuru dosyasındaki "
-                                + "kayda göre dolduruldu (protokol " + basvuru.getProtokolNo() + ")");
-                    }
-                    catch (YatakDoluHatasi ex) {
-                        // Yatağın boş olduğu if içinde denetlendi; buraya gelinmez.
-                    }
-                }
-                else {
-                    try {
-                        basvuru.gozlemdenCikar();
-                    }
-                    catch (GecersizVeriHatasi ex) {
-                        // Durum if içinde GOZLEMDE diye denetlendi; buraya gelinmez.
-                    }
-                    satirAtla(basvuru.dosyaSatirinaCevir(), yatakNo + " numaralı yatak geçersiz ya da başka "
-                            + "başvuruyla dolu; hasta muayeneye döndürüldü");
-                }
+            // Gözlemde olmayan ya da zaten bir yatakta duran başvuru atlanır (continue).
+            if (basvuru.getDurum() != Durum.GOZLEMDE || yataktaMi(basvuru, yataklar)) {
+                continue;
+            }
+            int yatakNo = basvuru.getYatakNo();
+            if (yatakNo >= 1 && yatakNo <= yataklar.length && !yataklar[yatakNo - 1].isDolu()) {
+                kendiYataginaKoy(basvuru, yataklar[yatakNo - 1]);
+            }
+            else {
+                muayeneyeDondur(basvuru);
             }
         }
+    }
+
+    /**
+     * gozlemdekileriTamamla'nın yardımcısı: başvuruyu kendi kaydındaki boş yatağa koyar.
+     *
+     * @param basvuru gözlemdeki başvuru
+     * @param yatak   başvurunun kaydındaki, boş olduğu denetlenmiş yatak
+     */
+    private void kendiYataginaKoy(Basvuru basvuru, Yatak yatak) {
+        try {
+            yatak.ata(basvuru);
+        }
+        catch (YatakDoluHatasi ex) {
+            // Yatağın boş olduğu çağıran yerde denetlendi; buraya gelinirse bir program hatası
+            // vardır. Yutulmaz, görünür olsun diye kontrolsüz istisna atılır (Slide03 s.11-13).
+            throw new IllegalStateException("Boş denetlenen yatak dolu çıktı: " + yatak.getYatakNo(), ex);
+        }
+        System.out.println(dosyaAdi() + ": " + yatak.getYatakNo() + " numaralı yatak, başvuru dosyasındaki "
+                + "kayda göre dolduruldu (protokol " + basvuru.getProtokolNo() + ")");
+    }
+
+    /**
+     * gozlemdekileriTamamla'nın yardımcısı: yatağı geçersiz ya da dolu olan gözlemdeki hastayı
+     * muayeneye döndürür ve tutarsız kaydı atlanan satır olarak sayar.
+     *
+     * @param basvuru gözlemdeki başvuru
+     */
+    private void muayeneyeDondur(Basvuru basvuru) {
+        int yatakNo = basvuru.getYatakNo();
+        try {
+            basvuru.gozlemdenCikar();
+        }
+        catch (GecersizVeriHatasi ex) {
+            // Durumun GOZLEMDE olduğu çağıran yerde denetlendi; buraya gelinirse bir program hatası
+            // vardır (Slide03 s.11-13).
+            throw new IllegalStateException("Gözlemdeki başvuru muayeneye döndürülemedi: protokol "
+                    + basvuru.getProtokolNo(), ex);
+        }
+        satirAtla(basvuru.dosyaSatirinaCevir(), yatakNo + " numaralı yatak geçersiz ya da başka "
+                + "başvuruyla dolu; hasta muayeneye döndürüldü");
     }
 
     /**

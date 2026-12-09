@@ -4,10 +4,14 @@
   DOSYA  : yonetim-gunluk.fxml
   GÖREVİ : Yönetim ekranının "İşlem günlüğü" sekmesi: kayıt sayısı, "Yenile" düğmesi ve günlük
            listesi (en yeni kayıt en üstte), altında sonuç etiketi.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile GunlukDenetleyici'ye bağlıdır; yonetim.fxml bu dosyayı fx:include ile
            "İşlem günlüğü" sekmesine alır. Satırlar kodda eklenir.
   KLAVYE : Listede ok tuşları ve Page Up / Page Down ile gezilir.
   SLAYT DIŞI: ListView (günlük satırları çok olduğu ve kaydırılarak okunduğu için), HBox, Region.
+  NEDEN  : Ayrı bir FXML parçasıdır (fx:include): içine alan ekranın dosyası kısalır, bu parçanın
+           denetleyicisi yalnızca kendi işini yapar.
 -->
 
 <?import javafx.scene.control.Button?>

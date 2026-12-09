@@ -13,6 +13,8 @@ package com.acilservis.model;
  * KAVRAM : Sabitler (static final) ve static metot                      Slide01 s.41-43
  * KAVRAM : switch-case ile ad seçme                                     NYP-hafta1 s.15-16
  * KAVRAM : final sınıf                                                  Slide02 s.56
+ * İLİŞKİ : Basvuru (durum alanı ve geçiş kuralları), ekranlar ve konsol (Durum.adiniVer),
+ *          BasvuruDeposu (dosyadaki durum kodu).
  * NEDEN  : Kodlar 0'dan başlayıp boşluksuz artar; ekranlar durum listesini "0'dan
  *          DURUM_SAYISI - 1'e kadar" diye kurar ve seçilen sıradan kodu bulur. Yeni kodlar bu
  *          yüzden sona eklendi; eski dosyalardaki 0-6 kodlarının anlamı değişmedi.

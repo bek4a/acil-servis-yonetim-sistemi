@@ -7,10 +7,14 @@
            anlatan ipucu, "Ayarları kaydet" düğmesi ve sonuç etiketi. Altında değiştirilemeyen
            sayıların (süre hedefleri, gerekçe uzunluğu, nöbet süresi, kilit eskime süresi) kaynaklı
            listesi (satırlar kodda eklenir).
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile AyarlarDenetleyici'ye bağlıdır; yonetim.fxml bu dosyayı fx:include ile
            "Ayarlar" sekmesine alır.
   KLAVYE : İki alanda da Enter kaydeder (alanların onAction'ı); Esc değerleri geri alır.
   SLAYT DIŞI: GridPane ve ColumnConstraints (ad, alan ve ipucunu sütunlarda hizalamak için), HBox.
+  NEDEN  : Ayrı bir FXML parçasıdır (fx:include): içine alan ekranın dosyası kısalır, bu parçanın
+           denetleyicisi yalnızca kendi işini yapar.
 -->
 
 <?import javafx.geometry.Insets?>

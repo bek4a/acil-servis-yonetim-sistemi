@@ -33,8 +33,9 @@ import java.io.IOException;
  *          ("Kimliği bilinmeyen hasta…" düğmesi), KayitTriyajYardimcisi.tamSayiOku, Bicim.
  * NEDEN  : Bu kayıt normal formun bir seçeneği değil, ayrı bir penceredir: alanları farklıdır (T.C.
  *          yok, yaklaşık yaş var) ve iki form karışınca yanlış yere yazmak kolaylaşır. Kimin
- *          yapabileceğini çekirdek söyler (kayıt görevlisi ya da triyaj yetkili hemşire, Tebliğ
- *          madde 8/6); ekranlar düğmeyi kayitYetkisiVarMi'ya göre gösterir.
+ *          yapabileceğini çekirdek söyler (kayıt görevlisi ya da triyaj yetkili hemşire; Tebliğ
+ *          madde 8/6 kaydın yerini söyler, hemşireye yetki proje yorumudur); ekranlar düğmeyi
+ *          kayitYetkisiVarMi'ya göre gösterir.
  */
 public class KimligiBilinmeyenDenetleyici {
 

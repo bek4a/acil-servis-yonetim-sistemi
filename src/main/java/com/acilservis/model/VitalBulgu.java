@@ -9,8 +9,11 @@ import com.acilservis.istisna.GecersizVeriHatasi;
  * KAVRAM : Değişmez (immutable) sınıf -> bütün alanlar private, hiç setter yok, değerler
  *          yalnızca yapıcıda verilir; nesne oluştuktan sonra değişemez   Slide01 s.57-59
  * KAVRAM : final sınıf ve final alanlar                                  Slide02 s.55-56
- * KAVRAM : Sarmalayıcı sınıflar -> Integer.parseInt, Double.parseDouble  Slide04 s.23-26
+ * KAVRAM : Sarmalayıcı sınıfların metinden sayıya çevirmesi -> Integer.parseInt,
+ *          Double.parseDouble                                            NYP_4 s.7-8
  * KAVRAM : NumberFormatException yakalama                                NYP_4 s.7-8
+ * İLİŞKİ : Basvuru ve TriyajKaydi (ölçümü tutar), triyaj.TriyajDegerlendirici (kurallara verir),
+ *          arayuz.KayitTriyajYardimcisi (formdan okur).
  * NEDEN  : Bir ölçüm, yapıldığı andaki değeri kaydeder; sonradan değişmemelidir.
  *          Yeni ölçüm yapılırsa yeni bir VitalBulgu nesnesi oluşturulur.
  * UYARI  : Aşağıdaki alt ve üst sınırlar yalnızca yazım hatasını yakalamak içindir

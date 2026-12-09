@@ -14,6 +14,8 @@ import java.util.Date;
  *          çalışan gövde, nesne hangi sınıftansa onunkidir                Slide02 s.29-33
  * İLİŞKİ : Uygulayan sınıflar: KlasorKaynagi (normal kip, salt okunur),
  *          PanoTanitimi (tanıtım kipi, kendi verisiyle çalışır). Kullanan: BeklemePanosu.
+ * NEDEN  : Pano verinin nereden geldiğini bilmez: aynı pencere hem salt okunur klasörle hem
+ *          tanıtım sistemiyle çalışır; yeni bir kaynak eklemek için yalnızca bu arayüz uygulanır.
  */
 public interface VeriKaynagi {
 

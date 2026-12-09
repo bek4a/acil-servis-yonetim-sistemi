@@ -6,6 +6,8 @@ package com.acilservis.istisna;
  *          (ör. kayıt görevlisinin muayene sonucu girmeye çalışması).
  * KAVRAM : Özel istisna sınıfı                                                  Slide03 s.40
  * İLİŞKİ : AcilServisHatasi (üst sınıf)
+ * NEDEN  : Yetki kuralı ekranda değil çekirdektedir; ekran düğmeyi gizlemeyi unutsa bile
+ *          işlem bu istisnayla reddedilir.
  */
 public class YetkisizIslemHatasi extends AcilServisHatasi {
 

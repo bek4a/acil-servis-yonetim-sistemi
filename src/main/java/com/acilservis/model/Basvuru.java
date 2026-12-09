@@ -161,8 +161,9 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
      * eski kullanım için). AcilServisYonetimi, yapanı ve öneriyi taşıyan kaydı kendisi kurar.
      *
      * @param kod   Triyaj sınıfındaki beş düzeyden biri
-     * @param vital ölçülen değerler; ölçüm yapılmadıysa null (Tebliğ madde 8/4 gözlemle
-     *              triyaja izin verir)
+     * @param vital ölçülen değerler; ölçüm yapılmadıysa null. Tebliğ madde 8/4 bekleme alanında
+     *              vital bulgu almadan gözlemle triyaja izin verir; ilk triyajın da ölçümsüz
+     *              kaydedilebilmesi proje yorumudur
      * @throws GecersizVeriHatasi başvuru triyaj aşamasını geçmişse, kod geçersizse ya da
      *                            ambulansla gelen hastaya yeşil verilirse
      */
@@ -612,8 +613,9 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
             }
             return 1;
         }
-        // Integer sarmalayıcı sınıfının compare metodu: ilki küçükse negatif döner (Slide04 s.23-26).
-        int fark = Integer.compare(this.triyajKodu, diger.triyajKodu);
+        // Slayttaki compareTo örnekleri gibi çıkarma: ilki küçükse sonuç negatiftir. Kodlar 0-5
+        // arasında olduğu için çıkarma taşmaz.
+        int fark = this.triyajKodu - diger.triyajKodu;
         if (fark != 0) {
             return fark;
         }
@@ -623,7 +625,8 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
             return fark;
         }
         // Aynı milisaniyede gelen iki başvuruda protokol numarası sırayı belirler.
-        return Integer.compare(this.protokolNo, diger.protokolNo);
+        // Protokol numaraları pozitiftir; iki pozitif sayının farkı int sınırını aşmaz.
+        return this.protokolNo - diger.protokolNo;
     }
 
     /**
@@ -649,7 +652,7 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         }
         catch (CloneNotSupportedException ex) {
             // Sınıf Cloneable uyguladığı için buraya hiç gelinmez; gelinirse program hatasıdır.
-            throw new IllegalStateException("Basvuru kopyalanamadı", ex);
+            throw new IllegalStateException("Başvuru kopyalanamadı", ex);
         }
     }
 
@@ -790,7 +793,10 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         return false;
     }
 
-    /** equals protokol numarasına baktığı için hashCode da protokol numarasıdır (Slide04 s.24). */
+    /**
+     * equals protokol numarasına baktığı için hashCode da protokol numarasıdır.
+     * SLAYT DIŞI: equals ile uyumlu hashCode kuralı (eşit nesnelerin hashCode'u da eşit olmalı); Slide04 s.24 yalnızca sarmalayıcıların hashCode'u override ettiğini söyler.
+     */
     @Override
     public int hashCode() {
         return protokolNo;

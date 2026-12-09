@@ -3,6 +3,8 @@
   GÖREVİ : Bütün ekranların renklerini, boşluklarını ve yazı boyutlarını tek yerde tanımlar.
            FXML dosyalarında satır içi stil kullanılmaz; görünümü değiştirmek için
            yalnızca bu dosya düzenlenir (NYP_JavaFx s.19-23'teki dış CSS yöntemi).
+  KAVRAM : Dış CSS dosyası ve stylesheets ile bağlama; -fx-background-color gibi JavaFX
+           özellikleri                                                   NYP_JavaFx s.19-23
   İLİŞKİ : Her FXML dosyasının kök öğesi stylesheets="@stil.css" ile bu dosyaya bağlıdır.
            Kodda eklenen sınıflar: "secili" (menü ve yatak kartı), "hata" (sonuç etiketi),
            "hatali" (alan), "triyaj-..." (Bicim.triyajSinifi), "yatak-kart", "dolu", "bos",
@@ -259,7 +261,7 @@
     -fx-background-radius: 0 8 8 0, 0 7 7 0;
 }
 
-.combo-box > .arrow-button > .arrow, .date-picker > .arrow-button > .calendar-button {
+.combo-box > .arrow-button > .arrow, .date-picker > .arrow-button > .arrow {
     -fx-background-color: #005A9C;
 }
 

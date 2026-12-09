@@ -9,6 +9,7 @@ import com.acilservis.istisna.GecersizVeriHatasi;
  *          bu yüzden her hemşirenin triyaj eğitimi alıp almadığı tutulur.
  * KAVRAM : Kalıtım ve soyut metotları override etme                     Slide02 s.21, Slide04 s.4
  * İLİŞKİ : Personel (üst sınıf)
+ * NEDEN  : Triyaj eğitimi alanı yalnızca hemşireye özgüdür; bu yüzden Personel'de değil burada durur.
  */
 public class Hemsire extends Personel {
 

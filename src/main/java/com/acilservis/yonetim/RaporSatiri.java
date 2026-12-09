@@ -12,6 +12,8 @@ import com.acilservis.model.Raporlanabilir;
  * KAVRAM : Değişmez sınıf -> final alan, dizi yapıcıda kopyalanır, getter kopya verir
  *                                                                        Slide01 s.57-59
  * İLİŞKİ : RaporHazirlayici (oluşturur), RaporBolumu (tutar), RaporYazici (yazar).
+ * NEDEN  : Nöbet devir raporundaki özet satırları (sayılar, süreler) bir başvuru ya da personel
+ *          değildir; bu sınıf onları da Raporlanabilir yapar ve üç yazıcı aynı yoldan yazar.
  */
 public final class RaporSatiri implements Raporlanabilir {
 

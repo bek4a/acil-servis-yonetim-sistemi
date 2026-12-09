@@ -118,7 +118,8 @@ public class VeriKilidi {
     private void yeniKilitOlustur() throws VeriDosyasiHatasi {
         File klasor = dosya.getParentFile();
         if (klasor != null && !klasor.exists() && !klasor.mkdirs()) {
-            throw new VeriDosyasiHatasi(DOSYA_ADI, "veri klasörü oluşturulamadı", null);
+            throw new VeriDosyasiHatasi(DOSYA_ADI, "veri klasörü oluşturulamadı ("
+                    + klasor.getAbsolutePath() + "); bu klasöre yazma izni olmayabilir", null);
         }
         try {
             // SLAYT DIŞI: File.createNewFile. "exists() ile bak, sonra oluştur" iki ayrı adımdır;
@@ -129,7 +130,8 @@ public class VeriKilidi {
             }
         }
         catch (IOException ex) {
-            throw new VeriDosyasiHatasi(DOSYA_ADI, "kilit dosyası oluşturulamadı", ex);
+            throw new VeriDosyasiHatasi(DOSYA_ADI, "kilit dosyası oluşturulamadı ("
+                    + dosya.getAbsolutePath() + "); veri klasörüne yazma izni olmayabilir", ex);
         }
         yaz();
         bende = true;

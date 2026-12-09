@@ -24,6 +24,8 @@ import java.util.ArrayList;
  * SLAYT DIŞI: HBox ve VBox'ı kodda kurmak (satır sayısı başvuruya göre değişir).
  * İLİŞKİ : triyaj-gecmisi.fxml (görünüm), TriyajDenetleyici (kartı fx:include ile alır, goster'i
  *          çağırır), model.TriyajKaydi, Triyaj.hedefMetni, Bicim, EkranDenetleyici.isaretOlustur.
+ * NEDEN  : Eski triyaj kayıtları silinmez, yalnızca gösterilir: hemşire düzeyin neden ve kimin
+ *          tarafından değiştirildiğini görebilsin (bkz. model.TriyajKaydi).
  */
 public class TriyajGecmisiDenetleyici {
 

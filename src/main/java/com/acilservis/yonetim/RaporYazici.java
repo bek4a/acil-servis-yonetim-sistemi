@@ -18,8 +18,8 @@ import java.util.ArrayList;
  * KAVRAM : Soyut sınıf -> somut akış (yaz) ile soyut adımlar bir arada    Slide04 s.4-10, NYP_4 s.10
  * KAVRAM : final metot -> alt sınıf akışın sırasını değiştiremez, yalnızca adımları doldurur
  *                                                                        Slide02 s.55-56
- * KAVRAM : protected -> adım metotlarını yalnızca alt sınıflar yazar ve bu sınıf çağırır
- *                                                                        Slide02 s.49-53
+ * KAVRAM : protected -> adım metotlarını alt sınıflar yazar, bu sınıf çağırır; erişim kuralı
+ *          aynı paketteki (yonetim) sınıflara da izin verir, başka paket kullanamaz  Slide02 s.49-53
  * KAVRAM : Dinamik bağlama -> yaz() içinde çağrılan satirYaz, nesne hangi alt sınıftansa onun
  *          gövdesidir                                                     Slide02 s.30-33
  * KAVRAM : Arayüz türünden parametre -> her satır Raporlanabilir olarak gelir   Slide04 s.17-22

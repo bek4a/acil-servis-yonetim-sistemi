@@ -7,12 +7,16 @@
            "Vazgeç" ve onay düğmesi. Bütün ekranlar gerekçeyi aynı pencereyle sorar
            (EkranDenetleyici.gerekceIste): yeniden triyajın değişiklik nedeni, hatalı kaydın
            nedeni, tedavi reddinin açıklaması, muayene olmadan ayrılmanın notu ...
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile GerekcePenceresiDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
   KLAVYE : Metin alanında Enter yazılan metni onaylar (isteğe bağlı alan boşken onaylamaz, nasıl
            onaylanacağını söyler); Shift + Enter yeni satır açar. Onay düğmesi varsayılan düğme
            değildir: imleç metin alanının dışındayken Enter da Esc de "Vazgeç"i çalıştırır. Onay
            düğmesinin harf kısayolu Alt + ilk harftir.
   SLAYT DIŞI: TextArea (çok satırlı metin alanı), HBox ve Region.
+  NEDEN  : Alt pencere kendi FXML'i ve denetleyicisiyle ayrıdır: birden çok ekran aynı pencereyi
+           açabilir, pencerenin kodu ekranın koduna karışmaz.
 -->
 
 <?import javafx.geometry.Insets?>

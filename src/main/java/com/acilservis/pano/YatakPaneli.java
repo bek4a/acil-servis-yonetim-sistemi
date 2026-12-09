@@ -22,6 +22,8 @@ import javax.swing.JPanel;
  * KAVRAM : while döngüsü -> sayı karelere değene kadar yazı boyutu küçültülür  NYP-hafta1 s.12
  * SLAYT DIŞI: Graphics2D çizim metotları ve FontMetrics (bkz. ListePaneli).
  * İLİŞKİ : PanoVerisi (yatakDoluMu, getYatakDolulugu), PanoTemasi, BeklemePanosu.
+ * NEDEN  : Yatak doluluğu sayının yanında karelerle de gösterilir: uzaktan bakan biri yazıyı
+ *          okumadan da ne kadar dolu olduğunu görebilsin.
  */
 public class YatakPaneli extends JPanel {
 
@@ -77,9 +79,18 @@ public class YatakPaneli extends JPanel {
         // Kareler sağ kenara yaslanır.
         int karelerinGenisligi = SUTUN_SAYISI * (KARE + ARALIK) - ARALIK;
         int sol = getWidth() - KENAR - karelerinGenisligi;
+        sayiyiCiz(g2, sol);
+        kareleriCiz(g2, sol);
+    }
 
-        // Sayı, karelerin soluna sığmalı. En geniş hali ("12/12") ölçülür; sığmazsa yazı boyutu
-        // küçültülür. Böylece pay iki haneli olunca son hane karelerin üstüne binmez.
+    /**
+     * "dolu/toplam" sayısını karelerin soluna çizer. En geniş hali ("12/12") ölçülür; sığmazsa yazı
+     * boyutu küçültülür. Böylece pay iki haneli olunca son hane karelerin üstüne binmez.
+     *
+     * @param g2  çizim nesnesi
+     * @param sol karelerin başladığı x konumu (sayı bunun soluna sığmalı)
+     */
+    private void sayiyiCiz(Graphics2D g2, int sol) {
         Oran oran = veri.getYatakDolulugu();
         String enGenisMetin = oran.getPayda() + "/" + oran.getPayda();
         float boyut = SAYI_BOYUTU;
@@ -92,7 +103,15 @@ public class YatakPaneli extends JPanel {
         }
         g2.setColor(PanoTemasi.BEYAZ);
         g2.drawString(oran.getPay() + "/" + oran.getPayda(), KENAR, 82);
+    }
 
+    /**
+     * Yatak karelerini satır ve sütun olarak çizer: dolu yatak dolu kare, boş yatak çerçeve.
+     *
+     * @param g2  çizim nesnesi
+     * @param sol ilk sütunun x konumu
+     */
+    private void kareleriCiz(Graphics2D g2, int sol) {
         int ust = 46;
         int satirSayisi = (veri.yatakSayisi() + SUTUN_SAYISI - 1) / SUTUN_SAYISI;
         for (int satir = 0; satir < satirSayisi; satir++) {

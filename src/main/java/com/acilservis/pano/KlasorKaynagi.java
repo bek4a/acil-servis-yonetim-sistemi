@@ -8,6 +8,7 @@ import com.acilservis.model.Yatak;
 import com.acilservis.veri.BasvuruDeposu;
 import com.acilservis.veri.DosyaDeposu;
 import com.acilservis.veri.HastaDeposu;
+import com.acilservis.veri.IkiAsamaliKayit;
 import com.acilservis.veri.PersonelDeposu;
 import com.acilservis.veri.YatakDeposu;
 import com.acilservis.yonetim.AcilServisYonetimi;
@@ -37,10 +38,13 @@ import java.util.Date;
  * NEDEN  : Dosyaların son değiştirilme zamanına bakılır: değişmediyse okuma yapılmaz.
  *          Zaman, okumadan ÖNCE alınır; JavaFX uygulaması o sırada dosya yazıyorsa yazma
  *          bitince zaman yine değişir ve bir sonraki turda dosyalar yeniden okunur.
- * NEDEN  : Yazıcı programın veri kilidine (veri.kilit) ve yarım kalmış kayıt dosyalarına
- *          (.yeni, .eski, kayit.onay) hiç bakılmaz; onları yalnızca yazmak için açan program
- *          çözer. Yazıcı dosyaları yerine koyarken bir dosya çok kısa bir an yoksa o turda eksik
- *          okunur; dosyanın zamanı değiştiği için bir sonraki turda yeniden okunur.
+ * NEDEN  : Yazıcı programın veri kilidine (veri.kilit) bakılmaz ve yarım kalmış kayıt dosyaları
+ *          (.yeni, .eski, kayit.onay) hiç değiştirilmez; onları yalnızca yazmak için açan program
+ *          çözer. Ama bu dosyalardan biri klasörde görünüyorsa JavaFX uygulaması tam o anda
+ *          kaydediyordur: dosyalar yarı yarıya yerine konmuş olabilir. O turda okuma ertelenir,
+ *          ekranda önceki veri kalır (kaydetmenin ortasında okumak eksik liste ve "satır atlandı"
+ *          uyarısı veriyordu). Yazıcı program kayıt sırasında kapanırsa bu dosyalar kalabilir; o
+ *          zaman pano sonsuza kadar beklemesin diye en çok EN_FAZLA_ERTELEME tur ertelenir.
  * NEDEN  : Veri sorunları gizlenmez. Klasör yoksa (yanlış yol, yanlış çalışma klasörü) ya da
  *          personel dosyası var ama içinden kimse okunamıyorsa (o zaman doktora bağlı bütün
  *          başvurular da atlanır) VeriDosyasiHatasi atılır; AcilServisYonetimi.veriyiYukle de
@@ -66,6 +70,12 @@ public class KlasorKaynagi implements VeriKaynagi {
     /** Bu nesne oluşturulduğundan beri dosyaların kaç kez okunduğu (sınama ve alt satır için). */
     private int okumaSayisi = 0;
 
+    /** Kayıt sürerken okumanın en çok kaç tur (5 saniyelik) erteleneceği (proje varsayımı). */
+    public static final int EN_FAZLA_ERTELEME = 3;
+
+    /** Üst üste kaç turdur okumanın ertelendiği. */
+    private int ertelenenTur = 0;
+
     /** Son okumada dört dosyada atlanan bozuk satırların toplamı. */
     private int atlananSatirSayisi = 0;
 
@@ -84,7 +94,8 @@ public class KlasorKaynagi implements VeriKaynagi {
      * Dosyalar son okumadan beri değiştiyse yeniden okur, sonra panonun verisini hazırlar.
      * AKIŞ:
      *   1) dört dosyanın en yeni değiştirilme zamanı alınır,
-     *   2) bu zaman son okunandan farklıysa dosyalar okunur (bkz. dosyalariOku),
+     *   2) bu zaman son okunandan farklıysa dosyalar okunur (bkz. dosyalariOku); JavaFX uygulaması
+     *      tam o anda kaydediyorsa (kayitSuruyorMu) ve elde önceki veri varsa okuma bu tur ertelenir,
      *   3) okuma başarılı olduysa zaman saklanır; başarısızsa saklanmaz, bir sonraki
      *      turda yeniden denenir ve eski veri ekranda kalır,
      *   4) eldeki başvurulardan ve yataklardan PanoVerisi üretilir; atlanan satır sayısı
@@ -99,8 +110,14 @@ public class KlasorKaynagi implements VeriKaynagi {
     public PanoVerisi panoVerisiVer(Date simdi) throws VeriDosyasiHatasi {
         long zaman = enYeniDosyaZamani();
         if (zaman != sonOkunanZaman) {
-            dosyalariOku();
-            sonOkunanZaman = zaman;
+            if (sonOkunanZaman != -1 && kayitSuruyorMu() && ertelenenTur < EN_FAZLA_ERTELEME) {
+                ertelenenTur++;
+            }
+            else {
+                dosyalariOku();
+                sonOkunanZaman = zaman;
+                ertelenenTur = 0;
+            }
         }
         PanoVerisi veri = new PanoVerisi(basvurular, yataklar, simdi);
         veri.setAtlananSatirSayisi(atlananSatirSayisi);
@@ -150,6 +167,27 @@ public class KlasorKaynagi implements VeriKaynagi {
             }
         }
         return enYeni;
+    }
+
+    /**
+     * Klasörde kaydın ara dosyalarından biri var mı diye bakar: "kayit.onay" ya da dört veri
+     * dosyasından birinin ".yeni" / ".eski" kopyası. Varsa yazıcı program tam o anda kaydediyordur
+     * (bkz. IkiAsamaliKayit). Pano bu dosyalara yalnızca exists() ile bakar, dokunmaz.
+     *
+     * @return kayıt sürüyor görünüyorsa true
+     */
+    public boolean kayitSuruyorMu() {
+        if (new File(veriKlasoru, IkiAsamaliKayit.ONAY_DOSYASI_ADI).exists()) {
+            return true;
+        }
+        DosyaDeposu[] depolar = {personelDeposu, hastaDeposu, basvuruDeposu, yatakDeposu};
+        for (int i = 0; i < depolar.length; i++) {
+            String yol = depolar[i].getDosya().getPath();
+            if (new File(yol + IkiAsamaliKayit.YENI_EKI).exists() || new File(yol + IkiAsamaliKayit.ESKI_EKI).exists()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** @return dosyaların kaç kez okunduğu */

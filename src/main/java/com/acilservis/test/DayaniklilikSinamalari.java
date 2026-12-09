@@ -53,9 +53,11 @@ import java.util.Scanner;
  * KAVRAM : try-catch ile beklenen istisnanın gerçekten atıldığını sınama   Slide03 s.18-19
  * KAVRAM : Anonim iç sınıf -> sınamada bir kural ve yavaş yolu seçen bir günlük yerinde
  *          tanımlanır                                                     Slide05 s.23-24
- * KAVRAM : İki boyutlu dizi -> durum geçiş tablosu (satır: durum, sütun: geçiş)  NYP_Hafta3.1 s.6
+ * SLAYT DIŞI: İki boyutlu dizi (dizilerin dizisi) -> durum geçiş tablosu (satır: durum, sütun:
+ *          geçiş); slaytlar yalnızca tek boyutlu diziyi anlatır (NYP_Hafta3.1 s.6). Tablo satır
+ *          ve sütunla en kısa böyle yazılır.
  * KAVRAM : File sınıfı -> mkdir, delete, renameTo, exists, listFiles      Slide03 s.43-46
- * İLİŞKİ : TestCalistirici (denetle, testKlasoru, yeniSistem, tcNo, dosyayaYaz ...),
+ * İLİŞKİ : TestCalistirici (denetle, getTestKlasoru, yeniSistem, tcNo, dosyayaYaz ...),
  *          AcilServisYonetimi, triyaj paketi, veri paketi (IkiAsamaliKayit, VeriKilidi, IslemGunlugu).
  * NEDEN  : Bu makinede sınamalar yönetici (root) olarak çalışabilir; o zaman "salt okunur dosya"
  *          yazmayı durdurmaz. Yazmayı kesin durdurmak için hedef adın yerine içi dolu bir KLASÖR
@@ -202,6 +204,7 @@ public class DayaniklilikSinamalari {
         TriyajDegerlendirici degerlendirici = new TriyajDegerlendirici();
         degerlendirici.kuralEkle(new TriyajKurali(Triyaj.SARI_1, "Sınama kuralı: ateş 40,0 ve üstü",
                 "Sınama (proje varsayımı)") {
+            /** Sınama kuralının koşulunu denetler (ölçüm koşulu sağlıyorsa true). */
             @Override
             public boolean uyarMi(VitalBulgu olcum) {
                 return olcum.getAtes() >= 40.0;
@@ -273,6 +276,7 @@ public class DayaniklilikSinamalari {
      */
     private static void varsayimVeYorumSinamalari() throws AcilServisHatasi {
         TriyajKurali metinliKural = new TriyajKurali(Triyaj.SARI_2, "Sınama", "Sınama (proje varsayımı)") {
+            /** Sınama kuralının koşulunu denetler (ölçüm koşulu sağlıyorsa true). */
             @Override
             public boolean uyarMi(VitalBulgu olcum) {
                 return false;
@@ -529,7 +533,7 @@ public class DayaniklilikSinamalari {
      * @throws IOException      sınama dosyası yazılamazsa
      */
     private static void kurtarmaSinamalari() throws AcilServisHatasi, IOException {
-        File klasor = new File(TestCalistirici.testKlasoru, "kurtarma");
+        File klasor = new File(TestCalistirici.getTestKlasoru(), "kurtarma");
         AcilServisYonetimi ilk = TestCalistirici.yeniSistem("kurtarma");
         ilk.girisYap("gokhan", TestCalistirici.SIFRE);
         ilk.hastaKaydet(TestCalistirici.TC_1, "Ayşe", "Yılmaz", "Baş ağrısı", Basvuru.AYAKTAN);
@@ -815,7 +819,7 @@ public class DayaniklilikSinamalari {
      * @throws IOException      sınama dosyası yazılamazsa
      */
     private static void eskiPersonelDosyasiSinamalari() throws AcilServisHatasi, IOException {
-        File klasor = new File(TestCalistirici.testKlasoru, "eski-personel");
+        File klasor = new File(TestCalistirici.getTestKlasoru(), "eski-personel");
         klasor.mkdirs();
         File personelDosyasi = new File(klasor, "personel.txt");
         String[] eskiDosya = {"# tur;tcNo;ad;soyad;dogumTarihi;sicilNo;kullaniciAdi;sifre;ozelAlan;yonetici",
@@ -1047,7 +1051,7 @@ public class DayaniklilikSinamalari {
      * @throws IOException      günlük dosyası okunamazsa
      */
     static void gunlukSinamalari() throws AcilServisHatasi, IOException {
-        File klasor = new File(TestCalistirici.testKlasoru, "gunluk");
+        File klasor = new File(TestCalistirici.getTestKlasoru(), "gunluk");
         GunlukGozlemcisi hizli = new GunlukGozlemcisi(klasor);
         hizli.yaz("ilk satır");
         hizli.yaz("ikinci satır");
@@ -1056,6 +1060,7 @@ public class DayaniklilikSinamalari {
 
         // Anonim iç sınıf: ekleme kipine güvenmeyen (tarayıcıdaki gibi) günlük.
         IslemGunlugu yavas = new IslemGunlugu(klasor) {
+            /** Her zaman false döner: günlük, tarayıcıdaki gibi yeniden yazma yolunu kullansın. */
             @Override
             protected boolean eklemeGuvenilirMi() {
                 return false;

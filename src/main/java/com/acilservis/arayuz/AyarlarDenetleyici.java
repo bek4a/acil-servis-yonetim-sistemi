@@ -24,7 +24,9 @@ import javafx.scene.layout.GridPane;
  * KAVRAM : Integer.parseInt ve NumberFormatException                    NYP_4 s.5-8
  * KAVRAM : Çoklu catch; özel istisnalar genelden önce                    Slide03 s.18-19, NYP_4 s.4
  * KAVRAM : Kalıtım -> mesaj ve alan işaretleme metotları EkranDenetleyici'den  Slide02 s.3
- * KAVRAM : İki boyutlu dizi -> sabit sayıların satırları (ad, değer, kaynak)  NYP_Hafta3.1 s.6
+ * SLAYT DIŞI: İki boyutlu dizi (dizilerin dizisi) -> sabit sayıların satırları (ad, değer,
+ *          kaynak); slaytlar yalnızca tek boyutlu diziyi anlatır (NYP_Hafta3.1 s.6). Her satırın üç
+ *          bilgisi bir arada durur, üç ayrı dizinin sırası karışamaz.
  * SLAYT DIŞI: GridPane (nedeni yonetim-ayarlar.fxml'de; sabit sayıların satırları kodda eklenir),
  *          initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : yonetim-ayarlar.fxml (görünüm), YonetimDenetleyici (sekmeyi tutar), AcilServisYonetimi

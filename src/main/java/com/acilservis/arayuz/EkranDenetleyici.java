@@ -19,16 +19,20 @@ import javafx.scene.control.Tooltip;
  *          gerekçe penceresini açmak, "SÜRE HEDEFİ AŞILDI" gibi işaret etiketlerini kurmak. Ana
  *          pencere F1'de ekranın yardım metnini, F5'te yenile()'yi, Esc'te escTusunaBasildi()'yı;
  *          ekran görüntüsü kipi ekranın örnek durumunu buradaki metotlarla ister.
- * KAVRAM : Soyut sınıf -> nesnesi oluşturulamaz; ortak kod burada, ekrana özgü olan
- *          ekranGoruntusuIcinHazirla() soyut bırakılır                   Slide04 s.4-10, NYP_4 s.10
+ * KAVRAM : Soyut sınıf ve soyut metot -> nesnesi oluşturulamaz; ortak kod burada, ekrana özgü
+ *          olan yardimMetni() soyut bırakılır: her ekran kendi F1 yardım metnini yazmak ZORUNDADIR,
+ *          yazmayan ekran derlenmez                                      Slide04 s.4-10, NYP_4 s.10
  * KAVRAM : Kalıtım -> OzetDenetleyici, KayitDenetleyici ... bu sınıftan türer  Slide02 s.3
- * KAVRAM : Override ve dinamik bağlama -> yenile(), yardimMetni(), escTusunaBasildi() ve
- *          ekranGoruntusuIcinHazirla(String) burada varsayılan gövdeyle yazılır; alt sınıf
- *          isterse yeniden yazar, ana pencere hangi ekran açıksa onunkini çağırmış olur
+ * KAVRAM : Override ve dinamik bağlama -> yardimMetni() her ekranda; yenile(), escTusunaBasildi()
+ *          ve ekranGoruntusuIcinHazirla() burada varsayılan gövdeyle yazılır, alt sınıf isterse
+ *          yeniden yazar. Ana pencere hangi ekran açıksa onunkini çağırmış olur
  *                                                                         Slide02 s.21-23, s.30-33
  * KAVRAM : Aşırı yükleme -> ekranGoruntusuIcinHazirla() ve ekranGoruntusuIcinHazirla(String)
  *                                                                         Slide02 s.24-26
- * KAVRAM : protected -> metotları yalnızca alt sınıflar kullanır         Slide02 s.49-53
+ * KAVRAM : protected -> yardımcı metotları alt sınıflar ve aynı paketteki (arayuz) sınıflar
+ *          kullanır; başka paketteki sınıflar kullanamaz. Ör. BasvuruKartiDenetleyici bu sınıftan
+ *          türemez ama aynı pakette olduğu için protected static gosterGizle'yi çağırabilir
+ *                                                                         Slide02 s.49-53
  * KAVRAM : @FXML alanı -> üst sınıftaki alan da FXML'deki fx:id="sonuc" ile doldurulur
  *                                                                         NYP_JavaFx s.30-33
  * SLAYT DIŞI: Control; TextField, ComboBox ve DatePicker'ın ortak üst sınıfı (alanIsaretle'de).
@@ -45,6 +49,9 @@ import javafx.scene.control.Tooltip;
  *          GerekcePenceresiDenetleyici (onayIste, gerekceIste), AnaPencereDenetleyici (ekranı
  *          açar; F5'te yenile, F1'de yardimMetni, Esc'te escTusunaBasildi çağırır), EkranGoruntusu
  *          (ekran görüntüsü kipinde ekranGoruntusuIcinHazirla(durum) çağırır).
+ * NEDEN  : ekranGoruntusuIcinHazirla metotları yalnızca site ve rapor görüntülerini üreten
+ *          belge aracına (EkranGoruntusu) hizmet eder; programın normal kullanımında çağrılmaz.
+ *          Bu yüzden soyut değildir: varsayılan gövdesi boştur.
  * NEDEN  : Lab örneğindeki "sonuc" etiketi (NYP_JavaFx s.28, s.35) her ekranda var. Mesajın
  *          rengini ayarlayan kod her denetleyicide ayrı ayrı yazılsaydı biri unutulur,
  *          ekranlar birbirinden farklı davranırdı.
@@ -71,9 +78,9 @@ import javafx.scene.control.Tooltip;
  *   2) FXML'de fx:id="sonuc" olan bir Label bulunur (genellikle formun hemen altında).
  *   3) İşlemler getYonetim() üzerinden yapılır; yakalanan istisnanın mesajı hataGoster ile,
  *      başarı basariGoster ile yazılır.
- *   4) ekranGoruntusuIcinHazirla() yazılır (rapordaki ekran görüntüsünün durumu); birden çok
+ *   4) yardimMetni() yazılır (soyut; F1 yardım penceresinde görünür).
+ *   5) İsteğe bağlı: ekranGoruntusuIcinHazirla() (belge görüntüsünün durumu); birden çok
  *      durum gerekiyorsa ekranGoruntusuIcinHazirla(String durum) da override edilir.
- *   5) yardimMetni() override edilir (F1 yardım penceresinde görünür).
  *   6) Liste gösteren ekran yenile()'yi, formu olan ekran escTusunaBasildi()'yı override eder.
  */
 public abstract class EkranDenetleyici {
@@ -83,11 +90,12 @@ public abstract class EkranDenetleyici {
     private Label sonuc;
 
     /**
-     * Rapordaki ekran görüntüsü alınmadan hemen önce çağrılır. Ekran, kendisini anlamlı bir
-     * durumda göstermek için örnek bir seçim yapar ya da alanları örnek değerlerle doldurur.
-     * Soyut metot: hangi durumun anlamlı olduğunu yalnızca ekranın kendisi bilir.
+     * Rapordaki ekran görüntüsü alınmadan hemen önce çağrılır (yalnızca belge aracı EkranGoruntusu
+     * çağırır). Ekran, kendisini anlamlı bir durumda göstermek için örnek bir seçim yapar ya da
+     * alanları örnek değerlerle doldurur. Varsayılan gövde bir şey yapmaz; ekranlar override eder.
      */
-    public abstract void ekranGoruntusuIcinHazirla();
+    public void ekranGoruntusuIcinHazirla() {
+    }
 
     /**
      * Ekran görüntüsü kipinde -Dekran.durum=... ile istenen durumu hazırlar (ör. "dolu",
@@ -106,16 +114,13 @@ public abstract class EkranDenetleyici {
 
     /**
      * Yardım penceresinde (F1) bu ekran için gösterilecek metin. Paragraflar boş satırla
-     * ("\n\n") ayrılır. Her ekran kendi metnini yazmak için override eder.
+     * ("\n\n") ayrılır. Soyut metot: bir ekranın ne işe yaradığını yalnızca ekranın kendisi
+     * bilir; her alt sınıf gövdesini yazmak zorundadır. Ana pencere F1'de açık ekranın bu
+     * metodunu çağırır; çalışan gövde ekranın gerçek sınıfınınkidir (dinamik bağlama).
      *
      * @return yardım metni
      */
-    public String yardimMetni() {
-        return "Bu ekran için ayrıntılı yardım metni yazılmadı.\n\n"
-                + "Formlarda Enter ana düğmeyi çalıştırır, Esc formu temizler. Bir alan kurala uymazsa "
-                + "alanın kenarı kırmızı olur, formun altında nedeni yazar ve imleç o alana gider. "
-                + "Başarılı işlemler aynı yerde mavi yazıyla bildirilir.";
-    }
+    public abstract String yardimMetni();
 
     /**
      * Veri değiştiğinde ana pencere açık ekranı bununla yeniler (bkz. AnaPencereDenetleyici'nin

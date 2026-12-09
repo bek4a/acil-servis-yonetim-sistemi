@@ -3,6 +3,9 @@
   DOSYA  : pom.xml
   GÖREVİ : Maven'a projenin nasıl derleneceğini ve hangi kütüphanelere ihtiyaç duyduğunu söyler.
            Labda IntelliJ'in "JavaFX" proje şablonu da aynı dosyayı üretir (NYP_JavaFx s.3, s.14).
+  KAVRAM : Maven JavaFX proje düzeni: src/main/java, src/main/resources ve pom.xml  NYP_JavaFx s.3, s.14, s.20
+  İLİŞKİ : module-info.java (javafx.controls ve javafx.fxml modülleri), araclar/tek-dosya-uret.sh
+           ve .bat (tekdosya profilini çalıştırır), mvnw / mvnw.cmd (Maven kurulu değilse indirir).
   NEDEN  : JavaFX, JDK 11'den beri JDK'nın içinde gelmiyor (NYP_JavaFx s.2 notu, s.4).
            Labda kütüphaneler elle eklenmişti; burada Maven onları kendisi indirir,
            böylece proje üç bilgisayarda da aynı şekilde açılır.
@@ -27,6 +30,9 @@
         <javafx.version>21.0.13.1</javafx.version>
         <!-- Macbook (Apple Silicon) için mac-aarch64, Intel Mac için mac yazılır -->
         <javafx.mac.siniflandirici>mac-aarch64</javafx.mac.siniflandirici>
+        <!-- JAR'daki dosya zamanları sabit: aynı kaynaktan her derleme aynı JAR'ı üretir; yayınlanan
+             JAR'ın kaynakla aynı olup olmadığı içini açmadan, özetiyle (sha256) anlaşılabilir -->
+        <project.build.outputTimestamp>2026-12-09T00:00:00Z</project.build.outputTimestamp>
     </properties>
 
     <dependencies>
@@ -46,6 +52,8 @@
 
     <build>
         <plugins>
+            <!-- Java derleyicisi; sürüm sabit yazılır ki her bilgisayarda aynı eklenti kullanılsın.
+                 Hedef sürüm yukarıdaki maven.compiler.release özelliğinden (17) gelir. -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -113,9 +121,14 @@
                                     <goal>shade</goal>
                                 </goals>
                                 <configuration>
+                                    <!-- Normal JAR yerinde kalır; birleşik JAR "-tek" ekiyle ayrıca yazılır -->
                                     <shadedArtifactAttached>true</shadedArtifactAttached>
                                     <shadedClassifierName>tek</shadedClassifierName>
+                                    <!-- Proje klasörüne ek bir pom dosyası yazılmasın -->
                                     <createDependencyReducedPom>false</createDependencyReducedPom>
+                                    <!-- Paketlemede "define 2820 overlapping classes" uyarısı çıkar: üç işletim
+                                         sisteminin javafx-graphics JAR'larında aynı Java sınıfları vardır,
+                                         biri yeter. Zararsızdır; işletim sistemine özgü kitaplıklar ayrı adlıdır. -->
                                     <transformers>
                                         <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                             <!-- Application'dan türemeyen başlatıcı sınıf; nedeni Baslatici.java içinde -->
@@ -127,6 +140,9 @@
                                         </transformer>
                                     </transformers>
                                     <filters>
+                                        <!-- module-info dışlanır: tek JAR modülsüz (sınıf yolundan) çalışır.
+                                             İmza dosyaları dışlanır: birleşik JAR'da geçersiz olurlar ve
+                                             Java JAR'ı açmayı reddederdi. -->
                                         <filter>
                                             <artifact>*:*</artifact>
                                             <excludes>

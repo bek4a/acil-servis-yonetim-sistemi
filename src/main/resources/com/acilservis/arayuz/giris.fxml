@@ -11,6 +11,8 @@
              görünür: kilidi tutan, zamanı, kilit dosyasının yolu, "Yalnızca çık" ve (kilit
              eskiyse) "Kilidi devral",
            - sol şeritte "SUNUM KİPİ: geçici veri" işareti (yalnızca sunum kipinde).
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile GirisDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
            fx:id verilen her öğe denetleyicide aynı adlı @FXML alanına karşılık gelir;
            "sonuc" etiketi üst sınıf EkranDenetleyici'deki alana bağlanır.
@@ -23,6 +25,8 @@
            ScrollPane: uyarılar uzunsa ya da yazı büyütülmüşse orta alan kaydırılır, kesilmez.
            GridPane: kilit kartındaki ad-değer çiftlerini iki sütunda hizalar; ColumnConstraints
            sütunun genişliğini verir. HBox düğmeleri yan yana dizer.
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.geometry.Insets?>

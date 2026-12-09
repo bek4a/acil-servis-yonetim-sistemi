@@ -5,9 +5,13 @@
   GÖREVİ : Triyaj ekranında, yeniden triyaj için seçilen (muayene bekleyen) başvurunun "Şimdiki
            triyaj ve geçmiş" kartı: düzeyin süre hedefi ve başvurunun bütün triyaj kayıtları (en yeni
            önce: zaman, düzey, ölçüm, yapan, neden, "öneriden az acil" işareti). Satırlar kodda eklenir.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : triyaj.fxml bu dosyayı fx:include ile alır. fx:controller ile TriyajGecmisiDenetleyici'ye
            bağlıdır.
   SLAYT DIŞI: HBox.
+  NEDEN  : Ayrı bir FXML parçasıdır (fx:include): içine alan ekranın dosyası kısalır, bu parçanın
+           denetleyicisi yalnızca kendi işini yapar.
 -->
 
 <?import javafx.scene.control.Label?>

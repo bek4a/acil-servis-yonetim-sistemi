@@ -28,7 +28,10 @@ public final class TriyajKaydi implements Kaydedilebilir {
     private final int duzey;
     /** Ölçümden gelen öneri; ölçüm yoksa ya da kural uymadıysa Triyaj.YAPILMADI. */
     private final int onerilenDuzey;
-    /** Ölçüm yapılmadıysa null (Tebliğ madde 8/4 gözlemle triyaja izin verir). */
+    /**
+     * Ölçüm yapılmadıysa null. Tebliğ madde 8/4 bekleme alanındaki gözlem triyajında vital bulgu
+     * almamaya izin verir; ilk triyajda da ölçümsüz kayda izin vermek proje yorumudur.
+     */
     private final VitalBulgu vital;
     /** Triyajı yapan personelin sicil numarası; eski ya da örnek veride boş olabilir. */
     private final String yapanSicilNo;

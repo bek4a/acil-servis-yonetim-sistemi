@@ -5,6 +5,8 @@
   GÖREVİ : Yönetim ekranının "Yedekler" sekmesi: yedek tablosu (ad, zaman, dosya sayısı, boyut),
            "Yedek al" ve "Seçili yedeği geri yükle" düğmeleri, sonuç etiketi; altında yedek
            klasörünün ve korunan yedekler klasörünün tam yolu ile ne işe yaradıkları.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile YedeklerDenetleyici'ye bağlıdır; yonetim.fxml bu dosyayı fx:include ile
            "Yedekler" sekmesine alır. Tablo satırları kodda doldurulur.
   KLAVYE : Tabloda ok tuşlarıyla yedek seçilir; düğmelere Tab ile gelinir, Boşluk ile basılır.
@@ -12,6 +14,8 @@
            kendiliğinden gelir; sütunlar CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN ile tablonun enine
            yayılır), GridPane ve ColumnConstraints (klasör yollarını ad-değer sütunlarında hizalar),
            HBox.
+  NEDEN  : Ayrı bir FXML parçasıdır (fx:include): içine alan ekranın dosyası kısalır, bu parçanın
+           denetleyicisi yalnızca kendi işini yapar.
 -->
 
 <?import javafx.geometry.Insets?>

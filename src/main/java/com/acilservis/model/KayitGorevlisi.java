@@ -7,6 +7,7 @@ import com.acilservis.istisna.GecersizVeriHatasi;
  * GÖREVİ : Hasta kabul bankosunda çalışan görevliyi temsil eder; yalnızca hasta kaydı açar.
  * KAVRAM : Kalıtım ve soyut metotları override etme                     Slide02 s.21, Slide04 s.4
  * İLİŞKİ : Personel (üst sınıf)
+ * NEDEN  : Banko numarası yalnızca kayıt görevlisine özgüdür; bu yüzden Personel'de değil burada durur.
  */
 public class KayitGorevlisi extends Personel {
 

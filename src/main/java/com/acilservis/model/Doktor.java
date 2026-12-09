@@ -9,6 +9,8 @@ import com.acilservis.istisna.GecersizVeriHatasi;
  *          yapıcılar en üstten başlayarak sırayla çalışır (yapıcı zinciri)  Slide02 s.8-17
  * KAVRAM : Soyut metotları override etme                                Slide04 s.4, NYP_4 s.10
  * İLİŞKİ : Personel (üst sınıf)
+ * NEDEN  : Rol ayrı bir sınıftır: yapabilirMi ve gorevTanimi her rolde farklı gövdedir; yeni bir
+ *          yetki eklenince yalnızca o rolün sınıfı değişir.
  */
 public class Doktor extends Personel {
 

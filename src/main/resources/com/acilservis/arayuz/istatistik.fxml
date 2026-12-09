@@ -8,6 +8,8 @@
            gelişler kartı (24 çubuk kodda çizilir) ve iki tablo kartı: triyaj düzeyine göre
            (sayı ve gelişten triyaja / muayeneye kadar geçen süre) ile sonuca göre. Hata mesajı
            (sonuc) başlığın altında, aralık metninin altında görünür.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile IstatistikDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
            Çubuklar ve tablo satırları kodda eklenir.
   KLAVYE : Aralık düğmeleri Tab ile seçilir, Boşluk ile basılır; F5 yeniler.
@@ -15,6 +17,8 @@
            (içerik alanı 824 piksele iner) metin kesilmez, yatay kaydırma çıkmaz; satırlar uzar.
   SLAYT DIŞI: ToggleButton ve ToggleGroup (üç aralıktan yalnızca biri seçili görünür; RadioButton
            gibi çalışır ama düğme görünümündedir), GridPane, ColumnConstraints, HBox, Region.
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.scene.control.Button?>

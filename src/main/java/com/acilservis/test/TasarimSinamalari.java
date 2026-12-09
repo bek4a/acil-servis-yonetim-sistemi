@@ -51,8 +51,9 @@ import java.util.Scanner;
  *          kurulur); slayttaki iç sınıftan farkı budur                  Slide05 s.18-22
  * KAVRAM : try-catch ile beklenen istisnanın gerçekten atıldığını sınama   Slide03 s.18-19
  * KAVRAM : File ve Scanner ile yazılan dosyayı okuyup denetleme          Slide03 s.43-46, s.50
- * İLİŞKİ : TestCalistirici (denetle, yeniSistem, tcNo, dosyayaYaz, klasoruSil, testKlasoru),
- *          DayaniklilikSinamalari (engelKoy, engelKaldir), yonetim ve veri paketlerinin yeni sınıfları.
+ * İLİŞKİ : TestCalistirici (denetle, yeniSistem, tcNo, dosyayaYaz, klasoruSil, getTestKlasoru),
+ *          DayaniklilikSinamalari (engelKoy, engelKaldir), yonetim ve veri paketlerinin yeni sınıfları. * NEDEN  : TestCalistirici tek dosyada çok uzamasın diye konu başına ayrı sınıf; sayaçlar ve
+ *          yardımcılar tek yerde (TestCalistirici) kalır, toplam tek satırda yazılır.
  */
 public class TasarimSinamalari {
 
@@ -176,6 +177,7 @@ public class TasarimSinamalari {
             throws AcilServisHatasi {
         // Anonim iç sınıf: arayüzün yerinde yazılmış, her çağrıda istisna atan gerçekleştirmesi.
         DegisiklikDinleyicisi bozuk = new DegisiklikDinleyicisi() {
+            /** Her çağrıda istisna atar (bozuk dinleyici taklidi). */
             @Override
             public void veriDegisti(String aciklama) {
                 throw new IllegalStateException("sınama: dinleyici bozuk");
@@ -803,7 +805,7 @@ public class TasarimSinamalari {
      * @throws IOException      sınama dosyası yazılamazsa
      */
     static void sunumVerisiSinamalari() throws AcilServisHatasi, IOException {
-        File dolu = new File(TestCalistirici.testKlasoru, "sunum-dolu");
+        File dolu = new File(TestCalistirici.getTestKlasoru(), "sunum-dolu");
         dolu.mkdirs();
         String[] satir = {"başka bir dosya"};
         TestCalistirici.dosyayaYaz(new File(dolu, "not.txt"), satir);
@@ -816,8 +818,8 @@ public class TasarimSinamalari {
         }
         denetle("Sunum verisi: dolu klasör reddedilir, içindeki dosyaya dokunulmaz",
                 reddedildi && dolu.list().length == 1);
-        File birinci = new File(TestCalistirici.testKlasoru, "sunum-1");
-        File ikinci = new File(TestCalistirici.testKlasoru, "sunum-2");
+        File birinci = new File(TestCalistirici.getTestKlasoru(), "sunum-1");
+        File ikinci = new File(TestCalistirici.getTestKlasoru(), "sunum-2");
         int eklenen = AcilServisYonetimi.sunumVerisiOlustur(birinci);
         AcilServisYonetimi.sunumVerisiOlustur(ikinci);
         AcilServisYonetimi yonetim = new AcilServisYonetimi(birinci);

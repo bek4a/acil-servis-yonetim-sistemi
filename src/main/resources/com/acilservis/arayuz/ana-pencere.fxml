@@ -8,6 +8,8 @@
            Menüdeki ekran düğmeleri burada değil, AnaPencereDenetleyici'de oturum açan personelin
            rolüne göre eklenir (menuKutusu boş başlar). Menünün altındaki "İŞLEMLER" bölümü her
            rolde aynıdır: nöbet devir raporu, şifre değiştir, yardım.
+  KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
+           denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
   İLİŞKİ : fx:controller ile AnaPencereDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
            İçerik alanına ozet.fxml, kayit.fxml, triyaj.fxml ... gibi ekran dosyaları yüklenir.
            Üst çubuktaki "sonIslem" etiketi, kaydedilen son değişikliği gösterir.
@@ -18,6 +20,8 @@
            koordinatları bunu sağlamaz. ScrollPane, uzun bir ekran küçük pencereye
            sığmadığında kaydırma çubuğu çıkarır; menüdeki ekran listesi de yazı büyütülünce
            sığmazsa kendi ScrollPane'inde kaydırılır.
+  NEDEN  : Yerleşim Java kodunda değil FXML'de durur: görünüm değişince denetleyicinin kodu
+           değişmez, denetleyici yalnızca davranışı taşır (MVC, NYP_JavaFx s.8).
 -->
 
 <?import javafx.geometry.Insets?>

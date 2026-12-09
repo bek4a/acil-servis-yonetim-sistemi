@@ -33,7 +33,8 @@ import java.util.ArrayList;
  *          muayeneSirasi). Seçilen hastanın kartını yazar; formdaki (TriyajFormuDenetleyici) ölçümü
  *          ve düzeyi kaydeder: ilk triyajda gerekceGerekirMi'ye göre triyajYap'ın uygun hali, yeniden
  *          triyajda zorunlu "Değişiklik nedeni" ile yenidenTriyajYap. Kimliği bilinmeyen hastayı da
- *          kaydettirebilir (triyaj yetkili hemşire, Tebliğ madde 8/6).
+ *          kaydettirebilir (triyaj yetkili hemşire). Tebliğ madde 8/6 yalnızca bu kaydın kayıt
+ *          bankosu dışında, ör. gözlem alanında yapılacağını söyler; hemşireye yetki proje yorumudur.
  * KAYNAK : Triyaj düzeyleri, "ambulansla gelen hastaya yeşil verilmez" (madde 8/5), yeniden triyaj
  *          (madde 8/4): Sağlık Bakanlığı Tebliği (Resmî Gazete 13.09.2022, sayı 31952) ve Ek-4.
  *          Öneri yalnızca yardımcıdır; düzeyi her zaman personel seçer (madde 8/2).

@@ -46,7 +46,8 @@ public class GelisZamaniKarsilastirici implements Comparator<Basvuru> {
     public int compare(Basvuru a, Basvuru b) {
         int fark = a.getGelisZamani().compareTo(b.getGelisZamani());
         if (fark == 0) {
-            fark = Integer.compare(a.getProtokolNo(), b.getProtokolNo());
+            // Protokol numaraları pozitiftir; farkları int sınırını aşmaz.
+            fark = a.getProtokolNo() - b.getProtokolNo();
         }
         // En yeni önce isteniyorsa sonuç ters çevrilir.
         if (enYeniOnce) {

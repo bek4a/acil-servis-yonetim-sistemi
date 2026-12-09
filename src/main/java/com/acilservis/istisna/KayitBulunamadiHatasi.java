@@ -5,6 +5,8 @@ package com.acilservis.istisna;
  * GÖREVİ : Aranan hasta, başvuru ya da personel bulunamadığında atılır.
  * KAVRAM : Özel istisna sınıfı                                                  Slide03 s.40
  * İLİŞKİ : AcilServisHatasi (üst sınıf)
+ * NEDEN  : "Bulunamadı" ayrı bir türdür: çağıran onu yetki ya da dosya hatasından ayrı
+ *          yakalayıp (ör. oturum açmada) kendi cümlesini yazabilir.
  */
 public class KayitBulunamadiHatasi extends AcilServisHatasi {
 

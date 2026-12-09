@@ -26,9 +26,11 @@ import java.util.Date;
 
 /*
  * DOSYA  : EkranGoruntusu.java
- * GÖREVİ : Rapordaki ve sunumdaki ekran görüntülerini, insan eli değmeden ve her seferinde aynı
- *          veriyle üretir. Yalnızca program -Dekran.goruntusu=... ile başlatıldığında çalışır;
- *          normal kullanımda hiçbir metodu çağrılmaz.
+ * GÖREVİ : Belge aracı: rapordaki, sitedeki ve sunumdaki ekran görüntülerini komut satırından,
+ *          her seferinde aynı veriyle çeker (fareyle tek tek ekran açıp kırpmak gerekmez).
+ *          Yalnızca program -Dekran.goruntusu=... ile başlatıldığında çalışır; normal kullanımda
+ *          hiçbir metodu çağrılmaz. Dersin bir konusunu göstermez; *EkranOrnekleri sınıfları da
+ *          aynı araca aittir.
  *
  * KULLANIM:
  *   java -Dekran.goruntusu=cikti.png -Dekran.adi=<ekran> [-Dekran.durum=<durum>[,<durum>...]]

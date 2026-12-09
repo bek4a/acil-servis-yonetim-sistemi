@@ -27,6 +27,7 @@ import com.acilservis.triyaj.TriyajDegerlendirici;
 import com.acilservis.triyaj.TriyajKurali;
 import com.acilservis.triyaj.TriyajOnerisi;
 import com.acilservis.veri.IslemGunlugu;
+import com.acilservis.veri.KurulumDenetimi;
 import com.acilservis.veri.VeriYedekleyici;
 import com.acilservis.veri.YedekBilgisi;
 
@@ -1418,8 +1419,8 @@ public class AcilServisYonetimi {
      * Kimliği öğrenilemeyen hastayı T.C. numarası olmadan kaydeder ve başvurusunu açar; triyajı
      * hemen yapılabilir. Hasta "KB-0007" gibi geçici bir numara alır; alerji durumu "öğrenilemedi"
      * başlar. Tebliğ madde 8/6 böyle hastaların kaydının kayıt bankosu dışında (gözlem alanı
-     * gibi yerlerde) yapılacağını söyler; bu yüzden kayıt görevlisinin yanında triyaj yetkili
-     * hemşire de bu kaydı açabilir.
+     * gibi yerlerde) yapılacağını söyler, kimin açacağını söylemez. Kayıt görevlisinin yanında
+     * triyaj yetkili hemşirenin de bu kaydı açabilmesi proje yorumudur.
      *
      * @param yaklasikYas   tahmin edilen yaş (0-120)
      * @param cinsiyetNotu  cinsiyet notu; boş olabilir
@@ -1934,6 +1935,21 @@ public class AcilServisYonetimi {
     public ArrayList<String> dosyaBilgileri() throws YetkisizIslemHatasi {
         yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
         return dosyalar.dosyaBilgileri();
+    }
+
+    /**
+     * Veri klasörüne Türkçe harfli bir deneme dosyası yazar, geri okur, karşılaştırır ve siler
+     * ("Sistem bilgisi" ekranının "Denetimi çalıştır" düğmesi). Veri dosyalarına dokunmaz;
+     * işi veri.KurulumDenetimi yapar.
+     *
+     * @return deneme dosyasının boyutu (bayt)
+     * @throws YetkisizIslemHatasi oturum yoksa ya da aktif kullanıcı yönetici değilse
+     * @throws VeriDosyasiHatasi   klasör oluşturulamaz, dosya yazılamaz ya da okunamazsa, ya da
+     *                             okunan içerik yazılandan farklıysa
+     */
+    public long kurulumDenetimiYap() throws YetkisizIslemHatasi, VeriDosyasiHatasi {
+        yetki.yetkiDenetle(Islem.PERSONEL_YONETIMI);
+        return new KurulumDenetimi(veriKlasoru).calistir();
     }
 
     /**

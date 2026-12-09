@@ -12,6 +12,8 @@ import java.util.ArrayList;
  *          birlikte durabilir                                            Slide01 s.81-88, Slide04 s.17-22
  * KAVRAM : Kapsülleme -> liste dışarıya kopya olarak verilir            Slide01 s.47-54
  * İLİŞKİ : Rapor (bölümleri tutar), RaporHazirlayici (doldurur), RaporYazici (yazar).
+ * NEDEN  : Bölüm hangi nesneyi tuttuğunu bilmez, yalnızca Raporlanabilir olduğunu bilir: aynı
+ *          bölüm yapısı başvuru, personel ve hazır satırlar için kullanılır.
  */
 public class RaporBolumu {
 

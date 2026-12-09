@@ -10,6 +10,8 @@ import com.acilservis.model.VitalBulgu;
  *          override etme                                           Slide04 s.4-10, Slide02 s.4-17
  * İLİŞKİ : TriyajKurali (üst sınıf), TriyajDegerlendirici (kullanır)
  * KAYNAK : Tebliğ Ek-4, Kırmızı kategori 1 (eşik tebliğde yazılıdır).
+ * NEDEN  : Her Ek-4 ölçütü ayrı bir sınıftır: yeni bir ölçüt eklemek için bir sınıf yazılır ve
+ *          TriyajDegerlendirici'ye eklenir; mevcut kurallar değişmez.
  */
 public class SolunumSayisiKurali extends TriyajKurali {
 
