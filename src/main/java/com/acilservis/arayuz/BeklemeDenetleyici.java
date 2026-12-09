@@ -58,8 +58,9 @@ import java.util.Date;
  *          "KB-0001 · kimliği bilinmiyor"); sütun dar olduğu için yaklaşık yaş, cinsiyet ve ayırt
  *          edici not hücrenin ipucunda (Bicim.kimlikOzeti) ve altta açılan hasta kartında yazar.
  * İLİŞKİ : bekleme.fxml (görünüm), BeklemeTablosu (tablonun hücreleri ve listeler),
- *          BeklemeEkranOrnekleri (ekran görüntüsü durumları), BasvuruKartiDenetleyici (kart), AcilServisYonetimi (listeler,
- *          muayeneOlmadanAyrildi, hataliKayitKapat, geriAl), OtomatikYenileme (zamanlayıcı),
+ *          BeklemeEkranOrnekleri (ekran görüntüsü durumları), BasvuruKartiDenetleyici (kart),
+ *          AcilServisYonetimi (listeler, muayeneOlmadanAyrildi, hataliKayitKapat, geriAl),
+ *          OtomatikYenileme (zamanlayıcı),
  *          TakipMetinleri ve Bicim (metinler), OzetDenetleyici (gorunumSec ile buraya yönlendirir).
  * NEDEN  : Görünüm listeleri çekirdekten olduğu gibi alınır; ekran sırayı kendisi kurmaz. Böylece
  *          Muayene ekranındaki "Sıradaki hastayı çağır" ile buradaki 1. sıra her zaman aynı hastadır.

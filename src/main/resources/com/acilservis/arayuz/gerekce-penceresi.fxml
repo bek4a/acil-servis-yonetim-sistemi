@@ -34,13 +34,12 @@
         </VBox.margin>
     </Label>
     <TextArea fx:id="gerekce" prefRowCount="3" wrapText="true"/>
-    <Label fx:id="ipucu" styleClass="ipucu"/>
+    <Label fx:id="ipucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"/>
     <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
     <HBox alignment="CENTER_RIGHT" spacing="12.0">
         <Region HBox.hgrow="ALWAYS"/>
         <Button cancelButton="true" defaultButton="true" minWidth="-Infinity" mnemonicParsing="false"
-                onAction="#onVazgecClick"
-                styleClass="ikincil-dugme" text="Vazgeç"/>
+                onAction="#onVazgecClick" styleClass="ikincil-dugme" text="Vazgeç"/>
         <Button fx:id="onayDugmesi" minWidth="-Infinity" mnemonicParsing="true"
                 onAction="#onOnaylaClick" styleClass="birincil-dugme" text="Kaydet"/>
     </HBox>

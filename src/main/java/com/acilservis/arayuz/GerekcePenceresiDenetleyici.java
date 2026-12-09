@@ -107,7 +107,7 @@ public class GerekcePenceresiDenetleyici {
     private void enterIleOnayla() {
         if (enAzUzunluk == 0 && gerekce.getText().trim().isEmpty()) {
             EkranDenetleyici.mesajYaz(sonuc, alan + " yazılmadı. Notsuz kaydetmek için \"" + onayAdi
-                    + "\" düğmesine tıklayın ya da Alt + " + onayAdi.substring(0, 1) + " tuşlarına basın.", false);
+                    + "\" düğmesine basın (" + EkranDenetleyici.kisayolMetni(onayAdi) + ").", false);
             AltPencere.boyutunuUydur(sonuc);
             return;
         }
@@ -169,8 +169,8 @@ public class GerekcePenceresiDenetleyici {
         }
         else {
             alanAdi.setText(alanAdiMetni + " (isteğe bağlı)");
-            ipucu.setText("Boş bırakılabilir. Yazdıysanız Enter kaydeder; boşken düğmeye basın (Alt + "
-                    + onayMetni.substring(0, 1) + "). Shift + Enter yeni satır açar, Esc vazgeçer.");
+            ipucu.setText("Boş bırakılabilir. Yazdıysanız Enter kaydeder; boşken düğmeye basın ("
+                    + EkranDenetleyici.kisayolMetni(onayMetni) + "). Shift + Enter yeni satır açar, Esc vazgeçer.");
         }
         gerekce.requestFocus();
     }

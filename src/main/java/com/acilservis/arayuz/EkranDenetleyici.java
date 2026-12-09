@@ -248,6 +248,18 @@ public abstract class EkranDenetleyici {
     }
 
     /**
+     * Düğmenin harf kısayolunu yazı olarak verir: düğme yazısının ilk harfi, başında "Alt + ". Onay ve
+     * gerekçe pencereleri düğmenin yazısına "_" koyarak bu kısayolu kurar. Boşluklar bölünmez boşluktur
+     * (\u00A0): satır sonunda "Alt +" ile harf ayrı satırlara düşmesin.
+     *
+     * @param dugmeYazisi düğmenin yazısı, ör. "Geri yükle"
+     * @return ör. "Alt + G"
+     */
+    static String kisayolMetni(String dugmeYazisi) {
+        return "Alt\u00A0+\u00A0" + dugmeYazisi.substring(0, 1);
+    }
+
+    /**
      * Uyarı işareti kurar: çerçeveli, büyük harfli kısa sözcük (ör. "SÜRE HEDEFİ AŞILDI",
      * "ALERJİ", "KİMLİĞİ BİLİNMİYOR", "öneriden az acil"). Triyaj rengi taşımaz; böylece
      * bir düzeyle karışmaz. Tabloya, karta ya da satıra eklenebilir.

@@ -34,8 +34,8 @@
             <Insets top="10.0"/>
         </VBox.margin>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button fx:id="vazgecDugmesi" cancelButton="true" defaultButton="true" minWidth="-Infinity" mnemonicParsing="false"
-                onAction="#onVazgecClick" styleClass="ikincil-dugme" text="Vazgeç"/>
+        <Button fx:id="vazgecDugmesi" cancelButton="true" defaultButton="true" minWidth="-Infinity"
+                mnemonicParsing="false" onAction="#onVazgecClick" styleClass="ikincil-dugme" text="Vazgeç"/>
         <Button fx:id="onayDugmesi" minWidth="-Infinity" mnemonicParsing="true"
                 onAction="#onOnaylaClick" styleClass="birincil-dugme" text="Onayla"/>
     </HBox>

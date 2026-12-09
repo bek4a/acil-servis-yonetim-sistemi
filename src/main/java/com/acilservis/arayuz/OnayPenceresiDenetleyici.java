@@ -65,8 +65,8 @@ public class OnayPenceresiDenetleyici {
             denetleyici.aciklama.setText(aciklamaMetni);
             // "_" harf kısayolunu işaretler: "_Geri yükle" -> Alt + G (düğmede altı çizili G).
             denetleyici.onayDugmesi.setText("_" + onayMetni);
-            denetleyici.ipucu.setText("Enter ve Esc vazgeçer. Onaylamak için \"" + onayMetni
-                    + "\" düğmesine tıklayın ya da Alt + " + onayMetni.substring(0, 1) + " tuşlarına basın.");
+            denetleyici.ipucu.setText("Enter ve Esc vazgeçer. Onaylamak için \"" + onayMetni + "\" düğmesine basın "
+                    + "(" + EkranDenetleyici.kisayolMetni(onayMetni) + ").");
             denetleyici.vazgecDugmesi.requestFocus();
             pencere.goster();
             return denetleyici.onaylandi;

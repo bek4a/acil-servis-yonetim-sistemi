@@ -12,12 +12,11 @@ import java.util.Date;
  * GÖREVİ : Hastayı takip eden dört ekranın (Bekleme listesi, Muayene, Özet, Yataklar) ve hasta
  *          kartının ortak metinlerini kurar: süre hedefinin ne kadar aşıldığı, süre hedefi
  *          durumu ("hedef içinde muayeneye alındı" ...), uzun bekleme eşiğinin açıklaması, bir
- *          günden uzun süreler ("1 gün 3 sa"), tablodaki hasta adı (kimliği bilinmeyen hasta için
- *          geçici numara), hasta geçmişinin tek satırlık özeti.
+ *          günden uzun süreler ("1 gün 3 sa"), hasta geçmişinin tek satırlık özeti. (Tablodaki kısa
+ *          hasta adı bütün ekranlarda ortak olduğu için Bicim.kisaKimlik'tedir.)
  * KAVRAM : static yardımcı metotlar, private yapıcı                     Slide01 s.41-43, s.47-54
  * KAVRAM : Date ve getTime() -> iki an arasındaki milisaniye             Slide01 s.36-37
  * KAVRAM : Referans ve null -> muayene zamanı yoksa getMuayeneZamani() null döner  Slide01 s.28-31
- * KAVRAM : instanceof -> kimliği bilinmeyen hastanın kendine özgü bilgisi  Slide02 s.37
  * KAVRAM : ArrayList üzerinde klasik for döngüsü                         Slide01 s.81-88
  * İLİŞKİ : Basvuru (hedefAsildiMi, hedefIcindeMuayeneEdildiMi, zamanlar), Triyaj (hedefDakika,
  *          hedefMetni), Bicim (dakikaMetni, kisaDuzeyAdi), BeklemeDenetleyici, OzetDenetleyici,

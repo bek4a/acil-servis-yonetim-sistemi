@@ -513,7 +513,9 @@ public class AnaPencereDenetleyici {
         tuslar.add("Ctrl + artı / eksi / 0");
         isler.add("Yazı boyutunu büyüt / küçült / %100'e döndür (şu an " + OlcekliKok.olcekMetni() + ")");
         tuslar.add("Enter");
-        isler.add("Formun ana düğmesi (Kaydet, Ekle ...)");
+        isler.add("Ana düğme (onay penceresinde: Vazgeç)");
+        tuslar.add("Alt + harf");
+        isler.add("Altı çizili harfli düğme; onayı bununla verin");
         tuslar.add("Esc");
         isler.add("Formu temizle; açık bir pencereyi kapat");
         tuslar.add("Tab / Shift + Tab");
