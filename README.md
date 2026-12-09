@@ -83,7 +83,9 @@ mvnw.cmd javafx:run -Djavafx.args=sunum
 
 ### İndirilen tek dosyadan
 
-Sitedeki **acil-servis.jar** (11,6 MB) JavaFX'i içinde taşır. Çift tıklamak yeter; ya da:
+İndirme bağlantısı: <https://bek4a.github.io/acil-servis-yonetim-sistemi/indir/acil-servis.jar>
+(11,6 MB). Aynı dosya depoda [`docs/indir/acil-servis.jar`](docs/indir/acil-servis.jar) yolundadır.
+JavaFX'i içinde taşır; Java 17 ya da daha yenisi yeter. Çift tıklamak yeter; ya da:
 
 ```bat
 java -jar acil-servis.jar
@@ -93,6 +95,9 @@ java -jar acil-servis.jar pano
 java -jar acil-servis.jar pano tanitim
 ```
 
+`pano tanitim` klasör verilmezse sistemin geçici klasöründeki `acil-servis-tanitim` klasörünü
+kullanır; bu klasör silinmez, tanıtımın verileri sonraki açılışa kalır.
+
 Dosya Windows, Linux ve Apple işlemcili Mac için JavaFX kitaplıklarını içerir. Intel işlemcili
 Mac için `pom.xml`'deki `javafx.mac.siniflandirici` değeri `mac` yapılıp yeniden üretilmelidir.
 
@@ -100,6 +105,10 @@ Windows'ta çift tıklama açmazsa: dosyanın klasöründe adres çubuğuna `cmd
 `java -jar acil-servis.jar` yazın. "java tanınmıyor" diyorsa Java kurulu değildir. Komutla açılıp
 çift tıklamayla açılmıyorsa `.jar` uzantısı başka bir programa bağlıdır; sağ tık, **Birlikte aç**,
 Java.
+
+Komut satırında her açılışta görünen `WARNING: Unsupported JavaFX configuration: classes were loaded
+from unnamed module` uyarısı zararsızdır: JavaFX'in modül olarak değil, JAR'ın içinden düz sınıf
+olarak yüklendiğini söyler; program yine açılır.
 
 Tek dosyayı kaynak koddan üretmek için:
 
@@ -119,7 +128,8 @@ sitenin indirme bağlantısı için `docs/indir/acil-servis.jar` adıyla kopyala
 **Sunum kipi** (`sunum` argümanı ya da `-Dsunum=true`): her açılışta sistemin geçici klasöründe
 yeni bir klasör açılır ve sabit bir nöbetle doldurulur: son altı saate yayılmış 30 başvuru, her
 triyaj düzeyi ve her durum, süresi aşılmış iki Kırmızı 2 hasta, kimliği bilinmeyen bir hasta, üç
-dolu gözlem yatağı. Altta "SUNUM KİPİ: geçici veri" yazar. Gerçek `veri` klasörüne dokunulmaz;
+dolu gözlem yatağı; ayrıca geri dönen bir hastanın dünkü başvurusu (konsolda "Sunum kipi: 31
+başvuru" yazar). Altta "SUNUM KİPİ: geçici veri" yazar. Gerçek `veri` klasörüne dokunulmaz;
 program kapanınca geçici klasör silinir.
 
 **Konsol menüsü** (`konsol [klasör]`): açılışta kullanıcı adı ve şifre sorulur (üç deneme).
@@ -176,7 +186,7 @@ macOS'ta `Ctrl` yerine `Cmd`. Panoda: `F2` sıradakini çağırır, `Esc` seçim
 
 Program, çalıştırıldığı klasörde (çalışma klasörü) `veri` adlı bir klasör açar. IntelliJ'de ve
 `mvnw` ile bu depo klasörüdür; çift tıklanan JAR'da genellikle JAR'ın bulunduğu klasördür. Tam yol
-uygulamanın **Sistem bilgisi** ekranında yazar. `veri` klasörü depoya girmez (`.gitignore`).
+**Sistem bilgisi** ekranında yazar; bu ekran yalnızca yönetici hesabının (`elif`) menüsündedir. `veri` klasörü depoya girmez (`.gitignore`).
 
 | Yol | İçerik |
 | --- | --- |
@@ -211,7 +221,7 @@ sistemin geçici klasöründe her seferinde yeni bir klasör kullanır (`Geçici
 iş bitince onu siler; gerçek `veri` klasörüne dokunulmaz. Son satır toplamı verir; bugün:
 
 ```
-TOPLAM: 666 geçti, 0 kaldı
+TOPLAM: 667 geçti, 0 kaldı
 ```
 
 Bir sınama kalırsa program 1 çıkış koduyla biter.
