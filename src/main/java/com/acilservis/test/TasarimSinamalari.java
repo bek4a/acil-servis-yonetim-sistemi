@@ -11,6 +11,7 @@ import com.acilservis.model.Durum;
 import com.acilservis.model.Hasta;
 import com.acilservis.model.KimligiBilinmeyenHasta;
 import com.acilservis.model.Oran;
+import com.acilservis.model.Raporlanabilir;
 import com.acilservis.model.Triyaj;
 import com.acilservis.model.TriyajKaydi;
 import com.acilservis.model.VitalBulgu;
@@ -244,15 +245,24 @@ public class TasarimSinamalari {
     }
 
     /**
-     * Yeniden yüklemede geri alma geçmişinin silindiğini sınar (eski nesnelere ait kayıtlar).
+     * İki başvurunun kayıtları karışıkken geri almanın başvurunun EN SON kaydını bulduğunu
+     * (GeriAlmaGecmisi.sonKayitYeri, lastIndexOf) ve yeniden yüklemede geri alma geçmişinin
+     * silindiğini sınar (eski nesnelere ait kayıtlar).
      *
      * @param yonetim kayıt görevlisi oturumu açık sistem (sınamanın sonunda kapatılır)
      * @throws AcilServisHatasi beklenmeyen bir işlem reddedilirse
      */
     private static void geriAlmaGecmisiSinamasi(AcilServisYonetimi yonetim) throws AcilServisHatasi {
         Basvuru b = yonetim.hastaKaydet(TestCalistirici.TC_1, "Ayşe", "Yılmaz", "Baş ağrısı", Basvuru.AYAKTAN);
+        Basvuru b2 = yonetim.hastaKaydet(TestCalistirici.TC_2, "Mehmet", "Demir", "Öksürük", Basvuru.AYAKTAN);
         yonetim.girisYap("isil", SIFRE);
         yonetim.triyajYap(b.getProtokolNo(), Triyaj.YESIL, null);
+        yonetim.triyajYap(b2.getProtokolNo(), Triyaj.SARI_2, null);
+        yonetim.yenidenTriyajYap(b.getProtokolNo(), Triyaj.KIRMIZI_2, new VitalBulgu(37.0, 125, 95, 60, 26, 91),
+                "Bekleme alanında nefes darlığı arttı");
+        yonetim.geriAl(b.getProtokolNo());
+        denetle("Geri alma: kayıtlar karışıkken başvurunun en son kaydı geri alınır (lastIndexOf); öbürü değişmez",
+                b.getTriyajKodu() == Triyaj.YESIL && b2.getTriyajKodu() == Triyaj.SARI_2);
         yonetim.kapat();
         yonetim.veriyiYukle();
         yonetim.girisYap("isil", SIFRE);
@@ -293,6 +303,16 @@ public class TasarimSinamalari {
         alanlar[1] = "Değişti";
         denetle("RaporSatiri değişmezdir: verilen dizi sonradan değişse de satır değişmez",
                 satir.raporSatiri().equals("1 | Ayşe") && satir.raporAlanlari()[1].equals("Ayşe"));
+        // Anonim sınıf yalnızca raporAlanlari'nı yazar; raporSatiri arayüzün default gövdesinden gelir.
+        Raporlanabilir yalnizAlanlar = new Raporlanabilir() {
+            @Override
+            public String[] raporAlanlari() {
+                String[] alanlar = {"A", "B", "C"};
+                return alanlar;
+            }
+        };
+        denetle("Raporlanabilir.raporSatiri default metottur: yazmayan sınıf sütunları \" | \" ile birleşik alır",
+                yalnizAlanlar.raporSatiri().equals("A | B | C"));
         boolean bicimHatasi = false;
         try {
             RaporYazici.olustur(9);
@@ -394,7 +414,8 @@ public class TasarimSinamalari {
         denetle("Nöbet devri: özet; gelen başvuru, Kırmızı 2 hedef oranı (Tebliğ Ek-4), nöbet süresi proje varsayımı",
                 html.contains("<td>Gelen başvuru</td><td>3 (ambulansla 1, ayaktan 2; hatalı kayıtlar hariç)</td>")
                         && html.contains("gelişten 10 dakika içinde muayene (hedef Tebliğ Ek-4; gelişten ölçmek proje yorumu)")
-                        && html.contains("8 saat (proje varsayımı)"));
+                        && html.contains("8 saat (proje varsayımı)")
+                        && html.contains("<td>Gelişten triyaja, standart sapma</td>"));
         String csv = icerik(yonetim.nobetDevirRaporuYaz(RaporYazici.CSV));
         // Kayıtta ";" virgüle çevrilir (dosya ayracı); tırnak kalır ve CSV'de alan tırnaklanır.
         denetle("Nöbet devri (CSV): şikâyetteki tırnak, tırnaklı alanda ikilenerek bozulmadan saklanır",
@@ -438,6 +459,11 @@ public class TasarimSinamalari {
         SureIstatistigi s2 = SureIstatistigi.hesapla(cift, 4);
         denetle("Medyan (çift adet, dizinin ilk 4 gözü): 5, 6, 7, 8 -> 6,5; verilen dizi değişmez",
                 s2.getMedyan() == 6.5 && s2.getAdet() == 4 && cift[0] == 8 && cift[4] == 99);
+        long[] dagilim = {2, 4, 4, 4, 5, 5, 7, 9};
+        SureIstatistigi s3 = SureIstatistigi.hesapla(dagilim, 8);
+        denetle("Standart sapma (Math.sqrt): 2, 4, 4, 4, 5, 5, 7, 9 -> ortalama 5, sapma 2; rapor metni \"2 dk\"",
+                s3.getOrtalama() == 5 && Math.abs(s3.getStandartSapma() - 2) < 0.001
+                        && s3.standartSapmaMetni().equals("2 dk"));
         SureIstatistigi bos = SureIstatistigi.hesapla(new long[0], 0);
         denetle("Medyan: süre yoksa \"veri yok\"", !bos.veriVarMi() && bos.getMedyan() == SureIstatistigi.VERI_YOK
                 && bos.toString().equals("veri yok"));
