@@ -2,7 +2,9 @@
   DOSYA  : stil.css
   GÖREVİ : Bütün ekranların renklerini, boşluklarını ve yazı boyutlarını tek yerde tanımlar.
            FXML dosyalarında satır içi stil kullanılmaz; görünümü değiştirmek için
-           yalnızca bu dosya düzenlenir (NYP_JavaFx s.19-23'teki dış CSS yöntemi).
+           yalnızca bu dosya düzenlenir (NYP_JavaFx s.19-23'teki dış CSS yöntemi). Tek
+           istisna, labdaki satır içi yolu (s.23, s.29) göstermek için giris.fxml'deki
+           açıklama paragrafının satır aralığıdır.
   KAVRAM : Dış CSS dosyası ve stylesheets ile bağlama; -fx-background-color gibi JavaFX
            özellikleri                                                   NYP_JavaFx s.19-23
   İLİŞKİ : Her FXML dosyasının kök öğesi stylesheets="@stil.css" ile bu dosyaya bağlıdır.

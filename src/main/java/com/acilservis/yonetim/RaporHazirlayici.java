@@ -289,6 +289,7 @@ class RaporHazirlayici {
             rapor.ozetEkle("Sonuç: " + Durum.adiniVer(durum), String.valueOf(sonuclar[durum]));
         }
         rapor.ozetEkle("Gelişten triyaja (bütün düzeyler)", ist.triyajaKadarSure(IstatistikHesaplayici.TUM_DUZEYLER).toString());
+        rapor.ozetEkle("Gelişten triyaja, standart sapma", ist.triyajaKadarSure(IstatistikHesaplayici.TUM_DUZEYLER).standartSapmaMetni());
         rapor.ozetEkle("Gelişten muayeneye, Kırmızı 1", ist.muayeneyeKadarSure(Triyaj.KIRMIZI_1).toString());
         rapor.ozetEkle("Gelişten muayeneye, Kırmızı 2", ist.muayeneyeKadarSure(Triyaj.KIRMIZI_2).toString());
         Oran oran = ist.kirmizi2HedefOrani();

@@ -1742,7 +1742,7 @@ public class AcilServisYonetimi {
      * önceki değişikliğe döner. Geri alma kayıtları yalnızca bellekte tutulur; program
      * kapanınca silinir.
      * AKIŞ:
-     *   1) bu başvurunun en son kaydı geri alma geçmişinde sondan başa doğru aranır,
+     *   1) bu başvurunun en son kaydı geri alma geçmişinde lastIndexOf ile bulunur,
      *   2) değişikliği yapan işlemin yetkisi denetlenir,
      *   3) kapanmış başvuru yeniden açılacaksa hastanın başka açık başvurusu olmamalı,
      *   4) eski halde hasta bir yataktaysa ve o yatağa bu arada başka hasta yattıysa durulur,

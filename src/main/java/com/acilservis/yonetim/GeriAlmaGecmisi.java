@@ -11,6 +11,7 @@ import java.util.ArrayList;
  *          kayıtlar yalnızca bellekte durur, program kapanınca silinir.
  * KAVRAM : İç sınıf -> DegisiklikKaydi yalnızca bu sınıfın içinde kullanılır   Slide05 s.18-22
  * KAVRAM : ArrayList                                                    Slide01 s.81-88
+ * KAVRAM : ArrayList.lastIndexOf -> başvurunun EN SON kaydının yeri     Slide01 s.81
  * KAVRAM : Kapsülleme -> liste private; dışarı yalnızca tek tek bilgi verilir  Slide01 s.47-54
  * KAVRAM : Sınıf tasarımı, sorumlulukları ayırmak -> tek işi olan sınıf     Slide04 s.39-40
  * İLİŞKİ : AcilServisYonetimi (ekler, geriAl'da arar ve siler); IslemOncesi (kaydı başarısız
@@ -35,19 +36,20 @@ class GeriAlmaGecmisi {
     }
 
     /**
-     * Başvurunun en son kaydını sondan başa doğru arar.
+     * Başvurunun en son kaydını bulur. Kayıtların protokol numaraları aynı sırayla bir listeye
+     * alınır; lastIndexOf listede eşit olan SON elemanın yerini verir (Slide01 s.81). Liste
+     * eskiden yeniye dizili olduğu için bu, başvurunun en son değişikliğidir.
      *
      * @param protokolNo başvurunun protokol numarası
      * @return kaydın listedeki yeri; bu başvurunun kaydı yoksa -1
      */
     int sonKayitYeri(int protokolNo) {
-        // Sondan başa: en son yapılan değişiklik önce bulunur.
-        for (int i = kayitlar.size() - 1; i >= 0; i--) {
-            if (kayitlar.get(i).getOncekiHali().getProtokolNo() == protokolNo) {
-                return i;
-            }
+        ArrayList<Integer> protokoller = new ArrayList<Integer>();
+        for (int i = 0; i < kayitlar.size(); i++) {
+            protokoller.add(kayitlar.get(i).getOncekiHali().getProtokolNo());
         }
-        return -1;
+        // lastIndexOf(Object) ister: int, Integer nesnesine çevrilip equals ile karşılaştırılır.
+        return protokoller.lastIndexOf(Integer.valueOf(protokolNo));
     }
 
     /**

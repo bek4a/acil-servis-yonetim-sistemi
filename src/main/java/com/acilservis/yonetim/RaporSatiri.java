@@ -9,6 +9,8 @@ import com.acilservis.model.Raporlanabilir;
  *          raporAlanlari'nda olmayan sütunlar gerektiğinde RaporHazirlayici bunu kullanır.
  * KAVRAM : Arayüzü uygulama -> "implements Raporlanabilir"; rapor yazıcı bu satırı da
  *          başvuru ve personel gibi Raporlanabilir türünden alır          Slide04 s.17-22
+ * KAVRAM : Arayüzün default metodu -> raporSatiri burada yazılmaz, Raporlanabilir'deki gövde
+ *          (sütunları " | " ile birleştirir) hazır gelir                 JavaInterface s.4, s.6
  * KAVRAM : Değişmez sınıf -> final alan, dizi yapıcıda kopyalanır, getter kopya verir
  *                                                                        Slide01 s.57-59
  * İLİŞKİ : RaporHazirlayici (oluşturur), RaporBolumu (tutar), RaporYazici (yazar).
@@ -33,23 +35,6 @@ public final class RaporSatiri implements Raporlanabilir {
     }
 
     /**
-     * Raporlanabilir arayüzünden gelen metot: sütunlar " | " ile birleştirilir.
-     *
-     * @return tek satırlık metin
-     */
-    @Override
-    public String raporSatiri() {
-        String satir = "";
-        for (int i = 0; i < alanlar.length; i++) {
-            if (i > 0) {
-                satir = satir + " | ";
-            }
-            satir = satir + alanlar[i];
-        }
-        return satir;
-    }
-
-    /**
      * Raporlanabilir arayüzünden gelen metot.
      *
      * @return sütunların kopyası
@@ -63,7 +48,7 @@ public final class RaporSatiri implements Raporlanabilir {
         return kopya;
     }
 
-    /** @return raporSatiri() ile aynı */
+    /** @return raporSatiri() ile aynı (Raporlanabilir'deki default gövde) */
     @Override
     public String toString() {
         return raporSatiri();

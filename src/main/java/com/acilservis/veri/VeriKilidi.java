@@ -20,6 +20,7 @@ import java.util.Scanner;
  *          bir kilit görürse açılmaz. Program düzgün kapanınca kilidi kaldırır.
  *          Dosya: veri.kilit   Satır: kimlik;kullanıcı;zaman(ms)
  * KAVRAM : File sınıfı -> exists, delete, getName                  Slide03 s.43-46
+ * KAVRAM : File.canRead / canWrite -> kilitten önce veri klasörünün izinlerine bakılır  Slide03 s.44-45
  * KAVRAM : PrintWriter ile yazma, Scanner ile okuma, try-with-resources  Slide03 s.48-50
  * KAVRAM : Random -> her nesneye kendine özgü bir kimlik            Slide01 s.38-39
  * KAVRAM : Özel istisna -> VeriKilitliHatasi                       Slide03 s.40-41
@@ -121,6 +122,9 @@ public class VeriKilidi {
             throw new VeriDosyasiHatasi(DOSYA_ADI, "veri klasörü oluşturulamadı ("
                     + klasor.getAbsolutePath() + "); bu klasöre yazma izni olmayabilir", null);
         }
+        if (klasor != null && izinEksigi(klasor) != null) {
+            throw new VeriDosyasiHatasi(DOSYA_ADI, izinEksigi(klasor), null);
+        }
         try {
             // SLAYT DIŞI: File.createNewFile. "exists() ile bak, sonra oluştur" iki ayrı adımdır;
             // arada başka bir program da oluşturabilir. createNewFile ikisini tek adımda yapar:
@@ -135,6 +139,33 @@ public class VeriKilidi {
         }
         yaz();
         bende = true;
+    }
+
+    /**
+     * Veri klasörünün okuma ve yazma iznine bakar (File.canRead, File.canWrite; Slide03 s.44-45).
+     * Böylece "veri klasörüne yazılamıyor" mesajı "izin olmayabilir" diye tahmin etmek yerine
+     * hangi iznin eksik olduğunu söyler.
+     * NEDEN: Windows klasörlerde çoğu zaman yalnızca "salt okunur" işaretine bakar ve izni
+     * olmayan klasöre de true diyebilir; o durumda yeniKilitOlustur'daki createNewFile hatası
+     * yine yakalanır, bu denetim onun yerine geçmez, önüne geçer.
+     *
+     * @param klasor veri klasörü
+     * @return eksik izni anlatan metin; iki izin de varsa null
+     */
+    public static String izinEksigi(File klasor) {
+        boolean okunur = klasor.canRead();
+        boolean yazilir = klasor.canWrite();
+        if (okunur && yazilir) {
+            return null;
+        }
+        String eksik = "yazma";
+        if (!okunur && !yazilir) {
+            eksik = "okuma ve yazma";
+        }
+        else if (!okunur) {
+            eksik = "okuma";
+        }
+        return "veri klasöründe " + eksik + " izni yok (" + klasor.getAbsolutePath() + ")";
     }
 
     /**

@@ -10,12 +10,16 @@ import java.util.Arrays;
  * KAVRAM : Değişmez sınıf -> final alanlar, setter yok                     Slide01 s.57-59
  * KAVRAM : Arrays.sort ile sıralama (medyan için)                         Slide04 s.27
  * KAVRAM : static fabrika metodu -> nesne hesapla(...) ile kurulur        Slide01 s.41-43
+ * KAVRAM : Math.sqrt -> standart sapma (varyansın karekökü)            JavaInterface s.8
  * İLİŞKİ : IstatistikHesaplayici (oluşturur), RaporHazirlayici (rapora yazar).
  * NEDEN  : Medyan, sıralanmış listenin ortasındaki değerdir; ortalamadan farkı, birkaç çok uzun
  *          bekleyişin onu büyütmemesidir. Ör. 5, 6, 7, 8, 120 dakikada ortalama 29,2 dakika
  *          "herkes yarım saat bekledi" gibi görünür; medyan 7 dakika ise hastaların yarısının
  *          7 dakikadan az beklediğini doğru söyler. Bu yüzden ikisi birlikte verilir.
  *          Adet çiftse ortadaki iki değerin ortalaması alınır (5, 6, 7, 8 -> 6,5).
+ * NEDEN  : Standart sapma sürelerin ortalamadan ne kadar dağıldığını söyler: küçükse hastalar
+ *          birbirine yakın sürelerde, büyükse kimi çok kısa kimi çok uzun beklemiştir. Nöbetin
+ *          kendi hastaları anlatıldığı için n'ye bölünür (örneklem değil, hastaların tamamı).
  */
 public final class SureIstatistigi {
 
@@ -27,6 +31,7 @@ public final class SureIstatistigi {
     private final double ortalama;
     private final long enKisa;
     private final long enUzun;
+    private final double standartSapma;
 
     /**
      * private: nesne yalnızca hesapla() ile kurulur; hesaplanmamış değerlerle nesne olmaz.
@@ -36,13 +41,16 @@ public final class SureIstatistigi {
      * @param ortalama ortalama, dakika
      * @param enKisa   en kısa süre, dakika
      * @param enUzun   en uzun süre, dakika
+     * @param standartSapma standart sapma, dakika
      */
-    private SureIstatistigi(int adet, double medyan, double ortalama, long enKisa, long enUzun) {
+    private SureIstatistigi(int adet, double medyan, double ortalama, long enKisa, long enUzun,
+                            double standartSapma) {
         this.adet = adet;
         this.medyan = medyan;
         this.ortalama = ortalama;
         this.enKisa = enKisa;
         this.enUzun = enUzun;
+        this.standartSapma = standartSapma;
     }
 
     /**
@@ -51,7 +59,8 @@ public final class SureIstatistigi {
      *   1) süre yoksa "veri yok" nesnesi döner,
      *   2) dizinin ilk "adet" elemanı yeni bir diziye kopyalanır (verilen dizi değişmesin) ve
      *      Arrays.sort ile küçükten büyüğe sıralanır,
-     *   3) medyan ortadan, en kısa ve en uzun iki uçtan okunur, ortalama toplamdan hesaplanır.
+     *   3) medyan ortadan, en kısa ve en uzun iki uçtan okunur, ortalama toplamdan hesaplanır,
+     *   4) standart sapma: farkların karelerinin ortalamasının karekökü (Math.sqrt).
      *
      * @param sureler süreler, dakika (dizi adet'ten uzun olabilir; fazlası kullanılmaz)
      * @param adet    dizideki geçerli süre sayısı
@@ -59,7 +68,7 @@ public final class SureIstatistigi {
      */
     public static SureIstatistigi hesapla(long[] sureler, int adet) {
         if (adet == 0) {
-            return new SureIstatistigi(0, VERI_YOK, VERI_YOK, (long) VERI_YOK, (long) VERI_YOK);
+            return new SureIstatistigi(0, VERI_YOK, VERI_YOK, (long) VERI_YOK, (long) VERI_YOK, VERI_YOK);
         }
         long[] sirali = new long[adet];
         long toplam = 0;
@@ -76,7 +85,13 @@ public final class SureIstatistigi {
             // Çift adette ortadaki iki değer: (adet/2 - 1) ve (adet/2) indisleri.
             medyan = (sirali[adet / 2 - 1] + sirali[adet / 2]) / 2.0;
         }
-        return new SureIstatistigi(adet, medyan, (double) toplam / adet, sirali[0], sirali[adet - 1]);
+        double ortalama = (double) toplam / adet;
+        double kareToplami = 0;
+        for (int i = 0; i < adet; i++) {
+            kareToplami += (sirali[i] - ortalama) * (sirali[i] - ortalama);
+        }
+        return new SureIstatistigi(adet, medyan, ortalama, sirali[0], sirali[adet - 1],
+                Math.sqrt(kareToplami / adet));
     }
 
     /** @return süre sayısı */
@@ -102,6 +117,19 @@ public final class SureIstatistigi {
     /** @return en uzun süre, dakika; süre yoksa -1 */
     public long getEnUzun() {
         return enUzun;
+    }
+
+    /** @return standart sapma, dakika; süre yoksa VERI_YOK */
+    public double getStandartSapma() {
+        return standartSapma;
+    }
+
+    /** @return ör. "45,4 dk" ya da "veri yok" (raporun özetinde ayrı bir sayı olarak yazılır) */
+    public String standartSapmaMetni() {
+        if (adet == 0) {
+            return "veri yok";
+        }
+        return birOndalik(standartSapma) + " dk";
     }
 
     /** @return süre varsa true */

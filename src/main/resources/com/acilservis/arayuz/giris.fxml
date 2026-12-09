@@ -13,6 +13,7 @@
            - sol şeritte "SUNUM KİPİ: geçici veri" işareti (yalnızca sunum kipinde).
   KAVRAM : FXML ile görünüm (MVC'deki View): kök öğedeki fx:controller denetleyiciyi, fx:id
            denetleyicideki @FXML alanını, onAction="#..." olay metodunu bağlar  NYP_JavaFx s.8, s.11-12, s.30-35
+  KAVRAM : Satır içi stil -> style="-fx-...": soldaki açıklama paragrafının satır aralığı  NYP_JavaFx s.23, s.29
   İLİŞKİ : fx:controller ile GirisDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
            fx:id verilen her öğe denetleyicide aynı adlı @FXML alanına karşılık gelir;
            "sonuc" etiketi üst sınıf EkranDenetleyici'deki alana bağlanır.
@@ -52,7 +53,9 @@
             </padding>
             <Label styleClass="giris-marka" text="ACİL SERVİS"/>
             <Label styleClass="giris-marka-alt" text="Yönetim Sistemi"/>
-            <Label styleClass="giris-aciklama" wrapText="true"
+            <!-- Satır içi stil (style="..."): labdaki doğrudan yol, projede yalnızca burada bir kez.
+                 Öbür her yer stil.css'teki sınıfları kullanır; görünüm tek dosyadan değişir. -->
+            <Label styleClass="giris-aciklama" wrapText="true" style="-fx-line-spacing: 4;"
                    text="Hasta kaydı, triyaj, muayene sırası ve gözlem yatakları tek yerden izlenir. Bekleme sırası önce triyaj düzeyine, düzeyler eşitse geliş zamanına göre kurulur.">
                 <VBox.margin>
                     <Insets top="28.0"/>
