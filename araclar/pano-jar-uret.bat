@@ -5,7 +5,7 @@ REM
 REM GÖREVİ : Projenin web sitesindeki canlı bekleme panosu (docs\pano.html) için
 REM          docs\pano\acil-pano.jar dosyasını üretir. JAR yalnızca panonun
 REM          ihtiyaç duyduğu paketleri içerir:
-REM            com.acilservis.model, istisna, veri, yonetim, pano
+REM            com.acilservis.model, istisna, veri, triyaj, yonetim, pano
 REM          ve panonun kullandığı yazı tiplerini (Hind, Overpass Mono) lisans
 REM          metinleriyle birlikte. JavaFX, konsol menüsü ve öbür paketler girmez;
 REM          JAR'ın ana sınıfı com.acilservis.pano.BeklemePanosu'dur.
@@ -96,7 +96,7 @@ set "LISTE=%CALISMA%\kaynaklar.txt"
 type nul > "%LISTE%"
 set /a SAYI=0
 set "EKSIK="
-for %%P in (model istisna veri yonetim pano) do call :paket_ekle %%P
+for %%P in (model istisna veri triyaj yonetim pano) do call :paket_ekle %%P
 if defined EKSIK goto liste_hatasi
 echo Derlenecek kaynak dosyası: %SAYI%
 

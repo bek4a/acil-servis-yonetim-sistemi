@@ -5,7 +5,7 @@
 # GÖREVİ : Projenin web sitesindeki canlı bekleme panosu (docs/pano.html) için
 #          docs/pano/acil-pano.jar dosyasını üretir. JAR yalnızca panonun
 #          ihtiyaç duyduğu paketleri içerir:
-#            com.acilservis.model, istisna, veri, yonetim, pano
+#            com.acilservis.model, istisna, veri, triyaj, yonetim, pano
 #          ve panonun kullandığı yazı tiplerini (Hind, Overpass Mono) lisans
 #          metinleriyle birlikte. JavaFX, konsol menüsü ve öbür paketler girmez;
 #          JAR'ın ana sınıfı com.acilservis.pano.BeklemePanosu'dur.
@@ -44,7 +44,7 @@ FONT_YOLU="com/acilservis/arayuz/fontlar"
 CIKTI_KLASORU="$DEPO/docs/pano"
 CIKTI="$CIKTI_KLASORU/acil-pano.jar"
 ANA_SINIF="com.acilservis.pano.BeklemePanosu"
-PAKETLER="model istisna veri yonetim pano"
+PAKETLER="model istisna veri triyaj yonetim pano"
 
 for komut in javac jar; do
     if ! command -v "$komut" >/dev/null 2>&1; then
