@@ -14,7 +14,7 @@
            alanlarda Enter "Kaydet"i (defaultButton) çalıştırır; Esc formu temizler (ana pencere
            escTusunaBasildi'yı çağırır). Alt + harf: _Kaydet, _Temizle, _Hastayı bul, Kimliği
            _bilinmeyen hasta, _Geçmişi göster (kutuda) (altı çizili harf Alt basılıyken görünür).
-  SLAYT DIŞI: GridPane, ColumnConstraints, HBox, Region, ComboBox, RadioButton, ToggleGroup,
+  SLAYT DIŞI: GridPane, ColumnConstraints, HBox, ComboBox, RadioButton, ToggleGroup,
            fx:include. GridPane etiketleri ve alanları sütunlarda hizalar (dört alerji seçeneği de
            iki satırlık küçük bir GridPane'dedir, dar pencerede de sığsın diye). Kan grubu sabit bir
            listeden seçildiği için ComboBox; geliş şekli ve alerji durumunda yalnızca biri seçilebildiği
@@ -33,7 +33,6 @@
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox prefWidth="1032.0" styleClass="ekran" stylesheets="@stil.css"
@@ -42,8 +41,9 @@
 
     <HBox alignment="CENTER_LEFT" spacing="16.0">
         <Label minWidth="-Infinity" styleClass="baslik" text="Hasta kayıt"/>
-        <Label styleClass="aciklama" text="Daha önce gelmiş hasta T.C. numarasıyla ya da adıyla bulunur"/>
-        <Region HBox.hgrow="ALWAYS"/>
+        <!-- Dar pencerede kesilmesin diye satıra kırılır -->
+        <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="aciklama" wrapText="true" HBox.hgrow="ALWAYS"
+               text="Daha önce gelmiş hasta T.C. numarasıyla ya da adıyla bulunur"/>
         <Button fx:id="kimligiBilinmeyenDugmesi" minWidth="-Infinity" onAction="#onKimligiBilinmeyenClick"
                 styleClass="ikincil-dugme" text="Kimliği _bilinmeyen hasta…"/>
     </HBox>
@@ -60,18 +60,22 @@
 
     <HBox spacing="20.0">
         <!-- Sol: başvuru formu -->
-        <VBox minWidth="520.0" spacing="12.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
+        <!-- prefWidth küçük tutulur: uzun ipucu satırı formun genişliğini büyütüp arama kartını
+             daraltmasın; artan genişliği form alır (hgrow). -->
+        <VBox minWidth="500.0" prefWidth="560.0" spacing="12.0" styleClass="kart, kart-sik" HBox.hgrow="ALWAYS">
             <HBox alignment="CENTER_LEFT" spacing="12.0">
                 <Label minWidth="-Infinity" styleClass="kart-baslik" text="Başvuru bilgileri"/>
                 <Label fx:id="kayitliHastaNotu" managed="false" styleClass="gelis-etiketi" visible="false"
                        text="Kayıtlı hasta: kimlik bilgileri kilitli"/>
             </HBox>
-            <GridPane hgap="14.0" vgap="10.0">
+            <!-- Sütunların en küçük genişlikleri 1024 piksellik pencerede de (ya da %125 yazıda) yatay
+                 kaydırma gerekmeden sığacak biçimde seçildi. -->
+            <GridPane hgap="12.0" vgap="10.0">
                 <columnConstraints>
-                    <ColumnConstraints minWidth="104.0" prefWidth="112.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="124.0"/>
-                    <ColumnConstraints minWidth="72.0" prefWidth="80.0"/>
-                    <ColumnConstraints hgrow="ALWAYS" minWidth="124.0"/>
+                    <ColumnConstraints minWidth="100.0" prefWidth="100.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="120.0"/>
+                    <ColumnConstraints minWidth="72.0" prefWidth="72.0"/>
+                    <ColumnConstraints hgrow="ALWAYS" minWidth="126.0"/>
                 </columnConstraints>
 
                 <Label styleClass="alan-adi" text="T.C. kimlik no"/>

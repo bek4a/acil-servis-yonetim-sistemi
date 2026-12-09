@@ -18,7 +18,7 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox minWidth="240.0" prefWidth="300.0" spacing="10.0" styleClass="kart, kart-sik" stylesheets="@stil.css"
+<VBox minWidth="210.0" prefWidth="300.0" spacing="10.0" styleClass="kart, kart-sik" stylesheets="@stil.css"
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acilservis.arayuz.HastaAraDenetleyici">
     <Label styleClass="kart-baslik" text="Kayıtlı hasta ara"/>

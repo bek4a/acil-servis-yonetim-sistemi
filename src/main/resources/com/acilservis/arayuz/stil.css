@@ -1269,13 +1269,14 @@
     -fx-padding: 4 0 4 10;
 }
 
-/* Düzey seçilmeden kaydedilince: beş düğmelik satırın çevresi hata renginde. Genel ".hatali"
-   kuralı ilk düğmenin zeminini boyardı ve kırmızı düzeyle karışırdı; düğme olduğu gibi kalır. */
+/* Düzey seçilmeden kaydedilince: beş düğmelik satırın çevresi hata renginde. Çizgi satırın biraz
+   dışına çizilir (eksi border-insets), düğmelerin yeri değişmez. Genel ".hatali" kuralı ilk
+   düğmenin zeminini boyardı ve kırmızı düzeyle karışırdı; düğme olduğu gibi kalır. */
 .duzey-satiri {
-    -fx-padding: 4;
     -fx-border-color: transparent;
     -fx-border-width: 2;
-    -fx-border-radius: 12;
+    -fx-border-radius: 13;
+    -fx-border-insets: -5;
 }
 
 .duzey-satiri.hatali {

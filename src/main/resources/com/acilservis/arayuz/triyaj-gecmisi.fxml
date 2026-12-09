@@ -7,12 +7,11 @@
            önce: zaman, düzey, ölçüm, yapan, neden, "öneriden az acil" işareti). Satırlar kodda eklenir.
   İLİŞKİ : triyaj.fxml bu dosyayı fx:include ile alır. fx:controller ile TriyajGecmisiDenetleyici'ye
            bağlıdır.
-  SLAYT DIŞI: HBox, Region.
+  SLAYT DIŞI: HBox.
 -->
 
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 
 <VBox spacing="10.0" styleClass="kart, kart-sik" stylesheets="@stil.css"
@@ -20,8 +19,9 @@
       fx:controller="com.acilservis.arayuz.TriyajGecmisiDenetleyici">
     <HBox alignment="BASELINE_LEFT" spacing="12.0">
         <Label minWidth="-Infinity" styleClass="kart-baslik" text="Şimdiki triyaj ve geçmiş"/>
-        <Region HBox.hgrow="ALWAYS"/>
-        <Label fx:id="hedefMetni" minWidth="-Infinity" styleClass="ipucu"/>
+        <!-- Süre hedefi çekirdekten (Triyaj.hedefMetni); dar pencerede satıra kırılır -->
+        <Label fx:id="hedefMetni" alignment="BASELINE_RIGHT" maxWidth="Infinity" minHeight="-Infinity"
+               styleClass="ipucu" textAlignment="RIGHT" wrapText="true" HBox.hgrow="ALWAYS"/>
     </HBox>
     <!-- Her triyaj kaydı için bir satır (TriyajGecmisiDenetleyici.kayitSatiri), en yeni önce -->
     <VBox fx:id="kayitlar"/>

@@ -33,7 +33,8 @@
     <VBox spacing="12.0" styleClass="kart, kart-sik">
         <HBox alignment="BASELINE_LEFT" spacing="12.0">
             <Label minWidth="-Infinity" styleClass="kart-baslik" text="Vital bulgular"/>
-            <Label styleClass="ipucu" text="Gözlemle triyajda altısı da boş bırakılır; ondalıkta virgül ya da nokta"/>
+            <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true" HBox.hgrow="ALWAYS"
+                   text="Gözlemle triyajda altısı da boş bırakılır; ondalıkta virgül ya da nokta"/>
         </HBox>
         <GridPane hgap="16.0" vgap="12.0">
             <columnConstraints>
@@ -90,7 +91,8 @@
     <VBox spacing="10.0" styleClass="kart, kart-sik">
         <HBox alignment="BASELINE_LEFT" spacing="12.0">
             <Label minWidth="-Infinity" styleClass="kart-baslik" text="Triyaj düzeyi"/>
-            <Label styleClass="ipucu" text="Sağlık Bakanlığı renk kodlaması: üç renk, beş düzey; seçimi siz yaparsınız"/>
+            <Label maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true" HBox.hgrow="ALWAYS"
+                   text="Sağlık Bakanlığı renk kodlaması: üç renk, beş düzey; seçimi siz yaparsınız"/>
         </HBox>
         <!-- Düzey seçilmeden kaydedilirse satırın çevresi kırmızı çizilir (stil.css: duzey-satiri) -->
         <HBox fx:id="duzeySatiri" spacing="6.0" styleClass="duzey-satiri">

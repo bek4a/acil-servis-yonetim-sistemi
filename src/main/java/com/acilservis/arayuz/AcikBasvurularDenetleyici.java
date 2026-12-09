@@ -71,7 +71,8 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
         Personel aktif = getYonetim().getAktifPersonel();
         boolean hataliKayitYetkisi = aktif != null && aktif.yapabilirMi(Islem.HATALI_KAYIT);
         gosterGizle(hataliKayitDugmesi, hataliKayitYetkisi);
-        String metin = "Kimliği bilinmeyen hastanın kimliği öğrenilince başvurusunu seçip \"Kimlik bağla\"ya basın.";
+        String metin = "Sıra: önce triyajı yapılanlar düzey sırasıyla, sonra triyaj bekleyenler. Kimliği bilinmeyen "
+                + "hastanın kimliği öğrenilince başvurusunu seçip \"Kimlik bağla\"ya basın.";
         if (hataliKayitYetkisi) {
             metin = metin + " Yanlışlıkla açılmış başvuru silinmez; nedeni yazılarak \"Hatalı kayıt\" olarak "
                     + "kapatılır (geri alınabilir).";
@@ -106,8 +107,7 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
             for (int i = 0; i < basvurular.size(); i++) {
                 liste.getItems().add(KayitTriyajYardimcisi.basvuruSatiri(basvurular.get(i), true));
             }
-            basvuruSayisi.setText(basvurular.size() + " başvuru · önce triyajı yapılanlar düzey sırasıyla, sonra "
-                    + "triyaj bekleyenler");
+            basvuruSayisi.setText(basvurular.size() + " başvuru");
         }
         catch (YetkisizIslemHatasi ex) {
             basvurular = new ArrayList<Basvuru>();
