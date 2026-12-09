@@ -359,7 +359,9 @@ public class GirisDenetleyici extends EkranDenetleyici {
         }
         else {
             kilitNotu.setText("Öbür program hâlâ çalışıyor olabilir. İki program aynı dosyalara yazarsa biri öbürünün "
-                    + "kaydını siler. Öbür programı kapatıp bu programı yeniden açın.");
+                    + "kaydını siler. Öbür programı kapatıp bu programı yeniden açın. Başka program açık "
+                    + "değilse (ör. program Görev Yöneticisi'nden sonlandırıldıysa) yukarıdaki kilit dosyasını "
+                    + "silip programı yeniden açın.");
             yalnizcaCikDugmesi.setDefaultButton(true);
         }
     }

@@ -62,7 +62,7 @@ public class TriyajGecmisiDeposu extends DosyaDeposu {
         for (int i = 0; i < basvurular.size(); i++) {
             ArrayList<TriyajKaydi> gecmis = basvurular.get(i).getTriyajGecmisi();
             for (int j = 0; j < gecmis.size(); j++) {
-                satirlar.add(gecmis.get(j).dosyaSatirinaCevir());
+                satirEkle(satirlar, gecmis.get(j));
             }
         }
         return satirlar;

@@ -28,8 +28,11 @@ import java.util.Scanner;
  *          Slide03 s.16-17, özel istisna sınıfı s.40-41 (asıl istisnanın "neden" olarak
  *          saklanması, yani zincirleme istisna, slaytta yok)
  * KAVRAM : protected -> ortak yazma/okuma metotlarını (satirlariYaz, yeniDosyayaYaz,
- *          satirlariOku, satirAtla, alanlaraAyir, klasoruHazirla) yalnızca alt sınıflar ve
- *          aynı paketteki sınıflar (IkiAsamaliKayit) çağırır, arayüz çağıramaz  Slide02 s.49-53
+ *          satirlariOku, satirAtla, alanlaraAyir, klasoruHazirla, satirEkle) alt sınıflar ve
+ *          aynı paketteki sınıflar (IkiAsamaliKayit) çağırır; başka paketteki arayüz
+ *          çağıramaz                                                      Slide02 s.49-53
+ * KAVRAM : Arayüz bir parametrenin türü olarak -> satirEkle(..., Kaydedilebilir kayit): hasta,
+ *          başvuru, personel, yatak ya da triyaj kaydı gelebilir           Slide04 s.20, s.35
  * İLİŞKİ : Alt sınıflar: HastaDeposu, PersonelDeposu, BasvuruDeposu, TriyajGecmisiDeposu, YatakDeposu,
  *          AyarDeposu, IslemGunlugu.
  *          VeriYedekleyici, getDosya() ile her deponun dosyasını bulur. IkiAsamaliKayit,
@@ -62,6 +65,21 @@ public abstract class DosyaDeposu {
      */
     protected DosyaDeposu(File veriKlasoru) {
         this.veriKlasoru = veriKlasoru;
+    }
+
+    /**
+     * Bir kaydın dosya satırını listeye ekler. Beş deponun (hasta, başvuru, personel, yatak,
+     * triyaj geçmişi) kaydetme döngüleri bunu çağırır. Parametrenin türü Kaydedilebilir
+     * arayüzüdür: metot gelen nesnenin hasta mı yatak mı olduğunu bilmez, yalnızca
+     * dosyaSatirinaCevir() metodu olduğunu bilir. Hangi gövdenin çalışacağına nesnenin gerçek
+     * sınıfı karar verir (dinamik bağlama, Slide02 s.30-33). Arayüz olmasaydı bu tek metodun
+     * yerine her tür için ayrı bir metot yazmak gerekirdi.
+     *
+     * @param satirlar satırın ekleneceği liste
+     * @param kayit    dosyaya yazılabilen herhangi bir nesne
+     */
+    protected static void satirEkle(ArrayList<String> satirlar, Kaydedilebilir kayit) {
+        satirlar.add(kayit.dosyaSatirinaCevir());
     }
 
     /**

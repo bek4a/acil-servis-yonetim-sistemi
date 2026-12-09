@@ -6,7 +6,7 @@
            düzeyi ve beklemesiyle, süre hedefi aşılan var mı), "Sıradaki hastayı çağır" düğmesi ve altında
            doktorun muayenedeki ve gözlemdeki hastaları; sağda seçilen hastanın başvuru kartı
            (alerji bandı, süreler, süre hedefi, geçmiş), tanı notu ve kararlar: gözleme alma,
-           taburcu, sevk, servise yatış, tedavi reddi ve son değişikliği geri alma.
+           taburcu, sevk, servise yatış ve tedavi reddi. "Son değişikliği geri al" başlık satırının sağındadır.
   İLİŞKİ : fx:controller ile MuayeneDenetleyici'ye, stylesheets ile stil.css'e bağlıdır. Başvuru
            kartı basvuru-karti.fxml'den fx:include ile alınır (Bekleme listesiyle aynı kart).
            Taburcu, Sevk ve Servise yatır düğmelerinin üçü de aynı olay metoduna (onKararClick)
@@ -38,9 +38,14 @@
       xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.acilservis.arayuz.MuayeneDenetleyici">
 
-    <HBox alignment="BASELINE_LEFT" spacing="16.0">
+    <!-- Başlık satırı: "Son değişikliği geri al" sağ üstte durur. Kartın altında dursaydı alerji bandı
+         olan hastada 1280x800 pencerede kaydırmadan görünmüyordu. -->
+    <HBox alignment="CENTER_LEFT" spacing="16.0">
         <Label minWidth="-Infinity" styleClass="baslik" text="Muayene"/>
         <Label styleClass="aciklama" text="Sıradaki hasta önce triyaj düzeyine, sonra geliş zamanına göre çağrılır"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="geriAlDugmesi" minWidth="-Infinity" onAction="#onGeriAlClick"
+                styleClass="ikincil-dugme, kucuk-dugme" text="Son değişikliği geri _al"/>
     </HBox>
 
     <HBox spacing="20.0">
@@ -125,14 +130,9 @@
                     </FlowPane>
                 </GridPane>
             </VBox>
-            <!-- Alt satır: sonuç mesajı ve geri alma; geri alma çoğunlukla bir mesajı gördükten sonra istenir -->
-            <HBox alignment="CENTER_LEFT" spacing="16.0">
-                <!-- prefWidth küçük: uzun mesaj kartı genişletip soldaki listeyi daraltmasın, alt satıra kırılsın -->
-                <Label fx:id="sonuc" maxWidth="Infinity" prefWidth="120.0" styleClass="sonuc" wrapText="true"
-                       HBox.hgrow="ALWAYS"/>
-                <Button fx:id="geriAlDugmesi" minWidth="-Infinity" onAction="#onGeriAlClick"
-                        styleClass="ikincil-dugme, kucuk-dugme" text="Son değişikliği geri _al"/>
-            </HBox>
+            <!-- Sonuç mesajı karar düğmelerinin hemen altında. prefWidth küçük: uzun mesaj kartı genişletip
+                 soldaki listeyi daraltmasın, alt satıra kırılsın. -->
+            <Label fx:id="sonuc" maxWidth="Infinity" prefWidth="120.0" styleClass="sonuc" wrapText="true"/>
         </VBox>
     </HBox>
 </VBox>

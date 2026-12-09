@@ -174,9 +174,11 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
      *   1) listede seçim değişince ve Enter'a basılınca çalışacak dinleyiciler eklenir,
      *   2) zamanlayıcı başlar (sıra bilgisi ve kartın süreleri),
      *   3) muayene sırasının bilgisi ve doktorun hastaları çekirdekten alınıp yazılır.
+     * Hasta kartının doktor ve yatak satırı burada gizlenir (kisaGorunumYap; nedeni orada).
      */
     @FXML
     public void initialize() {
+        basvuruKartiController.kisaGorunumYap();
         listeDinleyicileriniEkle();
         OtomatikYenileme.baslat(siraBilgisi, new EventHandler<ActionEvent>() {
             /**

@@ -66,7 +66,8 @@ import javax.swing.Timer;
  * KAVRAM : Tek dinleyiciyle olay kaynağını saptama -> KomutDinleyicisi, getSource()  Slide05 s.25
  * KAVRAM : Pencerenin kendisinin dinleyici olması -> "implements ActionListener",
  *          "Örnek hasta ekle" düğmesine addActionListener(this)        Slide05 s.26
- * KAVRAM : Düğmeye basınca metin alanından girdi alma -> HastaEkleDinleyicisi  Slide05 s.27
+ * KAVRAM : Düğmeye basınca metin alanından girdi alma -> HastaEkleDinleyicisi  Slide05 s.4
+ *          (§16.7'nin amacı; s.27'deki LoanCalculator örneğinin kodu slaytta yok)
  * KAVRAM : Pencere olayları -> PencereDinleyicisi (WindowListener)    Slide05 s.28
  * KAVRAM : Fare olayları -> SatirTiklamaDinleyicisi (MouseListener)   Slide05 s.29-32
  * KAVRAM : Klavye olayları -> KisayolDinleyicisi (KeyListener)        Slide05 s.33-36
@@ -666,7 +667,7 @@ public class BeklemePanosu extends JFrame implements ActionListener {
 
     /*
      * İÇ SINIF: "Hasta ekle" düğmesinin ve ad alanının (Enter) dinleyicisi.
-     * KAVRAM: iç sınıf dinleyici (Slide05 s.18-22); düğmeye basınca metin alanından girdi alma (Slide05 s.27).
+     * KAVRAM: iç sınıf dinleyici (Slide05 s.18-22); düğmeye basınca metin alanından girdi alma (Slide05 s.4, §16.7).
      * İç sınıf, dış sınıfın private alanlarına (adAlani, tanitim, listePaneli) doğrudan erişir.
      */
     private class HastaEkleDinleyicisi implements ActionListener {
@@ -959,6 +960,10 @@ public class BeklemePanosu extends JFrame implements ActionListener {
                 // Yükleme başarılı olup sonraki adım düştüyse kilit alınmıştır; bırakılır.
                 tanitimKaynagi.kapat();
                 return;
+            }
+            // Masaüstünde Ctrl+C ya da Stop ile durdurulursa da kilit bırakılsın.
+            if (args.length <= 2) {
+                tanitimKaynagi.kapanisKancasiKaydet();
             }
             kaynak = tanitimKaynagi;
         }

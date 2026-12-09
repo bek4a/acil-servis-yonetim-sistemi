@@ -422,6 +422,10 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         if (zorunlu && temiz.isEmpty()) {
             throw new GecersizVeriHatasi(alanAdi, not, "boş olamaz");
         }
+        if (temiz.length() > METIN_EN_UZUN) {
+            throw new GecersizVeriHatasi(alanAdi, temiz.substring(0, 40) + "...",
+                    "en çok " + METIN_EN_UZUN + " karakter olabilir");
+        }
         zamanDenetle("Çıkış zamanı", zaman);
         this.taniNotu = temiz;
         this.durum = yeniDurum;
@@ -822,7 +826,12 @@ public class Basvuru implements Comparable<Basvuru>, Kaydedilebilir, Raporlanabi
         if (sikayet == null || sikayet.trim().isEmpty()) {
             throw new GecersizVeriHatasi("Şikâyet", sikayet, "boş olamaz");
         }
-        this.sikayet = Kaydedilebilir.temizle(sikayet);
+        String temiz = Kaydedilebilir.temizle(sikayet);
+        if (temiz.length() > METIN_EN_UZUN) {
+            throw new GecersizVeriHatasi("Şikâyet", sikayet.substring(0, 40) + "...",
+                    "en çok " + METIN_EN_UZUN + " karakter olabilir");
+        }
+        this.sikayet = temiz;
     }
 
     /** @return Basvuru.AYAKTAN ya da Basvuru.AMBULANS */

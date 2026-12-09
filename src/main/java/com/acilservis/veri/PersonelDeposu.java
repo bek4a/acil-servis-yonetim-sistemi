@@ -84,7 +84,7 @@ public class PersonelDeposu extends DosyaDeposu {
     public ArrayList<String> satirlaraCevir(ArrayList<Personel> personelListesi) {
         ArrayList<String> satirlar = new ArrayList<String>();
         for (int i = 0; i < personelListesi.size(); i++) {
-            satirlar.add(personelListesi.get(i).dosyaSatirinaCevir());
+            satirEkle(satirlar, personelListesi.get(i));
         }
         return satirlar;
     }

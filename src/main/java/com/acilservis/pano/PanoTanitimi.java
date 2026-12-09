@@ -230,6 +230,31 @@ public class PanoTanitimi implements VeriKaynagi {
     }
 
     /**
+     * Masaüstünde Java kapanırken (konsolda Ctrl+C, IntelliJ'in Stop düğmesi) veri kilidini
+     * bırakacak kancayı kaydeder; pencere kapatılınca kilidi zaten windowClosing bırakır.
+     * Tarayıcıda çağrılmaz: orada açılıştaki kilit kuralı (setOncekiKilidiKaldir) iş görür.
+     */
+    public void kapanisKancasiKaydet() {
+        Runtime.getRuntime().addShutdownHook(new KapanisKancasi());
+    }
+
+    /**
+     * Java kapanırken çalışan iş parçacığı: kilit hâlâ bu tanıtımdaysa bırakır.
+     * SLAYT DIŞI: Thread ve Runtime.addShutdownHook; nedeni AcilServisUygulamasi.KapanisKancasi'nda.
+     * İç sınıf olduğu için dış sınıfın yonetim alanını doğrudan kullanır (Slide05 s.18-22).
+     */
+    private class KapanisKancasi extends Thread {
+
+        /** Kilit bu tanıtımdaysa (pencere kapatılmadan durdurulduysa) bırakır. */
+        @Override
+        public void run() {
+            if (yonetim.isYazmayaAcik()) {
+                yonetim.kapat();
+            }
+        }
+    }
+
+    /**
      * Açık başvurulardan ve yataklardan panonun verisini hazırlar.
      *
      * @param simdi bekleme sürelerinin hesaplanacağı an

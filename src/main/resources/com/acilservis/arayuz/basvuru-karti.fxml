@@ -68,9 +68,11 @@
             <Label styleClass="ipucu" text="Yaş, kan" wrapText="true" GridPane.columnIndex="2"/>
             <Label fx:id="yasKan" wrapText="true" GridPane.columnIndex="3"/>
 
-            <Label styleClass="ipucu" text="Doktor" GridPane.rowIndex="1"/>
+            <!-- Doktor ve yatak satırı; Muayene ekranı onu gizler (BasvuruKartiDenetleyici.kisaGorunumYap) -->
+            <Label fx:id="doktorAdi" styleClass="ipucu" text="Doktor" GridPane.rowIndex="1"/>
             <Label fx:id="doktor" wrapText="true" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
-            <Label styleClass="ipucu" text="Yatak" wrapText="true" GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+            <Label fx:id="yatakAdi" styleClass="ipucu" text="Yatak" wrapText="true" GridPane.columnIndex="2"
+                   GridPane.rowIndex="1"/>
             <Label fx:id="yatak" wrapText="true" GridPane.columnIndex="3" GridPane.rowIndex="1"/>
         </GridPane>
 

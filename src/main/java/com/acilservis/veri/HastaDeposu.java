@@ -73,8 +73,8 @@ public class HastaDeposu extends DosyaDeposu {
     public ArrayList<String> satirlaraCevir(ArrayList<Hasta> hastalar) {
         ArrayList<String> satirlar = new ArrayList<String>();
         for (int i = 0; i < hastalar.size(); i++) {
-            // Her hasta kendi satırını Kaydedilebilir arayüzünden gelen metotla üretir.
-            satirlar.add(hastalar.get(i).dosyaSatirinaCevir());
+            // Her hasta kendi satırını Kaydedilebilir arayüzünden gelen metotla üretir (DosyaDeposu.satirEkle).
+            satirEkle(satirlar, hastalar.get(i));
         }
         return satirlar;
     }

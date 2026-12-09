@@ -100,7 +100,13 @@ public class BasvuruKartiDenetleyici {
     private Label sureHedefi;
 
     @FXML
+    private Label doktorAdi;
+
+    @FXML
     private Label doktor;
+
+    @FXML
+    private Label yatakAdi;
 
     @FXML
     private Label yatak;
@@ -113,6 +119,19 @@ public class BasvuruKartiDenetleyici {
 
     /** Kartta gösterilen başvuru; hiçbiri gösterilmiyorsa null. */
     private Basvuru basvuru;
+
+    /**
+     * Kartın "Doktor" ve "Yatak" satırını gizler; Muayene ekranı initialize'da bir kez çağırır.
+     * Orada doktor her zaman oturumdaki doktordur, yatak da soldaki "Hastalarım" listesinde yazar.
+     * Satır gizlenince karar düğmeleri 1280x800 pencerede kaydırmadan görünür (alerji bandı olsa da).
+     * Bekleme listesi bu metodu çağırmaz; orada kart tam görünür.
+     */
+    public void kisaGorunumYap() {
+        Label[] satir = {doktorAdi, doktor, yatakAdi, yatak};
+        for (int i = 0; i < satir.length; i++) {
+            EkranDenetleyici.gosterGizle(satir[i], false);
+        }
+    }
 
     /** @return kartta gösterilen başvuru; yoksa null */
     public Basvuru getBasvuru() {

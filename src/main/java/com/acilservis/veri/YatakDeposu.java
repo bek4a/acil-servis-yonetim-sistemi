@@ -69,7 +69,7 @@ public class YatakDeposu extends DosyaDeposu {
     public ArrayList<String> satirlaraCevir(Yatak[] yataklar) {
         ArrayList<String> satirlar = new ArrayList<String>();
         for (int i = 0; i < yataklar.length; i++) {
-            satirlar.add(yataklar[i].dosyaSatirinaCevir());
+            satirEkle(satirlar, yataklar[i]);
         }
         return satirlar;
     }

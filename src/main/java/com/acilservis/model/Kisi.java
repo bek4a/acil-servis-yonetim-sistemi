@@ -25,6 +25,9 @@ public abstract class Kisi implements Kaydedilebilir {
     /** İnsan için kabul edilen en büyük yaş; doğum tarihi denetiminde kullanılır. */
     public static final int EN_BUYUK_YAS = 120;
 
+    /** Ad ya da soyadın en çok uzunluğu (proje varsayımı; nüfus kayıtlarındaki uzun adlara yeter). */
+    public static final int AD_EN_UZUN = 50;
+
     private String tcNo;
     private String ad;
     private String soyad;
@@ -230,9 +233,16 @@ public abstract class Kisi implements Kaydedilebilir {
     }
 
     /**
-     * Ad ve soyad için ortak denetim: boş olamaz, en az iki karakter, rakam içeremez.
+     * Ad ve soyad için ortak denetim: boş olamaz, 2 ile AD_EN_UZUN karakter arası olur, rakam
+     * içeremez; harf dışında yalnızca boşluk, tire, kesme işareti ve nokta olabilir ("Ayşe Nur",
+     * "Kaya-Demir", "D'Souza", "M. Ali"). Noktalı virgül, emoji ya da "!!" gibi değerler reddedilir.
+     * SLAYT DIŞI: Character.isDigit ve isLetter (karakter rakam mı, harf mi?); Türkçe harfleri de
+     * harf sayar.
      *
+     * @param alanAdi hata mesajında görünecek alan adı ("Ad" ya da "Soyad")
+     * @param deger   denetlenecek değer
      * @return baştaki ve sondaki boşlukları atılmış değer
+     * @throws GecersizVeriHatasi değer kurala uymuyorsa
      */
     private static String adDenetle(String alanAdi, String deger) throws GecersizVeriHatasi {
         if (deger == null || deger.trim().isEmpty()) {
@@ -242,9 +252,18 @@ public abstract class Kisi implements Kaydedilebilir {
         if (temiz.length() < 2) {
             throw new GecersizVeriHatasi(alanAdi, deger, "en az iki harf olmalı");
         }
+        if (temiz.length() > AD_EN_UZUN) {
+            throw new GecersizVeriHatasi(alanAdi, temiz.substring(0, 20) + "...",
+                    "en çok " + AD_EN_UZUN + " karakter olabilir");
+        }
         for (int i = 0; i < temiz.length(); i++) {
-            if (Character.isDigit(temiz.charAt(i))) {
+            char c = temiz.charAt(i);
+            if (Character.isDigit(c)) {
                 throw new GecersizVeriHatasi(alanAdi, deger, "rakam içeremez");
+            }
+            if (!Character.isLetter(c) && c != ' ' && c != '-' && c != '\'' && c != '.') {
+                throw new GecersizVeriHatasi(alanAdi, deger,
+                        "yalnızca harf, boşluk, tire, kesme işareti ve nokta içerebilir");
             }
         }
         return temiz;

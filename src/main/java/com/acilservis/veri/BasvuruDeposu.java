@@ -84,7 +84,7 @@ public class BasvuruDeposu extends DosyaDeposu {
     public ArrayList<String> satirlaraCevir(ArrayList<Basvuru> basvurular) {
         ArrayList<String> satirlar = new ArrayList<String>();
         for (int i = 0; i < basvurular.size(); i++) {
-            satirlar.add(basvurular.get(i).dosyaSatirinaCevir());
+            satirEkle(satirlar, basvurular.get(i));
         }
         return satirlar;
     }
