@@ -51,6 +51,8 @@
       transform-origin: 0 0;
     }
     #ekran { width: 1280px; height: 800px; }
+    .sahne:focus-visible { outline: 3px solid var(--mavi); outline-offset: 4px; }
+    .sahne.klavye-icinde { box-shadow: 0 0 0 3px var(--mavi), 0 18px 50px rgba(27, 54, 93, .22); }
     /* CheerpJ'nin pencere başlığı sitenin renklerine uydurulur; kapatma ve boyut
        düğmeleri gizlenir (pano kapanırsa sayfanın yenilenmesi gerekir). */
     #ekran .cjTitleBar { background: var(--lacivert) !important; border-bottom: 1px solid var(--acik-mavi); }
@@ -316,13 +318,16 @@
         <div class="yan">
           <div class="kart">
             <h2>Kısayol tuşları</h2>
-            <p style="margin-bottom:8px;color:var(--metin-soluk)">Önce panonun içine bir kez tıklayın.</p>
+            <p style="margin-bottom:8px;color:var(--metin-soluk)">Önce panonun içine bir kez tıklayın. Klavyeyle:
+              <kbd>Tab</kbd> ile panonun çerçevesine gelip <kbd>Enter</kbd>’a basın.</p>
             <table class="kisayollar">
               <tr><th scope="row"><kbd>F2</kbd></th><td>Sıradaki hastayı muayeneye çağırır.</td></tr>
               <tr><th scope="row"><kbd>Esc</kbd></th><td>Seçili satırı bırakır, ayrıntı kartını boşaltır.</td></tr>
               <tr><th scope="row"><kbd>Enter</kbd></th><td>Ad alanındayken hastayı ekler.</td></tr>
               <tr><th scope="row"><kbd>F5</kbd></th><td>Listeyi yeniler.<span class="not">Tarayıcı bu tuşla sayfayı da
                 yenileyebilir; liste zaten beş saniyede bir kendiliğinden yenilenir.</span></td></tr>
+              <tr><th scope="row"><kbd>Tab</kbd></th><td>Panodan çıkar, sayfada sonraki öğeye geçer; <kbd>Shift</kbd> + <kbd>Tab</kbd>
+                panonun çerçevesine döner.<span class="not">Pano kendiliğinden klavyeyi almaz; sayfada Tab ile gezen ziyaretçi panoya takılmaz.</span></td></tr>
               <tr><th scope="row"><kbd>F11</kbd></th><td>Masaüstünde pano penceresini ekranı kaplayacak kadar büyütür.<span class="not">Tarayıcıda bu tuş
                 genellikle tarayıcının tam ekranını açar.</span></td></tr>
             </table>
@@ -425,6 +430,79 @@
     if (window.ResizeObserver) { new ResizeObserver(olcekle).observe(sahne); }
     else { window.addEventListener("resize", olcekle); }
 
+    // ---- Klavye: pano klavyeyi kendiliğinden almaz, Tab ile içinde kalınmaz (WCAG 2.1.2).
+    // CheerpJ tuşları #ekran içindeki gizli bir textarea ile alır ve pencere açılınca ona
+    // kendiliğinden odaklanır. Bu yüzden: (1) textarea Tab sırasından çıkarılır (tabindex -1),
+    // (2) panoya yalnızca fareyle tıklanınca ya da çerçevede Enter'a basılınca odak verilir,
+    // kendiliğinden gelen odak geri alınır, (3) pano içindeyken Tab sayfada sonraki öğeye,
+    // Shift+Tab panonun çerçevesine götürür.
+    var izinZamani = 0;
+    var oncekiOdak = null;
+    function odakIzniVer() { izinZamani = performance.now(); }
+    function izinVarMi() { return performance.now() - izinZamani < 1500; }
+    function tabSirasindanCikar(kok) {
+      var ogeler = kok.querySelectorAll("textarea, input, [tabindex]");
+      for (var i = 0; i < ogeler.length; i++) {
+        if (ogeler[i].getAttribute("tabindex") !== "-1") { ogeler[i].setAttribute("tabindex", "-1"); }
+      }
+    }
+    new MutationObserver(function () { tabSirasindanCikar(ekran); })
+      .observe(ekran, { childList: true, subtree: true, attributes: true, attributeFilter: ["tabindex"] });
+
+    ["pointerdown", "mousedown", "touchstart"].forEach(function (tur) {
+      window.addEventListener(tur, function (e) {
+        if (e.target instanceof Node && ekran.contains(e.target)) { odakIzniVer(); }
+      }, true);
+    });
+    document.addEventListener("focusin", function (e) {
+      var hedef = e.target;
+      if (!(hedef instanceof Node)) { return; }
+      if (!ekran.contains(hedef)) {
+        oncekiOdak = hedef;
+        sahne.classList.remove("klavye-icinde");
+        return;
+      }
+      var icerdenMi = e.relatedTarget instanceof Node && ekran.contains(e.relatedTarget);
+      if (icerdenMi || izinVarMi()) { sahne.classList.add("klavye-icinde"); return; }
+      // Kendiliğinden gelen odak: geri verilir.
+      hedef.blur();
+      if (oncekiOdak && oncekiOdak !== document.body && document.contains(oncekiOdak)) {
+        oncekiOdak.focus({ preventScroll: true });
+      }
+    }, true);
+
+    function odaklanabilirler() {
+      var secici = "a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex='-1'])";
+      return Array.prototype.filter.call(document.querySelectorAll(secici), function (o) {
+        return !ekran.contains(o) && o.getClientRects().length > 0;
+      });
+    }
+    window.addEventListener("keydown", function (e) {
+      var aktif = document.activeElement;
+      if (aktif === sahne && e.key === "Enter" && boyandi) {
+        var giris = ekran.querySelector("textarea");
+        if (giris) {
+          e.preventDefault();
+          odakIzniVer();
+          giris.focus({ preventScroll: true });
+        }
+        return;
+      }
+      if (e.key !== "Tab" || !(aktif instanceof Node) || !ekran.contains(aktif)) { return; }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.shiftKey) { sahne.focus(); return; }
+      var liste = odaklanabilirler();
+      for (var i = 0; i < liste.length; i++) {
+        if (!sahne.contains(liste[i]) &&
+            (sahne.compareDocumentPosition(liste[i]) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+          liste[i].focus();
+          return;
+        }
+      }
+      sahne.focus();
+    }, true);
+
     // CheerpJ fare konumunu küçültmeyi hesaba katmadan okur; küçültülmüş panoda tıklama
     // yanlış yere düşer. Bu yüzden pano içindeki fare olayları yakalanır ve konumu
     // küçültülmemiş panoya göre düzeltilmiş bir kopyası aynı öğeye yeniden gönderilir.
@@ -492,6 +570,12 @@
               if (acilisZamanlayici) { clearTimeout(acilisZamanlayici); acilisZamanlayici = null; }
               boyandi = true;
               durumYaz("calisiyor", "çalışıyor");
+              // Çerçeve artık Tab ile seçilebilir; Enter klavyeyi panoya verir.
+              sahne.setAttribute("tabindex", "0");
+              sahne.setAttribute("role", "group");
+              sahne.setAttribute("aria-label", "Bekleme panosu. Klavyeyle kullanmak için Enter, çıkmak için Tab.");
+              var aktif = document.activeElement;
+              if (aktif instanceof Node && ekran.contains(aktif) && !izinVarMi()) { aktif.blur(); }
             }, 600);
             return;
           }
