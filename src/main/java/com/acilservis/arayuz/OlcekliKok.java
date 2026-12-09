@@ -41,8 +41,12 @@ import javafx.scene.transform.Scale;
  */
 public class OlcekliKok extends Pane {
 
-    /** İzin verilen ölçekler: %90, %100, %110, %125. */
-    public static final double[] OLCEKLER = {0.9, 1.0, 1.1, 1.25};
+    /**
+     * İzin verilen ölçekler: %90, %100, %110, %125. private: final yalnızca dizi referansını sabitler,
+     * dizinin elemanları dışarıdan değiştirilebilirdi; dışarıya yalnızca olcekSayisi() verilir
+     * (kapsülleme, Slide01 s.47-54).
+     */
+    private static final double[] OLCEKLER = {0.9, 1.0, 1.1, 1.25};
 
     /** Program açıldığındaki ve Ctrl + 0 ile dönülen adım (%100). */
     public static final int VARSAYILAN_ADIM = 1;
@@ -205,6 +209,11 @@ public class OlcekliKok extends Pane {
         if (adim >= 0 && adim < OLCEKLER.length) {
             secilenAdim = adim;
         }
+    }
+
+    /** @return izin verilen ölçek sayısı; en büyük adım olcekSayisi() - 1'dir */
+    public static int olcekSayisi() {
+        return OLCEKLER.length;
     }
 
     /** @return seçilen adım (OLCEKLER dizisindeki sıra) */

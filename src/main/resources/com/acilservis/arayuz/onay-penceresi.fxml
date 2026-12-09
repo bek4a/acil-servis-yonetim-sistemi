@@ -8,7 +8,11 @@
            kullanır (EkranDenetleyici.onayIste).
   İLİŞKİ : fx:controller ile OnayPenceresiDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
            AltPencere bu dosyayı kendi Stage'inde açar.
-  KLAVYE : Enter onay düğmesini (defaultButton), Esc "Vazgeç"i (cancelButton) çalıştırır.
+  KLAVYE : Enter ve Esc "Vazgeç"i çalıştırır (defaultButton ve cancelButton); pencere açılınca odak
+           da "Vazgeç"tedir. Onay için düğmeye tıklanır, Tab ile gelinip boşluk tuşuna basılır ya da
+           düğmenin harf kısayolu (Alt + ilk harf) kullanılır. NEDEN: bu pencere geri alınamayan ya da
+           başvuruyu kapatan bir işlemden önce açılır; formda Enter'a basmaya alışmış kullanıcı ikinci
+           bir Enter'la işlemi yanlışlıkla onaylamasın.
   SLAYT DIŞI: HBox ve Region (düğmeleri sağa dayamak için boşluk).
 -->
 
@@ -24,14 +28,15 @@
       fx:controller="com.acilservis.arayuz.OnayPenceresiDenetleyici">
     <Label fx:id="baslik" styleClass="bolum-baslik" wrapText="true"/>
     <Label fx:id="aciklama" maxWidth="Infinity" minHeight="-Infinity" wrapText="true"/>
+    <Label fx:id="ipucu" maxWidth="Infinity" minHeight="-Infinity" styleClass="ipucu" wrapText="true"/>
     <HBox alignment="CENTER_RIGHT" spacing="12.0">
         <VBox.margin>
             <Insets top="10.0"/>
         </VBox.margin>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button fx:id="vazgecDugmesi" cancelButton="true" minWidth="-Infinity" mnemonicParsing="false"
+        <Button fx:id="vazgecDugmesi" cancelButton="true" defaultButton="true" minWidth="-Infinity" mnemonicParsing="false"
                 onAction="#onVazgecClick" styleClass="ikincil-dugme" text="Vazgeç"/>
-        <Button fx:id="onayDugmesi" defaultButton="true" minWidth="-Infinity" mnemonicParsing="false"
+        <Button fx:id="onayDugmesi" minWidth="-Infinity" mnemonicParsing="true"
                 onAction="#onOnaylaClick" styleClass="birincil-dugme" text="Onayla"/>
     </HBox>
 </VBox>

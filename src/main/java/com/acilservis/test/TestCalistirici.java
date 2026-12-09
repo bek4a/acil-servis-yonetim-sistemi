@@ -56,12 +56,12 @@ import java.util.Scanner;
  *          "KALDI" yazar, sonunda toplamı verir. Rapordaki test senaryolarının kanıtıdır.
  * KAVRAM : main metodu olan Test... sınıfı -> ders slaytlarındaki TestCircle1,
  *          TestArrayList gibi sınıflarla aynı yöntem                    Slide01 s.12, s.86
- * KAVRAM : Çok biçimlilik, dinamik bağlama, instanceof ve casting       Slide02 s.29-40
+ * KAVRAM : Çok biçimlilik, dinamik bağlama, instanceof ve casting       Slide02 s.29, s.30-33, s.34-36, s.37
  * KAVRAM : try-catch ile beklenen istisnanın gerçekten atıldığını sınama Slide03 s.18
  * KAVRAM : finally -> bir grup beklenmedik bir hatayla dursa bile geçici klasör silinir  Slide03 s.24
  * KAVRAM : ArrayList; Comparable ile sıralama (slayttaki Arrays.sort'un ArrayList için
  *          olanı Collections.sort)                                       Slide01 s.81-88, Slide04 s.27
- * KAVRAM : File, PrintWriter ve Scanner ile dosya hazırlama ve denetleme Slide03 s.43-46, s.48-50
+ * KAVRAM : File, PrintWriter ve Scanner ile dosya hazırlama ve denetleme Slide03 s.43-46, s.48, s.50
  *
  * 9-16. GRUPLAR: AcilServisYonetimi ve dosya depoları sınanır. Her çalıştırmada sistemin
  *          geçici klasöründe (java.io.tmpdir) yeni bir klasör açılır, her grup onun içinde
@@ -330,6 +330,7 @@ public class TestCalistirici {
                 konsolSinamalari();
                 konsolEkMenuSinamalari();
                 konsolKilitSinamalari();
+                konsolKayitHatasiSinamalari();
                 break;
             case 19:
                 siteDuyurusuSinamalari();
@@ -2709,6 +2710,46 @@ public class TestCalistirici {
     }
 
     /**
+     * 18. grubun devamı: kayıt hatasında (VeriDosyasiHatasi) konsol, arayüzdeki ekranlar gibi
+     * "Kaydedilemedi, işlem yapılmadı" yazar ve başvuru açık kalır. Yazma, ".yeni" dosyalarının
+     * yerine aynı adlı, içi dolu bir klasör konarak bozulur (dosya yazmak için açılamaz; yüklemedeki
+     * kurtarma da dolu klasörü silemez).
+     *
+     * @throws AcilServisHatasi hazırlık ya da denetim işlemi reddedilirse
+     * @throws IOException      çıktı dosyası yazılamaz ya da okunamazsa
+     */
+    private static void konsolKayitHatasiSinamalari() throws AcilServisHatasi, IOException {
+        File klasor = new File(testKlasoru, "konsol-yazma");
+        AcilServisYonetimi hazirlik = new AcilServisYonetimi(klasor);
+        hazirlik.veriyiYukle();
+        hazirlik.girisYap("gokhan", SIFRE);
+        int no = hazirlik.hastaKaydet(tcNo(962), "Selin", "Uçar", "Baş dönmesi", Basvuru.AYAKTAN).getProtokolNo();
+        hazirlik.kapat();
+        String[] dosyalar = klasor.list();
+        for (int i = 0; i < dosyalar.length; i++) {
+            if (dosyalar[i].endsWith(".txt")) {
+                File engel = new File(klasor, dosyalar[i] + ".yeni");
+                engel.mkdir();
+                new File(engel, "engel").createNewFile();
+            }
+        }
+        String cikti = konsoluCalistir(klasor, "gokhan\n1234\n9\n" + no + "\nYanlış hastaya açıldı, düzeltildi\n0\n",
+                "konsol-yazma.txt");
+        for (int i = 0; i < dosyalar.length; i++) {
+            File engel = new File(klasor, dosyalar[i] + ".yeni");
+            new File(engel, "engel").delete();
+            engel.delete();
+        }
+        AcilServisYonetimi kontrol = new AcilServisYonetimi(klasor);
+        kontrol.veriyiYukle();
+        kontrol.girisYap("gokhan", SIFRE);
+        denetle("Konsol: kayıt hatasında \"Kaydedilemedi, işlem yapılmadı\" yazar; başvuru açık kalır",
+                cikti.contains("Kaydedilemedi, işlem yapılmadı (") && !cikti.contains("hatalı kayıt olarak kapatıldı")
+                        && kontrol.basvuruBul(no).acikMi());
+        kontrol.kapat();
+    }
+
+    /**
      * 18. grubun devamı: veri klasörü başka bir programda açıkken konsol, kilidin sahibini, zamanını
      * ve dosyasını yazar; taze kilitte kapanır, eski kilidi ancak "e" yazılınca devralır.
      *
@@ -2806,7 +2847,7 @@ public class TestCalistirici {
         denetle("Duyuru: siteye ulaşılamazsa program durmaz, \"Duyuru alınamadı\" ile başlayan tek satır döner",
                 !ulasilamaz.isAlindi() && sonuc.size() == 1 && sonuc.get(0).startsWith(SiteDuyurusu.ALINAMADI));
 
-        // Slayttaki örnek adres gibi protokolsüz yazılmış adres (Slide03 s.53).
+        // Slayttaki örnek adres gibi protokolsüz yazılmış adres.
         SiteDuyurusu protokolsuz = new SiteDuyurusu("bek4a.github.io/duyuru.txt");
         sonuc = protokolsuz.oku();
         denetle("Duyuru: \"https://\" olmayan adres \"adres hatalı\" sonucunu verir",
@@ -2883,7 +2924,7 @@ public class TestCalistirici {
 
     /**
      * 21. grup: arayüzün biçimlendirme sınıfı Bicim'i sınar. Ekranlar ondalığı virgülle
-     * yazmalı, düzey adı dar yerlerde iki satır olmalı, hasta kartı metinleri tek yerden gelmeli.
+     * yazmalı, hasta kartı metinleri (alerji, yaş, kimlik) tek yerden gelmeli.
      *
      * @throws GecersizVeriHatasi geçerli sanılan bir değer reddedilirse (sınama kalır)
      */
@@ -2893,18 +2934,14 @@ public class TestCalistirici {
                 Bicim.vitalMetni(vital).startsWith("Ateş 37,4 °C") && !Bicim.vitalMetni(vital).contains("37.4"));
         denetle("Bicim: ölçüm yoksa (null) vital metni bunu söyler",
                 Bicim.vitalMetni(null).equals("Ölçüm yok (gözlemle triyaj)"));
-        denetle("Bicim: iki satırlık düzey adı (Kırmızı kategori 2, Yeşil)",
-                Bicim.ikiSatirliDuzeyAdi(Triyaj.KIRMIZI_2).equals("Kırmızı\nkategori 2")
-                        && Bicim.ikiSatirliDuzeyAdi(Triyaj.YESIL).equals("Yeşil"));
         Hasta hasta = new Hasta(TC_1, "Çağrı", "Öztürk");
         denetle("Bicim: doğum tarihi bilinmeyen hastanın yaş-kan metni; alerjisi sorulmamış hasta \"yok\" görünmez",
                 Bicim.yasKanMetni(hasta).startsWith("yaşı bilinmiyor, ")
-                        && Bicim.alerjiMetni(hasta).equals("Sorulmadı"));
+                        && Bicim.alerjiOzeti(hasta).startsWith("Alerji durumu sorulmadı") && !Bicim.alerjiBandiGerekirMi(hasta));
         hasta.setAlerji(Hasta.ALERJI_YOK, "");
         denetle("Bicim: soruldu ve alerjisi yoksa \"Bilinen alerji yok\" yazılır",
-                Bicim.alerjiMetni(hasta).equals("Bilinen alerji yok"));
+                Bicim.alerjiOzeti(hasta).equals("Bilinen alerji yok"));
         hasta.setAlerjiNotu("Penisilin");
-        denetle("Bicim: alerji notu varsa olduğu gibi yazılır", Bicim.alerjiMetni(hasta).equals("Penisilin"));
         denetle("Bicim: alerjisi olan hastada tek metin \"ALERJİ: ...\" ve uyarı bandı gerekir",
                 Bicim.alerjiOzeti(hasta).equals("ALERJİ: Penisilin") && Bicim.alerjiBandiGerekirMi(hasta));
         hasta.setAlerji(Hasta.ALERJI_YOK, "");
@@ -2950,6 +2987,16 @@ public class TestCalistirici {
         denetle("Bicim: kısa düzey adları (Kırmızı 1 ... Yeşil, triyaj bekliyor)",
                 Bicim.kisaDuzeyAdi(Triyaj.KIRMIZI_2).equals("Kırmızı 2") && Bicim.kisaDuzeyAdi(Triyaj.YESIL).equals("Yeşil")
                         && Bicim.kisaDuzeyAdi(Triyaj.YAPILMADI).equals("Triyaj bekliyor"));
+        denetle("Bicim: kısa kimlik bütün ekranlarda aynı (ad soyad / \"KB-0007 · kimliği bilinmiyor\")",
+                Bicim.kisaKimlik(hasta).equals("Çağrı Öztürk")
+                        && Bicim.kisaKimlik(kb).equals("KB-0007 · kimliği bilinmiyor"));
+        denetle("Bicim: cumleBitir nokta ekler, var olanı yinelemez, null'a dayanır",
+                Bicim.cumleBitir("Disk dolu").equals("Disk dolu.") && Bicim.cumleBitir("Tamam.").equals("Tamam.")
+                        && Bicim.cumleBitir(null).isEmpty() && Bicim.cumleBitir("  ").isEmpty());
+        File veri = new File("/veri");
+        denetle("Bicim: yedek klasörlerinin yolu çekirdeğin klasör adlarıyla kurulur",
+                Bicim.yedekKlasoru(veri).equals(new File(veri, VeriYedekleyici.YEDEK_KLASORU_ADI))
+                        && Bicim.korunanKlasor(veri).getName().equals("korunan-yedekler"));
         File yedek = new File("/veri/korunan-yedekler/yedek-2026-12-08_14-05-09");
         denetle("Bicim: atlanan satır uyarısı yedeğin TAM yolunu ve elle silme gerektiğini söyler",
                 Bicim.atlananSatirMetni(2, yedek).contains(yedek.getAbsolutePath())

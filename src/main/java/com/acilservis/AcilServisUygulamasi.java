@@ -1,5 +1,6 @@
 package com.acilservis;
 
+import com.acilservis.arayuz.Bicim;
 import com.acilservis.arayuz.EkranGoruntusu;
 import com.acilservis.arayuz.FontSecici;
 import com.acilservis.arayuz.GirisDenetleyici;
@@ -209,11 +210,11 @@ public class AcilServisUygulamasi extends Application {
         }
         catch (VeriDosyasiHatasi ex) {
             Oturum.setYuklemeHatasi("Veri dosyaları okunamadı, program kayıt yapmadan açıldı. "
-                    + cumleBitir(ex.getMessage()));
+                    + Bicim.cumleBitir(ex.getMessage()));
             System.out.println("Veri dosyaları okunamadı: " + ex.getMessage());
         }
         catch (GecersizVeriHatasi ex) {
-            Oturum.setYuklemeHatasi("Veriler hazırlanamadı: " + cumleBitir(ex.getMessage()));
+            Oturum.setYuklemeHatasi("Veriler hazırlanamadı: " + Bicim.cumleBitir(ex.getMessage()));
             System.out.println("Veriler hazırlanamadı: " + ex.getMessage());
         }
     }
@@ -235,10 +236,10 @@ public class AcilServisUygulamasi extends Application {
             return true;
         }
         catch (AcilServisHatasi ex) {
-            Oturum.setYuklemeHatasi("Sunum verisi hazırlanamadı: " + cumleBitir(ex.getMessage()));
+            Oturum.setYuklemeHatasi("Sunum verisi hazırlanamadı: " + Bicim.cumleBitir(ex.getMessage()));
         }
         catch (IOException ex) {
-            Oturum.setYuklemeHatasi("Ekran görüntüsü verisi hazırlanamadı: " + cumleBitir(ex.getMessage()));
+            Oturum.setYuklemeHatasi("Ekran görüntüsü verisi hazırlanamadı: " + Bicim.cumleBitir(ex.getMessage()));
         }
         return false;
     }
@@ -249,19 +250,6 @@ public class AcilServisUygulamasi extends Application {
     private boolean sunumKipiMi() {
         // getRaw(): komut satırı argümanlarının listesi (main'e gelen args).
         return Boolean.getBoolean(SUNUM) || getParameters().getRaw().contains(SUNUM);
-    }
-
-    /**
-     * Mesajın sonunda nokta yoksa ekler (istisna mesajları noktasız yazılır).
-     *
-     * @param mesaj istisnanın mesajı
-     * @return noktayla biten cümle
-     */
-    private static String cumleBitir(String mesaj) {
-        if (mesaj == null || mesaj.endsWith(".")) {
-            return mesaj;
-        }
-        return mesaj + ".";
     }
 
     /**

@@ -52,12 +52,12 @@ import java.util.ArrayList;
  *                                                                      Slide03 s.18-19, NYP_4 s.4
  * KAVRAM : equals -> listede aynı başvuruyu bulmak için indexOf, Basvuru.equals'ı kullanır  Slide02 s.41-42
  * KAVRAM : Anonim iç sınıf dinleyici -> listede seçim, Enter tuşu, zamanlayıcı  Slide05 s.23-24, s.33-36
- * KAVRAM : instanceof ve tür dönüşümü -> açılan ekranın denetleyicisi BeklemeDenetleyici mi  Slide02 s.34-37
+ * KAVRAM : instanceof ve tür dönüşümü -> açılan ekranın denetleyicisi BeklemeDenetleyici mi  Slide02 s.34-36, s.37
  * SLAYT DIŞI: ListView, ComboBox, TextArea ve fx:include (nedeni muayene.fxml'de), ChangeListener
  *          (nedeni BeklemeDenetleyici'de), KeyEvent (Enter tuşu), Tooltip, Pos, Priority ve
  *          Control.USE_PREF_SIZE (sıra satırında ipucu ve hizalama; süre kesilmesin, ad kısalsın),
  *          initialize() (nedeni EkranDenetleyici'de).
- * KİMLİK : Liste ve sıra satırlarında kısa ad (TakipMetinleri.tabloAdi; kimliği bilinmeyen hastada
+ * KİMLİK : Liste ve sıra satırlarında kısa ad (Bicim.kisaKimlik; kimliği bilinmeyen hastada
  *          geçici numara); yaklaşık yaş, cinsiyet ve ayırt edici not kartta ve ipucunda yazar.
  * İLİŞKİ : muayene.fxml (görünüm), BasvuruKartiDenetleyici (kart), AcilServisYonetimi
  *          (muayeneSirasi, hedefiAsanBekleyenler, siradakiHastayiCagir, listele, yatakAta,
@@ -74,6 +74,7 @@ import java.util.ArrayList;
  *   gecmis       geçmişi olan (dün de gelmiş) hasta seçili, geçmiş penceresi açık
  *   ret-penceresi  "Tedaviyi reddetti" penceresi açık
  *   kb           gözlemdeki kimliği bilinmeyen hasta seçili
+ * Durumları kuran kod MuayeneEkranOrnekleri'ndedir (ekranın asıl işlerinden ayrı dursun diye).
  */
 public class MuayeneDenetleyici extends EkranDenetleyici {
 
@@ -154,6 +155,13 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
     private Basvuru seciliBasvuru;
 
     /**
+     * Liste yeniden kurulurken true. Bu sırada listedeki seçim önce kalkar (clear), sonra yeniden
+     * kurulur; seçim dinleyicisi bu ara adımlarda kartı değiştirmez, yoksa kart bir an boşalır ve
+     * doktorun yazdığı tanı notu silinirdi. Kart, liste kurulduktan sonra bir kez gösterilir.
+     */
+    private boolean listeYenileniyor = false;
+
+    /**
      * Yatak seçimindeki seçeneklerin yatak numaraları, seçeneklerle aynı sırada.
      * 0, "İlk boş yatak" seçeneğidir.
      */
@@ -205,7 +213,7 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             siraBilgisiniYaz();
             listeyiYenile(cagrilan);
             cagriMesajiYaz("Muayeneye alındı: protokol " + cagrilan.getProtokolNo() + Bicim.AYRAC
-                    + TakipMetinleri.tabloAdi(cagrilan.getHasta()) + " (" + Triyaj.adiniVer(cagrilan.getTriyajKodu())
+                    + Bicim.kisaKimlik(cagrilan.getHasta()) + " (" + Bicim.kisaDuzeyAdi(cagrilan.getTriyajKodu())
                     + ").", false);
             taniNotu.requestFocus();
         }
@@ -279,7 +287,7 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
                 getYonetim().yatakAta(basvuru.getProtokolNo(), secilenYatak);
             }
             listeyiYenile(basvuru);
-            basariGoster(TakipMetinleri.tabloAdi(basvuru.getHasta()) + " gözleme alındı: " + yatakNo
+            basariGoster(Bicim.kisaKimlik(basvuru.getHasta()) + " gözleme alındı: " + yatakNo
                     + " numaralı yatak. Gözlem bitince çıkış kararını buradan verin.");
         }
         catch (YatakDoluHatasi ex) {
@@ -337,7 +345,7 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             yatakNotu = " " + basvuru.getYatakNo() + " numaralı yatak boşalır.";
         }
         boolean onay = onayIste("\"" + Durum.adiniVer(cikisDurumu) + "\" olarak kapatılsın mı?",
-                "Protokol " + basvuru.getProtokolNo() + Bicim.AYRAC + TakipMetinleri.tabloAdi(basvuru.getHasta())
+                "Protokol " + basvuru.getProtokolNo() + Bicim.AYRAC + Bicim.kisaKimlik(basvuru.getHasta())
                         + ". Başvuru kapanır ve listenizden çıkar." + yatakNotu
                         + " Yanlışsa \"Son değişikliği geri al\" ile düzeltilebilir.",
                 Durum.adiniVer(cikisDurumu) + " olarak kapat");
@@ -366,7 +374,7 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
         }
         Basvuru basvuru = seciliBasvuru;
         String aciklama = gerekceIste("Tedavi reddi kaydedilsin mi?",
-                "Protokol " + basvuru.getProtokolNo() + Bicim.AYRAC + TakipMetinleri.tabloAdi(basvuru.getHasta())
+                "Protokol " + basvuru.getProtokolNo() + Bicim.AYRAC + Bicim.kisaKimlik(basvuru.getHasta())
                         + ". Hasta, bilgilendirildikten sonra tedaviyi kabul etmedi. Başvuru \"Tedaviyi reddetti\" "
                         + "olarak kapanır; hasta yataktaysa yatak boşalır.",
                 "Açıklama", AcilServisYonetimi.GEREKCE_EN_AZ_UZUNLUK, "Tedavi reddini kaydet");
@@ -499,10 +507,10 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
     @Override
     public void ekranGoruntusuIcinHazirla(String durum) {
         if (durum.equals("alerji")) {
-            alerjisiOlaniCagir();
+            MuayeneEkranOrnekleri.alerjisiOlaniCagir(this);
         }
         else if (durum.equals("gecmis")) {
-            gecmisiOlaniCagir();
+            MuayeneEkranOrnekleri.gecmisiOlaniCagir(this);
             basvuruKartiController.gecmisiAc();
         }
         else if (durum.equals("ret-penceresi")) {
@@ -510,15 +518,32 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             onTedaviReddiClick();
         }
         else if (durum.equals("kb")) {
-            for (int i = 0; i < hastalarim.size(); i++) {
-                if (!hastalarim.get(i).getHasta().kimligiBiliniyorMu()) {
-                    hastaListesi.getSelectionModel().select(i);
-                }
-            }
+            MuayeneEkranOrnekleri.kimligiBilinmeyeniSec(this);
         }
         else {
             super.ekranGoruntusuIcinHazirla(durum);
         }
+    }
+
+    // ================================================================== ekran görüntüsü için (MuayeneEkranOrnekleri)
+
+    /** @return "Hastalarım" listesindeki başvurular, listeyle aynı sırada */
+    ArrayList<Basvuru> getHastalarim() {
+        return hastalarim;
+    }
+
+    /** @return kartta gösterilen başvuru; yoksa null */
+    Basvuru getSeciliBasvuru() {
+        return seciliBasvuru;
+    }
+
+    /**
+     * Listede verilen sıradaki hastayı seçer (seçim dinleyicisi kartı açar).
+     *
+     * @param sira listedeki sıra (0'dan başlar)
+     */
+    void hastayiSec(int sira) {
+        hastaListesi.getSelectionModel().select(sira);
     }
 
     // ================================================================== yardımcı metotlar
@@ -531,8 +556,9 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
         // Anonim iç sınıf dinleyici (Slide05 s.23-24). Seçim fareyle de klavyeyle de değişebilir.
         hastaListesi.getSelectionModel().selectedIndexProperty().addListener(new ChangeListener<Number>() {
             /**
-             * AKIŞ: listede seçim değişince seçilen başvuru kartiGoster ile sağdaki karta yazılır.
-             * Liste yenilenirken seçim kalkarsa (-1) kart boşaltılır.
+             * AKIŞ: listede seçim değişince (fare ya da ok tuşları) seçilen başvuru kartiGoster ile
+             * sağdaki karta yazılır; seçim kalkarsa (-1) kart boşaltılır. Liste yeniden kurulurken
+             * (listeYenileniyor) hiçbir şey yapılmaz.
              *
              * @param deger    değişen özellik (seçili satırın sırası)
              * @param eskiSira önceki seçili sıra
@@ -540,6 +566,10 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
              */
             @Override
             public void changed(ObservableValue<? extends Number> deger, Number eskiSira, Number yeniSira) {
+                if (listeYenileniyor) {
+                    // listeyiYenile kartı sonunda kendisi gösterir (bkz. listeYenileniyor alanı).
+                    return;
+                }
                 int sira = yeniSira.intValue();
                 if (sira >= 0 && sira < hastalarim.size()) {
                     kartiGoster(hastalarim.get(sira));
@@ -587,7 +617,7 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             if (yatakNo != 0) {
                 yatakBilgisi = " " + yatakNo + " numaralı yatak boşaldı.";
             }
-            basariGoster("Protokol " + basvuru.getProtokolNo() + Bicim.AYRAC + TakipMetinleri.tabloAdi(basvuru.getHasta())
+            basariGoster("Protokol " + basvuru.getProtokolNo() + Bicim.AYRAC + Bicim.kisaKimlik(basvuru.getHasta())
                     + ": " + Durum.adiniVer(cikisDurumu) + "." + yatakBilgisi
                     + " Yanlışsa \"Son değişikliği geri al\" ile düzeltebilirsiniz.");
         }
@@ -663,7 +693,7 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
         Label duzey = new Label(Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu()));
         duzey.getStyleClass().addAll("triyaj-etiket", Bicim.triyajSinifi(basvuru.getTriyajKodu()));
         duzey.setMinWidth(Control.USE_PREF_SIZE);
-        Label ad = new Label(TakipMetinleri.tabloAdi(basvuru.getHasta()));
+        Label ad = new Label(Bicim.kisaKimlik(basvuru.getHasta()));
         ad.setMaxWidth(Double.MAX_VALUE);
         ad.setTooltip(new Tooltip(Bicim.kimlikOzeti(basvuru.getHasta()) + Bicim.AYRAC + basvuru.getSikayet()));
         HBox.setHgrow(ad, Priority.ALWAYS);
@@ -693,12 +723,16 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
      *   1) listele(MUAYENEDE) ve listele(GOZLEMDE) sonuçlarından doktoru oturumdaki personel
      *      olanlar alınır,
      *   2) her başvuru için iki satırlık metin listeye eklenir (bilinen alerjide "ALERJİ" sözcüğü),
-     *   3) gösterilecek başvuru listede varsa seçilir (dinleyici kartı açar); listede yoksa
-     *      (ör. az önce taburcu edildi) kart yine onu gösterir; null ise kart boşalır.
+     *   3) gösterilecek başvuru listede varsa seçilir; listede olsun olmasın (ör. az önce taburcu
+     *      edildi) kart kartiGoster ile bir kez gösterilir; null ise kart boşalır. Kurulum boyunca
+     *      listeYenileniyor true'dur: seçim dinleyicisi kartı ara adımlarda boşaltmaz, böylece
+     *      aynı hasta yeniden gösterilince doktorun yazdığı tanı notu korunur (F5, gözleme alma,
+     *      kayıt hatasından sonraki yenileme).
      *
      * @param gosterilecek yenilemeden sonra kartta gösterilecek başvuru; yoksa null
      */
     private void listeyiYenile(Basvuru gosterilecek) {
+        listeYenileniyor = true;
         hastaListesi.getItems().clear();
         hastalarim = new ArrayList<Basvuru>();
         Personel doktor = getYonetim().getAktifPersonel();
@@ -716,7 +750,7 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
                 alt = alt + Bicim.AYRAC + "ALERJİ";
             }
             // "\n" satır sonudur; liste hücresi metni iki satır halinde gösterir.
-            hastaListesi.getItems().add(TakipMetinleri.tabloAdi(basvuru.getHasta()) + "\n" + alt);
+            hastaListesi.getItems().add(Bicim.kisaKimlik(basvuru.getHasta()) + "\n" + alt);
         }
         hastaSayisi.setText(hastalarim.size() + " hasta");
 
@@ -729,9 +763,8 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             hastaListesi.getSelectionModel().select(sira);
             hastaListesi.scrollTo(sira);
         }
-        else {
-            kartiGoster(gosterilecek);
-        }
+        listeYenileniyor = false;
+        kartiGoster(gosterilecek);
     }
 
     /**
@@ -865,40 +898,6 @@ public class MuayeneDenetleyici extends EkranDenetleyici {
             return Durum.SEVK;
         }
         return Durum.YATIS;
-    }
-
-    /**
-     * Ekran görüntüsü için: doktorun listesinde bilinen alerjisi olan hasta varsa o seçilir; yoksa
-     * (sıra öne alınamayacağı için) sıradaki hastalar çağrılır, alerjisi olan çağrılınca durulur.
-     */
-    private void alerjisiOlaniCagir() {
-        for (int i = 0; i < hastalarim.size(); i++) {
-            if (Bicim.alerjiBandiGerekirMi(hastalarim.get(i).getHasta())) {
-                hastaListesi.getSelectionModel().select(i);
-                return;
-            }
-        }
-        for (int deneme = 0; deneme < 10; deneme++) {
-            onSiradakiHastayiCagirClick();
-            if (seciliBasvuru == null || Bicim.alerjiBandiGerekirMi(seciliBasvuru.getHasta())) {
-                return;
-            }
-        }
-    }
-
-    /** Ekran görüntüsü için: daha önce de gelmiş bir hasta çağrılana kadar sıradaki hasta çağrılır. */
-    private void gecmisiOlaniCagir() {
-        try {
-            for (int deneme = 0; deneme < 10; deneme++) {
-                onSiradakiHastayiCagirClick();
-                if (seciliBasvuru == null || getYonetim().hastaGecmisi(seciliBasvuru.getHasta()).size() > 1) {
-                    return;
-                }
-            }
-        }
-        catch (YetkisizIslemHatasi ex) {
-            hataGoster(ex.getMessage() + ".");
-        }
     }
 
     /**

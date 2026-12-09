@@ -174,7 +174,7 @@ public final class EkranGoruntusu {
      */
     public static void yaziBoyutunuAyarla() {
         if (durumVarMi("yazi-en-buyuk")) {
-            OlcekliKok.setSecilenAdim(OlcekliKok.OLCEKLER.length - 1);
+            OlcekliKok.setSecilenAdim(OlcekliKok.olcekSayisi() - 1);
         }
         else if (durumVarMi("yazi-en-kucuk")) {
             OlcekliKok.setSecilenAdim(0);

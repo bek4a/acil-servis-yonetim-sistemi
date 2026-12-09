@@ -4,7 +4,6 @@ import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.model.Basvuru;
 import com.acilservis.model.Durum;
 import com.acilservis.model.Hasta;
-import com.acilservis.model.KimligiBilinmeyenHasta;
 import com.acilservis.model.Triyaj;
 import com.acilservis.model.VitalBulgu;
 import com.acilservis.triyaj.TriyajKurali;
@@ -309,19 +308,6 @@ public final class KayitTriyajYardimcisi {
     }
 
     /**
-     * Listelerde hastanın kısa adı: kimliği bilinmeyen hastada geçici numarası.
-     *
-     * @param hasta yazılacak hasta
-     * @return ör. "Ayşe Kaya" ya da "Kimliği bilinmiyor · KB-0001"
-     */
-    public static String kisaKimlik(Hasta hasta) {
-        if (hasta instanceof KimligiBilinmeyenHasta) {
-            return "Kimliği bilinmiyor" + Bicim.AYRAC + hasta.kimlikAnahtari();
-        }
-        return hasta.getAdSoyad();
-    }
-
-    /**
      * Listelerdeki iki satırlık başvuru metni. "\n" satır sonudur; liste hücresi iki satır gösterir.
      *
      * @param basvuru     yazılacak başvuru
@@ -333,7 +319,7 @@ public final class KayitTriyajYardimcisi {
     public static String basvuruSatiri(Basvuru basvuru, boolean tamKimlikle) {
         if (!tamKimlikle) {
             // Dar liste (triyaj ekranı): saat ve ayrıntılar seçilince hasta kartında görünür.
-            return kisaKimlik(basvuru.getHasta()) + "\nProtokol " + basvuru.getProtokolNo() + Bicim.AYRAC
+            return Bicim.kisaKimlik(basvuru.getHasta()) + "\nProtokol " + basvuru.getProtokolNo() + Bicim.AYRAC
                     + Bicim.gelisSekliAdi(basvuru.getGelisSekli()) + Bicim.AYRAC
                     + Bicim.dakikaMetni(basvuru.beklemeDakikasi());
         }
@@ -352,7 +338,7 @@ public final class KayitTriyajYardimcisi {
      * @return ör. "Ayşe Kaya\nProtokol 22 · Sarı 2 · 1 sa 5 dk" (süre gelişten bu yana)
      */
     public static String yenidenTriyajSatiri(Basvuru basvuru) {
-        return kisaKimlik(basvuru.getHasta()) + "\nProtokol " + basvuru.getProtokolNo() + Bicim.AYRAC
+        return Bicim.kisaKimlik(basvuru.getHasta()) + "\nProtokol " + basvuru.getProtokolNo() + Bicim.AYRAC
                 + Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu()) + Bicim.AYRAC
                 + Bicim.dakikaMetni(basvuru.beklemeDakikasi());
     }

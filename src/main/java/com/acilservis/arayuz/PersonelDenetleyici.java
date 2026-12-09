@@ -34,12 +34,12 @@ import java.util.ArrayList;
  * KAVRAM : Çok biçimlilik ve dinamik bağlama -> tablo ArrayList<Personel> tutar; her satırda
  *          rolAdi() ve gorevTanimi() çağrılır. Değişkenin türü Personel'dir, ama çalışan gövde
  *          nesnenin gerçek sınıfınınkidir (Doktor, Hemsire, KayitGorevlisi). Aynı satır kodu
- *          üç farklı cümle yazar                                       Slide02 s.29-33
+ *          üç farklı cümle yazar                                       Slide02 s.29, s.30-33
  * KAVRAM : Soyut metot -> gorevTanimi() Personel'de gövdesizdir, her alt sınıf override eder
  *                                                                      Slide04 s.4-10, JavaInterface s.2-3
  * KAVRAM : instanceof ve tür dönüşümü (casting) -> role özgü sütun: uzmanlık yalnızca
  *          Doktor'da, triyaj eğitimi yalnızca Hemsire'de, banko no yalnızca KayitGorevlisi'nde
- *          vardır; nesne önce instanceof ile sınanır, sonra dönüştürülür  Slide02 s.34-37
+ *          vardır; nesne önce instanceof ile sınanır, sonra dönüştürülür  Slide02 s.34-36, s.37
  * KAVRAM : Yukarı dönüşüm -> formda oluşturulan Doktor/Hemsire/KayitGorevlisi nesnesi
  *          Personel türünden değişkene atanır ve personelEkle(Personel) metoduna verilir;
  *          çekirdek hangi alt sınıf geldiğini bilmeden ekler            Slide02 s.29, s.34
@@ -428,7 +428,7 @@ public class PersonelDenetleyici extends EkranDenetleyici {
     /**
      * Role özgü bilgiyi verir. Bu bilgiler Personel'de değil alt sınıflarda tanımlıdır;
      * bu yüzden nesnenin gerçek sınıfı instanceof ile sınanır, sonra o sınıfa dönüştürülür.
-     * Sınamadan dönüştürmek, sınıf tutmazsa ClassCastException atardı (Slide02 s.34-37).
+     * Sınamadan dönüştürmek, sınıf tutmazsa ClassCastException atardı (Slide02 s.34-36, s.37).
      *
      * @param personel bilgisi istenen personel
      * @return ör. "Uzmanlık: Acil Tıp", "Triyaj eğitimi var", "Banko 1"

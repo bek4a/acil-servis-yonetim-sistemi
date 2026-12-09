@@ -54,7 +54,7 @@ public class TriyajGecmisiDenetleyici {
         EkranDenetleyici.gosterGizle(gecmisYok, bos);
         if (bos) {
             gecmisYok.setText("Geçmiş kaydı yok: bu başvuru triyaj geçmişi tutulmadan önce triyaj edilmiş. Şimdiki "
-                    + "düzey " + Triyaj.adiniVer(basvuru.getTriyajKodu()) + Bicim.AYRAC
+                    + "düzey " + Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu()) + Bicim.AYRAC
                     + Bicim.vitalMetni(basvuru.getVitalBulgu()) + ".");
             return;
         }
@@ -96,7 +96,7 @@ public class TriyajGecmisiDenetleyici {
         }
         if (kayit.isOnerininAltinda()) {
             ust.getChildren().add(EkranDenetleyici.isaretOlustur("öneriden az acil",
-                    "Öneri: " + Triyaj.adiniVer(kayit.getOnerilenDuzey())));
+                    "Öneri: " + Bicim.kisaDuzeyAdi(kayit.getOnerilenDuzey())));
         }
         String oneri = "öneri yok";
         if (kayit.getOnerilenDuzey() != Triyaj.YAPILMADI) {

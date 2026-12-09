@@ -37,7 +37,7 @@ import java.util.Date;
  *          kullanici.yapabilirMi(islem) çağrılır. "kullanici" değişkeninin türü Personel'dir,
  *          ama çalışan gövde nesnenin gerçek sınıfınınkidir: doktor, hemşire ya da kayıt
  *          görevlisi kendi yapabilirMi metoduyla "evet/hayır" der. Bu sınıfta hiçbir yerde
- *          "doktor ise şu menü" diye if yazılmaz                           Slide02 s.29-33
+ *          "doktor ise şu menü" diye if yazılmaz                           Slide02 s.29, s.30-33
  * KAVRAM : Dinamik bağlama -> F5'te acikEkran.yenile(), F1'de acikEkran.yardimMetni()
  *          çağrılır; hangi ekran açıksa onun override ettiği gövde çalışır  Slide02 s.30-33
  * KAVRAM : Anonim iç sınıf dinleyici -> menü düğmeleri ve saat         Slide05 s.23-24
@@ -45,7 +45,7 @@ import java.util.Date;
  *          arayüzünü uygular (kaynak AcilServisYonetimi, olay "kaydedilmiş bir değişiklik");
  *          KisayolDinleyicisi klavye olaylarını dinler (KeyListener'ın JavaFX karşılığı)
  *                                                                       Slide05 s.11-13, s.18-22, s.33-36
- * KAVRAM : instanceof ve tür dönüşümü (casting)                         Slide02 s.34-37
+ * KAVRAM : instanceof ve tür dönüşümü (casting)                         Slide02 s.34-36, s.37
  * KAVRAM : ArrayList -> menü düğmeleri, ekran dosyaları, ekran başlıkları  Slide01 s.81-88
  * KAVRAM : FXMLLoader ile ekran yükleme                                NYP_JavaFx s.3, s.16
  * İLİŞKİ : ana-pencere.fxml (görünüm), Oturum (yönetim nesnesi; kendini setAnaPencere ile

@@ -1,5 +1,6 @@
 package com.acilservis.test;
 
+import com.acilservis.arayuz.Bicim;
 import com.acilservis.arayuz.TakipMetinleri;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.model.Basvuru;
@@ -143,8 +144,8 @@ public class TakipEkranSinamalari {
         Hasta kb = new KimligiBilinmeyenHasta("KB-0042", 45, "Erkek", "Mavi mont");
         Hasta bilinen = new Hasta(TestCalistirici.tcNo(4321), "Ayşe", "Kaya");
         TestCalistirici.denetle("Takip: kimliği bilinmeyen hastanın tablo adı geçici numarayla, null yazmaz",
-                TakipMetinleri.tabloAdi(kb).equals("KB-0042 · kimliği bilinmiyor")
-                        && TakipMetinleri.tabloAdi(bilinen).equals("Ayşe Kaya"));
+                Bicim.kisaKimlik(kb).equals("KB-0042 · kimliği bilinmiyor")
+                        && Bicim.kisaKimlik(bilinen).equals("Ayşe Kaya"));
     }
 
     /**

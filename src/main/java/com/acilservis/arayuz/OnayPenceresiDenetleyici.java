@@ -15,7 +15,10 @@ import java.io.IOException;
  * KAVRAM : fx:id alanları ve onAction olay metotları                     NYP_JavaFx s.30-35
  * KAVRAM : static metot -> sor() nesne oluşturmadan çağrılır; pencereyi kendisi kurar  Slide01 s.41-43
  * KAVRAM : Tür dönüşümü (casting) -> AltPencere denetleyiciyi Object olarak verir   Slide02 s.34-36
- * SLAYT DIŞI: Stage'i bir öğenin sahnesinden bulmak (getScene().getWindow()).
+ * SLAYT DIŞI: Stage'i bir öğenin sahnesinden bulmak (getScene().getWindow()). Düğme yazısındaki
+ *          "_" harf kısayolu (mnemonic): "_Geri yükle" yazılınca Alt + G düğmeye basar.
+ * NEDEN  : Enter onaylamaz, vazgeçer (bkz. onay-penceresi.fxml'deki KLAVYE notu): pencere geri
+ *          alınamayan ya da başvuruyu kapatan işlemden önce açılır; kazara bir Enter işlemi yapmamalı.
  * İLİŞKİ : onay-penceresi.fxml (görünüm), AltPencere (pencereyi açar), EkranDenetleyici.onayIste,
  *          AnaPencereDenetleyici ve GirisDenetleyici (kilidi devralma onayı).
  */
@@ -26,6 +29,9 @@ public class OnayPenceresiDenetleyici {
 
     @FXML
     private Label aciklama;
+
+    @FXML
+    private Label ipucu;
 
     @FXML
     private Button onayDugmesi;
@@ -40,7 +46,8 @@ public class OnayPenceresiDenetleyici {
      * Onay penceresini açar ve kullanıcının cevabını bekler.
      * AKIŞ:
      *   1) AltPencere onay-penceresi.fxml'i yükler; bu sınıfın bir nesnesi oluşur,
-     *   2) başlık, açıklama ve onay düğmesinin yazısı doldurulur,
+     *   2) başlık, açıklama ve onay düğmesinin yazısı (başına "_" konarak Alt + ilk harf kısayolu)
+     *      doldurulur, klavye ipucu yazılır, odak "Vazgeç"e konur,
      *   3) pencere kapanana kadar beklenir (ekran görüntüsü kipinde beklenmez, false döner),
      *   4) kullanıcının cevabı döndürülür.
      *
@@ -56,7 +63,11 @@ public class OnayPenceresiDenetleyici {
             OnayPenceresiDenetleyici denetleyici = (OnayPenceresiDenetleyici) pencere.getDenetleyici();
             denetleyici.baslik.setText(baslikMetni);
             denetleyici.aciklama.setText(aciklamaMetni);
-            denetleyici.onayDugmesi.setText(onayMetni);
+            // "_" harf kısayolunu işaretler: "_Geri yükle" -> Alt + G (düğmede altı çizili G).
+            denetleyici.onayDugmesi.setText("_" + onayMetni);
+            denetleyici.ipucu.setText("Enter ve Esc vazgeçer. Onaylamak için \"" + onayMetni
+                    + "\" düğmesine tıklayın ya da Alt + " + onayMetni.substring(0, 1) + " tuşlarına basın.");
+            denetleyici.vazgecDugmesi.requestFocus();
             pencere.goster();
             return denetleyici.onaylandi;
         }
@@ -68,8 +79,8 @@ public class OnayPenceresiDenetleyici {
     }
 
     /**
-     * AKIŞ: onay düğmesine (ya da Enter'a) basılınca cevap "evet" olarak işaretlenir ve pencere
-     * kapanır; sor() metodu beklediği yerden devam eder.
+     * AKIŞ: onay düğmesine (tıklama, Tab + boşluk ya da Alt + ilk harf) basılınca cevap "evet"
+     * olarak işaretlenir ve pencere kapanır; sor() metodu beklediği yerden devam eder.
      * FXML'deki onAction="#onOnaylaClick" bu metoda bağlıdır.
      */
     @FXML
@@ -79,7 +90,7 @@ public class OnayPenceresiDenetleyici {
     }
 
     /**
-     * AKIŞ: "Vazgeç" düğmesine (ya da Esc'e) basılınca cevap "hayır" kalır ve pencere kapanır.
+     * AKIŞ: "Vazgeç" düğmesine (ya da Enter'a veya Esc'e) basılınca cevap "hayır" kalır ve pencere kapanır.
      * FXML'deki onAction="#onVazgecClick" bu metoda bağlıdır.
      */
     @FXML

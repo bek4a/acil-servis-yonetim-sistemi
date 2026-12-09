@@ -26,7 +26,7 @@ import java.io.IOException;
  *          yazar ve isteyen için doğrudan triyaja geçmeyi önerir.
  * KAVRAM : fx:id alanları ve onAction olay metotları                     NYP_JavaFx s.30-35
  * KAVRAM : static metot -> ac() pencereyi kendisi kurar                 Slide01 s.41-43
- * KAVRAM : Çok biçimlilik -> kimin kaydedebileceğini rolün yapabilirMi gövdesi söyler  Slide02 s.29-33
+ * KAVRAM : Çok biçimlilik -> kimin kaydedebileceğini rolün yapabilirMi gövdesi söyler  Slide02 s.29, s.30-33
  * KAVRAM : Çoklu catch; alan adı taşıyan özel istisna                   Slide03 s.18-19, s.40-41
  * SLAYT DIŞI: RadioButton, ToggleGroup ve VBox (nedeni kimligi-bilinmeyen.fxml'de).
  * İLİŞKİ : kimligi-bilinmeyen.fxml (görünüm), AltPencere, KayitDenetleyici ve TriyajDenetleyici

@@ -5,6 +5,7 @@ import com.acilservis.model.Hasta;
 import com.acilservis.model.KimligiBilinmeyenHasta;
 import com.acilservis.model.Triyaj;
 import com.acilservis.model.VitalBulgu;
+import com.acilservis.veri.VeriYedekleyici;
 import com.acilservis.yonetim.RaporYazici;
 
 import java.io.File;
@@ -15,12 +16,12 @@ import java.util.GregorianCalendar;
 /*
  * DOSYA  : Bicim.java
  * GÖREVİ : Ekranlarda tekrar tekrar gereken küçük biçimlendirme işlerini tek yerde toplar:
- *          saat ve tarih metni, triyaj düzeyinin CSS sınıfı, kısa ve iki satırlık adı, geliş
- *          şeklinin adı, hastanın yaş-kan grubu ve alerji metni, vital bulguların metni,
- *          hastanın kimlik metni (kimliği bilinmeyen hasta için geçici numara, yaklaşık yaş,
- *          cinsiyet ve ayırt edici not), süre metni ("2 sa 15 dk", "bilinmiyor"), dosya boyutu,
- *          rapor biçiminin adı, bütün ekranlarda aynı olan "kaydedilemedi" cümlesi ve giriş
- *          ekranındaki "atlanan satır" uyarısı.
+ *          saat ve tarih metni, triyaj düzeyinin CSS sınıfı ve kısa adı ("Kırmızı 2"; her ekranda
+ *          aynı ad), geliş şeklinin adı, hastanın yaş-kan grubu ve alerji özeti, vital bulguların
+ *          metni, hastanın kısa adı ve kimlik metni (kimliği bilinmeyen hasta için geçici numara,
+ *          yaklaşık yaş, cinsiyet ve ayırt edici not), süre metni ("2 sa 15 dk", "bilinmiyor"),
+ *          dosya boyutu, rapor biçiminin adı, bütün ekranlarda aynı olan "kaydedilemedi" cümlesi,
+ *          giriş ekranındaki "atlanan satır" uyarısı, cümle sonu noktası ve yedek klasörlerinin yolu.
  * KAVRAM : static yardımcı metotlar -> nesnesiz çağrılır                 Slide01 s.41-43
  * KAVRAM : private yapıcı -> sınıf dışından new ile nesne oluşturulamaz  Slide01 s.47-54
  * KAVRAM : Referans ve null -> ölçüm yapılmadıysa VitalBulgu null'dır    Slide01 s.28-31
@@ -28,13 +29,14 @@ import java.util.GregorianCalendar;
  * KAVRAM : switch-case                                                   NYP-hafta1 s.15-16
  * KAVRAM : Dizi -> ay ve gün adları sabit olduğu için dizide durur       NYP_Hafta3.1 s.6
  * KAVRAM : instanceof ve tür dönüşümü -> kimliği bilinmeyen hastanın kendine özgü alanları
- *          (geçici numara, cinsiyet notu) yalnızca alt sınıfta vardır    Slide02 s.34-37
+ *          (geçici numara, cinsiyet notu) yalnızca alt sınıfta vardır    Slide02 s.34-36, s.37
  * İLİŞKİ : AnaPencereDenetleyici (saat), OzetDenetleyici ve TriyajDenetleyici (triyaj
  *          renkleri), KayitDenetleyici (tarih), Triyaj, Bekleme ve Muayene ekranları (hasta
- *          kartı, vital bulgular), YatakDenetleyici (iki satırlık düzey adı), IstatistikDenetleyici
- *          ve KurulumDenetleyici (kısa düzey adı), hastayı ya da
- *          süreyi yazan bütün ekranlar (kimlikOzeti, dakikaMetni), EkranDenetleyici
- *          (kayitHatasiGoster -> kaydedilemediMetni).
+ *          kartı, vital bulgular), düzeyi yazan bütün ekranlar (kisaDuzeyAdi), hastayı ya da
+ *          süreyi yazan bütün ekranlar (kisaKimlik, kimlikOzeti, dakikaMetni), EkranDenetleyici
+ *          (kayitHatasiGoster -> kaydedilemediMetni), GirisDenetleyici ve AcilServisUygulamasi
+ *          (cumleBitir), YedeklerDenetleyici ve KurulumDenetleyici (yedek klasörleri), KonsolMenu
+ *          (tarihSaatMetni).
  *          Sınıf JavaFX kullanmaz; bu yüzden TestCalistirici onu pencere açmadan sınar.
  * NEDEN  : Aynı biçimlendirme birden çok ekranda yazılsaydı biri değişince öbürü unutulurdu.
  */
@@ -139,30 +141,6 @@ public final class Bicim {
     }
 
     /**
-     * Triyaj düzeyinin dar yerlerde (düzey düğmesi, yatak kartı) kullanılan iki satırlık adı.
-     * "\n" satır sonudur; etiket metni iki satır halinde gösterir.
-     *
-     * @param kod Triyaj sınıfındaki kodlardan biri
-     * @return ör. "Kırmızı\nkategori 1"; yeşil için "Yeşil"
-     */
-    public static String ikiSatirliDuzeyAdi(int kod) {
-        switch (kod) {
-            case Triyaj.KIRMIZI_1:
-                return "Kırmızı\nkategori 1";
-            case Triyaj.KIRMIZI_2:
-                return "Kırmızı\nkategori 2";
-            case Triyaj.SARI_1:
-                return "Sarı\nkategori 1";
-            case Triyaj.SARI_2:
-                return "Sarı\nkategori 2";
-            case Triyaj.YESIL:
-                return "Yeşil";
-            default:
-                return "Triyaj\nbekliyor";
-        }
-    }
-
-    /**
      * Triyaj düzeyinin tablolarda ve küçük etiketlerde kullanılan kısa adı.
      *
      * @param kod Triyaj sınıfındaki kodlardan biri
@@ -204,25 +182,12 @@ public final class Bicim {
     }
 
     /**
-     * Boş not "alerji yok" demek DEĞİLDİR: metin hastanın alerji durumundan gelir.
-     *
-     * @param hasta bilgisi yazılacak hasta
-     * @return alerjisi varsa notu; yoksa durumun adı ("Bilinen alerji yok", "Sorulmadı", "Öğrenilemedi")
-     */
-    public static String alerjiMetni(Hasta hasta) {
-        if (hasta.getAlerjiDurumu() == Hasta.ALERJI_VAR) {
-            return hasta.getAlerjiNotu();
-        }
-        return Hasta.alerjiDurumuAdi(hasta.getAlerjiDurumu());
-    }
-
-    /**
-     * Ondalıklı sayıyı Türkçedeki gibi virgülle yazar.
+     * Ondalıklı sayıyı Türkçedeki gibi virgülle yazar (vitalMetni ve boyutMetni kullanır).
      *
      * @param sayi yazılacak sayı, ör. 37.4
      * @return ör. "37,4"
      */
-    public static String ondalikMetni(double sayi) {
+    private static String ondalikMetni(double sayi) {
         // String.valueOf noktalı yazar; Türkçede ondalık ayırıcı virgüldür.
         return String.valueOf(sayi).replace('.', ',');
     }
@@ -282,6 +247,21 @@ public final class Bicim {
             metin = metin + AYRAC + kb.getAyirtEdiciNot().trim();
         }
         return metin;
+    }
+
+    /**
+     * Hastanın listelerde ve kısa mesajlarda kullanılan kısa adı. Bütün ekranlar aynı hastayı aynı
+     * adla göstersin diye tek yerde yazılır.
+     *
+     * @param hasta adı yazılacak hasta
+     * @return kimliği bilinen hastada ad soyad, ör. "Ayşe Kaya"; kimliği bilinmeyen hastada geçici
+     *         numara ve açıklama, ör. "KB-0007 · kimliği bilinmiyor"
+     */
+    public static String kisaKimlik(Hasta hasta) {
+        if (hasta instanceof KimligiBilinmeyenHasta) {
+            return hasta.kimlikAnahtari() + AYRAC + "kimliği bilinmiyor";
+        }
+        return hasta.getAdSoyad();
     }
 
     /**
@@ -428,6 +408,47 @@ public final class Bicim {
                     + "düzeltin; işiniz bitince klasörü elle silin (program silmez).";
         }
         return metin;
+    }
+
+    /**
+     * Çekirdekten gelen mesajın sonuna nokta koyar; mesaj zaten nokta, soru ya da ünlem işaretiyle
+     * bitiyorsa olduğu gibi bırakır. Mesajlar bir cümlenin içine yerleştirilirken kullanılır.
+     *
+     * @param mesaj cümle; null olabilir
+     * @return noktayla biten cümle; mesaj null ya da boşsa boş metin
+     */
+    public static String cumleBitir(String mesaj) {
+        if (mesaj == null || mesaj.trim().isEmpty()) {
+            return "";
+        }
+        String metin = mesaj.trim();
+        if (metin.endsWith(".") || metin.endsWith("?") || metin.endsWith("!")) {
+            return metin;
+        }
+        return metin + ".";
+    }
+
+    /**
+     * Yedeklerin toplandığı klasör: veri klasörünün içindeki "yedekler" (adı çekirdekteki
+     * VeriYedekleyici.YEDEK_KLASORU_ADI sabitinden). Yedekler ve Sistem bilgisi ekranları tam
+     * yolunu gösterir.
+     *
+     * @param veri veri klasörü (AcilServisYonetimi.getVeriKlasoru)
+     * @return yedek klasörü (var olmayabilir)
+     */
+    public static File yedekKlasoru(File veri) {
+        return new File(veri, VeriYedekleyici.YEDEK_KLASORU_ADI);
+    }
+
+    /**
+     * Kendiliğinden hiç silinmeyen yedeklerin klasörü: veri klasörünün içindeki "korunan-yedekler"
+     * (VeriYedekleyici.KORUNAN_KLASOR_ADI).
+     *
+     * @param veri veri klasörü (AcilServisYonetimi.getVeriKlasoru)
+     * @return korunan yedeklerin klasörü (var olmayabilir)
+     */
+    public static File korunanKlasor(File veri) {
+        return new File(veri, VeriYedekleyici.KORUNAN_KLASOR_ADI);
     }
 
     /**

@@ -1,7 +1,9 @@
 package com.acilservis.konsol;
 
+import com.acilservis.arayuz.Bicim;
 import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.KayitBulunamadiHatasi;
+import com.acilservis.istisna.VeriDosyasiHatasi;
 import com.acilservis.istisna.VeriKilitliHatasi;
 import com.acilservis.model.Basvuru;
 import com.acilservis.model.Durum;
@@ -13,8 +15,6 @@ import com.acilservis.yonetim.RaporYazici;
 import java.io.File;
 import java.io.PrintStream;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.GregorianCalendar;
 import java.util.InputMismatchException;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
@@ -37,14 +37,15 @@ import java.util.Scanner;
  * KAVRAM : InputMismatchException -> sayı yerine harf yazılınca yakalanır, yanlış satır
  *          atılır ve soru doğru girilene kadar yeniden sorulur          NYP_4 s.5-8
  * KAVRAM : try-catch; üst sınıf (AcilServisHatasi) yakalanınca alt sınıfları da yakalanır  Slide03 s.18-19, Slide02 s.29
- * KAVRAM : Çoklu catch, özelden genele -> VeriKilitliHatasi, AcilServisHatasi'ndan önce  NYP_4 s.4
+ * KAVRAM : Çoklu catch, özelden genele -> VeriKilitliHatasi ve VeriDosyasiHatasi (kayıt hatası:
+ *          "Kaydedilemedi, işlem yapılmadı"), AcilServisHatasi'ndan önce  NYP_4 s.4
  * KAVRAM : Bilgi taşıyan özel istisna -> kilit mesajı getKilitSahibi, getKilitZamani, isEski'den  Slide03 s.40-41
  * KAVRAM : Aşırı yüklü yapıcılar ve this(...)                           Slide01 s.62-66
  * SLAYT DIŞI: PrintStream türünden parametre ve NoSuchElementException. Sınamanın girdiyi
  *          betikten verip çıktıyı dosyadan okuyabilmesi için Scanner ve PrintStream
  *          dışarıdan verilir (main'de System.in ve System.out); betik biterse Scanner
  *          NoSuchElementException atar ve program sonsuz döngüye girmeden kapanır.
- * İLİŞKİ : AcilServisYonetimi (tek giriş noktası), Triyaj, Durum, Basvuru, Personel;
+ * İLİŞKİ : AcilServisYonetimi (tek giriş noktası), Triyaj, Durum, Basvuru, Personel, Bicim (kilit zamanı);
  *          Baslatici "konsol" argümanıyla açar; TestCalistirici betikle sınar.
  * NEDEN  : Her işi yetkisi olan rol yapar: kaydı kayıt görevlisi (gokhan), triyajı ve yeniden
  *          triyajı hemşire (isil), çağırma ve taburcuyu doktor (elif); "ayrıldı" kaydını üçü de,
@@ -146,7 +147,7 @@ public class KonsolMenu {
         catch (VeriKilitliHatasi ex) {
             cikti.println("Veri klasörü başka bir programda açık; bu program kayıt yapmadan kapanacak.");
             cikti.println("  Kilidi tutan : " + ex.getKilitSahibi());
-            cikti.println("  Son yenileme : " + zamanMetni(ex));
+            cikti.println("  Son yenileme : " + Bicim.tarihSaatMetni(ex.getKilitZamani()));
             cikti.println("  Kilit dosyası: " + yonetim.getKilitDosyasi().getAbsolutePath());
             if (!ex.isEski()) {
                 cikti.println("Öbür programı kapatıp yeniden deneyin.");
@@ -181,33 +182,6 @@ public class KonsolMenu {
             cikti.println("Kilit devralınamadı: " + ex.getMessage());
             return false;
         }
-    }
-
-    /**
-     * @param ex kilit istisnası
-     * @return kilidin son yenilendiği an ("08.12.2026 14:05" biçiminde) ya da "bilinmiyor"
-     */
-    private static String zamanMetni(VeriKilitliHatasi ex) {
-        if (ex.getKilitZamani() == null) {
-            return "bilinmiyor";
-        }
-        // Tarihin parçaları GregorianCalendar'dan okunur (Slide04 s.12-16); MONTH 0'dan başlar.
-        GregorianCalendar takvim = new GregorianCalendar();
-        takvim.setTime(ex.getKilitZamani());
-        return ikiHane(takvim.get(Calendar.DAY_OF_MONTH)) + "." + ikiHane(takvim.get(Calendar.MONTH) + 1) + "."
-                + takvim.get(Calendar.YEAR) + " " + ikiHane(takvim.get(Calendar.HOUR_OF_DAY)) + ":"
-                + ikiHane(takvim.get(Calendar.MINUTE));
-    }
-
-    /**
-     * @param sayi 0 ile 99 arasında bir sayı
-     * @return tek haneliyse başına 0 eklenmiş metin
-     */
-    private static String ikiHane(int sayi) {
-        if (sayi < 10) {
-            return "0" + sayi;
-        }
-        return String.valueOf(sayi);
     }
 
     /**
@@ -350,6 +324,9 @@ public class KonsolMenu {
             Basvuru basvuru = yonetim.hastaKaydet(tcNo, ad, soyad, sikayet, gelisSekli);
             cikti.println("Başvuru açıldı: protokol " + basvuru.getProtokolNo() + ". Sıradaki adım: triyaj (3).");
         }
+        catch (VeriDosyasiHatasi ex) {
+            kayitHatasiYaz(ex);
+        }
         catch (AcilServisHatasi ex) {
             cikti.println("Hata: " + ex.getMessage());
         }
@@ -381,6 +358,9 @@ public class KonsolMenu {
             int kod = sayiOku("Triyaj düzeyi (1-5): ");
             yonetim.triyajYap(protokolNo, kod, null);
             cikti.println("Triyaj kaydedildi: protokol " + protokolNo + ", " + Triyaj.adiniVer(kod) + ".");
+        }
+        catch (VeriDosyasiHatasi ex) {
+            kayitHatasiYaz(ex);
         }
         catch (AcilServisHatasi ex) {
             cikti.println("Hata: " + ex.getMessage());
@@ -422,6 +402,9 @@ public class KonsolMenu {
             Basvuru basvuru = yonetim.siradakiHastayiCagir();
             cikti.println("Muayeneye alındı: protokol " + basvuru.getProtokolNo() + ", "
                     + basvuru.getHasta().getAdSoyad() + " (" + Triyaj.adiniVer(basvuru.getTriyajKodu()) + ").");
+        }
+        catch (VeriDosyasiHatasi ex) {
+            kayitHatasiYaz(ex);
         }
         catch (AcilServisHatasi ex) {
             cikti.println("Hata: " + ex.getMessage());
@@ -472,6 +455,9 @@ public class KonsolMenu {
             yonetim.basvuruKapat(protokolNo, cikisDurumu, taniNotu);
             cikti.println("Başvuru kapatıldı: protokol " + protokolNo + ", " + Durum.adiniVer(cikisDurumu) + ".");
         }
+        catch (VeriDosyasiHatasi ex) {
+            kayitHatasiYaz(ex);
+        }
         catch (AcilServisHatasi ex) {
             cikti.println("Hata: " + ex.getMessage());
         }
@@ -499,6 +485,9 @@ public class KonsolMenu {
             yonetim.yenidenTriyajYap(protokolNo, kod, null, neden);
             cikti.println("Yeniden triyaj kaydedildi: protokol " + protokolNo + ", " + Triyaj.adiniVer(kod) + ".");
         }
+        catch (VeriDosyasiHatasi ex) {
+            kayitHatasiYaz(ex);
+        }
         catch (AcilServisHatasi ex) {
             cikti.println("Hata: " + ex.getMessage());
         }
@@ -525,6 +514,9 @@ public class KonsolMenu {
             yonetim.muayeneOlmadanAyrildi(protokolNo, not);
             cikti.println("Kaydedildi: protokol " + protokolNo + " muayene olmadan ayrıldı.");
         }
+        catch (VeriDosyasiHatasi ex) {
+            kayitHatasiYaz(ex);
+        }
         catch (AcilServisHatasi ex) {
             cikti.println("Hata: " + ex.getMessage());
         }
@@ -546,6 +538,9 @@ public class KonsolMenu {
             String neden = metinOku("Neden (en az " + AcilServisYonetimi.GEREKCE_EN_AZ_UZUNLUK + " karakter): ");
             yonetim.hataliKayitKapat(protokolNo, neden);
             cikti.println("Başvuru hatalı kayıt olarak kapatıldı: protokol " + protokolNo + ".");
+        }
+        catch (VeriDosyasiHatasi ex) {
+            kayitHatasiYaz(ex);
         }
         catch (AcilServisHatasi ex) {
             cikti.println("Hata: " + ex.getMessage());
@@ -589,6 +584,9 @@ public class KonsolMenu {
             File dosya = yonetim.nobetDevirRaporuYaz(RaporYazici.METIN);
             cikti.println("Rapor yazıldı: " + dosya.getAbsolutePath());
         }
+        catch (VeriDosyasiHatasi ex) {
+            kayitHatasiYaz(ex);
+        }
         catch (AcilServisHatasi ex) {
             cikti.println("Hata: " + ex.getMessage());
         }
@@ -612,9 +610,22 @@ public class KonsolMenu {
             yonetim.sifreDegistir(eski, yeni);
             cikti.println("Şifre değiştirildi.");
         }
+        catch (VeriDosyasiHatasi ex) {
+            kayitHatasiYaz(ex);
+        }
         catch (AcilServisHatasi ex) {
             cikti.println("Hata: " + ex.getMessage());
         }
+    }
+
+    /**
+     * Kayıt hatasını (VeriDosyasiHatasi) arayüzdeki ekranlarla aynı cümleyle yazar. Çekirdek böyle
+     * bir hatada işlemi bellekte ve diskte geri sarmıştır; kullanıcıya işlemin YAPILMADIĞI söylenir.
+     *
+     * @param ex çekirdeğin attığı istisna (mesajı hangi dosyanın yazılamadığını söyler)
+     */
+    private void kayitHatasiYaz(VeriDosyasiHatasi ex) {
+        cikti.println("Kaydedilemedi, işlem yapılmadı (" + ex.getMessage() + ").");
     }
 
     /**

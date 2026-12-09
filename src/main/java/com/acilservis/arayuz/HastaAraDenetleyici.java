@@ -21,7 +21,7 @@ import java.util.ArrayList;
  *          numarasıyla arar                                Slide02 s.24-26, NYP_Hafta3.1 s.2-5
  * KAVRAM : Nesneyi metoda geçirme -> kayıt ekranı kendini setKayitEkrani ile bu nesneye verir;
  *          bu nesne seçilen hastayı onun hastayiFormaAktar metoduna geçirir  Slide01 s.55-56
- * KAVRAM : Fare olayı (çift tıklama) ve klavye olayı (Enter)            Slide05 s.29-36
+ * KAVRAM : Fare olayı (çift tıklama) ve klavye olayı (Enter)            Slide05 s.29-32, s.33-36
  * KAVRAM : Çoklu catch                                                  Slide03 s.18-19
  * SLAYT DIŞI: ListView (nedeni hasta-ara.fxml'de).
  * İLİŞKİ : hasta-ara.fxml (görünüm), KayitDenetleyici (kart onun içine fx:include ile alınır),
@@ -166,9 +166,9 @@ public class HastaAraDenetleyici {
         // "\n" satır sonudur; liste hücresi metni iki satır halinde gösterir.
         if (!hasta.kimligiBiliniyorMu()) {
             // Kimliği bilinmeyen hastanın yaşı tahmindir: alt satırda "yaklaşık 45 yaş · Erkek · ..." yazar.
-            return KayitTriyajYardimcisi.kisaKimlik(hasta) + "\n" + Bicim.kimligiBilinmeyenNotu(hasta);
+            return Bicim.kisaKimlik(hasta) + "\n" + Bicim.kimligiBilinmeyenNotu(hasta);
         }
-        String satir = KayitTriyajYardimcisi.kisaKimlik(hasta) + "\n" + Bicim.kimlikNoMetni(hasta);
+        String satir = Bicim.kisaKimlik(hasta) + "\n" + Bicim.kimlikNoMetni(hasta);
         int yas = hasta.yasHesapla();
         // yasHesapla, doğum tarihi bilinmiyorsa -1 döndürür; o zaman yaş yazılmaz.
         if (yas >= 0) {

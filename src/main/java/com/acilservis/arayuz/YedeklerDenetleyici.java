@@ -3,7 +3,6 @@ package com.acilservis.arayuz;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
 import com.acilservis.istisna.YetkisizIslemHatasi;
-import com.acilservis.veri.VeriYedekleyici;
 import com.acilservis.veri.YedekBilgisi;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.value.ObservableValue;
@@ -32,8 +31,8 @@ import java.util.ArrayList;
  *          BeklemeDenetleyici'de); initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : yonetim-yedekler.fxml (görünüm), YonetimDenetleyici, AcilServisYonetimi (yedekleriListele,
  *          yedekAl, getSonYedekKlasoru, yedektenGeriYukle, getVeriKlasoru), veri.YedekBilgisi
- *          (listedeki satır), veri.VeriYedekleyici (yalnızca klasör adı sabitleri, yolu göstermek
- *          için), AnaPencereDenetleyici.oturumuKapat (geri yüklemeden sonra), Bicim (boyut, zaman).
+ *          (listedeki satır), AnaPencereDenetleyici.oturumuKapat (geri yüklemeden sonra), Bicim (boyut,
+ *          zaman, yedek klasörlerinin yolu).
  * NEDEN  : Geri yükleme şimdiki bütün kayıtların yerine eski hali koyar; bu yüzden onay penceresi
  *          ne olacağını tam yazar: önce şimdiki dosyalar güvenlik yedeği olarak saklanır, işlem
  *          günlüğü değiştirilmez, oturum kapanır. Çekirdek de oturumu kapatır (personel listesi
@@ -84,8 +83,8 @@ public class YedeklerDenetleyici extends EkranDenetleyici {
         dosyaSutunu.setCellValueFactory(new HucreDegeri(SUTUN_DOSYA));
         boyutSutunu.setCellValueFactory(new HucreDegeri(SUTUN_BOYUT));
         File veri = getYonetim().getVeriKlasoru();
-        yedekKlasoru.setText(new File(veri, VeriYedekleyici.YEDEK_KLASORU_ADI).getAbsolutePath());
-        korunanKlasor.setText(new File(veri, VeriYedekleyici.KORUNAN_KLASOR_ADI).getAbsolutePath());
+        yedekKlasoru.setText(Bicim.yedekKlasoru(veri).getAbsolutePath());
+        korunanKlasor.setText(Bicim.korunanKlasor(veri).getAbsolutePath());
         listeyiDoldur();
     }
 

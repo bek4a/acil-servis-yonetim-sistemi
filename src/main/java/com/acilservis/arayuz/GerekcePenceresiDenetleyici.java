@@ -21,8 +21,13 @@ import java.io.IOException;
  * KAVRAM : static metot -> iste() nesne oluşturmadan çağrılır           Slide01 s.41-43
  * KAVRAM : Anonim iç sınıf dinleyici -> metin alanında Enter             Slide05 s.23-24, s.33-36
  * KAVRAM : Tür dönüşümü (casting) -> AltPencere denetleyiciyi Object olarak verir   Slide02 s.34-36
- * SLAYT DIŞI: TextArea (nedeni gerekce-penceresi.fxml'de), initialize() (nedeni EkranDenetleyici'de).
+ * SLAYT DIŞI: TextArea (nedeni gerekce-penceresi.fxml'de), initialize() (nedeni EkranDenetleyici'de),
+ *          insertText ve getCaretPosition (Shift + Enter'da imlecin yerine yeni satır eklemek için),
+ *          düğme yazısındaki "_" harf kısayolu (Alt + ilk harf).
  * İLİŞKİ : gerekce-penceresi.fxml (görünüm), AltPencere, EkranDenetleyici.gerekceIste.
+ * NEDEN  : Onay düğmesi varsayılan düğme (defaultButton) DEĞİLDİR: imleç metin alanının dışındayken
+ *          (ör. "Vazgeç" düğmesinde) Enter vazgeçer. Bu pencere başvuruyu kapatan ya da triyajı
+ *          değiştiren bir işlemin onayıdır; kazara bir Enter işlemi yapmamalı.
  * NEDEN  : En az uzunluk burada da denetlenir, çünkü kullanıcı eksik yazınca pencere açık kalmalı
  *          ve hata yerinde gösterilmelidir. Asıl kural çekirdektedir (ör. GEREKCE_EN_AZ_UZUNLUK);
  *          çekirdek reddederse ekran o mesajı ayrıca gösterir.
@@ -56,6 +61,9 @@ public class GerekcePenceresiDenetleyici {
     /** Yazılması gereken en az karakter sayısı; 0 ise alan isteğe bağlıdır. */
     private int enAzUzunluk;
 
+    /** Onay düğmesinin yazısı (harf kısayolu işareti "_" olmadan), ör. "Ayrıldı olarak kapat". */
+    private String onayAdi = "Kaydet";
+
     /** Kullanıcının onayladığı metin; vazgeçtiyse null. */
     private String sonucMetni = null;
 
@@ -65,24 +73,45 @@ public class GerekcePenceresiDenetleyici {
      */
     @FXML
     public void initialize() {
-        // TextArea Enter'ı yeni satır için kullanır; varsayılan düğme (defaultButton) bu yüzden
-        // çalışmaz. Süzgeç Enter'ı önce yakalar; Shift + Enter yine yeni satır açar.
+        // TextArea Enter'ı kendisi yeni satır için kullanır; süzgeç Enter'ı ondan önce yakalar.
         // Anonim iç sınıf dinleyici (Slide05 s.23-24).
         gerekce.addEventFilter(KeyEvent.KEY_PRESSED, new EventHandler<KeyEvent>() {
             /**
-             * AKIŞ: metin alanında tuşa basılınca tuş Shift'siz Enter ise olay tüketilir ve
-             * onOnaylaClick çalışır (onay düğmesine basılmış gibi).
+             * AKIŞ: metin alanında Enter'a basılınca olay tüketilir (TextArea kendisi işlemez) ve
+             *   1) Shift basılıysa imlecin yerine yeni satır eklenir,
+             *   2) değilse enterIleOnayla çalışır (yazılan metni onaylar).
              *
              * @param olay klavye olayı
              */
             @Override
             public void handle(KeyEvent olay) {
-                if (olay.getCode() == KeyCode.ENTER && !olay.isShiftDown()) {
-                    olay.consume();
-                    onOnaylaClick();
+                if (olay.getCode() != KeyCode.ENTER) {
+                    return;
+                }
+                olay.consume();
+                if (olay.isShiftDown()) {
+                    gerekce.insertText(gerekce.getCaretPosition(), "\n");
+                }
+                else {
+                    enterIleOnayla();
                 }
             }
         });
+    }
+
+    /**
+     * Metin alanında Enter'a basılınca çalışır. İsteğe bağlı alan BOŞKEN Enter onaylamaz:
+     * bu pencere bir başvuruyu kapatmanın onayıdır ve boş alanda tek bir Enter başvuruyu
+     * kapatmamalıdır. O zaman nasıl onaylanacağı yazılır. Metin yazıldıysa onOnaylaClick çalışır.
+     */
+    private void enterIleOnayla() {
+        if (enAzUzunluk == 0 && gerekce.getText().trim().isEmpty()) {
+            EkranDenetleyici.mesajYaz(sonuc, alan + " yazılmadı. Notsuz kaydetmek için \"" + onayAdi
+                    + "\" düğmesine tıklayın ya da Alt + " + onayAdi.substring(0, 1) + " tuşlarına basın.", false);
+            AltPencere.boyutunuUydur(sonuc);
+            return;
+        }
+        onOnaylaClick();
     }
 
     /**
@@ -129,22 +158,26 @@ public class GerekcePenceresiDenetleyici {
     private void doldur(String baslikMetni, String aciklamaMetni, String alanAdiMetni, int enAz, String onayMetni) {
         alan = alanAdiMetni;
         enAzUzunluk = enAz;
+        onayAdi = onayMetni;
         baslik.setText(baslikMetni);
         aciklama.setText(aciklamaMetni);
-        onayDugmesi.setText(onayMetni);
+        // "_" harf kısayolunu işaretler: "_Kaydet" -> Alt + K.
+        onayDugmesi.setText("_" + onayMetni);
         if (enAz > 0) {
             alanAdi.setText(alanAdiMetni + " (zorunlu, en az " + enAz + " karakter)");
             ipucu.setText("Enter kaydeder, Shift + Enter yeni satır açar, Esc vazgeçer.");
         }
         else {
             alanAdi.setText(alanAdiMetni + " (isteğe bağlı)");
-            ipucu.setText("Boş bırakılabilir. Enter kaydeder, Esc vazgeçer.");
+            ipucu.setText("Boş bırakılabilir. Yazdıysanız Enter kaydeder; boşken düğmeye basın (Alt + "
+                    + onayMetni.substring(0, 1) + "). Shift + Enter yeni satır açar, Esc vazgeçer.");
         }
         gerekce.requestFocus();
     }
 
     /**
-     * AKIŞ: onay düğmesine (ya da metin alanında Enter'a) basılınca
+     * AKIŞ: onay düğmesine (tıklama ya da Alt + ilk harf; metin alanında Enter, bkz. enterIleOnayla)
+     * basılınca
      *   1) metin baştaki ve sondaki boşluklardan arındırılır,
      *   2) en az uzunluktan kısaysa alan işaretlenir, eksik karakter sayısı kırmızıyla yazılır,
      *      imleç alanda kalır ve pencere açık kalır,
@@ -167,7 +200,8 @@ public class GerekcePenceresiDenetleyici {
     }
 
     /**
-     * AKIŞ: "Vazgeç" düğmesine basılınca sonuç null kalır ve pencere kapanır.
+     * AKIŞ: "Vazgeç" düğmesine (ya da Esc'e; imleç metin alanında değilse Enter'a) basılınca sonuç
+     * null kalır ve pencere kapanır.
      * FXML'deki onAction="#onVazgecClick" bu metoda bağlıdır.
      */
     @FXML

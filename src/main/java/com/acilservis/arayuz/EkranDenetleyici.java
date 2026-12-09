@@ -34,7 +34,7 @@ import javafx.scene.control.Tooltip;
  * SLAYT DIŞI: Control; TextField, ComboBox ve DatePicker'ın ortak üst sınıfı (alanIsaretle'de).
  *          Tooltip; işaret etiketinin üstüne gelince açıklamasını gösteren küçük kutu.
  *          setManaged; gizlenen öğenin yer de kaplamaması için (gosterGizle'de). ScrollPane.setVvalue;
- *          içerik alanını kaydırmak için (icerigiEnAltaKaydir'da).
+ *          içerik alanını kaydırmak için (icerigiKaydir'da).
  * SLAYT DIŞI: initialize(). Labdaki denetleyicide yalnızca @FXML alanları ve olay metodu var.
  *          Alt sınıfların çoğu "@FXML public void initialize()" yazar: FXMLLoader, FXML'deki
  *          öğeleri oluşturup @FXML alanlarına koyduktan SONRA bu adlı metodu kendiliğinden
@@ -119,9 +119,10 @@ public abstract class EkranDenetleyici {
 
     /**
      * Veri değiştiğinde ana pencere açık ekranı bununla yeniler (bkz. AnaPencereDenetleyici'nin
-     * değişiklik dinleyicisi ve F5 tuşu). Gövdesi boştur: formu olan ekranlar kendi işleminden
-     * sonra zaten kendini yeniler ve yazılmakta olan formun silinmemesi gerekir. Liste gösteren
-     * ekranlar (Özet, Bekleme listesi, Yönetim, İstatistik) bunu override eder.
+     * değişiklik dinleyicisi ve F5 tuşu). Varsayılan gövde boştur. Liste gösteren her ekran bunu
+     * override eder; formu olan ekran yalnızca listesini yeniler, yazılmakta olan formu silmez
+     * (ör. KayitDenetleyici açık başvuruları, MuayeneDenetleyici "Hastalarım" listesini yeniler,
+     * tanı notu kalır).
      */
     public void yenile() {
     }
@@ -181,8 +182,8 @@ public abstract class EkranDenetleyici {
     /**
      * Kayıt hatasını (VeriDosyasiHatasi) bütün ekranlarda aynı cümleyle gösterir ve ekranı
      * yeniler. Çekirdek böyle bir hatada işlemi bellekte ve diskte geri sarmıştır; ekrandaki
-     * liste de işlemden önceki hali göstermelidir. Formu olan ekranların yenile()'si boştur;
-     * onlar kendi listelerini bu çağrıdan sonra ayrıca yeniler.
+     * liste de işlemden önceki hali göstermelidir: yenile() ekranın listesini yeniden kurar,
+     * yazılmakta olan form silinmez.
      *
      * @param ex çekirdeğin attığı istisna
      */
@@ -193,7 +194,8 @@ public abstract class EkranDenetleyici {
 
     /**
      * Onay penceresini açar ve kullanıcının cevabını bekler (bkz. OnayPenceresiDenetleyici).
-     * Yalnızca geri alınamayan ya da bir başvuruyu kapatan işlemden önce kullanılır.
+     * Yalnızca geri alınamayan ya da bir başvuruyu kapatan işlemden önce kullanılır. Pencerede
+     * Enter ve Esc vazgeçer; onay için düğmeye basılır (Alt + ilk harf).
      *
      * @param baslik      pencerenin başlığı, soru biçiminde, ör. "Yedek geri yüklensin mi?"
      * @param aciklama    ne olacağını anlatan cümleler
@@ -284,13 +286,34 @@ public abstract class EkranDenetleyici {
      * @param oge ekrandaki herhangi bir öğe
      */
     protected static void icerigiEnAltaKaydir(Node oge) {
+        icerigiKaydir(oge, 1.0);
+    }
+
+    /**
+     * Öğenin içinde bulunduğu kaydırma kutusunu en üste kaydırır (ör. kayıttan sonra formun
+     * üstündeki UYARI bandı görünsün diye).
+     *
+     * @param oge ekrandaki herhangi bir öğe
+     */
+    protected static void icerigiEnUsteKaydir(Node oge) {
+        icerigiKaydir(oge, 0.0);
+    }
+
+    /**
+     * Öğenin içinde bulunduğu ilk kaydırma kutusunu (ana penceredeki içerik alanı) verilen konuma
+     * kaydırır. Öğe bir kaydırma kutusunda değilse bir şey yapmaz.
+     *
+     * @param oge   ekrandaki herhangi bir öğe
+     * @param konum 0.0 en üst, 1.0 en alt
+     */
+    private static void icerigiKaydir(Node oge, double konum) {
         // Üst öğelere doğru yürünür; ilk ScrollPane içerik alanıdır (instanceof, Slide02 s.37).
         Parent ust = oge.getParent();
         while (ust != null && !(ust instanceof ScrollPane)) {
             ust = ust.getParent();
         }
         if (ust != null) {
-            ((ScrollPane) ust).setVvalue(1.0);
+            ((ScrollPane) ust).setVvalue(konum);
         }
     }
 

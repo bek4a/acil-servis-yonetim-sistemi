@@ -27,7 +27,7 @@ import java.util.ArrayList;
  * KAVRAM : Kalıtım -> EkranDenetleyici'den türer; sonuç etiketi, gerekçe penceresi ve kayıt hatası
  *          mesajı oradan gelir                                            Slide02 s.3
  * KAVRAM : Çok biçimlilik -> aktif.yapabilirMi(Islem.HATALI_KAYIT) hangi rolün gövdesiyle
- *          çalışırsa düğme ona göre görünür; bu sınıfta rol adına bakan if yoktur  Slide02 s.29-33
+ *          çalışırsa düğme ona göre görünür; bu sınıfta rol adına bakan if yoktur  Slide02 s.29, s.30-33
  * KAVRAM : Anonim iç sınıf dinleyici -> listede seçim değişince         Slide05 s.23-24
  * KAVRAM : Çoklu catch, özel istisnalar ayrı ayrı                       Slide03 s.18-19
  * SLAYT DIŞI: ListView (nedeni acik-basvurular.fxml'de), ChangeListener (seçim fareyle de ok

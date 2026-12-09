@@ -373,7 +373,7 @@ public class GirisDenetleyici extends EkranDenetleyici {
         }
         ArrayList<String> yukleme = yonetim.getYuklemeUyarilari();
         for (int i = 0; i < yukleme.size(); i++) {
-            uyarilar.add(cumleBitir(yukleme.get(i)));
+            uyarilar.add(Bicim.cumleBitir(yukleme.get(i)));
         }
         if (yonetim.getAtlananSatirSayisi() > 0) {
             uyarilar.add(Bicim.atlananSatirMetni(yonetim.getAtlananSatirSayisi(), yonetim.getSonYedekKlasoru()));
@@ -404,18 +404,5 @@ public class GirisDenetleyici extends EkranDenetleyici {
             satir.getStyleClass().add("uyari-satiri");
             uyariSatirlari.getChildren().add(satir);
         }
-    }
-
-    /**
-     * Mesajın sonunda nokta yoksa ekler (çekirdeğin uyarıları noktasız yazılır).
-     *
-     * @param mesaj cümle
-     * @return noktayla biten cümle
-     */
-    private static String cumleBitir(String mesaj) {
-        if (mesaj.endsWith(".")) {
-            return mesaj;
-        }
-        return mesaj + ".";
     }
 }

@@ -10,7 +10,6 @@ import com.acilservis.model.Basvuru;
 import com.acilservis.model.Durum;
 import com.acilservis.model.Hasta;
 import com.acilservis.model.Oran;
-import com.acilservis.model.Triyaj;
 import com.acilservis.model.Yatak;
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
@@ -187,7 +186,7 @@ public class YatakDenetleyici extends EkranDenetleyici {
         try {
             getYonetim().yatakAta(basvuru.getProtokolNo(), seciliYatakNo);
             ekraniYenile();
-            basariGoster(TakipMetinleri.tabloAdi(basvuru.getHasta()) + " " + seciliYatakNo
+            basariGoster(Bicim.kisaKimlik(basvuru.getHasta()) + " " + seciliYatakNo
                     + " numaralı yatağa yerleştirildi; hasta artık gözlemde.");
         }
         catch (YatakDoluHatasi ex) {
@@ -227,7 +226,7 @@ public class YatakDenetleyici extends EkranDenetleyici {
             int bosalan = seciliYatakNo;
             Basvuru cikan = getYonetim().yatakBosalt(bosalan);
             ekraniYenile();
-            basariGoster(bosalan + " numaralı yatak boşaltıldı. " + TakipMetinleri.tabloAdi(cikan.getHasta())
+            basariGoster(bosalan + " numaralı yatak boşaltıldı. " + Bicim.kisaKimlik(cikan.getHasta())
                     + " muayeneye geri döndü (" + Durum.adiniVer(cikan.getDurum()) + ").");
         }
         catch (GecersizVeriHatasi ex) {
@@ -567,7 +566,7 @@ public class YatakDenetleyici extends EkranDenetleyici {
         Hasta hasta = basvuru.getHasta();
         doluYatakBasligi.setText("Yatak " + yatakNo + " · dolu");
         yatanHasta.setText(Bicim.kimlikOzeti(hasta) + Bicim.AYRAC + basvuru.getSikayet());
-        yatanTriyaj.setText(Triyaj.adiniVer(basvuru.getTriyajKodu()));
+        yatanTriyaj.setText(Bicim.kisaDuzeyAdi(basvuru.getTriyajKodu()));
         yatanTriyaj.getStyleClass().removeAll("triyaj-kirmizi", "triyaj-sari", "triyaj-yesil", "triyaj-yok");
         yatanTriyaj.getStyleClass().add(Bicim.triyajSinifi(basvuru.getTriyajKodu()));
         gosterGizle(yatanAlerjiBandi, Bicim.alerjiBandiGerekirMi(hasta));
@@ -614,7 +613,7 @@ public class YatakDenetleyici extends EkranDenetleyici {
         }
         for (int i = 0; i < adaylar.size(); i++) {
             Basvuru basvuru = adaylar.get(i);
-            hastaSecimi.getItems().add(basvuru.getProtokolNo() + Bicim.AYRAC + TakipMetinleri.tabloAdi(basvuru.getHasta()));
+            hastaSecimi.getItems().add(basvuru.getProtokolNo() + Bicim.AYRAC + Bicim.kisaKimlik(basvuru.getHasta()));
         }
         if (oncekiAday != null && adaylar.indexOf(oncekiAday) >= 0) {
             hastaSecimi.getSelectionModel().select(adaylar.indexOf(oncekiAday));

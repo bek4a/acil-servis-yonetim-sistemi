@@ -6,7 +6,6 @@ import com.acilservis.model.Basvuru;
 import com.acilservis.model.Durum;
 import com.acilservis.model.Hasta;
 import com.acilservis.model.KimligiBilinmeyenHasta;
-import com.acilservis.model.Triyaj;
 import com.acilservis.yonetim.AcilServisYonetimi;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
@@ -178,7 +177,7 @@ public class BasvuruKartiDenetleyici {
         else {
             hastaAdi.setText(hasta.getAdSoyad());
         }
-        triyajEtiketi.setText(Triyaj.adiniVer(b.getTriyajKodu()));
+        triyajEtiketi.setText(Bicim.kisaDuzeyAdi(b.getTriyajKodu()));
         triyajEtiketi.getStyleClass().removeAll("triyaj-kirmizi", "triyaj-sari", "triyaj-yesil", "triyaj-yok");
         triyajEtiketi.getStyleClass().add(Bicim.triyajSinifi(b.getTriyajKodu()));
         durumEtiketi.setText(Durum.adiniVer(b.getDurum()));

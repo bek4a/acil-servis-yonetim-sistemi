@@ -387,7 +387,7 @@ public class TriyajDenetleyici extends EkranDenetleyici {
     private void ilkTriyajiKaydet(int kod, VitalBulgu vital)
             throws YetkisizIslemHatasi, KayitBulunamadiHatasi, GecersizVeriHatasi, VeriDosyasiHatasi {
         int protokol = seciliBasvuru.getProtokolNo();
-        String kimlik = KayitTriyajYardimcisi.kisaKimlik(seciliBasvuru.getHasta());
+        String kimlik = Bicim.kisaKimlik(seciliBasvuru.getHasta());
         String ek = "";
         if (AcilServisYonetimi.gerekceGerekirMi(kod, vital)) {
             getYonetim().triyajYap(protokol, kod, vital, triyajFormuController.getGerekce());
@@ -400,7 +400,7 @@ public class TriyajDenetleyici extends EkranDenetleyici {
             ek = ek + " Ölçüm girilmedi (gözlemle triyaj).";
         }
         listeyiYenile();
-        basariGoster("Triyaj kaydedildi: protokol " + protokol + ", " + kimlik + ", " + Triyaj.adiniVer(kod)
+        basariGoster("Triyaj kaydedildi: protokol " + protokol + ", " + kimlik + ", " + Bicim.kisaDuzeyAdi(kod)
                 + ". Hasta muayene sırasına alındı." + ek);
     }
 
@@ -443,7 +443,7 @@ public class TriyajDenetleyici extends EkranDenetleyici {
         if (son != null) {
             onceki = onceki + " (" + Bicim.tarihSaatMetni(son.getZaman()) + ")";
         }
-        String metin = KayitTriyajYardimcisi.kisaKimlik(seciliBasvuru.getHasta()) + "\n" + onceki + Bicim.AYRAC
+        String metin = Bicim.kisaKimlik(seciliBasvuru.getHasta()) + "\n" + onceki + Bicim.AYRAC
                 + Bicim.vitalMetni(seciliBasvuru.getVitalBulgu()) + "\nYeni: " + Bicim.kisaDuzeyAdi(kod) + Bicim.AYRAC
                 + Bicim.vitalMetni(vital);
         if (AcilServisYonetimi.gerekceGerekirMi(kod, vital)) {
@@ -583,7 +583,7 @@ public class TriyajDenetleyici extends EkranDenetleyici {
      */
     private void hastayiGoster(Basvuru basvuru) {
         Hasta hasta = basvuru.getHasta();
-        hastaAdi.setText(KayitTriyajYardimcisi.kisaKimlik(hasta));
+        hastaAdi.setText(Bicim.kisaKimlik(hasta));
         gelisEtiketi.setText(Bicim.gelisSekliAdi(basvuru.getGelisSekli()));
         protokolNo.setText("Protokol " + basvuru.getProtokolNo() + Bicim.AYRAC + "geliş "
                 + Bicim.saatDakikaMetni(basvuru.getGelisZamani()) + " (" + Bicim.dakikaMetni(basvuru.beklemeDakikasi())

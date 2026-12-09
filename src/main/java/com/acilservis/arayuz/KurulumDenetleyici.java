@@ -2,7 +2,6 @@ package com.acilservis.arayuz;
 
 import com.acilservis.istisna.YetkisizIslemHatasi;
 import com.acilservis.triyaj.TriyajKurali;
-import com.acilservis.veri.VeriYedekleyici;
 import com.acilservis.yonetim.AcilServisYonetimi;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -28,7 +27,7 @@ import java.util.Scanner;
  *          deneme dosyası yazıp geri okur.
  * KAVRAM : MVC -> görünüm kurulum.fxml, denetleyici bu sınıf            NYP_JavaFx s.8
  * KAVRAM : @FXML alanları ve olay metodu                                 NYP_JavaFx s.30-35
- * KAVRAM : File sınıfı, PrintWriter ile yazma, Scanner ile okuma         Slide03 s.43-46, s.48-50
+ * KAVRAM : File sınıfı, PrintWriter ile yazma, Scanner ile okuma         Slide03 s.43-46, s.48, s.50
  * KAVRAM : try-with-resources ve çoklu catch                             Slide03 s.49, s.18-19
  * KAVRAM : Kalıtım -> mesaj metotları EkranDenetleyici'den gelir         Slide02 s.3
  * KAVRAM : Dinamik bağlama -> her kural için isProjeVarsayimi() ve isProjeYorumu() çağrılır;
@@ -39,7 +38,7 @@ import java.util.Scanner;
  * İLİŞKİ : kurulum.fxml (fx:id ve onAction adları buradaki adlarla aynı olmak zorunda),
  *          FontSecici (kullanılan yazı tipini söyler), AcilServisYonetimi (veri klasörü,
  *          dosyaBilgileri, triyajKurallari, getSaklananYedekSayisi), triyaj.TriyajKurali,
- *          veri.VeriYedekleyici (yalnızca klasör adı sabitleri; yolu göstermek için), Bicim.
+ *          Bicim (yedek klasörlerinin yolu, düzey adları).
  * NEDEN  : Kural tablosundaki gerekçe ve kaynak metni çekirdekten (TriyajKurali.getGerekce,
  *          getKaynak) olduğu gibi gelir; ekran Tebliğ'den kendi cümlesini yazmaz.
  *
@@ -192,8 +191,8 @@ public class KurulumDenetleyici extends EkranDenetleyici {
      */
     private void yedekBilgisiniYaz() {
         File veri = getYonetim().getVeriKlasoru();
-        yedekKlasoru.setText(new File(veri, VeriYedekleyici.YEDEK_KLASORU_ADI).getAbsolutePath());
-        korunanKlasor.setText(new File(veri, VeriYedekleyici.KORUNAN_KLASOR_ADI).getAbsolutePath());
+        yedekKlasoru.setText(Bicim.yedekKlasoru(veri).getAbsolutePath());
+        korunanKlasor.setText(Bicim.korunanKlasor(veri).getAbsolutePath());
         otomatikYedekNotu.setText("Her günün ilk kaydından önce veri dosyaları kendiliğinden yedeklenir; en yeni "
                 + getYonetim().getSaklananYedekSayisi() + " yedek saklanır (Yönetim > Ayarlar, yerel ayar). Korunan "
                 + "yedekler (atlanan bozuk satırlar, eski biçimli personel dosyası) bu sayıya girmez ve hiç silinmez; "

@@ -97,19 +97,19 @@
         <!-- Düzey seçilmeden kaydedilirse satırın çevresi kırmızı çizilir (stil.css: duzey-satiri) -->
         <HBox fx:id="duzeySatiri" spacing="6.0" styleClass="duzey-satiri">
             <ToggleButton fx:id="kirmizi1Dugmesi" maxWidth="Infinity" mnemonicParsing="false"
-                          styleClass="duzey-dugme, duzey-kirmizi" text="Kırmızı&#10;kategori 1" HBox.hgrow="ALWAYS">
+                          styleClass="duzey-dugme, duzey-kirmizi" text="Kırmızı 1" HBox.hgrow="ALWAYS">
                 <toggleGroup>
                     <ToggleGroup fx:id="duzeyGrubu"/>
                 </toggleGroup>
             </ToggleButton>
             <ToggleButton fx:id="kirmizi2Dugmesi" maxWidth="Infinity" mnemonicParsing="false"
-                          styleClass="duzey-dugme, duzey-kirmizi" text="Kırmızı&#10;kategori 2" toggleGroup="$duzeyGrubu"
+                          styleClass="duzey-dugme, duzey-kirmizi" text="Kırmızı 2" toggleGroup="$duzeyGrubu"
                           HBox.hgrow="ALWAYS"/>
             <ToggleButton fx:id="sari1Dugmesi" maxWidth="Infinity" mnemonicParsing="false"
-                          styleClass="duzey-dugme, duzey-sari" text="Sarı&#10;kategori 1" toggleGroup="$duzeyGrubu"
+                          styleClass="duzey-dugme, duzey-sari" text="Sarı 1" toggleGroup="$duzeyGrubu"
                           HBox.hgrow="ALWAYS"/>
             <ToggleButton fx:id="sari2Dugmesi" maxWidth="Infinity" mnemonicParsing="false"
-                          styleClass="duzey-dugme, duzey-sari" text="Sarı&#10;kategori 2" toggleGroup="$duzeyGrubu"
+                          styleClass="duzey-dugme, duzey-sari" text="Sarı 2" toggleGroup="$duzeyGrubu"
                           HBox.hgrow="ALWAYS"/>
             <ToggleButton fx:id="yesilDugmesi" maxWidth="Infinity" mnemonicParsing="false"
                           styleClass="duzey-dugme, duzey-yesil" text="Yeşil" toggleGroup="$duzeyGrubu"

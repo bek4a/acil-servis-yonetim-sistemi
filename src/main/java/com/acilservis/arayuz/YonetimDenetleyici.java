@@ -17,7 +17,7 @@ import javafx.scene.control.TabPane;
  * KAVRAM : Kalıtım ve override -> yenile, escTusunaBasildi, yardimMetni ve
  *          ekranGoruntusuIcinHazirla EkranDenetleyici'den gelir ve burada yeniden yazılır  Slide02 s.21-23
  * KAVRAM : Çok biçimlilik -> sekme denetleyicilerinin hepsi EkranDenetleyici'dir; acikSekme()
- *          onları bu ortak türle döndürür, çağrılan gövde gerçek sınıfınkidir  Slide02 s.29-33
+ *          onları bu ortak türle döndürür, çağrılan gövde gerçek sınıfınkidir  Slide02 s.29, s.30-33
  * KAVRAM : Nesne dizisi -> sekme denetleyicileri sekme sırasıyla bir dizide  Slide01 s.70-73
  * KAVRAM : switch-case -> durum adından sekme sırasına                  NYP-hafta1 s.15-16
  * SLAYT DIŞI: TabPane ve fx:include (nedeni yonetim.fxml'de). FXMLLoader, fx:include ile

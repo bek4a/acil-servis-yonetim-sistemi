@@ -42,7 +42,7 @@ import java.util.Date;
  * KAVRAM : ArrayList üzerinde klasik for döngüsü                          Slide01 s.81-88
  * KAVRAM : Kalıtım ve soyut metodu yazma (EkranDenetleyici)              Slide02 s.3, Slide04 s.4-10
  * KAVRAM : toString -> Oran nesnesi "7/12 (%58)" biçiminde yazılır       Slide02 s.27-28
- * KAVRAM : instanceof ve tür dönüşümü -> açılan ekranın denetleyicisi BeklemeDenetleyici mi  Slide02 s.34-37
+ * KAVRAM : instanceof ve tür dönüşümü -> açılan ekranın denetleyicisi BeklemeDenetleyici mi  Slide02 s.34-36, s.37
  * KAVRAM : Anonim iç sınıf dinleyici -> zamanlayıcı                      Slide05 s.23-24
  * SLAYT DIŞI: GridPane, HBox ve ProgressBar (nedeni ozet.fxml'de); Priority ve Control.USE_PREF_SIZE
  *          (kart satırında adın genişleyip sürenin kesilmemesi için); Tooltip (satırın üstüne
@@ -319,7 +319,7 @@ public class OzetDenetleyici extends EkranDenetleyici {
      * @return satır kutusu
      */
     private static HBox kartSatiri(Basvuru b, String sure) {
-        Label ad = new Label(b.getProtokolNo() + Bicim.AYRAC + TakipMetinleri.tabloAdi(b.getHasta())
+        Label ad = new Label(b.getProtokolNo() + Bicim.AYRAC + Bicim.kisaKimlik(b.getHasta())
                 + Bicim.AYRAC + Bicim.kisaDuzeyAdi(b.getTriyajKodu()));
         ad.getStyleClass().add("ozet-satiri");
         ad.setMaxWidth(Double.MAX_VALUE);
@@ -401,7 +401,7 @@ public class OzetDenetleyici extends EkranDenetleyici {
         hucreEkle(yer, 0, satir);
         hucreEkle(duzey, 1, satir);
         hucreEkle(protokol, 2, satir);
-        hucreEkle(new Label(TakipMetinleri.tabloAdi(basvuru.getHasta())), 3, satir);
+        hucreEkle(new Label(Bicim.kisaKimlik(basvuru.getHasta())), 3, satir);
         hucreEkle(new Label(basvuru.getSikayet()), 4, satir);
         hucreEkle(bekleme, 5, satir);
     }

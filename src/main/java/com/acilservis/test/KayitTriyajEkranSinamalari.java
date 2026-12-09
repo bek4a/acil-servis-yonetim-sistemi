@@ -1,5 +1,6 @@
 package com.acilservis.test;
 
+import com.acilservis.arayuz.Bicim;
 import com.acilservis.arayuz.KayitTriyajYardimcisi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.model.Basvuru;
@@ -159,9 +160,9 @@ final class KayitTriyajEkranSinamalari {
                 KayitTriyajYardimcisi.gecmisOzeti(gecmis, 25 * 60 + 30).contains("açık başvurusu var: protokol 9202"));
 
         KimligiBilinmeyenHasta kb = new KimligiBilinmeyenHasta("KB-0042", 50, "Erkek", "Gri mont");
-        TestCalistirici.denetle("Ekran: kimliği bilinmeyen hastanın kısa adı geçici numarasıdır",
-                KayitTriyajYardimcisi.kisaKimlik(kb).equals("Kimliği bilinmiyor · KB-0042")
-                        && KayitTriyajYardimcisi.kisaKimlik(hasta).equals("Sena Doğan"));
+        TestCalistirici.denetle("Ekran: kimliği bilinmeyen hastanın kısa adı geçici numarasıdır (Bicim.kisaKimlik)",
+                Bicim.kisaKimlik(kb).equals("KB-0042 · kimliği bilinmiyor")
+                        && Bicim.kisaKimlik(hasta).equals("Sena Doğan"));
         Basvuru kbBasvuru = new Basvuru(9203, kb, new Date(), "Bilinç bulanıklığı", Basvuru.AMBULANS);
         String satir = KayitTriyajYardimcisi.basvuruSatiri(kbBasvuru, true);
         TestCalistirici.denetle("Ekran: açık başvuru satırında KB hastası \"T.C. null\" olmadan, notlarıyla yazılır",

@@ -8,8 +8,10 @@
            (EkranDenetleyici.gerekceIste): yeniden triyajın değişiklik nedeni, hatalı kaydın
            nedeni, tedavi reddinin açıklaması, muayene olmadan ayrılmanın notu ...
   İLİŞKİ : fx:controller ile GerekcePenceresiDenetleyici'ye, stylesheets ile stil.css'e bağlıdır.
-  KLAVYE : Metin alanında Enter onay düğmesini çalıştırır (yeni satır için Shift + Enter);
-           Esc pencereyi kapatır (Vazgeç).
+  KLAVYE : Metin alanında Enter yazılan metni onaylar (isteğe bağlı alan boşken onaylamaz, nasıl
+           onaylanacağını söyler); Shift + Enter yeni satır açar. Onay düğmesi varsayılan düğme
+           değildir: imleç metin alanının dışındayken Enter da Esc de "Vazgeç"i çalıştırır. Onay
+           düğmesinin harf kısayolu Alt + ilk harftir.
   SLAYT DIŞI: TextArea (çok satırlı metin alanı), HBox ve Region.
 -->
 
@@ -36,9 +38,10 @@
     <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
     <HBox alignment="CENTER_RIGHT" spacing="12.0">
         <Region HBox.hgrow="ALWAYS"/>
-        <Button cancelButton="true" minWidth="-Infinity" mnemonicParsing="false" onAction="#onVazgecClick"
+        <Button cancelButton="true" defaultButton="true" minWidth="-Infinity" mnemonicParsing="false"
+                onAction="#onVazgecClick"
                 styleClass="ikincil-dugme" text="Vazgeç"/>
-        <Button fx:id="onayDugmesi" defaultButton="true" minWidth="-Infinity" mnemonicParsing="false"
+        <Button fx:id="onayDugmesi" minWidth="-Infinity" mnemonicParsing="true"
                 onAction="#onOnaylaClick" styleClass="birincil-dugme" text="Kaydet"/>
     </HBox>
 </VBox>

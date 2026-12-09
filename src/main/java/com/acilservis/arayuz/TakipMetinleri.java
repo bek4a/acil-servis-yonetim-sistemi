@@ -2,7 +2,6 @@ package com.acilservis.arayuz;
 
 import com.acilservis.model.Basvuru;
 import com.acilservis.model.Hasta;
-import com.acilservis.model.KimligiBilinmeyenHasta;
 import com.acilservis.model.Triyaj;
 
 import java.util.ArrayList;
@@ -185,20 +184,6 @@ public final class TakipMetinleri {
             return gun + " gün";
         }
         return gun + " gün " + saat + " sa";
-    }
-
-    /**
-     * Tablo ve liste satırlarında hastanın kısa adı. Kimliği bilinmeyen hastada geçici numara
-     * öne alınır; adın yerinde boşluk ya da "null" görünmez.
-     *
-     * @param hasta yazılacak hasta
-     * @return ör. "Ayşe Kaya" ya da "KB-0001 · kimliği bilinmiyor"
-     */
-    public static String tabloAdi(Hasta hasta) {
-        if (hasta instanceof KimligiBilinmeyenHasta) {
-            return hasta.kimlikAnahtari() + Bicim.AYRAC + "kimliği bilinmiyor";
-        }
-        return hasta.getAdSoyad();
     }
 
     /**

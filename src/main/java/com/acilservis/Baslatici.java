@@ -28,7 +28,7 @@ import com.acilservis.pano.BeklemePanosu;
  *          "JavaFX runtime components are missing" hatası verir. Araya Application'dan
  *          türemeyen bu küçük sınıf konunca o denetim yapılmaz ve uygulama açılır.
  * KAVRAM : Karar yapıları (if-else) ve dizi -> args dizisinin ilk elemanına bakılır;
- *          kalan argümanlar for döngüsüyle yeni bir diziye kopyalanır   NYP-hafta1 s.11-12, NYP_Hafta3.1 s.6
+ *          kalan argümanlar for döngüsüyle yeni bir diziye kopyalanır   NYP-hafta1 s.11, s.12, NYP_Hafta3.1 s.6
  * KAVRAM : static metot çağırma -> her arayüzün main metodu sınıf adıyla çağrılır  Slide01 s.41-43
  * İLİŞKİ : AcilServisUygulamasi (JavaFX), BeklemePanosu (Swing panosu), KonsolMenu (konsol)
  */

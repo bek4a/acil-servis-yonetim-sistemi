@@ -34,7 +34,7 @@ import java.util.ArrayList;
  * KAVRAM : static metot çağrısı -> AcilServisYonetimi.triyajOnerisiVer(...) nesnesiz çağrılır
  *                                                                         Slide01 s.41-43
  * KAVRAM : Çok biçimlilik -> eşleşen kuralların hepsi TriyajKurali'dır; isProjeVarsayimi ve
- *          isProjeYorumu her kuralın kendi sınıfındaki gövdeyle cevaplanır  Slide02 s.29-33
+ *          isProjeYorumu her kuralın kendi sınıfındaki gövdeyle cevaplanır  Slide02 s.29, s.30-33
  * KAVRAM : Nesne dizisi -> altı alan ve beş düğme dizide; döngüyle işlenir  Slide01 s.70-73
  * SLAYT DIŞI: ToggleButton ve ToggleGroup (nedeni triyaj-formu.fxml'de), ChangeListener (bir
  *          değerin değiştiğini bildiren dinleyici; slayttaki ActionListener gibi tek metodu vardır),

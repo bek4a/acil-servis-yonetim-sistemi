@@ -15,14 +15,12 @@ import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Control;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.RadioButton;
-import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Toggle;
 import javafx.scene.control.ToggleGroup;
@@ -52,8 +50,8 @@ import java.util.Date;
  * SLAYT DIŞI: ComboBox, RadioButton, ToggleGroup, GridPane ve fx:include (nedeni kayit.fxml'de),
  *          ChangeListener (seçili düğmenin değişmesini bildiren dinleyici; slayttaki ActionListener
  *          gibi tek metodu vardır), initialize() (nedeni EkranDenetleyici'de). DatePicker labda
- *          gösterildi (NYP_JavaFx s.11). ScrollPane.setVvalue (uyarı bandı görünsün diye sayfayı en
- *          üste kaydırmak için).
+ *          gösterildi (NYP_JavaFx s.11). Uyarı bandı görünsün diye sayfa
+ *          EkranDenetleyici.icerigiEnUsteKaydir ile en üste kaydırılır.
  * İLİŞKİ : kayit.fxml (görünüm); KayitliHastaKutusuDenetleyici, HastaAraDenetleyici ve
  *          AcikBasvurularDenetleyici (fx:include ile gelen parçalar); KimligiBilinmeyenDenetleyici ve
  *          KimlikBaglaDenetleyici (pencereler); KayitEkranOrnekleri (ekran görüntüsü durumları);
@@ -611,8 +609,9 @@ public class KayitDenetleyici extends EkranDenetleyici {
             // Koyu (lacivert dolu) işaret ve kalın kenarlı bant: triyaj rengi değildir, gözden kaçmaz.
             kayitUyarisiIsareti.getStyleClass().add("isaret-dolu");
             kayitUyarisi.getStyleClass().add("kritik-uyari");
-            kayitUyarisiIpucu.setText("Kayıttaki alerji bilgisi değiştirilmedi. Hekime ve triyaj hemşiresine "
-                    + "hemen bildirin; ilaç vermeden önce hastaya yeniden sorulmalı.");
+            // Çekirdeğin cümlesi olduğu gibi kalır; bu satır yalnızca yapılacak işi ekler.
+            kayitUyarisiIpucu.setText("Hekime ve triyaj hemşiresine hemen bildirin; ilaç vermeden önce hastaya "
+                    + "yeniden sorun.");
         }
         else {
             kayitUyarisiIsareti.setText("ALERJİ BİLGİSİ");
@@ -620,22 +619,7 @@ public class KayitDenetleyici extends EkranDenetleyici {
         }
         gosterGizle(kayitUyarisi, true);
         // Bant ekranın en üstündedir; kullanıcı sayfayı aşağı kaydırmış olsa da görsün.
-        icerigiEnUsteKaydir();
-    }
-
-    /**
-     * İçerik alanını (ana penceredeki kaydırma kutusu) en üste kaydırır. Ortak yardımcılarda
-     * yalnızca en alta kaydıran metot (EkranDenetleyici.icerigiEnAltaKaydir) var; bu onun eşidir.
-     */
-    private void icerigiEnUsteKaydir() {
-        // Üst öğelere doğru yürünür; ilk ScrollPane içerik alanıdır (instanceof, Slide02 s.37).
-        Parent ust = kayitUyarisi.getParent();
-        while (ust != null && !(ust instanceof ScrollPane)) {
-            ust = ust.getParent();
-        }
-        if (ust != null) {
-            ((ScrollPane) ust).setVvalue(0.0);
-        }
+        icerigiEnUsteKaydir(kayitUyarisi);
     }
 
     /**
