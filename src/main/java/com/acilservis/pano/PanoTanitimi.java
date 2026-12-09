@@ -42,6 +42,15 @@ import java.util.Random;
  *          bir öneridir; düzeyi hemşire seçer (Tebliğ madde 8).
  * NEDEN  : Klasör, çalıştırırken verilir. Tarayıcıda CheerpJ ile çalışırken yalnızca
  *          /files/ altı yazılabilir ve kalıcıdır; bu yüzden ör. /files/acil-veri verilir.
+ * NEDEN  : Tarayıcıda sayfa yenilenince ya da kapatılınca Java da birden biter; pencerenin
+ *          windowClosing olayı hiç gelmez, kapat() çağrılmaz ve veri.kilit klasörde kalır.
+ *          Kilit taze göründüğü için sonraki açılış "başka bir programda açık" diye reddedilirdi
+ *          (sitede denenip görüldü). Bu yüzden tarayıcı kipinde (setOncekiKilidiKaldir(true),
+ *          BeklemePanosu "tarayici" argümanı) açılışta bulunan kilit önceki sayfadan kalmış
+ *          sayılır ve silinir. Tanıtım klasörü tek ziyaretçinin tarayıcısındadır. Aynı
+ *          ziyaretçinin hâlâ açık ikinci bir sekmesi varsa onun sonraki kaydını çekirdeğin
+ *          VeriKilidi.denetle'si reddeder; iki sekme birbirinin kaydını silmez. Masaüstünde
+ *          bu kip kullanılmaz; kilit kuralı orada değişmez.
  */
 public class PanoTanitimi implements VeriKaynagi {
 
@@ -65,6 +74,8 @@ public class PanoTanitimi implements VeriKaynagi {
     private AcilServisYonetimi yonetim;
     private OrnekVeriUretici uretici;
     private Random rastgele;
+    /** true ise (tarayıcı kipi) açılışta klasörde bulunan veri kilidi önceki sayfanın sayılır ve silinir. */
+    private boolean oncekiKilidiKaldir;
 
     /**
      * Her çalıştırmada farklı rastgele veriyle çalışan tanıtım.
@@ -103,6 +114,9 @@ public class PanoTanitimi implements VeriKaynagi {
         if (veriKlasoru.getAbsoluteFile().equals(asilKlasor)) {
             throw new GecersizVeriHatasi("Tanıtım klasörü", veriKlasoru.getPath(),
                     "uygulamanın asıl veri klasörü tanıtımda kullanılamaz");
+        }
+        if (oncekiKilidiKaldir) {
+            oncekiSayfaninKilidiniKaldir();
         }
         yonetim.veriyiYukle();
         oturumAc(DOKTOR);
@@ -240,6 +254,30 @@ public class PanoTanitimi implements VeriKaynagi {
     /** @return tanıtımın veri klasörü */
     public File getVeriKlasoru() {
         return veriKlasoru;
+    }
+
+    /**
+     * Tarayıcı kipini açar ya da kapatır (bkz. dosya başındaki NEDEN). baslat()'tan önce çağrılır.
+     *
+     * @param kaldir true ise açılışta bulunan veri kilidi önceki sayfadan kalmış sayılır ve silinir
+     */
+    public void setOncekiKilidiKaldir(boolean kaldir) {
+        this.oncekiKilidiKaldir = kaldir;
+    }
+
+    /**
+     * Tarayıcı kipinde, önceki sayfadan kalan veri kilidini siler.
+     *
+     * @throws VeriDosyasiHatasi kilit dosyası silinemezse
+     */
+    private void oncekiSayfaninKilidiniKaldir() throws VeriDosyasiHatasi {
+        File kilit = yonetim.getKilitDosyasi();
+        if (kilit.exists()) {
+            if (!kilit.delete()) {
+                throw new VeriDosyasiHatasi(kilit.getName(), "önceki sayfadan kalan veri kilidi silinemedi", null);
+            }
+            System.out.println("Tanıtım: önceki sayfadan kalan veri kilidi kaldırıldı.");
+        }
     }
 
     /**

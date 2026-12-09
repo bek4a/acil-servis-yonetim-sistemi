@@ -5,6 +5,7 @@ import com.acilservis.istisna.AcilServisHatasi;
 import com.acilservis.istisna.GecersizVeriHatasi;
 import com.acilservis.istisna.KayitBulunamadiHatasi;
 import com.acilservis.istisna.VeriDosyasiHatasi;
+import com.acilservis.istisna.VeriKilitliHatasi;
 import com.acilservis.istisna.YatakDoluHatasi;
 import com.acilservis.istisna.YetkisizIslemHatasi;
 import com.acilservis.model.Basvuru;
@@ -2452,6 +2453,7 @@ public class TestCalistirici {
 
         klasorKaynagiSinamalari();
         panoTanitimiSinamalari();
+        panoTarayiciKilidiSinamalari();
     }
 
     /**
@@ -2598,6 +2600,55 @@ public class TestCalistirici {
             reddedildi = true;
         }
         denetle("Tanıtım: uygulamanın asıl \"veri\" klasörü tanıtımda kullanılamaz", reddedildi);
+    }
+
+    /**
+     * Tarayıcıdaki tanıtımın sayfa yenilenince kalan veri kilidi. Sayfa kapanınca Java birden
+     * biter ve kapat() çağrılmaz; bu, birinci nesne kapatılmadan bırakılarak taklit edilir.
+     * Masaüstü kipinde kural aynı kalmalı (açılış reddedilir), tarayıcı kipinde kilit önceki
+     * sayfanınki sayılıp kaldırılmalı, veriler korunmalı ve eski "sayfa" artık kaydedememeli.
+     *
+     * @throws AcilServisHatasi tarayıcı kipindeki açılış ya da sonraki işlemler reddedilirse
+     */
+    private static void panoTarayiciKilidiSinamalari() throws AcilServisHatasi {
+        File klasor = new File(testKlasoru, "pano-tarayici");
+        PanoTanitimi ilkSayfa = new PanoTanitimi(klasor, 7);
+        ilkSayfa.setOncekiKilidiKaldir(true);
+        ilkSayfa.baslat();
+        Basvuru eklenen = ilkSayfa.hastaEkle("Deniz Kaya");
+        int satirSayisi = ilkSayfa.panoVerisiVer(new Date()).satirSayisi();
+        // ilkSayfa.kapat() bilerek çağrılmaz: tarayıcıda sayfa yenilenince windowClosing gelmez.
+
+        boolean masaustuReddetti = false;
+        try {
+            new PanoTanitimi(klasor, 8).baslat();
+        }
+        catch (VeriKilitliHatasi ex) {
+            masaustuReddetti = !ex.isEski();
+        }
+        denetle("Tarayıcı kilidi: tarayıcı kipi olmadan kalan taze kilit açılışı yine reddeder (masaüstü kuralı)",
+                masaustuReddetti);
+
+        PanoTanitimi yeniSayfa = new PanoTanitimi(klasor, 9);
+        yeniSayfa.setOncekiKilidiKaldir(true);
+        yeniSayfa.baslat();
+        PanoVerisi veri = yeniSayfa.panoVerisiVer(new Date());
+        denetle("Tarayıcı kilidi: yenilenen sayfa açılır, eklenen hasta ve liste korunur",
+                veri.satirSayisi() == satirSayisi && veri.protokolIleBul(eklenen.getProtokolNo()) != null);
+
+        boolean eskiSayfaReddedildi = false;
+        try {
+            ilkSayfa.ornekHastaEkle();
+        }
+        catch (VeriKilitliHatasi ex) {
+            eskiSayfaReddedildi = true;
+        }
+        denetle("Tarayıcı kilidi: hâlâ açık eski sayfa kaydedemez, yeni sayfanın verisi bozulmaz",
+                eskiSayfaReddedildi && yeniSayfa.panoVerisiVer(new Date()).satirSayisi() == satirSayisi);
+
+        yeniSayfa.kapat();
+        denetle("Tarayıcı kilidi: yeni sayfa kapatılınca kilit kalkar",
+                !new File(klasor, VeriKilidi.DOSYA_ADI).exists());
     }
 
     // ------------------------------------------------------------------ 18

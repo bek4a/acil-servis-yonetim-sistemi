@@ -52,6 +52,7 @@ import javax.swing.Timer;
  *                      çalıştırır (PanoTanitimi); altta ziyaretçinin kullanacağı düğmeler vardır.
  *          ÇALIŞTIRMA: java ... com.acilservis.Baslatici pano [veri-klasörü]
  *                      java ... com.acilservis.Baslatici pano tanitim [tanıtım-klasörü]
+ *                      Sitedeki sayfa: tanitim /files/acil-veri tarayici
  *          Ekran görüntüsü: -Dekran.goruntusu=dosya.png verilirse pano veriyi yükleyip
  *          kendini PNG dosyasına çizer ve kapanır.
  * KAVRAM : Olaya dayalı programlama -> program bir sıra izlemez; düğmeye basılınca,
@@ -86,6 +87,9 @@ public class BeklemePanosu extends JFrame implements ActionListener {
 
     /** Komut satırında tanıtım kipini seçen argüman. */
     public static final String TANITIM_ARGUMANI = "tanitim";
+
+    /** Tanıtımın tarayıcıda açıldığını bildiren üçüncü argüman (bkz. PanoTanitimi NEDEN). */
+    public static final String TARAYICI_ARGUMANI = "tarayici";
     /** Tanıtım için klasör verilmezse sistemin geçici klasöründe kullanılan klasörün adı. */
     public static final String TANITIM_KLASORU = "acil-servis-tanitim";
     /** Listenin yeniden okunma aralığı, milisaniye. */
@@ -927,6 +931,7 @@ public class BeklemePanosu extends JFrame implements ActionListener {
      *   klasör                 -> normal kip, verilen klasör
      *   tanitim                -> tanıtım kipi, geçici klasörde acil-servis-tanitim
      *   tanitim klasör         -> tanıtım kipi, verilen klasör (ör. /files/acil-veri)
+     *   tanitim klasör tarayici -> aynısı; açılışta önceki sayfadan kalan veri kilidi silinir
      *
      * @param args komut satırı argümanları
      */
@@ -939,6 +944,10 @@ public class BeklemePanosu extends JFrame implements ActionListener {
                 klasor = new File(args[1]);
             }
             PanoTanitimi tanitimKaynagi = new PanoTanitimi(klasor);
+            // Sitedeki sayfa üçüncü argüman olarak "tarayici" verir (bkz. PanoTanitimi NEDEN).
+            if (args.length > 2 && args[2].equals(TARAYICI_ARGUMANI)) {
+                tanitimKaynagi.setOncekiKilidiKaldir(true);
+            }
             try {
                 tanitimKaynagi.baslat();
             }

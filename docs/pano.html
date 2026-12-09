@@ -537,8 +537,10 @@
           adimYazisi.textContent = "Pano başlatılıyor…";
           cheerpjCreateDisplay(1280, 800, ekran);
           boyamayiBekle();
-          // Tanıtım kipi; veriler tarayıcının kalıcı deposunda (/files/) tutulur.
-          return cheerpjRunJar(jarYolu, "tanitim", VERI_KLASORU);
+          // Tanıtım kipi; veriler tarayıcının kalıcı deposunda (/files/) tutulur. "tarayici":
+          // sayfa yenilenince Java birden biter ve veri kilidi kalır; pano açılışta bu kilidi
+          // önceki sayfanınki sayıp kaldırır (ayrıntı: PanoTanitimi.java).
+          return cheerpjRunJar(jarYolu, "tanitim", VERI_KLASORU, "tarayici");
         })
         .then(function (cikisKodu) {
           if (!boyandi) { hata("Pano açılamadan kapandı (çıkış kodu " + cikisKodu + ")."); }
