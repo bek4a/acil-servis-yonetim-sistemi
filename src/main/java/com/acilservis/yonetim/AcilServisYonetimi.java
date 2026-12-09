@@ -1502,6 +1502,37 @@ public class AcilServisYonetimi {
         return hedef;
     }
 
+    /**
+     * Kimlik bağlamayı YAPMADAN denetler (ARAYÜZ İÇİN EKLENDİ). kimlikBagla'nın kaydetmeden önceki
+     * bütün denetimleri aynen yapılır: yetki, başvuru, geçici kayıt, T.C. numarası, kayıtlı hastada
+     * ad-soyad ve başka açık başvuru. Hiçbir şey değişmez, dosyaya yazılmaz. Ekran, geri alınamayan
+     * işlemin onayını yalnızca çekirdeğin kabul edeceği durumda sorar; kural burada tek kez yazılı
+     * kalır, ekranda tekrar edilmez.
+     *
+     * @param protokolNo geçici kayıtla açılmış başvurunun protokol numarası
+     * @param tcNo       gerçek T.C. kimlik numarası
+     * @param ad         gerçek ad
+     * @param soyad      gerçek soyad
+     * @return T.C. numarası kayıtlı bir hastanınsa o hasta (başvuru ona taşınacak); yeni hasta
+     *         kurulacaksa null
+     * @throws YetkisizIslemHatasi   oturum yoksa ya da rol hasta kaydı açamıyorsa
+     * @throws KayitBulunamadiHatasi böyle bir başvuru yoksa
+     * @throws GecersizVeriHatasi    kimlikBagla'nın reddedeceği her durumda, aynı alan adı ve mesajla
+     */
+    public Hasta kimlikBaglamaDenetle(int protokolNo, String tcNo, String ad, String soyad)
+            throws YetkisizIslemHatasi, KayitBulunamadiHatasi, GecersizVeriHatasi {
+        yetki.yetkiDenetle(Islem.HASTA_KAYDI);
+        Basvuru basvuru = basvuruBul(protokolNo);
+        KimligiBilinmeyenHasta gecici = KimlikBaglayici.geciciKaydiAl(basvuru);
+        KimlikBaglayici baglayici = new KimlikBaglayici(hastaListesi, hastaKayitlari());
+        // hedefiBul yalnızca bulur ya da (listeye eklemeden) yeni bir Hasta nesnesi kurar.
+        Hasta hedef = baglayici.hedefiBul(basvuru, gecici, tcNo, ad, soyad, null, null);
+        if (hastaListesi.contains(hedef)) {
+            return hedef;
+        }
+        return null;
+    }
+
     // ================================================================== özet ekranı
 
     /**

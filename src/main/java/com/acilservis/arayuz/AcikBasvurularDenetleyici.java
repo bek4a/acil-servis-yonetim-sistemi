@@ -59,6 +59,9 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
     /** Listedeki başvurular, listeyle aynı sırada. */
     private ArrayList<Basvuru> basvurular = new ArrayList<Basvuru>();
 
+    /** Bu kartı içine alan ekran (kayıt ekranı); setUstEkran ile verilir, verilmediyse null. */
+    private EkranDenetleyici ustEkran;
+
     /**
      * FXML yüklendikten sonra JavaFX tarafından çağrılır.
      * AKIŞ:
@@ -96,6 +99,16 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
     }
 
     /**
+     * Bu kartı içine alan ekranı (kayıt ekranı) tanıtır. Kartta bir işlem yapılınca o ekranın
+     * sonuç etiketindeki eski mesaj silinir: ekranda iki sonuç etiketi var, ikisi çelişmesin.
+     *
+     * @param ekran kartı içine alan ekranın denetleyicisi
+     */
+    public void setUstEkran(EkranDenetleyici ekran) {
+        ustEkran = ekran;
+    }
+
+    /**
      * Açık başvuruları çekirdekten alıp listeye yazar (AcilServisYonetimi.listele). Kayıt
      * ekranından ve kayıt hatasından sonra da çağrılır; mesaj etiketine dokunmaz.
      */
@@ -118,7 +131,8 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
 
     /**
      * AKIŞ: "Kimlik bağla…" düğmesine basılınca
-     *   1) seçili başvuru alınır (düğme yalnızca kimliği bilinmeyen hastada açıktır),
+     *   1) kayıt formunun eski mesajı silinir; seçili başvuru alınır (düğme yalnızca kimliği
+     *      bilinmeyen hastada açıktır),
      *   2) KimlikBaglaDenetleyici.ac kimlik-bagla.fxml'i alt pencerede açar; kullanıcı T.C. no,
      *      ad, soyad yazar, onaylar; pencere AcilServisYonetimi.kimlikBagla'yı çağırır,
      *   3) pencere kapanınca liste yenilenir; kimlik bağlandıysa sonuç mavi yazılır.
@@ -126,6 +140,7 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
      */
     @FXML
     protected void onKimlikBaglaClick() {
+        ustMesajiTemizle();
         Basvuru secili = seciliBasvuru();
         if (secili == null) {
             hataGoster("Önce listeden kimliği bilinmeyen hastanın başvurusunu seçin.");
@@ -140,7 +155,7 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
 
     /**
      * AKIŞ: "Hatalı kayıt olarak kapat…" düğmesine basılınca
-     *   1) seçili başvuru alınır; seçim yoksa söylenir,
+     *   1) kayıt formunun eski mesajı silinir; seçili başvuru alınır; seçim yoksa söylenir,
      *   2) gerekceIste zorunlu "Neden" penceresini açar (en az GEREKCE_EN_AZ_UZUNLUK karakter);
      *      vazgeçilirse hiçbir şey yapılmaz,
      *   3) AcilServisYonetimi.hataliKayitKapat yetkiyi denetler, başvuruyu silmeden kapatır,
@@ -150,6 +165,7 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
      */
     @FXML
     protected void onHataliKayitClick() {
+        ustMesajiTemizle();
         Basvuru secili = seciliBasvuru();
         if (secili == null) {
             hataGoster("Önce listeden kapatılacak başvuruyu seçin.");
@@ -179,6 +195,13 @@ public class AcikBasvurularDenetleyici extends EkranDenetleyici {
         }
         catch (VeriDosyasiHatasi ex) {
             kayitHatasiGoster(ex);
+        }
+    }
+
+    /** Kartı içine alan ekranın sonuç etiketini boşaltır (bkz. setUstEkran). */
+    private void ustMesajiTemizle() {
+        if (ustEkran != null) {
+            ustEkran.mesajTemizle();
         }
     }
 

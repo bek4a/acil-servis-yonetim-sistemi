@@ -144,7 +144,8 @@
                    text="Alerji durumu zorunludur (sorulamadıysa &quot;Sorulmadı&quot;); not yalnızca &quot;Alerjisi var&quot; seçilince yazılır. Doğum tarihi bilinmiyorsa boş bırakılır, kan grubu &quot;Bilinmiyor&quot; kalır."/>
 
             <HBox spacing="12.0">
-                <Button defaultButton="true" onAction="#onKaydetClick" styleClass="birincil-dugme" text="_Kaydet"/>
+                <Button fx:id="kaydetDugmesi" defaultButton="true" onAction="#onKaydetClick" styleClass="birincil-dugme"
+                        text="_Kaydet"/>
                 <Button onAction="#onTemizleClick" styleClass="ikincil-dugme" text="_Temizle"/>
             </HBox>
             <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>

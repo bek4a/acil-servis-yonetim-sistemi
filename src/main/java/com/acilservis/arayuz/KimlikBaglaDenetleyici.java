@@ -26,19 +26,22 @@ import java.util.Date;
  *          AcilServisYonetimi.kimlikBagla ile bağlar. İşlem geri alınamadığı için önce onay ister.
  * KAVRAM : fx:id alanları ve onAction olay metotları                     NYP_JavaFx s.30-35
  * KAVRAM : static metot -> ac() pencereyi kendisi kurar                 Slide01 s.41-43
- * KAVRAM : Aşırı yüklenmiş metot -> hastaAra(tcNo) onaydan önce numaranın kayıtlı olup
- *          olmadığını söyler                                            Slide02 s.24-26
+ * KAVRAM : null'ın anlamı -> kimlikBaglamaDenetle kayıtlı hastayı ya da (yeni hasta kurulacaksa)
+ *          null döndürür; onay metni buna göre kurulur                  Slide01 s.28-31
  * KAVRAM : Çoklu catch; alan adı taşıyan özel istisna (getAlanAdi) hangi alanın işaretleneceğini
  *          söyler                                                       Slide03 s.18-19, s.40-41
  * KAVRAM : Nesne dizisi -> alan adları ve alanlar aynı sıradaki iki dizide  Slide01 s.70-73
  * SLAYT DIŞI: ComboBox ve Control (nedeni kimlik-bagla.fxml'de ve EkranDenetleyici'de),
  *          initialize() (nedeni EkranDenetleyici'de).
  * İLİŞKİ : kimlik-bagla.fxml (görünüm), AltPencere, OnayPenceresiDenetleyici, TarihCevirici,
+ *          AcilServisYonetimi (kimlikBaglamaDenetle, kimlikBagla),
  *          KayitDenetleyici (geçici numarayla arama) ve AcikBasvurularDenetleyici (liste) açar.
  * NEDEN  : Biçim denetimi (boş alan, T.C. numarasının denetim haneleri: Kisi.tcNoGecerliMi) onay
  *          penceresinden ÖNCE yapılır; kullanıcı yanlış yazılmış bir numara için "bağlansın mı?"
- *          sorusunu görmesin. Asıl kurallar (ad-soyad uyuşması, açık başvuru) çekirdektedir; çekirdek
- *          reddederse mesajı alanın adıyla gösterilir, pencere açık kalır.
+ *          sorusunu görmesin. Asıl kurallar (ad-soyad uyuşması, açık başvuru) çekirdektedir ve ekranda
+ *          tekrar yazılmaz: onaydan önce AcilServisYonetimi.kimlikBaglamaDenetle (hiçbir şeyi
+ *          değiştirmeyen denetim) çağrılır. Çekirdek reddederse geri alınamaz onay hiç sorulmaz;
+ *          mesajı alanın adıyla gösterilir, pencere açık kalır.
  */
 public class KimlikBaglaDenetleyici {
 
@@ -133,10 +136,13 @@ public class KimlikBaglaDenetleyici {
      * AKIŞ: "Kimliği bağla…" düğmesine (ya da Enter'a) basılınca
      *   1) işaretler kaldırılır; doğum tarihi okunur; boş zorunlu alan ya da denetim haneleri
      *      tutmayan T.C. numarası alan adıyla bildirilir (imleç o alana gider),
-     *   2) onayMetni bu numaranın kayıtlı bir hastanın olup olmadığını söyler; onay penceresi
+     *   2) AcilServisYonetimi.kimlikBaglamaDenetle hiçbir şeyi değiştirmeden kimlikBagla'nın bütün
+     *      denetimlerini yapar; reddederse (ad-soyad kayıttakinden farklı, hastanın açık başvurusu
+     *      var) alan işaretlenir ve onay SORULMAZ,
+     *   3) onayMetni bu numaranın kayıtlı bir hastanın olup olmadığını söyler; onay penceresi
      *      (OnayPenceresiDenetleyici) açılır, vazgeçilirse bir şey yapılmaz,
-     *   3) AcilServisYonetimi.kimlikBagla başvuruyu gerçek hastaya bağlar ve kaydeder,
-     *   4) başarılıysa pencere kapanır; hata varsa alan işaretlenir, pencere açık kalır.
+     *   4) AcilServisYonetimi.kimlikBagla başvuruyu gerçek hastaya bağlar ve kaydeder,
+     *   5) başarılıysa pencere kapanır; hata varsa alan işaretlenir, pencere açık kalır.
      * FXML'deki onAction="#onBaglaClick" bu metoda bağlıdır.
      */
     @FXML
@@ -153,7 +159,12 @@ public class KimlikBaglaDenetleyici {
                         + "tutmalı.");
                 return;
             }
-            if (!OnayPenceresiDenetleyici.sor(sonuc, "Kimlik bağlansın mı?", onayMetni(numara), "Kimliği bağla")) {
+            // Önce çekirdek denetler (hiçbir şey değiştirmeden): reddedeceği durumda (başka ad-soyad,
+            // hastanın açık başvurusu) geri alınamaz onay hiç sorulmaz, hata alanın yanında görünür.
+            Hasta kayitli = Oturum.getYonetim().kimlikBaglamaDenetle(basvuru.getProtokolNo(), numara,
+                    ad.getText(), soyad.getText());
+            if (!OnayPenceresiDenetleyici.sor(sonuc, "Kimlik bağlansın mı?", onayMetni(numara, kayitli),
+                    "Kimliği bağla")) {
                 return;
             }
             baglananHasta = Oturum.getYonetim().kimlikBagla(basvuru.getProtokolNo(), numara, ad.getText(),
@@ -197,23 +208,22 @@ public class KimlikBaglaDenetleyici {
 
     /**
      * Onay penceresinin açıklaması: numara kayıtlı bir hastanınsa başvuru ona taşınır, değilse
-     * yeni hasta kaydı açılır.
+     * yeni hasta kaydı açılır. Bu metin yalnızca çekirdeğin denetimi (kimlikBaglamaDenetle)
+     * geçildikten sonra kurulur; bu yüzden anlattığı şey gerçekten olacak olandır.
      *
-     * @param numara yazılan T.C. numarası (biçimi doğru)
+     * @param numara  yazılan T.C. numarası (biçimi doğru)
+     * @param kayitli kimlikBaglamaDenetle'nin verdiği kayıtlı hasta; yeni hasta kurulacaksa null
      * @return açıklama cümleleri
-     * @throws YetkisizIslemHatasi oturum kapanmışsa (arama oturum ister)
      */
-    private String onayMetni(String numara) throws YetkisizIslemHatasi {
+    private String onayMetni(String numara, Hasta kayitli) {
         String metin = "Protokol " + basvuru.getProtokolNo() + " (" + basvuru.getHasta().kimlikAnahtari()
                 + ") bu kimliğe bağlanacak: T.C. " + numara + ", " + ad.getText().trim() + " " + soyad.getText().trim()
                 + ".\n\n";
-        try {
-            Hasta kayitli = Oturum.getYonetim().hastaAra(numara);
+        if (kayitli != null) {
             metin = metin + "Bu T.C. numarası kayıtlı hasta " + kayitli.getAdSoyad() + " adına kayıtlı; başvuru onun "
                     + "kaydına taşınır, doğum tarihi ve kan grubu kayıttaki gibi kalır.";
         }
-        catch (KayitBulunamadiHatasi ex) {
-            // Bulunamaması hata değildir: bu numarayla yeni hasta kaydı açılacak.
+        else {
             metin = metin + "Bu T.C. numarasıyla kayıtlı hasta yok; yeni hasta kaydı açılır.";
         }
         return metin + "\n\nKimlik bağlama geri alınamaz.";

@@ -88,6 +88,9 @@ public class KayitDenetleyici extends EkranDenetleyici {
     @FXML
     private Button hastayiBulDugmesi;
 
+    @FXML
+    private Button kaydetDugmesi;
+
     // Salt okunur kayıtlı hasta kutusu (fx:include): kök öğe ve denetleyicisi.
     @FXML
     private Node kayitliHastaKutusu;
@@ -201,12 +204,13 @@ public class KayitDenetleyici extends EkranDenetleyici {
             }
         });
         hastaAraController.setKayitEkrani(this);
+        acikBasvurularController.setUstEkran(this);
         gosterGizle(kimligiBilinmeyenDugmesi, KimligiBilinmeyenDenetleyici.kayitYetkisiVarMi());
     }
 
     /**
      * AKIŞ: "Kaydet" düğmesine (ya da Enter'a) basılınca
-     *   1) önceki hata işaretleri ve uyarı bandı kaldırılır,
+     *   1) önceki hata işaretleri, uyarı bandı ve açık başvurular kartının mesajı kaldırılır,
      *   2) T.C. alanında geçici numara ("KB-0001") varsa geciciNumarayiAc "Kimlik bağla"yı açar,
      *   3) form kayıtlı bir hastadan doldurulmadıysa AcilServisYonetimi.hastaAra(tcNo) ile aranır;
      *      bulunursa bilgileri forma ve kutuya gelir, kayıt YAPILMAZ (kullanıcı görüp yeniden basar),
@@ -222,6 +226,8 @@ public class KayitDenetleyici extends EkranDenetleyici {
     protected void onKaydetClick() {
         isaretleriKaldir();
         gosterGizle(kayitUyarisi, false);
+        // Ekranda iki sonuç etiketi var; alttaki (açık başvurular) eski mesajı bu işlemle karışmasın.
+        acikBasvurularController.mesajTemizle();
         try {
             if (geciciNumaraMi(tcNo.getText())) {
                 geciciNumarayiAc(tcNo.getText());
@@ -368,11 +374,13 @@ public class KayitDenetleyici extends EkranDenetleyici {
         kimlikAlanlariniKilitle(true);
         kayitliHastaKutusuController.goster(hasta);
         Basvuru acik = kayitliHastaKutusuController.acikBasvuru();
+        // Açık başvurusu olan hastaya çekirdek ikinci başvuru açmaz; Kaydet baştan kapatılır.
+        kaydetDugmesi.setDisable(acik != null);
         if (acik != null) {
             // Çekirdek bu hastaya ikinci başvuru açmaz; kullanıcı kaydetmeden önce öğrensin.
             hataGoster("Kayıtlı hasta bulundu: " + hasta.getAdSoyad() + ". Kapanmamış başvurusu var (protokol "
-                    + acik.getProtokolNo() + ", " + Durum.adiniVer(acik.getDurum()) + "); yeni başvuru açılamaz. "
-                    + "Başvuru alttaki \"Açık başvurular\" listesinde.");
+                    + acik.getProtokolNo() + ", " + Durum.adiniVer(acik.getDurum()) + "); yeni başvuru açılamaz, "
+                    + "Kaydet kapalı. Başvuru alttaki \"Açık başvurular\" listesinde; başka hasta için Temizle.");
         }
         else {
             basariGoster("Kayıtlı hasta bulundu: " + hasta.getAdSoyad() + ". Alerji durumunu sorup şikâyeti ve geliş "
@@ -712,6 +720,9 @@ public class KayitDenetleyici extends EkranDenetleyici {
         dogumTarihi.setDisable(kilitli);
         kanGrubu.setDisable(kilitli);
         hastayiBulDugmesi.setDisable(kilitli);
+        if (!kilitli) {
+            kaydetDugmesi.setDisable(false);
+        }
         gosterGizle(kayitliHastaNotu, kilitli);
         gosterGizle(kayitliHastaKutusu, kilitli);
         if (kilitli) {

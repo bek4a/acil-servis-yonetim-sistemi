@@ -55,7 +55,7 @@
                        GridPane.rowIndex="3"/>
             <Label styleClass="alan-adi" text="Geliş şekli" GridPane.rowIndex="4"/>
             <HBox alignment="CENTER_LEFT" spacing="16.0" GridPane.columnIndex="1" GridPane.rowIndex="4">
-                <RadioButton fx:id="ayaktan" mnemonicParsing="false" selected="true" text="Ayaktan">
+                <RadioButton mnemonicParsing="false" selected="true" text="Ayaktan">
                     <toggleGroup>
                         <ToggleGroup fx:id="gelisGrubu"/>
                     </toggleGroup>
@@ -66,7 +66,7 @@
         <Label fx:id="sonuc" maxWidth="Infinity" minHeight="-Infinity" styleClass="sonuc" wrapText="true"/>
         <HBox alignment="CENTER_RIGHT" spacing="12.0">
             <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="vazgecDugmesi" cancelButton="true" minWidth="-Infinity" onAction="#onKapatClick"
+            <Button cancelButton="true" minWidth="-Infinity" onAction="#onKapatClick"
                     styleClass="ikincil-dugme" text="Vazgeç"/>
             <Button fx:id="kaydetDugmesi" defaultButton="true" minWidth="-Infinity" onAction="#onKaydetClick"
                     styleClass="birincil-dugme" text="Geçici numarayla kaydet"/>

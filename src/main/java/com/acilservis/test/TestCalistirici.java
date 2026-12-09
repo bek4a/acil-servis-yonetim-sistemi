@@ -340,6 +340,7 @@ public class TestCalistirici {
                 break;
             case 21:
                 bicimSinamalari();
+                kimlikBaglamaDenetimiSinamalari();
                 TakipEkranSinamalari.sinamalariCalistir();
                 KayitTriyajEkranSinamalari.sinamalar();
                 break;
@@ -2947,6 +2948,46 @@ public class TestCalistirici {
         hasta.setAlerji(Hasta.ALERJI_YOK, "");
         denetle("Bicim: bilinen alerjisi yoksa uyarı bandı gerekmez", !Bicim.alerjiBandiGerekirMi(hasta));
         kimlikVeSureBicimiSinamalari(hasta);
+    }
+
+    /**
+     * 21. grubun devamı: AcilServisYonetimi.kimlikBaglamaDenetle (arayüz için eklendi). Kimlik
+     * bağlama penceresi geri alınamaz onayı yalnızca çekirdeğin kabul edeceği durumda sorar; denetim
+     * kimlikBagla'nın reddettiği her durumu aynı alan adıyla reddetmeli ve hiçbir şeyi değiştirmemeli.
+     *
+     * @throws AcilServisHatasi hazırlık işlemi reddedilirse
+     */
+    private static void kimlikBaglamaDenetimiSinamalari() throws AcilServisHatasi {
+        File klasor = new File(testKlasoru, "kimlik-denetimi");
+        AcilServisYonetimi y = new AcilServisYonetimi(klasor);
+        y.veriyiYukle();
+        y.girisYap("gokhan", SIFRE);
+        Basvuru acik = y.hastaKaydet(tcNo(970), "Can", "Demir", "Baş ağrısı", Basvuru.AYAKTAN);
+        Basvuru kb = y.kimligiBilinmeyenKaydet(45, "Erkek", "Gri mont", "Bilinç bulanıklığı", Basvuru.AMBULANS);
+        int hastaSayisi = y.getHastaListesi().size();
+        String adAlani = "";
+        try {
+            y.kimlikBaglamaDenetle(kb.getProtokolNo(), tcNo(970), "Ayşe", "Başka");
+        }
+        catch (GecersizVeriHatasi ex) {
+            adAlani = ex.getAlanAdi();
+        }
+        String acikAlani = "";
+        try {
+            y.kimlikBaglamaDenetle(kb.getProtokolNo(), tcNo(970), "can", "DEMİR");
+        }
+        catch (GecersizVeriHatasi ex) {
+            acikAlani = ex.getAlanAdi() + ": " + ex.getMessage();
+        }
+        denetle("Kimlik denetimi: başka ad-soyad \"Ad soyad\", açık başvurusu olan hasta \"T.C. kimlik no\" ile reddedilir",
+                adAlani.equals("Ad soyad") && acikAlani.startsWith("T.C. kimlik no: ") && acikAlani.contains("kapanmamış"));
+        Hasta bulunan = y.kimlikBaglamaDenetle(kb.getProtokolNo(), tcNo(971), "Yeni", "Kişi");
+        y.hataliKayitKapat(acik.getProtokolNo(), "Yanlış hastaya açıldı, düzeltildi");
+        Hasta kayitli = y.kimlikBaglamaDenetle(kb.getProtokolNo(), tcNo(970), "Can", "Demir");
+        denetle("Kimlik denetimi: yeni numarada null, kayıtlı hastada o hasta; hiçbir şey değişmez",
+                bulunan == null && kayitli != null && kayitli.getTcNo().equals(tcNo(970))
+                        && !kb.getHasta().kimligiBiliniyorMu() && y.getHastaListesi().size() == hastaSayisi);
+        y.kapat();
     }
 
     /**
