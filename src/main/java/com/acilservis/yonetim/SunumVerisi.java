@@ -15,7 +15,9 @@ import com.acilservis.model.VitalBulgu;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
+import java.util.GregorianCalendar;
 
 /*
  * DOSYA  : SunumVerisi.java
@@ -24,8 +26,8 @@ import java.util.Date;
  *          gösterir. Senaryo sabittir: son altı saate yayılmış 30 başvuru, her düzey ve her aşama,
  *          üç dolu gözlem yatağı, Ek-4 süre hedefini aşmış iki Kırmızı 2 hasta, bir kimliği
  *          bilinmeyen hasta, dün de gelmiş (geçmişi olan) bir hasta ve üç varsayılan hesap.
- * KAVRAM : Paralel diziler -> her başvurunun "kaç dakika önce", aşama, düzey ve geliş şekli
- *          aynı sıradaki dizi gözlerindedir                               Slide01 s.70-73, NYP_Hafta3.1 s.6
+ * KAVRAM : Paralel diziler -> her başvurunun "kaç dakika önce", aşama, düzey, geliş şekli ve
+ *          hastanın yaşı aynı sıradaki dizi gözlerindedir                  Slide01 s.70-73, NYP_Hafta3.1 s.6
  * KAVRAM : Random ve tohum -> adlar ve T.C. numaraları OrnekVeriUretici'den sabit tohumla
  *          gelir; aynı tohum her seferinde aynı hastaları üretir           Slide01 s.38-39
  * KAVRAM : static fabrika metodu, private yapıcı                          Slide01 s.41-43
@@ -73,6 +75,10 @@ public final class SunumVerisi {
             false, true, false, true, false, false, false, false, true, false,
             true, false, true, false, false, false, false, false, true, false,
             false, true, false, true, false, false, true, false, true, false};
+    /** Hastanın yaşı (şikâyetle uyumlu seçildi); kimliği bilinmeyen sırada kullanılmaz (0). */
+    private static final int[] YAS = {
+            34, 71, 22, 63, 41, 58, 19, 27, 82, 30, 49, 66, 0, 55, 37,
+            74, 24, 31, 79, 26, 45, 68, 29, 61, 52, 77, 33, 20, 85, 38};
     private static final String[] SIKAYETLER = {
             "Karın ağrısı", "Nefes darlığı", "Boğaz ağrısı", "Göğüs ağrısı", "Baş ağrısı", "Baş dönmesi",
             "Bilek burkulması", "Yüksek ateş", "Düşme sonrası kalça ağrısı", "Kesik yarası"};
@@ -173,7 +179,23 @@ public final class SunumVerisi {
             return new KimligiBilinmeyenHasta(45, "Erkek",
                     "Lacivert mont, sağ elinde gümüş yüzük; otobüs durağında bulundu (sunum verisi)");
         }
+        // Doğum tarihi rastgele sayı çekmeden, sabit yaştan hesaplanır: tohumdan gelen öbür
+        // değerler (ad, T.C., ölçüm) kaymaz. Ekranlarda "yaşı bilinmiyor" yerine yaş görünür.
+        uydurma.setDogumTarihi(dogumTarihi(YAS[i], i));
         return uydurma;
+    }
+
+    /**
+     * @param yas istenen yaş (tam yıl)
+     * @param i   senaryodaki sıra; doğum günleri birbirinden farklı olsun diye kullanılır
+     * @return bugünden yas yıl ve (30 + 7i) gün önceki tarih; yaş tam olarak yas çıkar
+     */
+    private Date dogumTarihi(int yas, int i) {
+        GregorianCalendar takvim = new GregorianCalendar();
+        takvim.setTime(simdi);
+        takvim.add(Calendar.YEAR, -yas);
+        takvim.add(Calendar.DAY_OF_YEAR, -(30 + 7 * i));
+        return takvim.getTime();
     }
 
     /**

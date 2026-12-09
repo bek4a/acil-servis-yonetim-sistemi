@@ -3,6 +3,7 @@ package com.acilservis.pano;
 import com.acilservis.model.Triyaj;
 
 import java.awt.BasicStroke;
+import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
@@ -15,7 +16,7 @@ import javax.swing.JPanel;
  *          bekleme süresi. Satır seçilmemişse ne yapılacağını yazar.
  * KAVRAM : Kalıtım ve override -> JPanel'den türer, paintComponent yeniden yazılır  Slide02 s.3, s.20-23
  * KAVRAM : null referans -> seçili satır yoksa alan null'dır; çizmeden önce bakılır  Slide01 s.28-31
- * SLAYT DIŞI: Graphics2D çizim metotları (bkz. ListePaneli).
+ * SLAYT DIŞI: Graphics2D çizim metotları, FontMetrics ile yazı genişliği (bkz. ListePaneli).
  * İLİŞKİ : PanoSatiri (gösterilen veri), ListePaneli.triyajSeridiCiz (şerit), BeklemePanosu
  *          (fare dinleyicisi tıklanan satırı buraya verir).
  * NEDEN  : Pano herkese açık bir ekrandır; burada da hastanın tam adı, T.C. numarası ve
@@ -73,9 +74,8 @@ public class AyrintiPaneli extends JPanel {
             return;
         }
 
-        g2.setFont(PanoTemasi.yazi(true, 30f));
         g2.setColor(PanoTemasi.BEYAZ);
-        g2.drawString(satir.getMaskeliAd(), KENAR, 80);
+        sigdirarakYaz(g2, satir.getMaskeliAd(), 30f, KENAR, 80, getWidth() - 2 * KENAR);
 
         // Şeritte düzeyin tam adı yazar, ör. "Kırmızı (kategori 2)".
         ListePaneli.triyajSeridiCiz(g2, satir.getTriyajKodu(), Triyaj.adiniVer(satir.getTriyajKodu()),
@@ -110,9 +110,38 @@ public class AyrintiPaneli extends JPanel {
         g2.setFont(PanoTemasi.yazi(false, 18f));
         g2.setColor(PanoTemasi.BUZ_MAVISI);
         g2.drawString(etiket, KENAR, y);
-        g2.setFont(PanoTemasi.yazi(true, 19f));
         g2.setColor(PanoTemasi.BEYAZ);
-        g2.drawString(deger, KENAR + 82, y);
+        sigdirarakYaz(g2, deger, 19f, KENAR + 82, y, getWidth() - KENAR - (KENAR + 82));
         return y + 32;
+    }
+
+    /**
+     * Kalın yazıyı verilen genişliğe sığdırarak yazar: sığmazsa yazı boyu adım adım
+     * küçültülür (en az 14), yine sığmazsa sonu "…" ile kısaltılır. Ör. ambulansla gelen
+     * hastanın "11:10 · Ambulans (112)" satırı kartın sağ kenarından taşmaz.
+     *
+     * @param g2      çizim nesnesi
+     * @param metin   yazılacak metin
+     * @param boyut   istenen yazı boyu
+     * @param x       yazının sol kenarı
+     * @param y       yazının taban çizgisi
+     * @param genislik yazıya ayrılan en büyük genişlik (piksel)
+     */
+    private void sigdirarakYaz(Graphics2D g2, String metin, float boyut, int x, int y, int genislik) {
+        Font yazi = PanoTemasi.yazi(true, boyut);
+        while (boyut > 14f && g2.getFontMetrics(yazi).stringWidth(metin) > genislik) {
+            boyut = boyut - 1f;
+            yazi = PanoTemasi.yazi(true, boyut);
+        }
+        g2.setFont(yazi);
+        String yazilacak = metin;
+        if (g2.getFontMetrics().stringWidth(metin) > genislik) {
+            String kisa = metin;
+            while (kisa.length() > 1 && g2.getFontMetrics().stringWidth(kisa + "…") > genislik) {
+                kisa = kisa.substring(0, kisa.length() - 1);
+            }
+            yazilacak = kisa.trim() + "…";
+        }
+        g2.drawString(yazilacak, x, y);
     }
 }

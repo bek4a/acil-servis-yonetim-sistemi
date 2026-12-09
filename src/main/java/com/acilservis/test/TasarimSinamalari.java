@@ -867,6 +867,15 @@ public class TasarimSinamalari {
                 eklenen == 31 && altiSaat.size() == 30 && hepsi);
         denetle("Sunum verisi: üç dolu yatak, Ek-4 hedefini aşmış tam iki bekleyen, bir kimliği bilinmeyen",
                 yonetim.yatakDolulugu().getPay() == 3 && yonetim.hedefiAsanBekleyenler().size() == 2 && kb == 1);
+        boolean yaslarVar = true;
+        for (int i = 0; i < altiSaat.size(); i++) {
+            Hasta hasta = altiSaat.get(i).getHasta();
+            if (!(hasta instanceof KimligiBilinmeyenHasta)) {
+                yaslarVar = yaslarVar && hasta.getDogumTarihi() != null
+                        && hasta.yasHesapla() >= 18 && hasta.yasHesapla() <= 90;
+            }
+        }
+        denetle("Sunum verisi: kimliği bilinen her hastanın doğum tarihi var (yaş 18-90 arası)", yaslarVar);
         Basvuru geriDonen = altiSaat.get(20);
         denetle("Sunum verisi: geri dönen hastanın geçmişinde dünkü taburcu başvurusu var; üç hesap çalışır",
                 yonetim.hastaGecmisi(geriDonen.getHasta()).size() == 2 && yonetim.getPersonelListesi().size() == 3
@@ -892,7 +901,8 @@ public class TasarimSinamalari {
             String ad = b.getHasta().getAd() + " " + b.getHasta().getSoyad();
             // Geliş, oluşturma anından tam dakika öncedir; en yakın dakikaya yuvarlanınca iki klasörde aynıdır.
             long dakika = Math.round((simdi.getTime() - b.getGelisZamani().getTime()) / 60000.0);
-            satirlar.add(ad + "|" + b.getDurum() + "|" + b.getTriyajKodu() + "|" + dakika);
+            satirlar.add(ad + "|" + b.getHasta().yasHesapla() + "|" + b.getDurum() + "|" + b.getTriyajKodu()
+                    + "|" + dakika);
         }
         Collections.sort(satirlar);
         String imza = "";
